@@ -6,8 +6,7 @@ import { deliverableLabel, formatDate } from '@shared/format';
 import { allowedActions } from '@shared/offer-machine';
 import { priceVerdict } from '@shared/pricing';
 import { cn, useOffer, useOfferAction } from '@/lib';
-import { AiMark, Avatar, Button, ErrorState, EvidenceChips, FitTag, PlatformIcon, Skeleton, StatusPill } from '@/ui';
-import { BriefQuote } from './_local/BriefQuote';
+import { AiMark, Avatar, Button, ErrorState, EvidenceChips, FitTag, PlatformIcon, Quote, Skeleton, StatusPill } from '@/ui';
 import { breakdownModel } from './breakdown';
 import { copy } from './copy';
 import { MoneyBreakdown } from './MoneyBreakdown';
@@ -111,7 +110,7 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
           <h2 id="offer-brief" className="m-0 text-body text-fg-3">
             {copy.briefHeading(offer.brand.name)}
           </h2>
-          <BriefQuote>{offer.brief.text}</BriefQuote>
+          <Quote clamp={false}>{offer.brief.text}</Quote>
           {message ? (
             <div className="mt-1 flex flex-col gap-1">
               <h3 className="m-0 text-body text-fg-3">{copy.messageHeading(offer.brand.name)}</h3>

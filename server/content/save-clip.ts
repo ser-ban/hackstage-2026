@@ -77,6 +77,7 @@ const clip: SavedClip = {
   audio,
   voice: audio ? (voiceKind === "cloned" ? "cloned" : "placeholder") : null,
   ...(audio && voiceId ? { voiceId } : {}),
+  kind: "faceless",
   savedAt: new Date().toISOString(),
   madeWith: `A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds.${audio ? " The spoken lines from the ElevenLabs speech API." : " No sound."}`,
 };

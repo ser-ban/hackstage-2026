@@ -580,6 +580,28 @@ export function isPreviewableFormat(format: string): boolean {
   return (PREVIEWABLE_FORMATS as readonly string[]).includes(format);
 }
 
+/**
+ * Talking preview, additive (docs/15-content-addon.md, "Talking preview"). These formats put the
+ * creator on camera; a generated preview of one is a talking clip, and only for a creator who has
+ * a face reference: a generated portrait of a fictional profile, or a photo given with consent.
+ */
+export const TALKING_FORMATS = ["talk_to_camera", "get_ready", "day_in_life", "dance", "transition"] as const;
+export function isTalkingFormat(format: string): boolean {
+  return (TALKING_FORMATS as readonly string[]).includes(format);
+}
+export const PREVIEW_CLIP_KINDS = ["faceless", "talking"] as const;
+export const PreviewClipKindSchema = z.enum(PREVIEW_CLIP_KINDS);
+export type PreviewClipKind = z.infer<typeof PreviewClipKindSchema>;
+export const FACE_REFERENCE_KINDS = ["fictional", "consented"] as const;
+export const FaceReferenceKindSchema = z.enum(FACE_REFERENCE_KINDS);
+export type FaceReferenceKind = z.infer<typeof FaceReferenceKindSchema>;
+
+/** The kind of generated preview a concept can have, or null: faceless by format, talking only with a face reference. */
+export function conceptPreviewKind(concept: { format: string }, hasFaceReference: boolean): PreviewClipKind | null {
+  if (isPreviewableFormat(concept.format)) return "faceless";
+  return hasFaceReference && isTalkingFormat(concept.format) ? "talking" : null;
+}
+
 export const ConceptSchema = z
   .object({
   id: ConceptIdSchema,
@@ -622,6 +644,11 @@ export const ContentPreviewSchema = z.object({
   // `voice` says what the page must label it as: cloned from a consented sample, or a placeholder.
   audioUrl: z.string().nullable().default(null),
   voice: z.enum(["cloned", "placeholder"]).nullable().default(null),
+  // Talking preview, additive. `clipKind` says what the clip is: faceless footage, or a person on
+  // camera who speaks the lines (then the voice is inside the clip and `audioUrl` is null).
+  // `face` says what the person in a talking clip was made from, so the page can label it.
+  clipKind: PreviewClipKindSchema.nullable().default(null),
+  face: FaceReferenceKindSchema.nullable().default(null),
 });
 export type ContentPreview = z.infer<typeof ContentPreviewSchema>;
 
@@ -641,6 +668,9 @@ export const ContentPlanSchema = z
     mediaPolicy: MediaPolicySchema.default("strategy_only"),
     // The inputs row of the page: the product photo the brand attached, when there is one.
     productPhotoUrl: z.string().nullable().default(null),
+    // Talking preview, additive: the creator's face reference, when there is one. With it a
+    // concept that puts the creator on camera can have a talking preview.
+    faceReference: z.object({ url: z.string(), kind: FaceReferenceKindSchema }).nullable().default(null),
     preview: ContentPreviewSchema,
     createdAt: isoDateTime,
   })

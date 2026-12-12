@@ -44,5 +44,8 @@
       "madeWith": "A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds. The spoken lines from the ElevenLabs speech API.",
       "note": "The video was made with scene prompt 2026-12-12.p2 and accepted on 12 Dec; filed again unchanged. Stock placeholder voice."
     }
+  ],
+  "staged": [
+    "off_demo_tavo-k2.mp3"
   ]
 }

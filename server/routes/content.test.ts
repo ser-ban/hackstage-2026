@@ -136,18 +136,21 @@ describe("media policy and the preview endpoint", () => {
     const on = await setPolicy("off_demo_tavo", "manager", "preview_allowed");
     expect(on.statusCode).toBe(200);
     expect(ContentPlanSchema.parse(on.json()).mediaPolicy).toBe("preview_allowed");
-    // off_demo_tavo has an approved concept (k2) from the tests above. A faceless concept gets
-    // "unavailable" (layer 2 is not built); one with the creator on camera has no preview at all.
+    // off_demo_tavo has an approved concept (k2) from the tests above. With no provider here the
+    // preview is "unavailable" whatever its format: a faceless concept has no video model, and one
+    // with the creator on camera has no talking model (TAVO has a face reference).
     const plan = ContentPlanSchema.parse((await get(planUrl("off_demo_tavo"))).json());
     const approved = plan.concepts.find((concept) => concept.id === plan.approvedConceptId)!;
     const res = await preview("off_demo_tavo");
     expect(res.statusCode).toBe(409);
-    expect(res.json().error.code).toBe(approved.previewable ? "preview_unavailable" : "not_previewable");
+    expect(approved).toBeDefined();
+    expect(plan.faceReference).toEqual({ url: "/api/media/person/tavo.jpg", kind: "fictional" });
+    expect(res.json().error.code).toBe("preview_unavailable");
     expect(plan.preview.status).toBe("none");
     expect(plan.approvedConceptId).toBe("k2");
   });
 
-  it("only a faceless approved concept can have a preview", async () => {
+  it("a concept with the creator on camera can have a preview only when the creator has a face reference", async () => {
     await post("/api/admin/reset");
     for (const id of ["off_demo_ada", "off_seed_oana"]) {
       const plan = ContentPlanSchema.parse((await get(planUrl(id))).json());

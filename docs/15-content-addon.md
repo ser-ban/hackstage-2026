@@ -520,3 +520,32 @@ line were compared by ear.
       otherwise; the remedy is a longer clip (`FAL_VIDEO_SECONDS`, up to 8), not a faster voice.
     - In a clip with paper in frame the hands only take, open, lift and set down the product; no
       tapping on the paper.
+
+## Which generator for which format (routing, 12 Dec)
+
+One model does not suit every clip. The concept's `format` selects the set-up. Rows marked
+"tested" were run by the team today and judged by the lead; the others come from the providers'
+own model pages and are options, not promises. Prices are from fal's pages on 12 Dec; times are
+the team's own measurements where given.
+
+| Format | Set-up | Cost and time per clip | Inputs | Status |
+|---|---|---|---|---|
+| `pov`, `product_in_hand`, `text_overlay` | product photo, then a scene still, then image-to-video (Wan 3.0), plus the voice track | about 0.50 USD per 5 s, about 100 to 130 s | brand: product photo | tested, saved clips accepted |
+| `talk_to_camera` | face reference and product photo, then a talking still, then an audio-driven model (OmniHuman 1.5) with the voice track; optional lip-sync pass | about 1 USD per 6 s, about 150 s (+0.30 USD and 90 s for the pass) | brand: product photo; creator: one photo and a voice sample, with consent | tested; lip sync judged just acceptable |
+| `before_after` | two stills, two short image-to-video clips, a hard cut | about 0.60 USD | brand: before and after images | documented, untested |
+| `get_ready` | two or three stills of the same person, short clips, hard cuts (real "get ready" videos are jump cuts; interpolation can morph the face) | 0.60 to 0.90 USD | creator: photo; brand: product or outfit images | documented, untested |
+| `transition` | image-to-video with a first and a last frame | about 0.50 USD per 5 s | two stills | documented, untested |
+| `day_in_life` | reference-to-video with separate references for the person and the product | about 0.40 USD per 5 s | creator: several photos; brand: product photos | documented, untested |
+| `dance` | motion transfer: the person's photo plus a driving video of the movement | about 1.30 USD per 8 s | creator: full-body photo; a rights-cleared driving video | documented, untested. Dance from a text prompt alone: weak, not offered |
+
+Rules that hold for every row:
+
+- On-screen text is drawn by the player over the clip. Video models do not render exact text
+  reliably.
+- The voice is always the separate track described in section 11.
+- A product's label is protected by keeping motion small and, where the model allows, pinning the
+  first and last frame to the same still.
+- Music is never generated or added: generated music carries unresolved licensing risk, and a
+  real song needs the label's licence.
+- Only tested rows are wired into the product. A format on an untested row shows the strategy
+  without a preview.
