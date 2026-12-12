@@ -120,9 +120,27 @@ export class ContentPlanStore {
   setPreview(offerId: string, createdAt: string, preview: ContentPreview): boolean {
     const plan = this.plans.get(offerId);
     if (!plan || plan.createdAt !== createdAt || plan.mediaPolicy !== "preview_allowed") return false;
-    this.plans.set(offerId, { ...plan, preview });
+    // Whether the brand may see it is the manager's to say, never the runner's. A finished clip
+    // that gets a later part (its sound bed) stays as it was; a new render starts unshared again.
+    const released = preview.status === "ready" && plan.preview.status === "ready" && plan.preview.released === true;
+    this.plans.set(offerId, { ...plan, preview: { ...preview, released } });
     this.changed();
     return true;
+  }
+
+  /**
+   * The manager shares a finished preview with the brand. Sharing twice changes nothing. Null:
+   * no such plan. `ok: false`: there is no finished preview to share.
+   */
+  releasePreview(offerId: string): { ok: boolean; plan: ContentPlan } | null {
+    const plan = this.plans.get(offerId);
+    if (!plan) return null;
+    if (plan.preview.status !== "ready") return { ok: false, plan };
+    if (plan.preview.released === true) return { ok: true, plan };
+    const next: ContentPlan = { ...plan, preview: { ...plan.preview, released: true } };
+    this.plans.set(offerId, next);
+    this.changed();
+    return { ok: true, plan: next };
   }
 
   clear(): void {

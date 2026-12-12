@@ -1,7 +1,8 @@
 // Likeness and consent (docs/15-content-addon.md section 15): what each signed creator agreed to,
 // as the label records it. One record per creator, in memory, seeded at boot from
 // data/likeness.json; with DATA_DIR set it is also written to <DATA_DIR>/likeness.json and read
-// back at boot, like the offers. A creator with no record reads as `none`.
+// back at boot, like the offers. A creator with no record reads as `none`. A creator on a
+// manager's roster has the record the manager keeps; a creator with no manager holds their own.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
@@ -24,6 +25,13 @@ const StoredSchema = LikenessSchema.pick({ consent: true, excluded: true, until:
 });
 export type StoredLikeness = z.infer<typeof StoredSchema>;
 export const LikenessSeedFileSchema = z.array(StoredSchema);
+
+/**
+ * The seed, data/likeness.json, in two lists that are kept apart: `roster` for creators a manager
+ * signed, `independent` for creators with no manager, who hold their own record.
+ */
+export const LikenessSeedSchema = z.object({ roster: LikenessSeedFileSchema, independent: LikenessSeedFileSchema.default([]) }).strict();
+export type LikenessSeed = z.infer<typeof LikenessSeedSchema>;
 
 /** What the server holds for a creator. Read from data/media/, never from a request. */
 export interface LikenessFacts {
@@ -50,17 +58,25 @@ export class LikenessStore {
   private records = new Map<string, StoredLikeness>();
   private persistWarned = false;
   private readonly facts: LikenessFacts;
+  private readonly seedRows: StoredLikeness[];
 
   constructor(
     private readonly dataset: Dataset,
-    private readonly seedRows: StoredLikeness[],
+    /** The two lists of the seed file, or the roster list alone. */
+    seed: LikenessSeed | StoredLikeness[],
     private readonly options: { persistDir?: string; now?: () => number; facts?: LikenessFacts } = {},
   ) {
     this.facts = options.facts ?? NO_FACTS;
-    for (const row of seedRows) {
+    const lists = Array.isArray(seed) ? { roster: seed, independent: [] } : seed;
+    for (const row of lists.roster) {
       const profile = dataset.byId.get(row.creatorId);
       if (!profile || profile.row.managerId === null) throw new Error(`Likeness seed ${row.creatorId}: not a creator on a manager's roster`);
     }
+    for (const row of lists.independent) {
+      const profile = dataset.byId.get(row.creatorId);
+      if (!profile || profile.card.lane !== "roster" || profile.row.managerId !== null) throw new Error(`Likeness seed ${row.creatorId}: not an independent creator of the example roster`);
+    }
+    this.seedRows = [...lists.roster, ...lists.independent];
     if (!this.loadPersisted()) this.seed();
   }
 
@@ -89,6 +105,8 @@ export class LikenessStore {
       const rows = LikenessSeedFileSchema.parse(JSON.parse(readFileSync(file, "utf8")));
       // A record of a creator who has left the data is dropped.
       for (const row of rows) if (this.dataset.byId.has(row.creatorId)) this.records.set(row.creatorId, row);
+      // A creator the seed has gained since the file was written starts from the seed.
+      for (const row of this.seedRows) if (!this.records.has(row.creatorId)) this.records.set(row.creatorId, row);
       return true;
     } catch (error) {
       console.warn(`[store] could not read ${file}; likeness records start from the seed.`, error);
@@ -146,8 +164,12 @@ export class LikenessStore {
     return this.dataset.roster.filter((profile) => profile.row.managerId === managerId).map((profile) => this.item(profile));
   }
 
-  /** Sets what the request names and stamps the record. Null: no such creator on that manager's roster. */
-  patch(managerId: string, creatorId: string, body: LikenessPatchRequest): LikenessRosterItem | null {
+  /**
+   * Sets what the request names and stamps the record. `managerId` null: the creator has no
+   * manager and sets their own. Null answer: no such creator on that manager's roster, or the
+   * creator is not independent.
+   */
+  patch(managerId: string | null, creatorId: string, body: LikenessPatchRequest): LikenessRosterItem | null {
     const profile = this.dataset.byId.get(creatorId);
     if (!profile || profile.card.lane !== "roster" || profile.row.managerId !== managerId) return null;
     const change = LikenessPatchRequestSchema.parse(body);
@@ -170,8 +192,8 @@ export class LikenessStore {
   }
 }
 
-export function loadLikenessSeed(dataDir: string): StoredLikeness[] {
+export function loadLikenessSeed(dataDir: string): LikenessSeed {
   const file = path.join(dataDir, "likeness.json");
-  if (!existsSync(file)) return [];
-  return LikenessSeedFileSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+  if (!existsSync(file)) return { roster: [], independent: [] };
+  return LikenessSeedSchema.parse(JSON.parse(readFileSync(file, "utf8")));
 }

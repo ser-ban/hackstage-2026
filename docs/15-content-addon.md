@@ -104,19 +104,20 @@ of templates, pricing of the add-on on screen, anything that claims a trend.
 | `preview.clipKind` | `"faceless"` \| `"talking"` \| null | section 12. The existing `preview.kind` stays `"video"`, so the new field has its own name |
 | `preview.face` | `"fictional"` \| `"consented"` \| null | what the person in a talking clip was made from |
 | `faceReference` | `{ url, kind }` or null | the creator's face reference, when there is one |
+| `preview.released` | boolean, optional | section 15. True once the manager has shared the finished preview with the brand. Absent reads as false. Until then the brand's plan has `status` and `kind` of the preview and nothing else of it, and `faceReference` is null |
 | `likenessConsent` | `"none"` \| `"preview"` \| `"licensed"` | section 15. The creator's consent level that holds today, worked out on every read. Absent on an older server |
 
 Endpoints:
 
 | Endpoint | Request | Response | Behaviour |
 |---|---|---|---|
-| `GET /api/offers/:id/content-plan` | | `ContentPlan` | 409 `not_accepted` unless the offer is `accepted`. Creates the plan on first call (model call 3, timeout 8 000 ms, then the template fallback) and stores it with the offer in memory; later calls return the stored plan. Never 5xx. Cached for the seeded and rehearsed offers like the brief results |
-| `POST /api/offers/:id/content-plan/actions` | `{ actor: "manager", type: "approve", conceptId }` or `{ actor: "manager", type: "set_media_policy", mediaPolicy }` | `ContentPlan` | approve sets `approvedConceptId` once; a second approve answers 409 `invalid_transition`; `actor: "brand"` answers 409 `not_your_turn` for both |
+| `GET /api/offers/:id/content-plan?viewer=brand` | | `ContentPlan` | `viewer` is `brand` (the default) or `manager`: the two sides are given different plans while a preview has not been shared (section 15). 409 `not_accepted` unless the offer is `accepted`. Creates the plan on first call (model call 3, timeout 8 000 ms, then the template fallback) and stores it with the offer in memory; later calls return the stored plan. Never 5xx. Cached for the seeded and rehearsed offers like the brief results |
+| `POST /api/offers/:id/content-plan/actions` | `{ actor: "manager", type: "approve", conceptId }`, `{ actor: "manager", type: "set_media_policy", mediaPolicy }` or `{ actor: "manager", type: "release_preview" }` | `ContentPlan` | approve sets `approvedConceptId` once; a second approve answers 409 `invalid_transition`; `release_preview` shares a finished preview with the brand (section 15); `actor: "brand"` answers 409 `not_your_turn` for all three |
 | `POST /api/offers/:id/content-plan/preview` | `{ actor: "manager" }` | `ContentPlan` | layer 2. Only the manager starts a preview (it is their creator's likeness): `actor: "brand"` answers 409 `not_your_turn`, and the brand view shows the state and the player, never the button. Needs an approved concept. With a saved clip for this plan: `ready` at once, `saved: true`. With a provider configured: `queued`, then the job updates the plan. With neither: 409 `preview_unavailable` (and the web renders no button) |
 
 Reset (`/api/admin/reset`) clears plans with the offers. Hooks (in `web/src/lib`):
-`useContentPlan(offerId)` (polls every 2 000 ms while the page is open) and
-`useContentPlanAction()`.
+`useContentPlan(offerId, { viewer })` (polls every 2 000 ms while the page is open; `viewer` is
+`brand` by default) and `useContentPlanAction()`.
 
 ## 4. Model call 3 (requirements; the prompt text is written by the agent that builds it)
 
@@ -947,13 +948,13 @@ and the record that says which one a creator agreed to.
 | Level | What it is | Who approves | Price |
 |---|---|---|---|
 | 1. Strategy only (the default) | Three concepts for a deal. The creator films the one that is approved. Nothing is generated from the creator | The manager approves one concept | No likeness fee: no face or voice is used |
-| 2. AI preview (built) | A generated mock-up of an approved concept. Never published | The manager allows generated media for the deal and starts the preview. A talking preview also needs the creator's level at `preview` or `licensed` | No likeness fee: a preview is not published. The price of the content add-on is said in the pitch, not shown (section 2, rule 5) |
+| 2. AI preview (built) | A generated mock-up of an approved concept. Never published | The manager allows generated media for the deal and starts the preview. A talking preview also needs the creator's level at `preview` or `licensed`. The manager sees the finished preview first and shares it with the brand | No likeness fee: a preview is not published. The price of the content add-on is said in the pitch, not shown (section 2, rule 5) |
 | 3. AI-made deliverable (not built, pitch only) | A clip a brand may publish, made from a licensed face and voice | The talent side approves every output before the brand sees it | A licence fee on the manager's rate card. No amount is set anywhere |
 
 **Rules**
 
 1. The talent side sees every output first. The brand gets an output only after the manager has
-   approved that output.
+   approved that output. Built for previews as the release step below.
 2. The brand buys usage of approved outputs for named deliverables, named platforms and a term.
    It never receives the likeness: no face reference, no voice sample, no model made from them.
 3. A label holds consent per artist. It does not have AI rights by default. Whether a label may
@@ -974,11 +975,16 @@ and the record that says which one a creator agreed to.
   sample (`voice: "cloned"` in `data/media/manifest.json`). The talking pipeline has one voice
   for every creator, the one of the environment, so no other creator has a voice of their own.
   In the committed data that is one creator, TAVO.
-- **The seed**, `data/likeness.json`: one row for each of the 23 creators of the label's roster
-  (`mgr_label`). TAVO, the one with a face reference, starts at `preview`. Diana Albu (until
+- **Whose record it is.** A creator on a manager's roster has the record the manager keeps. A
+  creator with no manager holds their own: independents set their own level. The setting screen
+  for them is not built; the endpoint takes `managerId=independent` on the PATCH.
+- **The seed**, `data/likeness.json`, in two lists that are kept apart. `independent`: Ada Solc,
+  who has a face reference, at `preview`. `roster`: one row for each of the 23 creators of the
+  label's roster (`mgr_label`). TAVO, the one with a face reference, starts at `preview`. Diana Albu (until
   2027-06-30, not for gambling) and Dan Cârjă (until 2027-12-31, not for alcohol) start at
-  `licensed`. The other 20 start at `none`. Creators of the other manager and independent
-  creators have no row and read as `none`.
+  `licensed`. The other 20 start at `none`. Creators of the other manager and every other
+  independent creator have no row and read as `none`. A stored file written before a creator
+  joined the seed keeps what it holds, and that creator starts from the seed.
 - **The store**, `server/store/likeness.ts`: in memory, written to `<DATA_DIR>/likeness.json`
   when `DATA_DIR` is set and read back at boot, like the offers. `POST /api/admin/reset` puts
   every record back to the seed.
@@ -987,7 +993,7 @@ and the record that says which one a creator agreed to.
   | Endpoint | Request | Response | Behaviour |
   |---|---|---|---|
   | `GET /api/likeness?managerId=mgr_label` | | `{ managerId, creators }`, each creator the record with `creatorId`, `name`, `handle`, `tier`, `platform` | the whole roster of that manager, in roster order. `managerId` defaults to `mgr_label`; an unknown one answers 400 `invalid_request`. No money field |
-  | `PATCH /api/likeness/:creatorId?managerId=mgr_label` | `{ consent?, excluded?, until? }`, at least one | the creator's item, as in the list | sets the named fields and stamps `updatedAt`. Any other field, an unknown level or category, a repeated category or a day that does not exist: 400 `invalid_request`. An unknown creator, an independent creator, or a creator of another manager's roster: 404 `not_found` |
+  | `PATCH /api/likeness/:creatorId?managerId=mgr_label` | `{ consent?, excluded?, until? }`, at least one | the creator's item, as in the list | sets the named fields and stamps `updatedAt`. Any other field, an unknown level or category, a repeated category or a day that does not exist: 400 `invalid_request`. An unknown creator, or a creator who is not on that manager's roster: 404 `not_found`. `managerId=independent` is the creator with no manager setting their own record; a signed creator under it answers 404. The list has no such value: it answers for a manager's roster only |
 
 - **The gate.** `POST /api/offers/:id/content-plan/preview` answers 409 `consent_required` when
   the approved concept gets a talking clip and the creator's level in force is `none`. It comes
@@ -997,6 +1003,23 @@ and the record that says which one a creator agreed to.
   that already plays keeps playing after the level goes back to `none`.
 - **The plan** carries `likenessConsent`, the level in force, beside `faceReference`. With a
   talking concept approved and the level at `none`, `preview.available` is false.
+- **The release step** (rule 1, for previews). A finished preview is the manager's until the
+  manager shares it. `preview.released` is false for every new render, saved runs included, and
+  the action `release_preview` sets it: 409 `preview_not_ready` unless the preview is `ready`,
+  409 `not_your_turn` for the brand, and sharing twice changes nothing. Starting the preview
+  again (after a failure, or after generated media was switched off and on) starts unshared.
+  Only the action shares: the job runner cannot, and a sound bed that arrives after the clip
+  keeps what the manager said.
+- **What the brand is given before the release.** The plan is read with `?viewer=brand` (the
+  default) or `?viewer=manager`. Until `released` is true the brand's plan has the preview's
+  `status` and `kind` and nothing else of it: `url`, `posterUrl`, `audioUrl`, `bedUrl` and the
+  caption cues are withheld by the server, and so are the labels of the clip. `faceReference` is
+  null for the brand until a preview is shared. The refusals the brand gets carry the same plan.
+  After the release both sides are given the same plan.
+- **The release on the page.** The manager's page shows the clip, the line "Only you can see
+  this preview." and the button "Share with {brand}"; then "Shared with {brand}." The brand's
+  page shows an empty phone frame and "Waiting for {manager} to share the preview." until its
+  poll brings the clip. The song studio has no brand side and no such step.
 - **The studio roster** (`/studio`). A row above the cards counts the levels of the whole
   roster. Each card shows the creator's level and opens the sheet "Likeness and consent": the
   level with one sentence on what it allows, what is on file, the categories under "Not for",
@@ -1015,13 +1038,16 @@ and the record that says which one a creator agreed to.
 - Pricing: no licence fee, no rate card entry, no amount on any screen.
 - Licence terms: deliverables, platforms and a term per output are not recorded.
 - Uploading a face reference or a voice sample. What is on file is what the repository holds.
-- Approval of a finished output before the brand sees it (rule 1). Today only the manager
-  starts a preview, and the brand's page shows the clip as soon as it is ready.
+- Protection of the files. There is no sign-in in this demo, so the viewer of a plan is the one
+  the request names, as the actor of an action is. The media routes (`/api/media/preview/`,
+  `/api/media/person/`) are open: someone who has the address of a clip can fetch it before it
+  is shared. The release step keeps the address out of the brand's plan and off the brand's
+  page; it does not guard the file.
+- A release step for level 3. Only previews have one, because only previews exist.
 - Checking "Not for". The categories are recorded and shown. Nothing compares them with a brand
   or a brief, and the data has no category per brand.
-- A record for creators outside a label's roster. An independent creator reads as `none`, so
-  their talking preview is refused, and no screen sets it. The other manager's roster can be
-  set through the endpoint and has no screen.
+- A screen where an independent creator sets their own level, and one for the other manager's
+  roster. Both can be set through the endpoint only.
 - A sign-in. Anyone who can reach the endpoint can change a record, as with the other manager
   actions of this demo.
 

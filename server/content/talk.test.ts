@@ -121,7 +121,8 @@ async function appWith(options: { faces?: boolean; publicBaseUrl?: string | null
   const get = (url: string) => app.inject({ method: "GET", url });
   const post = (url: string, payload?: unknown) => app.inject({ method: "POST", url, payload: payload as object | undefined });
   const planUrl = (id: string) => `/api/offers/${id}/content-plan`;
-  const plan = async (id: string) => ContentPlanSchema.parse((await get(planUrl(id))).json());
+  // The manager's view: the brand is given nothing of a preview before it is shared.
+  const plan = async (id: string) => ContentPlanSchema.parse((await get(`${planUrl(id)}?viewer=manager`)).json());
   /** Allows generated media, approves the first concept with (or without) the creator on camera, switches the model step on. */
   const prepare = async (id: string, onCamera = true): Promise<Concept> => {
     await post(`${planUrl(id)}/actions`, { actor: "manager", type: "set_media_policy", mediaPolicy: "preview_allowed" });

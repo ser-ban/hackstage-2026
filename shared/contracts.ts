@@ -698,6 +698,11 @@ export const ContentPreviewSchema = z.object({
   music: z.boolean().default(false),
   // Captions, additive: the chunks the player draws over a finished clip. Absent until it is ready.
   captions: z.array(CaptionCueSchema).optional(),
+  // Release, additive (docs/15-content-addon.md section 15): the talent side sees a preview first
+  // and shares it with the brand. Absent reads as false. Until it is true the plan given to the
+  // brand carries the status and nothing of the clip: `url`, `posterUrl`, `audioUrl`, `bedUrl` and
+  // `captions` are withheld by the server. A studio plan has no brand side and no such step.
+  released: z.boolean().optional(),
 });
 export type ContentPreview = z.infer<typeof ContentPreviewSchema>;
 
@@ -755,7 +760,16 @@ export type ContentPlan = z.infer<typeof ContentPlanSchema>;
 export const ContentPlanActionRequestSchema = z.discriminatedUnion("type", [
   z.object({ actor: ActorSchema, type: z.literal("approve"), conceptId: ConceptIdSchema }),
   z.object({ actor: ActorSchema, type: z.literal("set_media_policy"), mediaPolicy: MediaPolicySchema }),
+  // The manager shares a finished preview with the brand. Until then only the manager is given the clip.
+  z.object({ actor: ActorSchema, type: z.literal("release_preview") }),
 ]);
+
+/**
+ * `GET /api/offers/:id/content-plan?viewer=manager`: who the plan is for. The default is the
+ * brand, which is given nothing of a preview that has not been shared. There is no sign-in in
+ * this demo: the viewer names itself, as the actor of an action does.
+ */
+export const ContentPlanViewerSchema = z.object({ viewer: ActorSchema.default("brand") });
 export type ContentPlanActionRequest = z.infer<typeof ContentPlanActionRequestSchema>;
 
 /** `POST /api/offers/:id/content-plan/preview` (layer 2). */

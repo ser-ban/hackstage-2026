@@ -152,7 +152,9 @@ describe("media policy and the preview endpoint", () => {
     const res = await preview("off_demo_tavo");
     expect(res.statusCode).toBe(409);
     expect(approved).toBeDefined();
-    expect(plan.faceReference).toEqual({ url: "/api/media/person/tavo.jpg", kind: "fictional" });
+    // The manager is given the creator's face reference; the brand is not, before a preview is shared.
+    expect(plan.faceReference).toBeNull();
+    expect(ContentPlanSchema.parse((await get(`${planUrl("off_demo_tavo")}?viewer=manager`)).json()).faceReference).toEqual({ url: "/api/media/person/tavo.jpg", kind: "fictional" });
     expect(res.json().error.code).toBe("preview_unavailable");
     expect(plan.preview.status).toBe("none");
     expect(plan.approvedConceptId).toBe("k2");

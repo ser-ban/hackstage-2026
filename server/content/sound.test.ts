@@ -51,7 +51,8 @@ async function appWith(options: { sound?: boolean; soundFails?: boolean; publicB
   const get = (url: string) => app.inject({ method: "GET", url });
   const post = (url: string, payload?: unknown) => app.inject({ method: "POST", url, payload: payload as object | undefined });
   const url = "/api/offers/off_demo_tavo/content-plan";
-  const plan = async () => ContentPlanSchema.parse((await get(url)).json());
+  // The manager's view: the brand is given nothing of a preview before it is shared.
+  const plan = async () => ContentPlanSchema.parse((await get(`${url}?viewer=manager`)).json());
   const start = async () => {
     await post(`${url}/actions`, { actor: "manager", type: "set_media_policy", mediaPolicy: "preview_allowed" });
     const concept = (await plan()).concepts.find((item) => item.previewable)!;

@@ -284,3 +284,11 @@
 [data-player]:fullscreen .clip-inner {
   width: min(92vw, calc((100vh - 120px) * 9 / 16));
 }
+
+/* The brand's frame while a finished preview has not been shared: a dark well with a faint dot
+   grid, at rest. Nothing of the clip is behind it. */
+.clip-held {
+  background-color: var(--surface-0);
+  background-image: radial-gradient(circle, var(--rule-2) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+}

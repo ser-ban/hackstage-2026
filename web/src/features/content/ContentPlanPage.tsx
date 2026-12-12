@@ -1,16 +1,16 @@
-import { useEffect, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, CircleSlash, Info } from 'lucide-react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { ArrowLeft, ArrowRight, CalendarDays, CircleSlash, EyeOff, Info, Send } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { ConceptId, MediaPolicy, Offer } from '@shared/contracts';
 import { deliverableLabel } from '@shared/format';
 import { useContentPlan, useContentPlanAction, useContentPreview, useMeta, useOffer } from '@/lib';
-import { Avatar, Banner, Button, EmptyState, ErrorState, Overline, PageShell, PlatformIcon, Quote, Segmented, Sheen, Skeleton, Stagger, Surface, toast } from '@/ui';
+import { Avatar, Banner, Button, EmptyState, ErrorState, Overline, PageShell, PlatformIcon, Quote, Segmented, Sheen, SignTick, Skeleton, Stagger, Surface, toast } from '@/ui';
 import { briefWithoutMoney } from './brief';
 import { ConceptCard } from './ConceptCard';
 import { ConsentedClip } from './ConsentedClip';
 import { copy, likenessCopy, previewCopy, studioCopy } from './copy';
 import { consentBlocks, likenessPath, STUDIO_MANAGER } from './likeness';
-import { inputItems, previewOffered, previewShown } from './preview';
+import { awaitsRelease, inputItems, previewOffered, previewShown, previewShownToBrand } from './preview';
 import { PreviewPanel } from './PreviewPanel';
 import { dealCaptions } from './captions/captions';
 
@@ -78,6 +78,41 @@ function ConsentBlocked({ offer }: { offer: Offer }) {
   );
 }
 
+/**
+ * The manager's side of the release step, at the end of the staged card's title row. The talent
+ * side sees a finished preview first: one line says so and one button shares it with the brand;
+ * after that, the line that says it is shared.
+ */
+function Release({ brand, released, onShare, sharing }: { brand: string; released: boolean; onShare: () => void; sharing: boolean }) {
+  // The button leaves when the preview is shared: the focus it held goes to the line that takes its place.
+  const wasPrivate = useRef(!released);
+  const line = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (released && wasPrivate.current) line.current?.focus();
+    wasPrivate.current = !released;
+  }, [released]);
+  if (released) {
+    return (
+      <p ref={line} tabIndex={-1} className="m-0 flex shrink-0 items-center gap-1.5 rounded-sm text-label text-fg-1 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus" data-release="shared">
+        <SignTick size={14} className="text-state-ok" />
+        {previewCopy.shared(brand)}
+      </p>
+    );
+  }
+  return (
+    // The button is taller than the title beside it: the negative margin keeps the row at the title's height.
+    <div className="-my-0.5 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2" data-release="private">
+      <p className="m-0 flex items-center gap-1.5 text-label text-fg-2">
+        <EyeOff aria-hidden="true" size={14} strokeWidth={1.8} className="shrink-0 text-fg-3" />
+        {previewCopy.onlyYou}
+      </p>
+      <Button onClick={onShare} loading={sharing} iconLeft={<Send aria-hidden="true" />}>
+        {previewCopy.share(brand)}
+      </Button>
+    </div>
+  );
+}
+
 /** `/deal/:offerId/content`: one page for both sides; `?as=manager` or `?as=brand` (default). */
 export function ContentPlanPage() {
   const { offerId = '' } = useParams();
@@ -87,7 +122,8 @@ export function ContentPlanPage() {
   const offerQuery = useOffer(offerId);
   const offer = offerQuery.data;
   const accepted = offer?.status === 'accepted';
-  const planQuery = useContentPlan(offerId, { enabled: accepted });
+  // Each side reads its own plan: the brand's holds nothing of a preview the manager has not shared.
+  const planQuery = useContentPlan(offerId, { enabled: accepted, viewer });
   const plan = accepted ? planQuery.data : undefined;
   const meta = useMeta();
   const action = useContentPlanAction();
@@ -119,12 +155,20 @@ export function ContentPlanPage() {
     action.mutate({ offerId, actor: 'manager', type: 'set_media_policy', mediaPolicy }, { onError: () => toast({ title: copy.mediaError, tone: 'error' }) });
   };
   const approvingId = action.isPending && action.variables?.type === 'approve' ? action.variables.conceptId : null;
+  // The talent side sees a finished preview first; the manager shares it with the brand.
+  const sharePreview = () => {
+    action.mutate({ offerId, actor: 'manager', type: 'release_preview' }, { onError: () => toast({ title: previewCopy.shareError, tone: 'error' }) });
+  };
+  const sharing = action.isPending && action.variables?.type === 'release_preview';
+  /** Whether this side has a preview of this concept on screen: the brand's does not depend on the kind of clip. */
+  const visible = (current: NonNullable<typeof plan>, concept: NonNullable<typeof plan>['concepts'][number]) =>
+    viewer === 'brand' ? previewShownToBrand(current, concept) : previewShown(current, concept);
 
   // While a preview renders or plays it is the main thing on the page: the approved concept moves
   // to the top, the player in its phone frame on the left, and the details of the deal go under it.
   const approved = plan?.concepts.find((concept) => concept.id === plan.approvedConceptId);
   const onStage =
-    plan !== undefined && approved !== undefined && previewShown(plan, approved) && ['queued', 'rendering', 'ready'].includes(plan.preview.status) ? approved : undefined;
+    plan !== undefined && approved !== undefined && visible(plan, approved) && ['queued', 'rendering', 'ready'].includes(plan.preview.status) ? approved : undefined;
 
   // The player appears at the top of the page: bring it into view when it does.
   const staged = onStage !== undefined;
@@ -155,7 +199,7 @@ export function ContentPlanPage() {
     const card = (concept: (typeof plan.concepts)[number]) => {
       // The brand sees a preview that exists or renders, never the control that starts one.
       const canStart = viewer === 'manager' && previewOffered(plan, concept);
-      const shown = previewShown(plan, concept) && (viewer === 'manager' || plan.preview.status !== 'none');
+      const shown = visible(plan, concept);
       const panel = (extra: { size?: 'stage'; header?: ReactNode; children?: ReactNode } = {}) => (
         <PreviewPanel
           preview={plan.preview}
@@ -165,6 +209,7 @@ export function ContentPlanPage() {
           starting={previewAction.isPending}
           captionStyle={dealCaptions(plan.captionStyle, offer.creator)}
           consent={plan.likenessConsent}
+          waitingFor={viewer === 'brand' && awaitsRelease(plan.preview) ? managerSide(offer) : undefined}
           {...extra}
         />
       );
@@ -183,6 +228,11 @@ export function ContentPlanPage() {
           disabled={action.isPending}
           preview={blocked ? <ConsentBlocked offer={offer} /> : shown && !staged ? panel() : undefined}
           stage={staged ? ({ header, text }) => panel({ size: 'stage', header, children: text }) : undefined}
+          action={
+            staged && viewer === 'manager' && plan.preview.status === 'ready' ? (
+              <Release brand={offer.brand.name} released={plan.preview.released === true} onShare={sharePreview} sharing={sharing} />
+            ) : undefined
+          }
         />
       );
     };
