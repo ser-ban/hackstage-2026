@@ -24,6 +24,53 @@ describe("GET /api/likeness and PATCH /api/likeness/:creatorId", () => {
   const list = async (query = "?managerId=mgr_label") => app.inject({ method: "GET", url: `/api/likeness${query}` });
   const patch = (creatorId: string, payload: unknown, managerId?: string) => app.inject({ method: "PATCH", url: patchUrl(creatorId, managerId), payload: payload as object });
 
+  it("GET /api/likeness/:creatorId reads one record: an independent's own, a managed creator's, and 404 for anyone else", async () => {
+    const one = (creatorId: string, managerId?: string) => app.inject({ method: "GET", url: patchUrl(creatorId, managerId) });
+    // An independent creator who has changed nothing: the seeded record, in the shape of the list.
+    const LAVINIA = "instagram:lavinia.mereuta.fit";
+    const seeded = await one(LAVINIA, "independent");
+    expect(seeded.statusCode).toBe(200);
+    expect(LikenessRosterItemSchema.parse(seeded.json())).toMatchObject({
+      creatorId: LAVINIA,
+      name: expect.any(String),
+      handle: "lavinia.mereuta.fit",
+      platform: "instagram",
+      tier: expect.any(String),
+      authority: expect.any(Number),
+      consent: "preview",
+      excluded: [],
+      until: null,
+      faceOnFile: false,
+      voiceOnFile: false,
+    });
+    expect(seeded.payload).not.toMatch(/cents|rate|price|€|EUR/i);
+    // The same record without naming who holds it.
+    expect((await one(LAVINIA)).json()).toEqual(seeded.json());
+    // After her own change, the read gives what the PATCH answered.
+    const changed = await patch(LAVINIA, { consent: "none", excluded: ["crypto"], until: "2027-03-31" }, "independent");
+    expect(changed.statusCode).toBe(200);
+    const after = await one(LAVINIA, "independent");
+    expect(after.json()).toEqual(changed.json());
+    expect(LikenessRosterItemSchema.parse(after.json())).toMatchObject({ consent: "none", excluded: ["crypto"], until: "2027-03-31" });
+    await patch(LAVINIA, { consent: "preview", excluded: [], until: null }, "independent");
+
+    // A managed creator: the record as the label holds it, the same item as in the list.
+    const tavo = await one(TAVO, "mgr_label");
+    expect(tavo.statusCode).toBe(200);
+    expect(tavo.json()).toEqual(LikenessRosterSchema.parse((await list()).json()).creators[0]);
+    expect((await one(TAVO)).json()).toEqual(tavo.json());
+    expect(LikenessRosterItemSchema.parse(tavo.json())).toMatchObject({ creatorId: TAVO, consent: "preview", faceOnFile: true, voiceOnFile: true });
+
+    // Someone else's record, an unknown id, an unknown manager.
+    for (const res of [await one(TAVO, "independent"), await one(TAVO, "mgr_agency"), await one(LAVINIA, "mgr_label"), await one("tiktok:nobody", "independent"), await one("tiktok:nobody")]) {
+      expect(res.statusCode).toBe(404);
+      expect(res.json().error).toMatchObject({ code: "not_found", message: expect.any(String) });
+    }
+    const unknown = await one(TAVO, "mgr_nobody");
+    expect(unknown.statusCode).toBe(400);
+    expect(unknown.json().error.code).toBe("invalid_request");
+  });
+
   it("lists the label's 23 creators with name, handle, tier and platform, and no money field", async () => {
     const res = await list();
     expect(res.statusCode).toBe(200);
