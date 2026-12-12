@@ -1,5 +1,10 @@
 # 07. Design
 
+> **Superseded in part (Sat 12 Dec, second pass).** `17-design-v2.md` wins wherever it and this file
+> differ: the type scale, radii, control sizes, the figure rule (no tabular figures), texture, motion,
+> the top bar and the page layouts. Token names, Tailwind keys and the props of the primitives below
+> are unchanged; `17`, section 9 lists what was added and the values that moved.
+
 Purpose: the one visual language of the app, stated as exact values and fixed component signatures, so three people and their agents produce screens that look like one product on a venue projector.
 
 Read by: the lead (types the tokens into `web/src/styles/` and the Tailwind theme, builds `web/src/ui/`), BRAND and INBOX (use the primitives and never restyle them), VIZ (colours, type and motion of the Field). Where this file and `00-decisions.md` disagree, `00-decisions.md` wins.

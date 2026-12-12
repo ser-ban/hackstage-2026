@@ -31,10 +31,10 @@ const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
 
 const pillSizes: Record<NonNullable<ButtonProps['size']>, string> = { sm: 'px-3', md: 'px-3.5', lg: 'px-5' };
 
-// While loading with no right icon, the side padding gives up exactly the room the dots take (14 px + 6 px gap).
+// While loading with no right icon, the side padding gives up exactly the room the dots take (14 px with their gap).
 const loadingPad: Record<NonNullable<ButtonProps['shape']>, Record<NonNullable<ButtonProps['size']>, string>> = {
-  tool: { sm: 'px-0', md: 'px-[2px]', lg: 'px-[6px]' },
-  pill: { sm: 'px-[2px]', md: 'px-[4px]', lg: 'px-[10px]' },
+  tool: { sm: 'px-[3px]', md: 'px-[5px]', lg: 'px-[9px]' },
+  pill: { sm: 'px-[5px]', md: 'px-[7px]', lg: 'px-[13px]' },
 };
 
 const icon = 'inline-flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:h-[15px] [&>svg]:w-[15px]';
@@ -68,9 +68,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {iconLeft ? <span className={icon}>{iconLeft}</span> : null}
       <Slottable>{children}</Slottable>
       {loading ? (
-        <span aria-hidden="true" className="inline-flex w-[14px] shrink-0 items-center justify-between">
+        <span aria-hidden="true" className="-ml-0.5 inline-flex w-[10px] shrink-0 items-center justify-between">
           {[0, 1, 2].map((i) => (
-            <span key={i} className="anim-pulse h-[3px] w-[3px] rounded-full bg-current" style={{ animationDelay: `${i * 150}ms` }} />
+            <span key={i} className="anim-pulse h-[2.5px] w-[2.5px] rounded-full bg-current" style={{ animationDelay: `${i * 150}ms` }} />
           ))}
         </span>
       ) : iconRight ? (
