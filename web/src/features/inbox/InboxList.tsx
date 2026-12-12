@@ -99,7 +99,7 @@ export function InboxList({ view, offers, freshIds, changes, selectedId, classNa
   if (list === undefined) {
     body = offers.isError ? (
       <div className="flex flex-1 items-center justify-center p-6">
-        <ErrorState onRetry={() => void offers.refetch()} />
+        <ErrorState title={copy.offersError} onRetry={() => void offers.refetch()} />
       </div>
     ) : (
       <RowSkeletons />

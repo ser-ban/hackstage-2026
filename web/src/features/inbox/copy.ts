@@ -23,6 +23,10 @@ export const copy = {
     declined: 'Declined',
   } satisfies Record<GroupKey, string>,
   empty: 'No offers yet. They appear here the moment a brand sends one.',
+  // What failed, named, as the other pages do (the retry stands beside it).
+  offersError: 'Could not load the offers.',
+  offerError: 'Could not load this offer.',
+  pageError: 'Could not load the page data.',
   unread: 'Unread',
   // The list while no offer is open (docs/07-design.md section 9). The style sets the title, the
   // filters and the chips in capitals.

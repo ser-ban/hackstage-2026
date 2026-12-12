@@ -224,7 +224,7 @@ export function InboxIndex({ view, onViewChange, managers, counts, offers, fresh
   if (list === undefined) {
     body = offers.isError ? (
       <div className="inbox-panel inbox-wait">
-        <ErrorState onRetry={() => void offers.refetch()} className="py-0" />
+        <ErrorState title={copy.offersError} onRetry={() => void offers.refetch()} className="py-0" />
       </div>
     ) : (
       <RowsLoading />
