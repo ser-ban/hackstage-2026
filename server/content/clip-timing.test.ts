@@ -230,7 +230,9 @@ describe("a faceless concept asks only for what hands and a product can show", (
   it("the prompts say it: no sip and no face in a faceless concept, a word budget that fits the clip, and the product in frame for the whole clip", () => {
     expect(CONTENT_SYSTEM).toContain("A faceless concept asks only for what hands and the product can show.");
     expect(CONTENT_SYSTEM).toContain("never have anyone drink, sip, taste, bite or eat");
-    expect(CONTENT_SYSTEM).toContain("at most 20 words, about seven seconds when spoken");
+    expect(CONTENT_SYSTEM).toContain("at most 9 words a line and 20 words together, about seven seconds when spoken");
+    // The lines of a concept with the creator on camera keep their budget: that recipe is not this pass's to change.
+    expect(CONTENT_SYSTEM).toContain("Each line is at most 10 words and all of them together at most 26 words.");
     expect(CONTENT_SYSTEM).not.toContain("about six seconds");
     expect(SCENE_SYSTEM).toContain("The product stays in the frame for the whole clip. Nobody drinks, eats or tastes");
     expect(SCENE_SYSTEM).not.toMatch(/out of the top of the frame/);

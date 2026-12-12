@@ -58,7 +58,7 @@ const PLAN_FIELDS = `- title: at most 45 characters. A label for the idea, no fu
 - sound: at most 60 characters.
 - whyItFits: one sentence, at most 140 characters.`;
 
-const VOICE_FIELDS = `- voiceover: 2 or 3 lines the creator says out loud. Each line is at most 9 words and all of them together at most 20 words, about seven seconds when spoken: the clip is cut to the length of these lines, so a longer text makes a longer, slower clip. Count the words. On a faceless concept the lines are said off camera, and they never tell of a sip, a taste, a smile or a look into the camera, which the clip cannot show.
+const VOICE_FIELDS = `- voiceover: 2 or 3 lines the creator says out loud. Each line is at most 10 words and all of them together at most 26 words. Count the words. On a faceless concept the lines are said off camera and have to fit a short clip: at most 9 words a line and 20 words together, about seven seconds when spoken. They never tell of a sip, a taste, a smile or a look into the camera, which the clip cannot show.
 - onScreenText: 2 short texts the creator overlays on the clip, each at most 30 characters.
 - caption: what the creator posts under the clip, at most 120 characters, then the two tags described below.`;
 

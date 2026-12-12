@@ -1435,9 +1435,9 @@ shot list said "TAVO deschide doza și ia o gură" while the can drifted out of 
   `clipSecondsFor(voice)`: the voice plus 0.4 s, in whole seconds, never under the configured
   length and never over 10 s (`FAL_VIDEO_MAX_SECONDS` lowers that). The sound bed is made as long.
 - The spoken lines of a faceless concept are held to 26 words by the guard (under nine seconds
-  by the measurements) and the prompt now asks for 20 ("about seven seconds"), so the clip stays
-  inside what the model offers. A concept with the creator on camera keeps 30: its clip is as
-  long as its voice.
+  by the measurements) and the prompt asks for 20 there ("about seven seconds"), so the clip
+  stays inside what the model offers. A concept with the creator on camera keeps its budget (26
+  asked for, 30 allowed): its clip is as long as its voice.
 - A voice that even the longest clip does not cover: with ffmpeg the last frame is held to the
   end of the voice (`tpad`, in `transcode.ts`); without ffmpeg the player does the same.
 - A live talking clip is as long as its audio. With ffmpeg the voice gets 0.4 s of silence at
