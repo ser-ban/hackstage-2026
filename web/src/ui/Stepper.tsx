@@ -1,6 +1,8 @@
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { Money } from './Money';
+import { readEntry, showValue, type StepperRange } from './stepper-parse';
 
 export interface StepperProps {
   /** Integer cents when `unit` is `eur`; a plain integer when `count`. */
@@ -28,34 +30,46 @@ export function Stepper({ value, onChange, unit = 'eur', step, min, max, anchorC
   const s = step ?? (eur ? 5_000 : 1);
   const lo = min ?? (eur ? 5_000 : 1);
   const hi = max ?? (eur ? 10_000_000 : 3);
-  const scale = eur ? 100 : 1;
+  const range: StepperRange = { unit, step: s, min: lo, max: hi };
+  const hintId = useId();
 
-  const fix = (n: number) => {
-    if (!Number.isFinite(n)) return Math.min(hi, Math.max(lo, value));
-    const snapped = Math.round(n / s) * s;
-    return Math.min(hi, Math.max(lo, snapped));
-  };
-  const shown = (n: number) => String(Math.round(n / scale));
+  // The field holds text: the value with grouping at rest (3,500), whatever was entered while editing.
+  // The text is never rewritten on focus, so the browser's selection survives and typing, pasting and
+  // a programmatic fill all replace the amount instead of being appended to it.
+  const [text, setText] = useState(() => showValue(value, unit));
+  const [limited, setLimited] = useState<'min' | 'max' | null>(null);
+  const focusedByPointer = useRef(false);
+  useEffect(() => setText(showValue(value, unit)), [value, unit]);
 
-  const [draft, setDraft] = useState(shown(value));
-  const [focused, setFocused] = useState(false);
-  // Grouped at rest (3,500), plain digits while typing.
-  const display = focused || draft === '' ? draft : Number(draft).toLocaleString('en-GB');
-  useEffect(() => setDraft(shown(value)), [value]);
-
-  const commit = (n: number) => {
-    const next = fix(n);
-    setDraft(shown(next));
+  /** Moves by the buttons and the keys: always a valid value. */
+  const moveTo = (n: number) => {
+    const next = Math.min(hi, Math.max(lo, Math.round(n / s) * s));
+    setLimited(null);
+    setText(showValue(next, unit));
     if (next !== value) onChange(next);
   };
+
+  /** Reads what the field holds. An entry that cannot be read restores the previous value. */
+  const commitText = (entry: string) => {
+    const read = readEntry(entry, range);
+    if (read === null) {
+      setLimited(null);
+      setText(showValue(value, unit));
+      return;
+    }
+    setLimited(read.limited);
+    setText(showValue(read.value, unit));
+    if (read.value !== value) onChange(read.value);
+  };
+
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     const moves: Record<string, number> = { ArrowUp: s, ArrowDown: -s, PageUp: 10 * s, PageDown: -10 * s };
     const d = moves[e.key];
     if (d !== undefined) {
       e.preventDefault();
-      commit(value + d);
+      moveTo(value + d);
     } else if (e.key === 'Enter') {
-      commit(Number(draft.replace(/[^\d]/g, '')) * scale);
+      commitText(e.currentTarget.value);
     }
   };
 
@@ -70,7 +84,7 @@ export function Stepper({ value, onChange, unit = 'eur', step, min, max, anchorC
   return (
     <div className={cn('inline-flex flex-col gap-1', disabled && 'text-fg-4', className)} data-invalid={invalid || undefined}>
       <div className="inline-flex items-center gap-3">
-        <button type="button" aria-label={`Decrease ${label}`} disabled={disabled || value <= lo} onClick={() => commit(value - s)} className={btn}>
+        <button type="button" aria-label={`Decrease ${label}`} disabled={disabled || value <= lo} onClick={() => moveTo(value - s)} className={btn}>
           <Minus aria-hidden="true" size={18} />
         </button>
         <span className={cn('figure inline-flex items-baseline', disabled ? 'text-fg-4' : 'text-fg-1', eur ? 'text-figure-lg' : 'text-figure-md')}>
@@ -84,23 +98,33 @@ export function Stepper({ value, onChange, unit = 'eur', step, min, max, anchorC
             aria-valuemax={hi}
             inputMode="numeric"
             disabled={disabled}
-            value={display}
-            onChange={(e) => setDraft(e.target.value.replace(/[^\d]/g, ''))}
-            onFocus={() => setFocused(true)}
-            onBlur={() => {
-              setFocused(false);
-              commit(draft === '' ? value : Number(draft) * scale);
+            aria-describedby={limited ? hintId : undefined}
+            value={text}
+            onChange={(e) => {
+              setLimited(null);
+              // Digits and the marks people write amounts with; anything else never enters the field.
+              setText(e.target.value.replace(/[^\d\s.,€]/g, ''));
             }}
+            onFocus={(e) => e.currentTarget.select()}
+            onPointerDown={(e) => {
+              focusedByPointer.current = document.activeElement !== e.currentTarget;
+            }}
+            onMouseUp={(e) => {
+              // The click that gives focus keeps the whole amount selected; a second click places the caret.
+              if (focusedByPointer.current) e.preventDefault();
+              focusedByPointer.current = false;
+            }}
+            onBlur={(e) => commitText(e.currentTarget.value)}
             onKeyDown={onKeyDown}
-            size={Math.max(2, display.length)}
+            size={Math.max(2, text.length)}
             className={cn(
               'figure rounded-sm border bg-transparent px-0 text-center text-inherit outline-offset-2',
               invalid ? 'border-state-no' : 'border-transparent hover:border-rule-3 focus:border-rule-3',
             )}
-            style={{ font: 'inherit', letterSpacing: 'inherit', width: `${Math.max(2, display.length) + 0.6}ch` }}
+            style={{ font: 'inherit', letterSpacing: 'inherit', width: `${Math.max(2, text.length) + 0.6}ch` }}
           />
         </span>
-        <button type="button" aria-label={`Increase ${label}`} disabled={disabled || value >= hi} onClick={() => commit(value + s)} className={btn}>
+        <button type="button" aria-label={`Increase ${label}`} disabled={disabled || value >= hi} onClick={() => moveTo(value + s)} className={btn}>
           <Plus aria-hidden="true" size={18} />
         </button>
       </div>
@@ -115,6 +139,12 @@ export function Stepper({ value, onChange, unit = 'eur', step, min, max, anchorC
         </div>
       ) : null}
       {hint ? <span className="text-label text-fg-3">{hint}</span> : null}
+      {limited ? (
+        <span id={hintId} role="status" className="inline-flex items-baseline gap-1 text-label text-fg-2">
+          {limited === 'max' ? (eur ? 'The highest amount here is' : 'The highest number here is') : eur ? 'The lowest amount here is' : 'The lowest number here is'}
+          {eur ? <Money cents={limited === 'max' ? hi : lo} size="sm" tone="muted" className="text-label text-fg-2" /> : <span>{limited === 'max' ? hi : lo}</span>}
+        </span>
+      ) : null}
     </div>
   );
 }
