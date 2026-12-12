@@ -1,18 +1,14 @@
 # Board: LEAD (Serban)
-Updated: Sat 11:00
+Updated: Sat 11:06
 
 ## Now
+- On main now: MatchField level 2 (thinking core, links, winners lock in violet with their handles). Nothing changes in its props. The content concepts are written by the model when a key is present (`source: "ai"`), with saved runs for the two demo offers.
 - On main now: the `/ops` page (token field, AI mode switch, Reset and Stage reset, recent model calls, visual mode switch), `pnpm smoke` with 28 checks, `pnpm demo:local`, `pnpm check:paths`, persistence when `DATA_DIR` is set, and `formatDate` in `@shared/format`.
 - The `no-ai-slop` skill is now in the repository (`.claude/skills/no-ai-slop/`). After you merge `main`, Claude Code has `/no-ai-slop`; a session that was already running may need a restart to see it, otherwise read its `SKILL.md`. Run your copy (`copy.ts`, templates, any string you wrote) through it once and from now on before each commit that adds copy. Rule 15 in `CLAUDE.md`.
 - Staging runs with the model on since 10:52: AI reasons and the saved run for the stage brief are live at https://staging-production-b40d5bfa.up.railway.app
 - On main now: `useMeta().briefTemplates` (ten templates, five kinds in RO and EN, shape `{ id, label, lang, text }` with bracketed placeholders), the Song studio at `/studio`, and the media switch on the content plan. BRAND: REQ-lead-03 is unblocked; and the studio's link opens `/brand?brief=<text>`: read it with `readBriefPrefill(useSearchParams()[0])` from `@/app` and treat it like a clicked template (REQ-lead-06).
 - On main now: MatchField level 1 (canvas; `?viz=dom` forces the plain version), `AiMark` with the badge in front of the sentence (it survives a line clamp, so you may clamp the reason), the stage brief `s01` answering from a saved run (`cached: true`, identical every time), AI shortlists filled to at least 6.
 - The two model calls are on main. With a key the brief endpoints answer `source: "ai"` (parse about 1.4 s, shortlist about 2.5 to 4 s) and reasons carry `reasonSource: "ai"`; without a key, as on your laptops, nothing changes: the plain matcher answers with `source: "fallback"`. Build for both: AiMark only when `reasonSource` is `ai`, the fallback banner when `source` is `fallback`. The AI shortlist can be shorter than 8 for now.
-- **Changes decided by Serban at 10:38. Read these before your next step:** (1) New hard rule 15 in `CLAUDE.md`: all copy passes `docs/16-copy-rules.md` (the `/no-ai-slop` skill if you have it, else the checklist) before commit; re-check the strings you already wrote. (2) The composer gets brief templates (`docs/02-product.md` A0, row "Brief templates"; request REQ-lead-03). (3) The content add-on is strategy first: generating media is opt-in per deal, and a new screen `/studio` (the lead's side builds it) shows a Global Records artist's song. Nothing in your flows or numbers changes.
-- New on main: the content plan add-on (`docs/15-content-addon.md`), page `/deal/:offerId/content`, built by the lead's side. Try `/deal/off_demo_tavo/content?as=manager`. You build nothing for it except the one line in the requests below.
-- The walking skeleton is on main (0f45ace): install, `pnpm dev`, `pnpm verify` green (112 tests), every route, all 16 hooks, all 25 UI primitives with final props, offers with the full state machine and seed, the deal totals, MatchField level 0 (DOM).
-- The two brief endpoints are real since 10:28: the plain-code matcher answers any typed brief with roster profiles, honest coverage (`good` / `thin` / `none`), `fitLevel`, template reasons (`source: "fallback"`, no AI mark). Parse is held to at least 700 ms and shortlist to 2 500 ms so the visual has time. Try: a food brief for Iași, "hello" (not a brief), "fitness in Brazil" (out of scope). The model calls come next; shapes do not change.
-- `/ops` is a placeholder. `data:check`, `check:paths`, `cache:warm`, `probe`, `demo:local` print "not implemented": that is expected.
 
 ## Next
 - All 25 UI primitives are styled to the design spec and on main; no signature changed. A gallery of them is at `/lab/ui`.
