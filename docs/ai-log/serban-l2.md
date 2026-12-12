@@ -1,3 +1,7 @@
 Sat 10:41 | Claude Code | generated
 server/ai/{types,runtime,openai-adapter,schemas,prompts,calls,guards,pipeline,testing}.ts and their tests (the text of the parse prompt and the rerank prompt included, written from docs/05-ai-pipeline.md section 5), scripts/probe.ts, server/routes/briefs.ts, server/routes/admin.ts: the two model calls behind the brief endpoints, with timeout, single retry, guards and the matcher as fallback
 Human changes: none yet
+
+Sat 10:47 | Claude Code | generated
+server/ai/{cache,guards,prompts}.ts and tests, scripts/cache-warm.ts, data/cache/s01.json (the stage brief run through the live models by pnpm cache:warm; its 8 reasons are model-written): shortlist fill to 6, copy rules in both prompts, banned copy words, memory and committed cache
+Human changes: none yet

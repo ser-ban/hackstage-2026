@@ -6,8 +6,10 @@ import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance } from "fastify";
 import { nanoid } from "nanoid";
+import { ResultCache } from "./ai/cache";
 import type { CallTimeouts } from "./ai/calls";
 import { BriefPipeline } from "./ai/pipeline";
+import { PROMPT_VERSION } from "./ai/prompts";
 import { AiRuntime } from "./ai/runtime";
 import type { ProviderAdapter } from "./ai/types";
 import { envelope, HttpError, type AppContext } from "./context";
@@ -58,10 +60,12 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
 
   const matcher = new Matcher(dataset);
   const ai = new AiRuntime({ env, adapters: options.adapters, now: options.now });
+  const cache = new ResultCache({ dataVersion: dataset.dataVersion, promptVersion: PROMPT_VERSION });
+  cache.loadCommitted(path.join(dataDir, "cache"));
   const ctx: AppContext = {
     dataset,
     matcher,
-    pipeline: new BriefPipeline(matcher, ai, options.timeouts),
+    pipeline: new BriefPipeline(matcher, ai, options.timeouts, cache),
     store,
     bootId,
     startedAtMs: Date.now(),
