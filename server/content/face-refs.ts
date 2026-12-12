@@ -20,6 +20,8 @@ export const FaceRowSchema = z.object({
   kind: FaceReferenceKindSchema,
   /** Where the image comes from, and for a real person that consent was given. */
   note: z.string().min(1).max(300),
+  /** The word the motion prompt calls this person by. Absent: "The person". */
+  subject: z.enum(["He", "She"]).optional(),
 });
 const ManifestSchema = z.object({ people: z.array(z.unknown()) });
 
@@ -28,6 +30,7 @@ export interface FaceReference {
   file: string;
   kind: FaceReferenceKind;
   note: string;
+  subject?: "He" | "She";
   /** The image bytes and their media type, as the image model gets them. */
   image: Buffer;
   type: string;

@@ -28,7 +28,8 @@ import { CONTENT_PROMPT_VERSION } from "./prompt";
 import { SCENE_PROMPT_VERSION } from "./preview-scene";
 import { conceptHash, SavedClips } from "./saved-clips";
 import { finishTalk, productNoun, TALK_PROMPT_VERSION, TALK_SYSTEM, talkMotion, talkRequest } from "./talk-scene";
-import { voiceAdapterFromEnv, type VoiceAdapter } from "./voice";
+import { loadPronunciation, TALK_PREVIOUS_TEXT, talkSpokenText, voiceAdapterFromEnv, type VoiceAdapter } from "./voice";
+import { driftFilter } from "./drift";
 
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
 const MP4 = Buffer.from("talking-clip-bytes-0123456789");
@@ -157,6 +158,9 @@ describe("which concepts can have a preview", () => {
 describe("face references", () => {
   it("the two fictional creators of the stage examples have a committed, generated portrait", () => {
     const faces = new FaceReferences(DEFAULT_DATA_DIR);
+    // A real person who agreed is one more row, with the note that says so. He is no roster profile, so no deal uses his face.
+    expect(faces.find("team:serban")).toMatchObject({ kind: "consented", file: "serban.jpg", subject: "He", note: "Serban Stirosu, team captain. Face and voice from samples he gave, with his consent." });
+    expect(faces.find("tiktok:tavo")?.subject).toBe("He");
     for (const id of ["tiktok:tavo", "tiktok:ada.solc"]) {
       const face = faces.find(id);
       expect(face?.kind, id).toBe("fictional");
@@ -209,9 +213,9 @@ describe("the talking scene", () => {
     expect(scene.still).toContain("label facing the camera");
     expect(scene.still).toContain("second reference image");
     expect(scene.still).not.toMatch(/tavo|zmeu|sofa|living room/i);
-    expect(scene.motion).toBe(
-      "The person talks calmly to the camera with a relaxed face, small natural head movement and subtle mouth movement. No exaggerated expressions. The hand holding the can stays still.",
-    );
+    expect(scene.motion).toBe("The person talks to the camera with energy and a natural, friendly smile, small natural head movement, lively eyes. The hand holding the can stays still.");
+    // The subject word is the creator's own, from the face reference.
+    expect(finishTalk({ setting: "Flight cases and cables behind them." }, context, "He").motion).toMatch(/^He talks to the camera with energy/);
     // With no product photo nothing is held, so no made-up product appears.
     const bare = finishTalk({ setting: "Flight cases and cables behind them." }, { ...context, product: null });
     expect(bare.still).toContain("hold nothing");
@@ -516,6 +520,25 @@ describe("the talking adapter and its environment", () => {
     }
   });
 
+  it("the text of a talking clip: one paragraph per sentence, a full stop after the first, the brand in title case", () => {
+    const table = loadPronunciation(DEFAULT_DATA_DIR);
+    expect(talkSpokenText(["Mai trec o dată prin set înainte de repetiție!", "ZMEU Energy, fără zahăr!", "Îmi iau doza asta când repet piesele!"], table)).toBe(
+      "Mai trec o dată prin set înainte de repetiție.\n\nZmeu Energy, fără zahăr!\n\nÎmi iau doza asta când repet piesele!",
+    );
+    // Two sentences in one line are two paragraphs; a line with no end mark is kept whole.
+    expect(talkSpokenText(["Am ieșit de pe scenă. Încă aud setul în cap", "N-are zahăr"])).toBe("Am ieșit de pe scenă.\n\nÎncă aud setul în cap N-are zahăr");
+    expect(talkSpokenText([])).toBe("");
+    expect(TALK_PREVIOUS_TEXT.ro).toBe("Salut, ce faceți?! Azi am ceva foarte tare pentru voi, nu vă vine să credeți!");
+    expect(TALK_PREVIOUS_TEXT.en.length).toBeLessThan(100);
+  });
+
+  it("the camera drift of a saved clip: the approved filter, at the clip's own size", () => {
+    expect(driftFilter(1080, 1920)).toBe(
+      "scale=iw*1.025:ih*1.025,crop=1080:1920:x='(iw-1080)/2+(iw-1080)/2*(0.5*sin(2*PI*0.07*t+0.4)+0.5*pow(max(0\\,sin(2*PI*0.19*t+1.1))\\,6)*sin(2*PI*1.3*t))':y='(ih-1920)/2+(ih-1920)/2*(0.5*sin(2*PI*0.05*t+2.0)+0.5*pow(max(0\\,sin(2*PI*0.13*t+3.0))\\,6)*sin(2*PI*1.1*t+0.7))'",
+    );
+    expect(driftFilter(704, 1248)).toContain("crop=704:1248:x='(iw-704)/2+");
+  });
+
   it("the shape of an endpoint: FAL_TALK_SHAPE, else its family, else none and no adapter", () => {
     expect(talkShapeFor("heygen/some-model/image-to-video")).toBe("motion_prompt");
     expect(talkShapeFor("fal-ai/bytedance/some-model")).toBe("prompt");
@@ -540,13 +563,18 @@ describe("the talking adapter and its environment", () => {
     try {
       await voiceAdapterFromEnv(env)!.synthesize({ text: "Salut.", lang: "ro", signal });
       expect(seen[0]).toEqual({ text: "[upbeat] Salut.", model_id: "lively", language_code: "ro", voice_settings: { stability: 0 } });
-      // With no _TALK variable the talking voice falls back to the same model and settings, without the tag.
+      // With no _TALK variable the talking voice falls back to the same model and settings, without
+      // the tag. The greeting that sets the energy goes as previous_text: it is never spoken.
       await voiceAdapterFromEnv(env, "talking")!.synthesize({ text: "Salut.", lang: "ro", signal });
-      expect(seen[1]).toEqual({ text: "Salut.", model_id: "lively", language_code: "ro", voice_settings: { stability: 0 } });
-      const talk = voiceAdapterFromEnv({ ...env, ELEVENLABS_MODEL_TALK: "faithful", ELEVENLABS_VOICE_SETTINGS_TALK: '{"stability":0.5,"style":0}' }, "talking")!;
+      expect(seen[1]).toEqual({ text: "Salut.", model_id: "lively", language_code: "ro", voice_settings: { stability: 0 }, previous_text: TALK_PREVIOUS_TEXT.ro });
+      const talk = voiceAdapterFromEnv({ ...env, ELEVENLABS_MODEL_TALK: "faithful", ELEVENLABS_VOICE_SETTINGS_TALK: '{"stability":0.35,"style":0,"speed":1.08}', ELEVENLABS_SEED_TALK: "47" }, "talking")!;
       expect(talk.kind).toBe("cloned");
-      await talk.synthesize({ text: "Salut.", lang: "ro", signal });
-      expect(seen[2]).toEqual({ text: "Salut.", model_id: "faithful", language_code: "ro", voice_settings: { stability: 0.5, style: 0 } });
+      await talk.synthesize({ text: "Hi.", lang: "en", signal });
+      expect(seen[2]).toEqual({ text: "Hi.", model_id: "faithful", language_code: "en", voice_settings: { stability: 0.35, style: 0, speed: 1.08 }, previous_text: TALK_PREVIOUS_TEXT.en, seed: 47 });
+      // A take can name its own seed: the same seed gives the same take.
+      await talk.synthesize({ text: "Hi.", lang: "en", signal, seed: 11 });
+      expect(seen[3].seed).toBe(11);
+      seen.splice(3, 1);
       // The faceless voice is untouched by the _TALK variables.
       await voiceAdapterFromEnv({ ...env, ELEVENLABS_MODEL_TALK: "faithful" })!.synthesize({ text: "Salut.", lang: "ro", signal });
       expect(seen[3].model_id).toBe("lively");

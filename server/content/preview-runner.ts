@@ -23,7 +23,7 @@ import { describeScene, type SceneContext } from "./preview-scene";
 import type { SavedClips } from "./saved-clips";
 import { soundPrompt, type SoundAdapter } from "./sound";
 import { describeTalk } from "./talk-scene";
-import { spokenText, type Pronunciation, type VoiceAdapter } from "./voice";
+import { spokenText, talkSpokenText, type Pronunciation, type VoiceAdapter } from "./voice";
 
 export const PREVIEW_POLL_MS = 3_000;
 export const PREVIEW_CAP_MS = 300_000;
@@ -363,7 +363,7 @@ export class PreviewRunner {
 
     try {
       // 1. The scene. The outcome was promised to the breaker by start().
-      const scene = await describeTalk(ai, target.concept, target.context);
+      const scene = await describeTalk(ai, target.concept, target.context, face.subject);
       console.log(`[content] talking preview ${target.planKey} ${target.concept.id}: still: ${scene.still}\n[content] talking preview ${target.planKey} ${target.concept.id}: motion: ${scene.motion}`);
 
       // 2. The still: the face reference first, the product photo second, as the prompt names them.
@@ -376,7 +376,7 @@ export class PreviewRunner {
 
       // 3. The spoken lines, stored where the media route serves them: a model of the `url` kind fetches them from there.
       const audio = await within(TALK_VOICE_TIMEOUT_MS, () =>
-        voice.synthesize({ text: spokenText(target.concept.voiceover, this.options.pronunciation), lang: target.speak?.lang ?? "en", signal: controller.signal }),
+        voice.synthesize({ text: talkSpokenText(target.concept.voiceover, this.options.pronunciation), lang: target.speak?.lang ?? "en", signal: controller.signal }),
       );
       writeFileSync(path.join(runtimeDir, `${name}.mp3`), audio);
       const audioUrl = this.options.publicBaseUrl ? `${this.options.publicBaseUrl}${MEDIA_ROUTE}/${name}.mp3` : null;

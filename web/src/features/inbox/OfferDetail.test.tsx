@@ -46,10 +46,11 @@ describe('OfferDetail, closed offers', () => {
       ],
     });
     const html = render(offer);
-    expect(html).toContain('Brand offered');
-    expect(html).toMatch(/line-through[^>]*>(<[^>]+>)*€900/);
-    expect(html).toContain('Your counter');
-    expect(html).toContain('€950');
+    // Order on the page; that the first amount is struck through is asserted on the model in
+    // breakdown.test.ts, so this test names no class and survives a restyle.
+    const order = ['Brand offered', '€900', 'Your counter', '€950'].map((text) => html.indexOf(text));
+    expect(order.every((index) => index >= 0)).toBe(true);
+    expect([...order].sort((x, y) => x - y)).toEqual(order);
     expect(html).toContain('Declined by the brand.');
     expect(html).not.toContain('rate card');
     expect(html).not.toContain('Suggested counter');

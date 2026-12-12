@@ -53,3 +53,7 @@ Human changes: none yet
 Sat 13:03 | Claude Code (Fable 5.2) | generated
 web/src/features/inbox/OfferDetail.test.tsx: a render test of the offer detail for closed offers (declined counter, plain decline, accepted)
 Human changes: none yet
+
+Sat 13:13 | Claude Code (Fable 5.2) | generated
+web/src/features/inbox/OfferDetail.test.tsx: the render test no longer names a class; docs/board/inbox.md: acknowledgement of the design second pass
+Human changes: none yet

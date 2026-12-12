@@ -39,6 +39,10 @@ export const SavedClipSchema = z.object({
   face: z.string().optional(),
   faceKind: FaceReferenceKindSchema.optional(),
   talkPromptVersion: z.string().optional(),
+  /** The seed of the voice take a talking clip was made from: the same seed gives the same take. */
+  voiceSeed: z.number().int().nonnegative().optional(),
+  /** True when the light camera drift was baked into a talking clip after it was generated. */
+  drift: z.boolean().optional(),
   /**
    * The generated sound bed of a faceless clip, kept as its own file. It is already mixed into
    * `audio` (under the voice, or alone when the clip has no voice).

@@ -39,3 +39,7 @@ Human changes: none
 Sat 13:30 | Claude Code (Opus 5.5, no subagent) | generated
 docs/board/brand.md: done-when audit of A0 to A4 at 1280 and 860 (scripted browser run; no code changes needed)
 Human changes: none
+
+Sat 13:20 | Claude Code (Opus 5.5, no subagent) | generated
+web/src/features/brand/{Tracker,CampaignPage,OfferDrawer,copy}: REQ-lead-22 logic parts (rows by createdAt, decline confirmation dialog, Sent pill and Edit brief from current offers, short totals line with full title)
+Human changes: none

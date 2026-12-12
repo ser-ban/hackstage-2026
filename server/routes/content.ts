@@ -8,6 +8,7 @@ import path from "node:path";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { nanoid } from "nanoid";
 import {
+  ConsentedClipSchema,
   ContentPlanActionRequestSchema,
   ContentPlanSchema,
   ContentPreviewRequestSchema,
@@ -25,6 +26,7 @@ import {
 import { conceptGenerator } from "../content/generate";
 import { contentInputFor, type ContentInput, type SongInput } from "../content/input";
 import { ContentPlanStore } from "../content/plans";
+import { ConsentedClips } from "../content/consented";
 import { FaceReferences } from "../content/face-refs";
 import { clipSeconds, previewAdaptersFromEnv, publicBaseUrl, type ImageAdapter, type TalkAdapter, type VideoAdapter } from "../content/preview-adapters";
 import { MEDIA_ROUTE, NO_PREVIEW, PreviewRunner, type StartResult } from "../content/preview-runner";
@@ -139,6 +141,8 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   // Layer 2: saved clips, and live jobs when the keys and the two model variables exist.
   const savedClips = new SavedClips(useSaved ? (options.dataDir as string) : null);
   const products = new ProductReferences(options.dataDir ?? null);
+  // The one saved talking clip of a real person who agreed to it, when the manifest has one.
+  const consented = new ConsentedClips(useSaved ? (options.dataDir as string) : null, MEDIA_ROUTE);
   // Talking preview: the creators who have a face reference (data/media/people/).
   const faces = new FaceReferences(options.preview?.faces === false ? null : (options.dataDir ?? null));
   const fromEnv = previewAdaptersFromEnv(options.env ?? {});
@@ -363,6 +367,9 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     return sendMedia(reply, path.join(products.dir, file), request.headers.range);
   });
 
+  // A consented clip: data only. A page places it; with none saved it answers `available: false`.
+  app.get("/api/content/consented-clip", async () => checked(ctx, ConsentedClipSchema, consented.get(), "GET /api/content/consented-clip", true));
+
   // The face reference of a creator (the inputs row of the page, for a talking preview).
   app.get(`${PERSON_ROUTE}/:file`, async (request, reply) => {
     const { file } = request.params as { file: string };
@@ -374,7 +381,7 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   app.get(`${MEDIA_ROUTE}/:file`, async (request, reply) => {
     const { file } = request.params as { file: string };
     if (!isMediaFileName(file)) throw new HttpError(404, "not_found", "No such clip.");
-    const candidates = [savedClips.has(file) ? path.join(savedClips.dir, file) : null, path.join(runtimeDir, file)];
+    const candidates = [savedClips.has(file) || consented.has(file) ? path.join(savedClips.dir, file) : null, path.join(runtimeDir, file)];
     const found = candidates.find((candidate): candidate is string => candidate !== null && existsSync(candidate));
     if (!found) throw new HttpError(404, "not_found", "No such clip.");
     return sendMedia(reply, found, request.headers.range);

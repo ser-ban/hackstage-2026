@@ -3,8 +3,8 @@
 // concept's hook and beats into one short English description: what is around the person. Code
 // writes everything else, so the fixed rules never depend on the model: who the person is (the
 // face reference), where they are (world.ts), how they are framed, what they hold (the brand's
-// product reference), and the motion prompt, which is the wording the lead approved in the
-// comparison test of 12 Dec.
+// product reference), and the motion prompt, which is the wording the lead approved after he
+// watched the takes of 12 Dec.
 import { z } from "zod";
 import type { Concept } from "../../shared/contracts";
 import type { AiRuntime } from "../ai/runtime";
@@ -12,7 +12,7 @@ import type { ModelRequest } from "../ai/types";
 import { type Scene, type SceneContext } from "./preview-scene";
 import { HOME_TERMS } from "./world";
 
-export const TALK_PROMPT_VERSION = "2026-12-12.t2";
+export const TALK_PROMPT_VERSION = "2026-12-12.t3";
 const TALK_TIMEOUT_MS = 8_000;
 
 export const TALK_SCHEMA_NAME = "preview_talk_scene";
@@ -74,12 +74,14 @@ export function productNoun(description: string | null): string {
 }
 
 /**
- * The motion prompt of a talking clip. The wording tested best in the comparison of 12 Dec: calm,
- * a relaxed face, small head movement, subtle mouth movement, and a hand that stays still.
+ * The motion prompt of a talking clip, in the wording the lead approved: energy, a friendly
+ * smile, small head movement, lively eyes, and a hand that stays still. `subject` is the word for
+ * this creator ("He", "She"); the energy itself has to come from the voice, because a calm voice
+ * makes the model raise the eyebrows instead.
  */
-export function talkMotion(product: string | null): string {
-  const calm = "The person talks calmly to the camera with a relaxed face, small natural head movement and subtle mouth movement. No exaggerated expressions.";
-  return product === null ? calm : `${calm} The hand holding the ${productNoun(product)} stays still.`;
+export function talkMotion(product: string | null, subject = "The person"): string {
+  const lively = `${subject} talks to the camera with energy and a natural, friendly smile, small natural head movement, lively eyes.`;
+  return product === null ? lively : `${lively} The hand holding the ${productNoun(product)} stays still.`;
 }
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -103,20 +105,20 @@ function cleaned(text: string, context: SceneContext): string {
  * first and the product reference second; `motion` goes to the talking-video model with the
  * still and the voice.
  */
-export function finishTalk(output: { setting: string }, context: SceneContext): Scene {
+export function finishTalk(output: { setting: string }, context: SceneContext, subject?: string): Scene {
   const held = context.product !== null;
   return {
     still: `Place: ${context.world.place}. ${PERSON} ${cleaned(output.setting, context)} ${held ? HOLDS_PRODUCT : HOLDS_NOTHING} ${STILL_LOOK}`.replace(/\s+/g, " ").trim(),
-    motion: talkMotion(context.product),
+    motion: talkMotion(context.product, subject),
   };
 }
 
 /** The talking scene for one concept. Throws a ModelError when the text model cannot be used. */
-export async function describeTalk(ai: AiRuntime, concept: Concept, context: SceneContext): Promise<Scene> {
+export async function describeTalk(ai: AiRuntime, concept: Concept, context: SceneContext, subject?: string): Promise<Scene> {
   try {
     const result = await ai.callModel(talkRequest(concept, context), TalkOutputSchema);
     ai.recordOutcome(true);
-    return finishTalk(result.data, context);
+    return finishTalk(result.data, context, subject);
   } catch (error) {
     ai.recordOutcome(false);
     throw error;

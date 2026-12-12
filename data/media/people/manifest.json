@@ -4,13 +4,22 @@
       "creatorId": "tiktok:tavo",
       "file": "tavo.jpg",
       "kind": "fictional",
-      "note": "Fictional person. Portrait generated with the OpenAI image API for the example roster."
+      "note": "Fictional person. Portrait generated with the OpenAI image API for the example roster.",
+      "subject": "He"
     },
     {
       "creatorId": "tiktok:ada.solc",
       "file": "ada-solc.jpg",
       "kind": "fictional",
-      "note": "Fictional person. Portrait generated with the OpenAI image API for the example roster."
+      "note": "Fictional person. Portrait generated with the OpenAI image API for the example roster.",
+      "subject": "She"
+    },
+    {
+      "creatorId": "team:serban",
+      "file": "serban.jpg",
+      "kind": "consented",
+      "note": "Serban Stirosu, team captain. Face and voice from samples he gave, with his consent.",
+      "subject": "He"
     }
   ]
 }
