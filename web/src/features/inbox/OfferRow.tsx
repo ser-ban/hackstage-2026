@@ -43,11 +43,8 @@ export function OfferRow({ offer, fresh = false, selected = false, compact = fal
         </span>
       </span>
       {compact ? null : (
-        <span className="hidden min-w-0 flex-1 items-center gap-1.5 text-body text-fg-2 md:flex">
-          <span className="min-w-0 truncate" title={offer.fit.reason}>
-            {offer.fit.reason}
-          </span>
-          <AiMark source={offer.fit.reasonSource} className="shrink-0" />
+        <span className="hidden min-w-0 flex-1 truncate text-body text-fg-2 md:block" title={offer.fit.reason}>
+          <AiMark source={offer.fit.reasonSource}>{offer.fit.reason}</AiMark>
         </span>
       )}
       <span
