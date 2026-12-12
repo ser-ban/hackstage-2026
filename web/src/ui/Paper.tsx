@@ -1,0 +1,59 @@
+import type { CSSProperties, ReactNode } from 'react';
+import { cn } from '@/lib/cn';
+
+export interface PaperProps {
+  /** Document title. */
+  title: string;
+  /** Top-right block: number, date, parties. */
+  meta?: ReactNode;
+  /** Printed at the foot of the sheet. */
+  footnote?: string;
+  /** One word set large and diagonal behind the text. Decorative. */
+  watermark?: string;
+  children?: ReactNode;
+  className?: string;
+}
+
+// Inside Paper the text, rule and money variables point at the doc set, so Money, Chip and rules stay legible.
+const docVars = {
+  '--fg-1': 'var(--doc-fg)',
+  '--fg-2': 'var(--doc-fg)',
+  '--fg-3': 'var(--doc-fg-2)',
+  '--fg-4': 'var(--doc-fg-2)',
+  '--rule-1': 'var(--doc-rule)',
+  '--rule-2': 'var(--doc-rule)',
+  '--rule-3': 'var(--doc-rule)',
+  '--surface-3': 'var(--doc-band)',
+  '--money': 'var(--doc-money)',
+  '--money-rule': 'var(--doc-money)',
+  '--focus': 'var(--doc-fg)',
+} as CSSProperties;
+
+/** The light document sheet for the contract and the invoice. The only light surface. */
+export function Paper({ title, meta, footnote = 'Template. Example data.', watermark, children, className }: PaperProps) {
+  return (
+    <article
+      data-paper=""
+      className={cn('relative mx-auto w-full max-w-paper overflow-hidden rounded-doc bg-doc p-6 text-doc-fg sm:p-8 md:p-14', className)}
+      style={docVars}
+    >
+      {watermark ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex select-none items-center justify-center font-[700] text-doc-fg"
+          style={{ opacity: 0.06, fontSize: 'min(22vw, 160px)', transform: 'rotate(-32deg)', letterSpacing: '0.08em' }}
+        >
+          {watermark}
+        </span>
+      ) : null}
+      <div className="relative">
+        <header className="flex flex-wrap items-start justify-between gap-6">
+          <h1 className="m-0 text-h1 text-doc-fg">{title}</h1>
+          {meta ? <div className="text-label text-doc-fg2">{meta}</div> : null}
+        </header>
+        <div className="mt-8 text-body leading-[26px]">{children}</div>
+        <p className="m-0 mt-10 border-t border-doc-rule pt-4 text-label text-doc-fg2">{footnote}</p>
+      </div>
+    </article>
+  );
+}

@@ -1,0 +1,224 @@
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type UseMutationResult,
+  type UseQueryResult,
+} from '@tanstack/react-query';
+import type {
+  AdminResetResponse,
+  AdminStats,
+  AiModeResponse,
+  CreateOfferRequest,
+  CreatorProfile,
+  DealDocuments,
+  FieldResponse,
+  FieldTuple,
+  Health,
+  Meta,
+  Offer,
+  OfferActionRequest,
+  OffersResponse,
+  ParsedBrief,
+  ParseResponse,
+  Shortlist,
+} from '@shared/contracts';
+import { api, type ClientError } from './client';
+
+export const POLL_MS = 1_000;
+
+export interface OffersFilter {
+  inbox?: 'mgr_label' | 'mgr_agency' | 'independent';
+  campaignId?: string;
+}
+
+export const queryKeys = {
+  meta: ['meta'] as const,
+  health: ['health'] as const,
+  field: ['field'] as const,
+  creator: (id: string | null) => ['creator', id] as const,
+  offersAll: ['offers'] as const,
+  offers: (filter: OffersFilter) => ['offers', 'list', filter.inbox ?? null, filter.campaignId ?? null] as const,
+  offer: (id: string) => ['offers', 'one', id] as const,
+  dealAll: ['deal'] as const,
+  deal: (campaignId: string) => ['deal', campaignId] as const,
+  adminStats: ['admin', 'stats'] as const,
+};
+
+function offersPath(filter: OffersFilter): string {
+  const q = new URLSearchParams();
+  if (filter.inbox) q.set('inbox', filter.inbox);
+  if (filter.campaignId) q.set('campaignId', filter.campaignId);
+  const s = q.toString();
+  return s ? `/api/offers?${s}` : '/api/offers';
+}
+
+/** Fetched once. */
+export function useMeta(): UseQueryResult<Meta, ClientError> {
+  return useQuery<Meta, ClientError>({
+    queryKey: queryKeys.meta,
+    queryFn: ({ signal }) => api<Meta>('/api/meta', { signal }),
+    staleTime: Infinity,
+    gcTime: Infinity,
+  });
+}
+
+/** For /ops. */
+export function useHealth(): UseQueryResult<Health, ClientError> {
+  return useQuery<Health, ClientError>({
+    queryKey: queryKeys.health,
+    queryFn: ({ signal }) => api<Health>('/api/health', { signal }),
+    refetchInterval: 5_000,
+  });
+}
+
+/** Fetched once; returns the `nodes` of FieldResponse. Feeds MatchField. */
+export function useField(): UseQueryResult<FieldTuple[], ClientError> {
+  return useQuery<FieldResponse, ClientError, FieldTuple[]>({
+    queryKey: queryKeys.field,
+    queryFn: ({ signal }) => api<FieldResponse>('/api/field', { signal }),
+    select: (data) => data.nodes,
+    staleTime: Infinity,
+    gcTime: Infinity,
+  });
+}
+
+export function useParseBrief(): UseMutationResult<ParseResponse, ClientError, { text: string }> {
+  return useMutation<ParseResponse, ClientError, { text: string }>({
+    mutationFn: (vars) => api<ParseResponse>('/api/briefs/parse', { method: 'POST', body: { text: vars.text } }),
+  });
+}
+
+export function useShortlist(): UseMutationResult<
+  Shortlist,
+  ClientError,
+  { brief: ParsedBrief; candidateIds: string[] }
+> {
+  return useMutation<Shortlist, ClientError, { brief: ParsedBrief; candidateIds: string[] }>({
+    mutationFn: (vars) =>
+      api<Shortlist>('/api/shortlists', {
+        method: 'POST',
+        body: { brief: vars.brief, candidateIds: vars.candidateIds },
+      }),
+  });
+}
+
+/** Disabled when the id is null. The id is URL-encoded here. */
+export function useCreator(id: string | null): UseQueryResult<CreatorProfile, ClientError> {
+  return useQuery<CreatorProfile, ClientError>({
+    queryKey: queryKeys.creator(id),
+    queryFn: ({ signal }) => api<CreatorProfile>(`/api/creators/${encodeURIComponent(id ?? '')}`, { signal }),
+    enabled: id !== null,
+    staleTime: 60_000,
+  });
+}
+
+/** Polls every 1 000 ms, also unfocused; keeps the previous data on error and across filters. */
+export function useOffers(filter: OffersFilter = {}): UseQueryResult<OffersResponse, ClientError> {
+  return useQuery<OffersResponse, ClientError>({
+    queryKey: queryKeys.offers(filter),
+    queryFn: ({ signal }) => api<OffersResponse>(offersPath(filter), { signal, poll: true }),
+    refetchInterval: POLL_MS,
+    refetchIntervalInBackground: true,
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}
+
+/** Polls every 1 000 ms. */
+export function useOffer(id: string): UseQueryResult<Offer, ClientError> {
+  return useQuery<Offer, ClientError>({
+    queryKey: queryKeys.offer(id),
+    queryFn: ({ signal }) => api<Offer>(`/api/offers/${encodeURIComponent(id)}`, { signal, poll: true }),
+    enabled: id.length > 0,
+    refetchInterval: POLL_MS,
+    refetchIntervalInBackground: true,
+    retry: false,
+  });
+}
+
+/** Idempotent on `id`; invalidates offers. */
+export function useCreateOffer(): UseMutationResult<Offer, ClientError, CreateOfferRequest> {
+  const qc = useQueryClient();
+  return useMutation<Offer, ClientError, CreateOfferRequest>({
+    mutationFn: (vars) => api<Offer>('/api/offers', { method: 'POST', body: vars }),
+    onSuccess: (offer) => {
+      qc.setQueryData(queryKeys.offer(offer.id), offer);
+      void qc.invalidateQueries({ queryKey: queryKeys.offersAll });
+    },
+  });
+}
+
+/** Invalidates offers and the deal. */
+export function useOfferAction(): UseMutationResult<Offer, ClientError, OfferActionRequest & { offerId: string }> {
+  const qc = useQueryClient();
+  return useMutation<Offer, ClientError, OfferActionRequest & { offerId: string }>({
+    mutationFn: ({ offerId, ...body }) =>
+      api<Offer>(`/api/offers/${encodeURIComponent(offerId)}/actions`, { method: 'POST', body }),
+    onSuccess: (offer) => {
+      qc.setQueryData(queryKeys.offer(offer.id), offer);
+      void qc.invalidateQueries({ queryKey: queryKeys.offersAll });
+      void qc.invalidateQueries({ queryKey: queryKeys.dealAll });
+    },
+  });
+}
+
+/** Polls every 1 000 ms. */
+export function useDeal(campaignId: string): UseQueryResult<DealDocuments, ClientError> {
+  return useQuery<DealDocuments, ClientError>({
+    queryKey: queryKeys.deal(campaignId),
+    queryFn: ({ signal }) =>
+      api<DealDocuments>(`/api/campaigns/${encodeURIComponent(campaignId)}/deal`, { signal, poll: true }),
+    enabled: campaignId.length > 0,
+    refetchInterval: POLL_MS,
+    refetchIntervalInBackground: true,
+    retry: false,
+  });
+}
+
+/** /ops. */
+export function useAdminStats(token: string): UseQueryResult<AdminStats, ClientError> {
+  return useQuery<AdminStats, ClientError>({
+    queryKey: [...queryKeys.adminStats, token] as const,
+    queryFn: ({ signal }) => api<AdminStats>('/api/admin/stats', { signal, token }),
+    refetchInterval: 5_000,
+    retry: false,
+  });
+}
+
+/** /ops: "Reset" (seed with the demo campaign) and "Stage reset" (includeDemoCampaign: false). */
+export function useAdminReset(): UseMutationResult<
+  AdminResetResponse,
+  ClientError,
+  { token: string; includeDemoCampaign?: boolean }
+> {
+  const qc = useQueryClient();
+  return useMutation<AdminResetResponse, ClientError, { token: string; includeDemoCampaign?: boolean }>({
+    mutationFn: ({ token, includeDemoCampaign }) =>
+      api<AdminResetResponse>('/api/admin/reset', {
+        method: 'POST',
+        token,
+        body: includeDemoCampaign === undefined ? {} : { includeDemoCampaign },
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.offersAll });
+      void qc.invalidateQueries({ queryKey: queryKeys.dealAll });
+    },
+  });
+}
+
+/** /ops: the kill switch. */
+export function useAiMode(): UseMutationResult<
+  AiModeResponse,
+  ClientError,
+  { token: string; mode: 'live' | 'cache_only' }
+> {
+  const qc = useQueryClient();
+  return useMutation<AiModeResponse, ClientError, { token: string; mode: 'live' | 'cache_only' }>({
+    mutationFn: ({ token, mode }) => api<AiModeResponse>('/api/admin/ai-mode', { method: 'POST', token, body: { mode } }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.health });
+    },
+  });
+}

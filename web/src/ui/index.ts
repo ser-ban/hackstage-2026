@@ -1,0 +1,25 @@
+// The exports of @/ui: the 25 of docs/07-design.md section 4, in stub order, plus monogram().
+export { Button, type ButtonProps } from './Button';
+export { Surface, type SurfaceProps } from './Surface';
+export { Avatar, monogram, type AvatarProps } from './Avatar';
+export { Chip, type ChipProps } from './Chip';
+export { Money, type MoneyProps } from './Money';
+export { AnchorLabel, type AnchorLabelProps } from './AnchorLabel';
+export { StatusPill, type StatusPillProps } from './StatusPill';
+export { FitTag, type FitTagProps } from './FitTag';
+export { AiMark, type AiMarkProps } from './AiMark';
+export { Skeleton, type SkeletonProps } from './Skeleton';
+export { Sheet, type SheetProps } from './Sheet';
+export { Dialog, type DialogProps } from './Dialog';
+export { Tabs, type TabsProps } from './Tabs';
+export { Stepper, type StepperProps } from './Stepper';
+export { TextArea, type TextAreaProps } from './TextArea';
+export { PlatformIcon, type PlatformIconProps } from './PlatformIcon';
+export { EvidenceChips, type EvidenceChipsProps } from './EvidenceChips';
+export { Quote, type QuoteProps } from './Quote';
+export { EmptyState, ErrorState, type EmptyStateProps, type ErrorStateProps } from './States';
+export { Banner, type BannerProps } from './Banner';
+export { Paper, type PaperProps } from './Paper';
+export { FlyIn, type FlyInProps } from './FlyIn';
+export { PageShell, type PageShellProps } from './PageShell';
+export { toast, type ToastInput } from './toast';

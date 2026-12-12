@@ -1,0 +1,19 @@
+import { createBrowserRouter } from 'react-router-dom';
+import { brandRoutes } from '@/features/brand/routes';
+import { dealRoutes } from '@/features/deal/routes';
+import { inboxRoutes } from '@/features/inbox/routes';
+import { LabMatchField } from '@/viz';
+import { NotFound } from './NotFound';
+import { OpsPlaceholder } from './OpsPlaceholder';
+import { RoleEntry } from './RoleEntry';
+
+// Builders edit only their own feature's routes.tsx; this file stays as it is.
+export const router = createBrowserRouter([
+  { path: '/', element: <RoleEntry /> },
+  ...brandRoutes,
+  ...dealRoutes,
+  ...inboxRoutes,
+  { path: '/ops', element: <OpsPlaceholder /> },
+  { path: '/lab/matchfield', element: <LabMatchField /> },
+  { path: '*', element: <NotFound /> },
+]);
