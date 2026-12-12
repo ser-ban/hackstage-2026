@@ -24,6 +24,7 @@ import type {
   ParseResponse,
   Shortlist,
 } from '@shared/contracts';
+import { noteOffersResponse } from './arrivals';
 import { api, type ClientError } from './client';
 
 export const POLL_MS = 1_000;
@@ -118,7 +119,12 @@ export function useCreator(id: string | null): UseQueryResult<CreatorProfile, Cl
 export function useOffers(filter: OffersFilter = {}): UseQueryResult<OffersResponse, ClientError> {
   return useQuery<OffersResponse, ClientError>({
     queryKey: queryKeys.offers(filter),
-    queryFn: ({ signal }) => api<OffersResponse>(offersPath(filter), { signal, poll: true }),
+    queryFn: async ({ signal }) => {
+      const path = offersPath(filter);
+      const response = await api<OffersResponse>(path, { signal, poll: true });
+      noteOffersResponse(path, response); // a restart or a reset is a new store: nothing in it "just arrived"
+      return response;
+    },
     refetchInterval: POLL_MS,
     refetchIntervalInBackground: true,
     placeholderData: keepPreviousData,
@@ -177,12 +183,25 @@ export function useDeal(campaignId: string): UseQueryResult<DealDocuments, Clien
   });
 }
 
-/** /ops. */
+/** The admin endpoints are not called until a token is present. */
+export function adminQueryEnabled(token: string): boolean {
+  return token.trim().length > 0;
+}
+
+/** Poll every 5 s; after a 401 stop asking until the token changes. */
+export function adminRefetchInterval(error: { status: number } | null | undefined): number | false {
+  return error?.status === 401 ? false : 5_000;
+}
+
+/** /ops. Not requested without a token; a refused token is not retried. */
 export function useAdminStats(token: string): UseQueryResult<AdminStats, ClientError> {
   return useQuery<AdminStats, ClientError>({
     queryKey: [...queryKeys.adminStats, token] as const,
     queryFn: ({ signal }) => api<AdminStats>('/api/admin/stats', { signal, token }),
-    refetchInterval: 5_000,
+    enabled: adminQueryEnabled(token),
+    refetchInterval: (query) => adminRefetchInterval(query.state.error),
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
     retry: false,
   });
 }
