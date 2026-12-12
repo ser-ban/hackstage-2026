@@ -10,6 +10,7 @@ import { ConceptCard } from './ConceptCard';
 import { copy, previewCopy } from './copy';
 import { inputItems, previewOffered, previewShown } from './preview';
 import { PreviewPanel } from './PreviewPanel';
+import { dealCaptions } from './captions/captions';
 
 type Viewer = 'brand' | 'manager';
 
@@ -141,7 +142,15 @@ export function ContentPlanPage() {
       const canStart = viewer === 'manager' && previewOffered(plan, concept);
       const shown = previewShown(plan, concept) && (viewer === 'manager' || plan.preview.status !== 'none');
       const panel = (extra: { size?: 'stage'; header?: React.ReactNode; children?: React.ReactNode } = {}) => (
-        <PreviewPanel preview={plan.preview} onScreenText={concept.onScreenText} canStart={canStart} onStart={startPreview} starting={previewAction.isPending} {...extra} />
+        <PreviewPanel
+          preview={plan.preview}
+          onScreenText={concept.onScreenText}
+          canStart={canStart}
+          onStart={startPreview}
+          starting={previewAction.isPending}
+          captionStyle={dealCaptions(plan.captionStyle, offer.creator)}
+          {...extra}
+        />
       );
       const staged = onStage?.id === concept.id;
       return (

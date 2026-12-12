@@ -655,6 +655,21 @@ export const ConceptSchema = z
   .transform((concept) => ({ ...concept, previewable: isPreviewableFormat(concept.format) }));
 export type Concept = z.infer<typeof ConceptSchema>;
 
+// Captions on preview clips (docs/15-content-addon.md, "Captions on preview clips"). Additions only.
+export const CAPTION_PRESETS = ["clean", "bold", "minimal", "label"] as const;
+export const CaptionPresetSchema = z.enum(CAPTION_PRESETS);
+export type CaptionPreset = z.infer<typeof CaptionPresetSchema>;
+/** How often the creator's own posts carry emoji. "none" means the captions carry none either. */
+export const CAPTION_EMOJI = ["none", "some", "often"] as const;
+export const CaptionEmojiSchema = z.enum(CAPTION_EMOJI);
+export type CaptionEmoji = z.infer<typeof CaptionEmojiSchema>;
+/** The caption preset matched to the creator's own bio and captions by plain rules, and what was matched. */
+export const CaptionStyleSchema = z.object({ preset: CaptionPresetSchema, emoji: CaptionEmojiSchema, summary: z.string().min(1) });
+export type CaptionStyle = z.infer<typeof CaptionStyleSchema>;
+/** One caption chunk and when it is on screen, in milliseconds from the start of the clip. */
+export const CaptionCueSchema = z.object({ text: z.string().min(1), startMs: z.number().int().nonnegative(), endMs: z.number().int().positive() });
+export type CaptionCue = z.infer<typeof CaptionCueSchema>;
+
 export const ContentPreviewSchema = z.object({
   status: z.enum(["none", "queued", "rendering", "ready", "failed"]),
   kind: z.literal("video").nullable(),
@@ -681,6 +696,8 @@ export const ContentPreviewSchema = z.object({
   bed: z.boolean().default(false),
   bedUrl: z.string().nullable().default(null),
   music: z.boolean().default(false),
+  // Captions, additive: the chunks the player draws over a finished clip. Absent until it is ready.
+  captions: z.array(CaptionCueSchema).optional(),
 });
 export type ContentPreview = z.infer<typeof ContentPreviewSchema>;
 
@@ -705,6 +722,8 @@ export const ContentPlanSchema = z
     faceReference: z.object({ url: z.string(), kind: FaceReferenceKindSchema }).nullable().default(null),
     preview: ContentPreviewSchema,
     createdAt: isoDateTime,
+    // Captions, additive: the style matched to the creator's own posts. Worked out at read time.
+    captionStyle: CaptionStyleSchema.optional(),
   })
   .superRefine((plan, ctx) => {
     if (new Set(plan.concepts.map((concept) => concept.id)).size !== plan.concepts.length) {

@@ -4,6 +4,9 @@ import { cn } from '@/lib';
 import { Button, Skeleton } from '@/ui';
 import { previewCopy as copy } from './copy';
 import { faceLabel, soundLabels, voiceLabel } from './preview';
+// Captions drawn over the clip (docs/15-content-addon.md, "Captions on preview clips").
+import { STUDIO_CAPTIONS, type PlayerCaptionStyle } from './captions/captions';
+import { CaptionStyleLine, CaptionToggle, PlayerCaptions } from './captions/PlayerCaptions';
 
 export interface PreviewPanelProps {
   preview: ContentPreview;
@@ -21,6 +24,8 @@ export interface PreviewPanelProps {
   size?: 'card' | 'stage';
   header?: React.ReactNode;
   children?: React.ReactNode;
+  /** The caption style of this player. Default: the plain preset of the studio, which has no creator. */
+  captionStyle?: PlayerCaptionStyle;
 }
 
 /** The bed of a live preview plays about 18 dB under the voice. */
@@ -42,8 +47,11 @@ function Frame({ stage, children }: { stage: boolean; children: React.ReactNode 
  * clip carries its own voice: "Sound on" plays it once with sound, and under the fixed label a
  * line says what the person on camera was made from.
  */
-export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false, size = 'card', header, children }: PreviewPanelProps) {
+export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false, size = 'card', header, children, captionStyle = STUDIO_CAPTIONS }: PreviewPanelProps) {
   const stage = size === 'stage';
+  // Captions are on until the viewer switches them off; the choice is not stored.
+  const [captionsOn, setCaptionsOn] = useState(true);
+  const cues = preview.captions ?? [];
   // One retry after a failure; a second failure leaves the message without a button.
   const [retried, setRetried] = useState(false);
   // The spoken lines play only after a click on "Sound on": never on their own.
@@ -147,7 +155,7 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
     ) : (
       <div className="flex min-w-0 flex-col gap-1">{info}</div>
     );
-  const layout = stage ? 'grid grid-cols-[300px_minmax(0,1fr)] items-start gap-6' : 'flex gap-4';
+  const layout = stage ? 'grid grid-cols-[300px_minmax(0,1fr)] items-start gap-6' : 'grid grid-cols-[200px_minmax(0,1fr)] gap-4';
 
   if (preview.status === 'queued' || preview.status === 'rendering') {
     return (
@@ -186,8 +194,10 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
             className="h-full w-full object-cover"
           />
         ) : null}
+        {captionsOn && cues.length > 0 ? <PlayerCaptions media={videoRef} cues={cues} style={captionStyle} /> : null}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[5%] flex flex-col items-center gap-1 px-2">
-          {onScreenText.map((text, i) => (
+          {/* With captions on, the on-screen texts stay on the card and leave the frame. */}
+          {(captionsOn && cues.length > 0 ? [] : onScreenText).map((text, i) => (
             <span key={i} className="max-w-full rounded-sm bg-black/70 px-2 py-0.5 text-center text-body text-white">
               {text}
             </span>
@@ -203,6 +213,7 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
             </p>
           ) : null}
           {preview.saved ? <p className="m-0 text-body text-fg-3">{copy.saved}</p> : null}
+          {cues.length > 0 ? <CaptionToggle on={captionsOn} onChange={setCaptionsOn} /> : null}
           {talking ? (
             <div className="mt-2 flex flex-col items-start gap-2" data-voice={preview.voice ?? undefined}>
               {/* No separate audio element: the voice is the clip's own sound, off until asked for. */}
@@ -227,8 +238,11 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
               ))}
             </div>
           ) : null}
+          {/* On the stage the line belongs to the right column; in a card it runs under the player. */}
+          {stage && cues.length > 0 ? <CaptionStyleLine style={captionStyle} className="m-0 mt-2 text-body text-fg-3" /> : null}
         </>,
       )}
+      {!stage && cues.length > 0 ? <CaptionStyleLine style={captionStyle} className="col-span-2 m-0 text-body text-fg-3" /> : null}
     </div>
   );
 }

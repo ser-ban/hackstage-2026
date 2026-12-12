@@ -1,4 +1,134 @@
 {
+  "captions": {
+    "off_demo_ada-k1.mp3": {
+      "source": "forced_alignment",
+      "madeAt": "2026-12-12T10:50:51.041Z",
+      "cues": [
+        {
+          "text": "Îmi fac rucsacul pentru",
+          "startMs": 100,
+          "endMs": 1520
+        },
+        {
+          "text": "trei zile de festival!",
+          "startMs": 1520,
+          "endMs": 3020
+        },
+        {
+          "text": "ZMEU Energy,",
+          "startMs": 3240,
+          "endMs": 4120
+        },
+        {
+          "text": "fără zahăr.",
+          "startMs": 4120,
+          "endMs": 5060
+        },
+        {
+          "text": "Îl pun lângă lucrurile",
+          "startMs": 5100,
+          "endMs": 6280
+        },
+        {
+          "text": "pe care le",
+          "startMs": 6280,
+          "endMs": 6740
+        },
+        {
+          "text": "iau cu mine.",
+          "startMs": 6740,
+          "endMs": 7660
+        }
+      ]
+    },
+    "off_demo_tavo-k1.mp3": {
+      "source": "forced_alignment",
+      "madeAt": "2026-12-12T10:50:51.246Z",
+      "cues": [
+        {
+          "text": "Mai trec o",
+          "startMs": 80,
+          "endMs": 520
+        },
+        {
+          "text": "dată prin set",
+          "startMs": 520,
+          "endMs": 1240
+        },
+        {
+          "text": "înainte de repetiție!",
+          "startMs": 1240,
+          "endMs": 2580
+        },
+        {
+          "text": "ZMEU Energy,",
+          "startMs": 2600,
+          "endMs": 3360
+        },
+        {
+          "text": "fără zahăr.",
+          "startMs": 3360,
+          "endMs": 4160
+        },
+        {
+          "text": "Îmi iau doza asta",
+          "startMs": 4160,
+          "endMs": 5060
+        },
+        {
+          "text": "când repet piesele.",
+          "startMs": 5060,
+          "endMs": 6220
+        }
+      ]
+    },
+    "off_demo_tavo-k2.mp3": {
+      "source": "forced_alignment",
+      "madeAt": "2026-12-12T10:58:35.321Z",
+      "cues": [
+        {
+          "text": "Am ieșit de pe",
+          "startMs": 200,
+          "endMs": 840
+        },
+        {
+          "text": "scenă și deschid",
+          "startMs": 840,
+          "endMs": 1660
+        },
+        {
+          "text": "un ZMEU Energy.",
+          "startMs": 1660,
+          "endMs": 2800
+        },
+        {
+          "text": "Încă aud setul",
+          "startMs": 2940,
+          "endMs": 3720
+        },
+        {
+          "text": "în cap.",
+          "startMs": 3720,
+          "endMs": 4420
+        },
+        {
+          "text": "N-are zahăr,",
+          "startMs": 4440,
+          "endMs": 5140
+        },
+        {
+          "text": "de-asta îl beau",
+          "startMs": 5140,
+          "endMs": 5760
+        },
+        {
+          "text": "după concert.",
+          "startMs": 5760,
+          "endMs": 6780
+        }
+      ]
+    }
+  },
   "clips": [
     {
       "key": "off_demo_tavo",

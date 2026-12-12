@@ -60,7 +60,10 @@ export const MediaManifestSchema = z.object({
    * of a talking clip, which the video provider must be able to fetch from the deployed app.
    */
   staged: z.array(z.string().regex(FILE_NAME)).default([]),
-});
+})
+  // Other sections of the file (the saved caption cues of captions.ts) pass through untouched,
+  // so the tools that rewrite the manifest keep them.
+  .passthrough();
 
 /** Changes when the part of a concept the footage was made from changes. */
 export function conceptHash(concept: Pick<Concept, "format" | "hook" | "beats">): string {
