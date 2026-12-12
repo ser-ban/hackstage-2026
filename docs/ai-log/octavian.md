@@ -67,3 +67,11 @@ Human changes: none
 Sat 20:25 | Claude Code (Opus 5.5, no subagent) | generated
 docs/board/brand.md: brand path re-checked on the integrated main (scripted browser run at 1280 x 720 and 1024 x 576); Q-brand-05 on the missing stage-brief entry; no code changes
 Human changes: none
+
+Sat 20:50 | Claude Code (Opus 5.5, no subagent) | generated
+docs/board/brand.md: Q-brand-05 closed after checking a78007c; brand path re-checked after the flow merge (scripted browser run at 1280 x 720 and 1024 x 576); no code changes
+Human changes: none
+
+Sat 21:05 | Claude Code (Opus 5.5, no subagent) | generated
+docs/board/brand.md: lead's FiftyStrip checked in a browser at three sizes; Q-brand-06 on the unequal comparison, with the like-for-like numbers worked from data/cache/s01.json; no code changes
+Human changes: none

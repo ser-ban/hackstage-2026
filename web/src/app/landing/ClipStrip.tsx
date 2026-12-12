@@ -1,29 +1,29 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useGallery } from '@/lib/gallery-hooks';
 import { Button, PhoneFrame } from '@/ui';
 import { copy } from './copy';
-import { useGalleryClips } from './data';
-import type { GalleryClip } from './logic';
+import { pickStripClips, type StripClip } from './logic';
 import { Reveal } from './Reveal';
 
 const c = copy.clips;
 
 /**
- * One generated clip: its poster in the phone frame. The clip itself is only asked for when the
- * pointer or keyboard focus is on the tile, or when it is pressed (which also keeps it playing on
- * a touch screen); it plays muted, in a loop. Under reduced motion only a press starts it.
+ * One generated clip: its poster in the phone frame. The clip itself is only asked for while the
+ * pointer or keyboard focus is on the tile, or after a press (which keeps it playing, also on a
+ * touch screen); it plays muted, in a loop. Under reduced motion only a press starts it.
  */
-function ClipTile({ clip, active, onActive }: { clip: GalleryClip; active: boolean; onActive: (id: string | null, pinned?: boolean) => void }) {
+function ClipTile({ clip, active, onActive }: { clip: StripClip; active: boolean; onActive: (id: string | null, pinned?: boolean) => void }) {
   const still = useRef(typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   return (
     <li className="ld-clip">
       <PhoneFrame width="100%">
-        {clip.posterUrl ? <img src={clip.posterUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : null}
+        <img src={clip.posterUrl} alt="" decoding="async" className="h-full w-full object-cover" />
         {active ? (
           <video
             src={clip.url}
-            poster={clip.posterUrl ?? undefined}
+            poster={clip.posterUrl}
             muted
             loop
             autoPlay
@@ -34,13 +34,6 @@ function ClipTile({ clip, active, onActive }: { clip: GalleryClip; active: boole
             tabIndex={-1}
             className="anim-fade-in absolute inset-0 h-full w-full object-cover"
           />
-        ) : null}
-        {clip.labels.length > 0 ? (
-          <div className="ld-clip-tags">
-            {clip.labels.map((label) => (
-              <span key={label}>{label}</span>
-            ))}
-          </div>
         ) : null}
         <button
           type="button"
@@ -61,21 +54,29 @@ function ClipTile({ clip, active, onActive }: { clip: GalleryClip; active: boole
         />
       </PhoneFrame>
       <p className="ld-clip-name">{clip.creatorName}</p>
-      {clip.brand || clip.format ? <p className="ld-clip-meta">{[clip.brand, clip.format].filter(Boolean).join(' · ')}</p> : null}
+      {clip.brand ? <p className="ld-clip-meta">{clip.brand}</p> : null}
+      {clip.ownLabels.map((label) => (
+        <p key={label} className="ld-clip-label">
+          {label}
+        </p>
+      ))}
     </li>
   );
 }
 
 /**
- * A strip of generated clips from `GET /api/content/gallery`: six vertical tiles, posters at
- * rest, the clip while a tile is under the pointer. The whole section is absent while the
- * endpoint answers 404 or holds no clip.
+ * A strip of generated clips from the gallery (`GET /api/content/gallery`, as the brand is given
+ * it): six vertical tiles, posters at rest, the clip while a tile is under the pointer. The lines
+ * the gallery gives with every clip ("AI-generated preview. ...") are the server's and are shown
+ * once under the strip. The whole section is absent while the endpoint does not answer or holds
+ * no clip that can be shown.
  */
 export function ClipStrip() {
-  const clips = useGalleryClips();
+  const gallery = useGallery('brand');
+  const strip = useMemo(() => pickStripClips(gallery.data?.items ?? []), [gallery.data]);
   // One clip at a time. A pressed tile stays on until it is pressed again or another tile takes over.
   const [playing, setPlaying] = useState<{ id: string; pinned: boolean } | null>(null);
-  if (!clips.data || clips.data.length === 0) return null;
+  if (strip.clips.length === 0) return null;
   const onActive = (id: string | null, pinned = false) =>
     setPlaying((now) => {
       if (id === null) return now?.pinned ? now : null;
@@ -93,10 +94,11 @@ export function ClipStrip() {
         </Button>
       </Reveal>
       <Reveal as="ul" className="ld-clip-row">
-        {clips.data.map((clip) => (
+        {strip.clips.map((clip) => (
           <ClipTile key={clip.id} clip={clip} active={playing?.id === clip.id} onActive={onActive} />
         ))}
       </Reveal>
+      {strip.sharedLabels.length > 0 ? <p className="ld-clips-note">{strip.sharedLabels.join(' ')}</p> : null}
     </section>
   );
 }

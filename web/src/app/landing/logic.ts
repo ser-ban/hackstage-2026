@@ -187,50 +187,70 @@ export function parseFilmCredits(raw: unknown): FilmCreditsData | null {
 // The strip of generated clips: GET /api/content/gallery
 // ---------------------------------------------------------------------------------------------
 
-export interface GalleryClip {
+/** What the strip reads of a gallery item (`GalleryItem` of the contracts has all of it). */
+export interface StripSource {
   id: string;
   url: string;
   posterUrl: string | null;
-  creatorName: string;
+  creator: { name: string } | null;
   brand: string | null;
-  format: string | null;
   labels: string[];
 }
 
-const mediaPath = (value: unknown): string | null => {
-  const path = text(value);
-  return path && (path.startsWith('/') || /^https?:\/\//i.test(path)) && !path.startsWith('//') ? path : null;
-};
+export interface StripClip {
+  id: string;
+  url: string;
+  posterUrl: string;
+  creatorName: string;
+  brand: string | null;
+  /** The lines to show with this clip that the strip does not already say once for all of them. */
+  ownLabels: string[];
+}
+
+export interface Strip {
+  clips: StripClip[];
+  /** The lines every clip of the strip carries, in order: said once, under the strip. */
+  sharedLabels: string[];
+}
 
 /**
- * The first `max` clips of the gallery that can be shown: an id, a clip and the creator's name.
- * The strip shows posters, so a clip with a poster comes before one without. An answer that is
- * not a list gives none.
+ * The clips of the strip: up to `max`, each with a poster and a creator of the example roster (a
+ * clip with no creator, such as the consented clip of a real person, is not put on the first
+ * page). Brands take turns, in the order the gallery gives them (newest first), so six tiles do
+ * not show one campaign six times; a creator appears once. The lines all of them carry are
+ * returned apart, to be shown once.
  */
-export function parseGallery(raw: unknown, max = 6): GalleryClip[] {
-  if (!Array.isArray(raw)) return [];
-  const clips: GalleryClip[] = [];
-  const seen = new Set<string>();
-  for (const item of raw) {
-    if (!isRecord(item)) continue;
-    const id = text(item.id);
-    const url = mediaPath(item.url);
-    const creatorName = isRecord(item.creator) ? text(item.creator.name) : null;
-    if (!id || !url || !creatorName || seen.has(id)) continue;
-    seen.add(id);
-    clips.push({
-      id,
-      url,
-      posterUrl: mediaPath(item.posterUrl),
-      creatorName,
-      brand: text(item.brand),
-      format: text(item.format),
-      labels: Array.isArray(item.labels) ? item.labels.map(text).filter((label): label is string => label !== null) : [],
-    });
+export function pickStripClips(items: readonly StripSource[], max = 6): Strip {
+  const byBrand = new Map<string, StripSource[]>();
+  const seenIds = new Set<string>();
+  const seenCreators = new Set<string>();
+  for (const item of items) {
+    const name = item.creator?.name.trim() ?? '';
+    if (!item.posterUrl || !item.url || name.length === 0 || seenIds.has(item.id) || seenCreators.has(name)) continue;
+    seenIds.add(item.id);
+    seenCreators.add(name);
+    const brand = item.brand ?? '';
+    byBrand.set(brand, [...(byBrand.get(brand) ?? []), item]);
   }
-  const withPoster = clips.filter((clip) => clip.posterUrl !== null);
-  const without = clips.filter((clip) => clip.posterUrl === null);
-  return [...withPoster, ...without].slice(0, Math.max(0, max));
+  const queues = [...byBrand.values()];
+  const picked: StripSource[] = [];
+  for (let round = 0; picked.length < max && queues.some((queue) => queue.length > round); round += 1) {
+    for (const queue of queues) {
+      if (picked.length < max && queue[round]) picked.push(queue[round]);
+    }
+  }
+  const sharedLabels = picked.length > 0 ? picked[0].labels.filter((label) => picked.every((item) => item.labels.includes(label))) : [];
+  return {
+    sharedLabels,
+    clips: picked.map((item) => ({
+      id: item.id,
+      url: item.url,
+      posterUrl: item.posterUrl as string,
+      creatorName: (item.creator as { name: string }).name.trim(),
+      brand: item.brand,
+      ownLabels: item.labels.filter((label) => !sharedLabels.includes(label)),
+    })),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
