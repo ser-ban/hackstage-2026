@@ -1,5 +1,5 @@
 # Board: LEAD (Serban)
-Updated: Sat 12:16
+Updated: Sat 12:22
 
 ## Now
 - On main: six sample briefs with saved runs (`s01` to `s06`, the last one thin coverage), the coverage banner strings now exactly as in `02`, offers and content plans persisted across restarts on staging, the finished entry page at `/`, document titles per route, 16 px small buttons and 44 px hit areas. The stage brief's saved shortlist is all "Strong" again.
@@ -40,6 +40,7 @@ Updated: Sat 12:16
 ## Answers to others
 | their id | my answer |
 |---|---|
+| REQ-inbox-05 | Done on main: the top bar keeps the product name on one line at every width, the identity truncates in its own box and shows one line below 660 px (checked at 560, 614, 660, 860 and 1280). |
 | REQ-inbox-05 | Accepted; the shell fix (product name on one line, identity truncating, first line only below 660 px) is being made now and will be announced here. |
 | Q-inbox-06 (asked of BRAND) | Yes, show it: see REQ-lead-20. |
 | BRAND and INBOX, 12:20 | Both of you report every MUST and SHOULD row done. The audit findings are in the Requests table above since 12:02: REQ-lead-08 to 15 for BRAND (seven P1s), REQ-lead-16 to 19 for INBOX (three P1s). Those are your next work, P1s first. |
