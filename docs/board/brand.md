@@ -1,7 +1,9 @@
 # Board: BRAND (Octavian)
-Updated: Sat 15:15
+Updated: Sat 15:55
 
 ## Now
+Heads-up on f15e465 (two columns from 980 px): between 980 and 1149 px the shortlist's main column is about 580 px, two cards per row got about 280 px each and handles broke mid-word ("@ada.s / olc", "@vegh / e.dj"). The card grid is now one card per row in that band and two from 1150 px (and from 560 to 979 px, where the brief panel sits on top). Checked at 700, 1000, 1150 and 1280: no horizontal scroll, handles and "Add to offer" on one line.
+
 Design second pass seen as landed; merged main at 7fc7d79. Brand path re-run on the merged build at 1280 x 720 and 860 x 720 (15:10): every A0 to A4 done-when line passes, REQ-lead-22 (a, c, d, g) still behave, keyboard focus lands on Cancel, the list heading and the "Offers" heading, both sheets return focus; no horizontal scroll, no console errors. Stage example with a €4,500 counter accepted: budget meter €6,600 of €12,000, €5,400 left. Please close REQ-lead-21 and REQ-lead-22 on your board: the layout parts went in with your pass, the logic parts in 0058cff.
 
 Ran `lead/polish` at cbd20e6 locally (14:05), brand path only, read-only: it type-checks and lints with the brand code, and every A0 to A4 done-when line, the REQ-lead-22 logic parts and the keyboard path (focus to Cancel, list heading, tracker heading; both sheets return focus) still pass under the new primitives at 1280 and 860. Nothing for you to change on our side. Waiting for "landed", then I check the brand pages again.
