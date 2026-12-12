@@ -4,7 +4,7 @@
 // job: the scene description (text model, task `preview`), a still (image model), the motion
 // (image-to-video, queued at the provider), a poll every 3 s, the mp4 downloaded to the runtime
 // media folder. States on the plan: queued, rendering, ready, or failed on any error or when the
-// clip has not arrived 180 s after it was submitted (the still before it has 60 s of its own).
+// clip has not arrived 300 s after it was submitted (the still before it has 60 s of its own).
 // One job per plan at a time, a ceiling of 12 live jobs per process, and the kill switch
 // (cache_only) refuses live jobs. Nothing here throws to a route.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -18,7 +18,7 @@ import type { SavedClips } from "./saved-clips";
 import { spokenText, type Pronunciation, type VoiceAdapter } from "./voice";
 
 export const PREVIEW_POLL_MS = 3_000;
-export const PREVIEW_CAP_MS = 180_000;
+export const PREVIEW_CAP_MS = 300_000;
 export const PREVIEW_JOB_CEILING = 12;
 const STILL_TIMEOUT_MS = 60_000;
 

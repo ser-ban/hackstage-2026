@@ -3,6 +3,7 @@
 //
 //   tsx server/content/warm.ts            write the four files
 //   tsx server/content/warm.ts --dry      print the answers, write nothing
+//   tsx server/content/warm.ts <key> ...  only these keys (off_demo_tavo, studio_en_morenito, ...)
 //
 // Needs the model step live (a key, AI_PARSE_MODEL, AI_RERANK_MODEL, optionally
 // AI_CONTENT_MODEL). Only an answer that passed every guard untouched is written. A person reads
@@ -42,9 +43,12 @@ async function main(): Promise<void> {
   }
   for (const lang of ["en", "ro"] as const) inputs.push(songInputFor({ song: STUDIO_PRESET.song, mood: STUDIO_PRESET.mood, lang }));
 
+  // Keys given on the command line limit the run: `tsx server/content/warm.ts off_demo_tavo`.
+  const only = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
   let failed = 0;
   for (const input of inputs) {
     const key = savedRunKey(input);
+    if (only.length > 0 && !only.includes(key)) continue;
     // Up to three tries for an answer that needs no template.
     let written = false;
     for (let attempt = 1; attempt <= 3 && !written; attempt += 1) {

@@ -1,53 +1,53 @@
 {
   "key": "studio_en_morenito",
-  "promptVersion": "2026-12-12.c4",
+  "promptVersion": "2026-12-12.c5",
   "inputHash": "49a67984142fc5c9bf0466c46cf75fa2",
-  "savedAt": "2026-12-12T09:49:32.343Z",
+  "savedAt": "2026-12-12T10:05:15.005Z",
   "source": "ai",
   "concepts": [
     {
       "id": "k1",
       "format": "dance",
       "title": "Easy summer steps",
-      "hook": "You step into frame and start a simple side step.",
+      "hook": "You step into frame and sway your shoulders side to side.",
       "beats": [
         "You step right, then left, with your hands at your sides",
-        "On the first beat of the chorus, you clap once and step forward",
-        "When the chorus ends, you turn and step back into place"
+        "On the first beat of the chorus, you clap once overhead",
+        "As the chorus continues, you turn and sway back to center"
       ],
       "onScreenText": [
         "summer steps",
         "Morenito"
       ],
-      "caption": "I tried these steps to Morenito. #ad",
+      "caption": "I’m dancing to Morenito in the garden. #ad",
       "sound": "the chorus, first 15 seconds",
-      "whyItFits": "The Latin pop rhythm and summer mood suit simple side steps in an outdoor spot.",
+      "whyItFits": "The Latin pop rhythm and summer mood suit simple side steps in a garden.",
       "voiceover": [
-        "I’m outside for a bit.",
-        "I’m trying a few steps before I head in."
+        "I’m in the garden for a quick dance.",
+        "I’ll keep the steps simple."
       ],
       "previewable": false
     },
     {
       "id": "k2",
       "format": "get_ready",
-      "title": "Getting ready for the day",
-      "hook": "You hold up a shirt beside your mirror.",
+      "title": "Getting ready for a walk",
+      "hook": "You hold up a shirt beside the mirror.",
       "beats": [
-        "You smooth your shirt in front of the mirror",
-        "When the verse ends, you pull on the shirt and check the fit",
-        "On the first beat of the chorus, you add earrings and turn to the mirror"
+        "You pull on the shirt and smooth the sleeves",
+        "When the verse ends, you add sunglasses and check the mirror",
+        "On the first beat of the chorus, you grab your bag and head out"
       ],
       "onScreenText": [
-        "getting ready",
+        "ready to go",
         "Morenito"
       ],
-      "caption": "I got ready with Morenito playing. #ad",
+      "caption": "I’m getting ready with Morenito playing. #ad",
       "sound": "the verse into the first 15 seconds of the chorus",
-      "whyItFits": "The bright Latin pop feel pairs with a relaxed getting-ready routine and summer clothes.",
+      "whyItFits": "The bright Latin pop sound suits a light outfit and a sunny walk.",
       "voiceover": [
-        "I’m getting ready to head out.",
-        "I’m keeping it simple today."
+        "I’m getting ready to head outside.",
+        "I’m choosing something light today."
       ],
       "previewable": false
     },
@@ -55,22 +55,22 @@
       "id": "k3",
       "format": "pov",
       "title": "Steps along the path",
-      "hook": "You point the camera down as your feet start moving.",
+      "hook": "You film your shoes stepping onto a sunlit path.",
       "beats": [
-        "You film your shoes stepping along the path from above",
+        "You walk forward, filming your shoes from above",
         "On the first beat of the chorus, you tap each foot twice",
-        "When the chorus ends, you walk forward and keep the camera on your feet"
+        "As the chorus continues, you turn at the path’s edge and walk on"
       ],
       "onScreenText": [
-        "walking to the beat",
+        "steps in the sun",
         "Morenito"
       ],
-      "caption": "I took a walk to Morenito. #ad",
+      "caption": "I’m taking a walk to Morenito. #ad",
       "sound": "the chorus, first 15 seconds",
-      "whyItFits": "The sunny summer mood fits a moving point-of-view walk with easy steps on the Latin pop beat.",
+      "whyItFits": "The summery Latin pop beat fits a steady walk and quick foot taps.",
       "voiceover": [
-        "I’m taking the path by my place.",
-        "I’m walking to the beat for a minute."
+        "I’m out for a short walk.",
+        "I’m filming my steps as I go."
       ],
       "previewable": true
     }

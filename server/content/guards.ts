@@ -4,7 +4,8 @@
 //      with the creator on camera; a song has one movement, one routine and one faceless format;
 //   3. the banned words (rule 1, items 2 and 10 of docs/16-copy-rules.md, the no-ai-slop list);
 //   4. no exclamation mark (outside a spoken line), question mark, emoji, em dash or "not just
-//      X" contrast; no money; spoken lines of at most 12 words each and 30 together;
+//      X" contrast; no money; spoken lines of at most 12 words each and 30 together, and no
+//      spoken line shared by two concepts;
 //   5. `sound` is a direction, never a title or an artist;
 //   6. no name from outside the input (rule 2); in the studio, never the artist or the label.
 // A concept that fails is replaced by the template of a format not yet used; with two failures
@@ -233,6 +234,7 @@ export function inspectConcepts(candidates: unknown, input: ConceptInput): Guard
 
   const problems: string[] = [];
   const used = new Set<ConceptFormat>();
+  const spoken = new Set<string>();
   const kept: Array<Concept | null> = candidates.map((candidate, i) => {
     const id = CONCEPT_IDS[i];
     const tidied = normaliseConcept(candidate, id);
@@ -242,11 +244,18 @@ export function inspectConcepts(candidates: unknown, input: ConceptInput): Guard
       return null;
     }
     const concept = ConceptSchema.parse(tidied);
+    // No two concepts of a plan share a spoken line: each words the product mention its own way.
+    const repeated = concept.voiceover.find((line) => spoken.has(spokenKey(line)));
+    if (repeated) {
+      problems.push(`${id}: the spoken line "${repeated}" is already in another concept`);
+      return null;
+    }
     if (used.has(concept.format)) {
       problems.push(`${id}: the format ${concept.format} is used twice`);
       return null;
     }
     used.add(concept.format);
+    for (const line of concept.voiceover) spoken.add(spokenKey(line));
     return concept;
   });
   // The mix of formats. A deal: at least one faceless and one with the creator on camera. A
@@ -294,6 +303,9 @@ function songGroupOf(format: ConceptFormat): keyof typeof SONG_GROUPS | null {
   }
   return null;
 }
+
+/** A spoken line in comparison form: case, diacritics, punctuation and spacing ignored. */
+const spokenKey = (line: string): string => normalizeText(line).replace(/[^a-z0-9]+/g, " ").trim();
 
 export function guardConcepts(candidates: unknown, input: ConceptInput): GuardedConcepts {
   const { concepts, source } = inspectConcepts(candidates, input);
