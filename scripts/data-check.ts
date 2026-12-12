@@ -156,11 +156,22 @@ function main(): void {
   }
   const label = roster.rows.filter((row) => row.managerId === "mgr_label");
   const agency = roster.rows.filter((row) => row.managerId === "mgr_agency");
-  if (label.length !== 13) error(4, `roster: ${label.length} mgr_label rows, expected exactly 13`);
-  for (const row of label) {
-    if (row.kind !== "artist" || !Array.isArray(row.niches) || row.niches[0] !== "music") error(4, `roster ${row.id}: a mgr_label row must be an artist with primary niche music`);
+  const labelArtists = label.filter((row) => row.kind === "artist");
+  const labelCreators = label.filter((row) => row.kind === "creator");
+  if (label.length !== 23) error(4, `roster: ${label.length} mgr_label rows, expected exactly 23`);
+  if (labelArtists.length !== 13) error(4, `roster: ${labelArtists.length} mgr_label artists, expected exactly 13`);
+  if (labelCreators.length !== 10) error(4, `roster: ${labelCreators.length} mgr_label creators, expected exactly 10`);
+  for (const row of labelArtists) {
+    if (!Array.isArray(row.niches) || row.niches[0] !== "music") error(4, `roster ${row.id}: a label artist must have the primary niche music`);
+  }
+  // Every artist of the roster is signed to the label.
+  for (const row of roster.rows) {
+    if (row.kind === "artist" && row.managerId !== "mgr_label") error(4, `roster ${row.id}: an artist must be a mgr_label row`);
   }
   if (agency.length !== 8) error(4, `roster: ${agency.length} mgr_agency rows, expected exactly 8`);
+  for (const row of agency) {
+    if (row.kind !== "creator") error(4, `roster ${row.id}: a mgr_agency row must be a creator`);
+  }
   for (const row of [...label, ...agency]) {
     if (!isInt(row.rateFromCents)) error(4, `roster ${row.id}: a managed row must have rateFromCents`);
   }

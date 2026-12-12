@@ -21,7 +21,7 @@ This file is the copy source for screens. It does not restate what other documen
 | Role | On screen | Notes |
 |---|---|---|
 | Brand manager | Ilinca Pop, Brand Manager, ZMEU Energy (`EXAMPLE_BRAND` from `@/app`) | Fictional brand. Budget 12 000 EUR. Uses `/brand` |
-| Label partnerships manager | Mara Dinu, Brand Partnerships, Velar Music | Fictional label, 13 music artists on the example roster. Uses `/inbox`, view `mgr_label` |
+| Label partnerships manager | Mara Dinu, Brand Partnerships, Velar Music | Fictional label with 23 people on the example roster: 13 music artists and 10 creators of all sizes. Uses `/inbox`, view `mgr_label` |
 | Agency manager | Vireo Talent | Fictional agency, 8 profiles. Same inbox, view `mgr_agency` |
 | Independent creator | Ada Solc, `tiktok:ada.solc`, fitness and lifestyle, 205 300 followers, rate card 1 500 EUR | No manager, no company. Appears in the "Independents" view |
 | Label artist (hero) | TAVO, `tiktok:tavo`, 1 187 400 followers, rate card from 4 000 EUR | Managed by Velar Music |

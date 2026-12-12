@@ -38,7 +38,8 @@ Each has a schema of the same name with the suffix `Schema`.
 
 Small shapes used below: `Brand` = `{ name, contact }`. `Deliverable` = `{ type, qty }`. `Estimate` =
 `{ lowCents, midCents, highCents }`. `Evidence` = `{ kind, label }`. `Manager` = `{ id, name, type:
-"label" | "agency", contact, rosterCount }` (`rosterCount`: integer, counted by the loader).
+"label" | "agency", contact, rosterCount, rosterByKind: { artist, creator } }` (`rosterCount` and the two
+counts of `rosterByKind`: integers, counted by the loader).
 
 ## 2. Creator shapes
 

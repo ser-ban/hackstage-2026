@@ -55,7 +55,7 @@ describe("GET /api/offers/:id/content-plan", () => {
   });
 
   it("an offer that is not accepted answers 409 not_accepted", async () => {
-    for (const id of ["off_seed_veda", "off_seed_cosmin", "off_seed_irina"]) {
+    for (const id of ["off_seed_diana", "off_seed_cosmin", "off_seed_irina"]) {
       const res = await get(planUrl(id));
       expect(res.statusCode).toBe(409);
       expect(res.json().error.code).toBe("not_accepted");
@@ -102,7 +102,7 @@ describe("POST /api/offers/:id/content-plan/actions", () => {
   });
 
   it("a non-accepted offer answers 409 not_accepted, a bad body 400", async () => {
-    const res = await approve("off_seed_veda", "manager");
+    const res = await approve("off_seed_diana", "manager");
     expect(res.statusCode).toBe(409);
     expect(res.json().error.code).toBe("not_accepted");
     expect((await approve("off_demo_ada", "manager", "k9")).statusCode).toBe(400);
@@ -183,7 +183,7 @@ describe("media policy and the preview endpoint", () => {
     expect(ContentPlanSchema.parse(off.json()).mediaPolicy).toBe("strategy_only");
     expect((await preview("off_demo_tavo")).json().error.code).toBe("preview_not_allowed");
     expect((await setPolicy("off_demo_tavo", "manager", "maybe")).statusCode).toBe(400);
-    expect((await setPolicy("off_seed_veda", "manager", "preview_allowed")).json().error.code).toBe("not_accepted");
+    expect((await setPolicy("off_seed_diana", "manager", "preview_allowed")).json().error.code).toBe("not_accepted");
   });
 });
 
