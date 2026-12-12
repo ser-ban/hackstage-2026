@@ -368,7 +368,8 @@ export interface Pick {
 /** The fit level rule of docs/04-contracts.md section 4; the same in the AI tier and the fallback tier. */
 export function fitLevelOf(level: Coverage["level"], relaxations: number, caveat: string | null): FitLevel {
   if (level === "none" || relaxations >= 2) return "loose";
-  if (relaxations === 1 || caveat !== null) return "partial";
+  // Under thin coverage the banner says "the closest matches, not good ones": no item is strong.
+  if (level === "thin" || relaxations === 1 || caveat !== null) return "partial";
   return "strong";
 }
 
