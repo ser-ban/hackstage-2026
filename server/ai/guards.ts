@@ -20,10 +20,18 @@ export const ROSTER_MIN = 6;
 export const BANNED_COPY_WORDS = [
   "seamless", "effortless", "powerful", "unlock", "elevate", "supercharge", "revolutionary", "game-changing",
   "cutting-edge", "next-level", "magic", "trending", "guaranteed", "best", "official",
+  // The "Banned outright" list of the no-ai-slop skill (.claude/skills/no-ai-slop/SKILL.md).
+  "delve", "foster", "leverage", "utilize", "facilitate", "empower", "streamline", "robust", "paradigm shift",
+  "game changer", "this is huge", "this changes everything", "tapestry", "realm", "beacon", "multifaceted",
+  "meticulous", "intricate", "paramount", "transformative", "embark", "harness", "ever-evolving",
 ] as const;
 const BANNED_COPY = [
   /\bseamless/, /\beffortless/, /\bpowerful/, /\bunlock/, /\belevat(?:e|es|ed|ing)\b/, /\bsupercharg/, /\brevolutionar/,
   /\bgame[\s-]?chang/, /\bcutting[\s-]?edge/, /\bnext[\s-]?level/, /\bmagic/, /\btrending\b/, /\bguarantee/, /\bbest\b/, /\bofficial/,
+  /\bdelv(?:e|es|ed|ing)\b/, /\bfoster(?:s|ed|ing)?\b/, /\bleverag/, /\butiliz(?:e|es|ed|ing)\b/, /\bfacilitat(?:e|es|ed|ing)\b/,
+  /\bempower/, /\bstreamlin/, /\brobust/, /\bparadigm shift/, /\bthis is huge\b/, /\bthis changes everything\b/, /\btapestr/,
+  /\brealms?\b/, /\bbeacons?\b/, /\bmultifaceted\b/, /\bmeticulous/, /\bintricate/, /\bparamount\b/, /\btransformativ/,
+  /\bembark/, /\bharness/, /\bever[\s-]?evolving\b/,
   // Romanian forms.
   /\bfara efort\b/, /\bgarantat/, /\bgaranteaz/, /\boficial/, /\bce[al] mai bun/, /\bcei mai buni\b/, /\bcele mai bune\b/,
 ];

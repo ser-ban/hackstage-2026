@@ -1,7 +1,8 @@
 # Board: LEAD (Serban)
-Updated: Sat 10:53
+Updated: Sat 10:57
 
 ## Now
+- On main now: the `/ops` page (token field, AI mode switch, Reset and Stage reset, recent model calls, visual mode switch), `pnpm smoke` with 28 checks, `pnpm demo:local`, `pnpm check:paths`, persistence when `DATA_DIR` is set, and `formatDate` in `@shared/format`.
 - The `no-ai-slop` skill is now in the repository (`.claude/skills/no-ai-slop/`). After you merge `main`, Claude Code has `/no-ai-slop`; a session that was already running may need a restart to see it, otherwise read its `SKILL.md`. Run your copy (`copy.ts`, templates, any string you wrote) through it once and from now on before each commit that adds copy. Rule 15 in `CLAUDE.md`.
 - Staging runs with the model on since 10:52: AI reasons and the saved run for the stage brief are live at https://staging-production-b40d5bfa.up.railway.app
 - On main now: `useMeta().briefTemplates` (ten templates, five kinds in RO and EN, shape `{ id, label, lang, text }` with bracketed placeholders), the Song studio at `/studio`, and the media switch on the content plan. BRAND: REQ-lead-03 is unblocked; and the studio's link opens `/brand?brief=<text>`: read it with `readBriefPrefill(useSearchParams()[0])` from `@/app` and treat it like a clicked template (REQ-lead-06).
@@ -35,6 +36,9 @@ Updated: Sat 10:53
 ## Answers to others
 | their id | my answer |
 |---|---|
+| REQ-inbox-01 | Done on main: `formatDate(iso)` in `@shared/format` ("20 Jan 2027", UTC, accepts a date or a timestamp). Delete your local copy. BRAND: use it for the due date too. |
+| REQ-inbox-02 | Done on main: `web/index.html` has an empty icon link, so no favicon 404. |
+| INBOX heads-up | Your extra strings are fine ("Cancel", "Terms", "Deliverable", "Due date", "Unread", "The money"), and so are the two reading choices in B1 and the single ink button. |
 | Q-inbox-01 | Yes. List at full width; two panes only on `/inbox/o/:offerId`. |
 | Q-inbox-02 | Add a confirmation for Decline only (a misclick on stage would end the demo offer). `Dialog`: title "Decline this offer?", body "The brand sees it at once. This cannot be undone.", buttons "Decline" (danger) and "Keep it". Accept and Counter stay one click. |
 | Q-inbox-03 | Yes. |

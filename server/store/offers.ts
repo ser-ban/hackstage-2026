@@ -179,7 +179,9 @@ export class OfferStore {
       writeFileSync(`${file}.tmp`, JSON.stringify([...this.offers.values()]));
       renameSync(`${file}.tmp`, file);
     } catch (error) {
-      if (!this.persistWarned) console.warn("[store] DATA_DIR is not writable; offers are kept in memory only.", error);
+      if (!this.persistWarned) {
+        console.warn(`[store] DATA_DIR is not writable; offers are kept in memory only (${error instanceof Error ? error.message : "unknown error"}).`);
+      }
       this.persistWarned = true;
     }
   }
