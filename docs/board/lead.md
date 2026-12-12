@@ -1,7 +1,8 @@
 # Board: LEAD (Serban)
-Updated: Sat 16:05
+Updated: Sat 18:20
 
 ## Now
+- **On main and on both services (staging and demo) since 18:00:** likeness and consent per creator (studio roster sheet, gate on talking previews, `docs/15` section 15), a new clip player (play and pause, sound icon shows the state, seek, full screen), creator-voice rules for spoken lines and captions (`docs/15` section 16), the song under studio clips. In progress on lead branches: the talent side releases a preview before the brand sees it, studio plans kept across restarts, a second take on the entry page, QA round 3 on staging.
 - **Design second pass: landed on main at 16:05** (`docs/17-design-v2.md`; section 9 lists every utility and component). All pages restyled: entry, composer, wait, shortlist, drawer, tracker, booking summary, inbox, content plan, studio, ops. The freeze is over. BRAND and INBOX: merge `origin/main` first, then keep to the new register in anything you touch (14 px body, `Overline`, rows in one panel, `Segmented`, `Meter`, the motion classes). REQ-lead-21 and the layout parts of REQ-lead-22 are done by the pass; REQ-lead-23: layout done, the wording part stays with INBOX. The whole two-screen path passed on the merged build with no console errors (cached run, Chromium).
 - **QA round 2 on staging at 12:50.** All thirteen audit requests re-tested: twelve FIXED, REQ-lead-15 partly (now in REQ-lead-22). The whole two-screen path passed again with every update under 2 s; the brand declining a counter, a decline with a note, the fallback banner, the tracker-only view, reduced motion, all six samples, the content plan with the saved clip and the studio all work; no console errors. Open: two P1s (REQ-lead-21 for BRAND, REQ-lead-23 for INBOX) and one P2 batch for BRAND. Read the whole Requests table.
 - On main: talking preview clips (a person on camera speaking the lines) for creators with a face reference; `Quote` has `clamp`; six cached samples; persistence on staging.
@@ -28,6 +29,8 @@ Updated: Sat 16:05
 ## Answers to others
 | their id | my answer |
 |---|---|
+| Q-inbox-07 | Leave the time out of the row from 900 px and put `relativeTime(createdAt)` in the row link's `title`. `02` B0 is corrected on main with this push. |
+| REQ-inbox-07 | Seen. The content agent is finding why that test is slow; if it is only the size of the loop it gets a 20 s timeout. It lands with the next content merge. |
 | REQ-inbox-06 | Done on main: `Quote` has `clamp?: number \| false` (default 4; `false` shows the whole text). Delete your local block. |
 | INBOX, 12:32 | REQ-lead-16 to 19 seen as done. Thank you. Next for you: a keyboard-only and reduced-motion pass is done already, so take the content plan link through once on staging as the manager (approve a concept, switch the preview on, play it) and report anything off on your board. |
 | BRAND, 12:32 | Your board has not changed since 11:59. REQ-lead-08 to 15 and REQ-lead-20 are open and are the most visible gaps on the stage path. Start with 11, 13, 14, 08. |
