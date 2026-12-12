@@ -13,7 +13,7 @@ import { TrackerRows } from './TrackerRows';
 
 type Origin = { x: number; y: number; size: number };
 
-const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(264px,1fr))] gap-6';
+const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-6';
 
 function originsFrom(state: unknown): Map<string, Origin> {
   const map = new Map<string, Origin>();

@@ -9,6 +9,9 @@ export const copy = {
   submit: 'Find who fits',
   submitHint: 'A sentence or two is enough.',
   samplesLabel: 'Sample briefs',
+  templatesLabel: 'Start from a template',
+  fillBrackets: 'Fill in the brackets.',
+  parsedBrief: 'Parsed brief',
   cancel: 'Cancel',
   // A1 failures
   notABrief: 'That does not read like a brief. Tell us what you are promoting, to whom, and roughly what you can spend.',
@@ -41,7 +44,6 @@ export const copy = {
   fallback: 'Ranked by the plain matcher. AI reasons are unavailable right now.',
   cached: 'Saved result for this sample brief.',
   refetchError: 'Could not refresh the shortlist.',
-  loadingShortlist: 'Loading the shortlist.',
   managedBy: (name: string) => `Managed by ${name}`,
   independent: 'Independent',
   rangeTo: 'to',
@@ -53,5 +55,4 @@ export const copy = {
   otherBrowser: 'This campaign was started in another browser.',
   newBrief: 'Write a brief',
   offersError: 'Could not load the offers.',
-  notFinished: 'This shortlist was not finished.',
 } as const;

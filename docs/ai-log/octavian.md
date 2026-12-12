@@ -7,3 +7,7 @@ Human changes: none yet
 Sat 10:50 | Claude Code (Opus 5.5 reviewing, Sonnet 5.5 subagent writing) | generated
 web/src/features/brand/{ComposerPage,BriefQuote,CandidatePanel,SampleChips,CampaignPage,RosterCard,IndexCard,ShortlistBanners,TrackerRows,receipt,copy,routes}: A0 composer, A1 wait, A2 shortlist, tracker-only rows, from docs/02-product.md
 Human changes: none yet
+
+Sat 11:03 | Claude Code (Opus 5.5 reviewing, Sonnet 5.5 subagent writing) | generated
+web/src/features/brand/{ComposerPage,BriefQuote,RosterCard,IndexCard,CampaignPage,TemplateChips,brackets,brackets.test,copy}: REQ-lead-03/04/05/06 (templates, Field above the fold, card header, ?brief= prefill), copy check against docs/16-copy-rules.md
+Human changes: none; Opus added scroll-to-top on submit and removed an unused string

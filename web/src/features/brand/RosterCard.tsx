@@ -20,7 +20,7 @@ export function RosterCard({ item, origin, index, selected, onToggle }: RosterCa
     <Surface level={1} selected={selected} className="flex h-full flex-col gap-3">
       <div className="flex items-start gap-3">
         <FlyIn origin={origin} delayMs={Math.min(index, 7) * 40}>
-          <Avatar id={c.id} name={c.name} size="lg" ring="example" />
+          <Avatar id={c.id} name={c.name} size="md" ring="example" />
         </FlyIn>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate text-h3 text-fg-1">{c.name}</span>
@@ -32,8 +32,8 @@ export function RosterCard({ item, origin, index, selected, onToggle }: RosterCa
             {c.niches[0]} · {compactFollowers(c.followers)}
           </span>
         </div>
-        <FitTag level={item.fitLevel} />
       </div>
+      <FitTag level={item.fitLevel} />
 
       <p className="m-0 text-body text-fg-1">
         <AiMark source={item.reasonSource}>{item.reason}</AiMark>

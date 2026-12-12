@@ -1,16 +1,18 @@
-import { useCallback, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { ParseResponse } from '@shared/contracts';
+import { readBriefPrefill } from '@/app';
 import { EXAMPLE_BRAND } from '@/app/example-brand';
 import { useCampaignStore, useField, useMeta, useParseBrief, useShortlist } from '@/lib';
 import { Button, ErrorState, PageShell, Skeleton, TextArea } from '@/ui';
 import { MatchField, type MatchFieldOrigin, type MatchFieldStatus } from '@/viz';
 import { BriefQuote } from './BriefQuote';
+import { findBracket, hasBrackets } from './brackets';
 import { CandidatePanel } from './CandidatePanel';
 import { copy } from './copy';
 import { SampleChips } from './SampleChips';
+import { TemplateChips } from './TemplateChips';
 
-const TEXT_ID = 'brief-text';
 const MAX_LEN = 2000;
 const MIN_LEN = 5;
 
@@ -24,7 +26,10 @@ export function ComposerPage() {
   const parseMutation = useParseBrief();
   const shortlistMutation = useShortlist();
 
-  const [text, setText] = useState(() => useCampaignStore.getState().briefText);
+  const [search] = useSearchParams();
+  const prefill = useRef(readBriefPrefill(search));
+  const [text, setText] = useState(() => prefill.current ?? useCampaignStore.getState().briefText);
+  const textRef = useRef<HTMLTextAreaElement>(null);
   const [phase, setPhase] = useState<MatchFieldStatus>('idle');
   const [failure, setFailure] = useState<Failure | null>(null);
   const [parsed, setParsed] = useState<ParseResponse | null>(null);
@@ -37,7 +42,8 @@ export function ComposerPage() {
   const navigatedRun = useRef(0);
 
   const busy = phase === 'parsing' || phase === 'ranking' || phase === 'resolved';
-  const canSubmit = text.trim().length >= MIN_LEN && !busy;
+  const unfilled = hasBrackets(text);
+  const canSubmit = text.trim().length >= MIN_LEN && !unfilled && !busy;
 
   const submit = useCallback(async () => {
     if (!canSubmit) return;
@@ -48,6 +54,8 @@ export function ComposerPage() {
     setWinnerIds(null);
     setFocusId(null);
     setPhase('parsing');
+    // The wait layout is shorter than the composer; start it at the top so the quote and Field are in view.
+    window.scrollTo({ top: 0 });
     const store = useCampaignStore.getState();
     campaignRef.current = store.start(text);
     try {
@@ -94,16 +102,46 @@ export function ComposerPage() {
     navigate(`/brand/c/${encodeURIComponent(campaignRef.current)}`, { state: { origins } });
   };
 
+  const selectIn = (range: { start: number; end: number } | null) => {
+    setTimeout(() => {
+      const el = textRef.current;
+      if (!el) return;
+      el.focus();
+      if (range) el.setSelectionRange(range.start, range.end);
+    }, 0);
+  };
+
   const pickSample = (sample: { text: string; blank?: { start: number; end: number } }) => {
     setText(sample.text);
     setFailure(null);
-    const blank = sample.blank;
-    setTimeout(() => {
-      const el = document.getElementById(TEXT_ID) as HTMLTextAreaElement | null;
-      if (!el) return;
-      el.focus();
-      if (blank) el.setSelectionRange(blank.start, blank.end);
-    }, 0);
+    selectIn(sample.blank ?? null);
+  };
+
+  const pickTemplate = (value: string) => {
+    setText(value);
+    setFailure(null);
+    selectIn(findBracket(value));
+  };
+
+  // A brief from the URL is treated like a clicked template.
+  useEffect(() => {
+    if (prefill.current) selectIn(findBracket(prefill.current));
+  }, []);
+
+  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      void submit();
+      return;
+    }
+    if (e.key === 'Tab' && !e.shiftKey) {
+      const el = e.currentTarget;
+      const next = findBracket(el.value, el.selectionEnd);
+      if (next) {
+        e.preventDefault();
+        el.setSelectionRange(next.start, next.end);
+      }
+    }
   };
 
   const fieldReady = !meta.isLoading && !field.isLoading;
@@ -112,64 +150,78 @@ export function ComposerPage() {
 
   return (
     <PageShell area="brand" identity={{ name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact }}>
-      <div className="flex flex-col gap-6">
-        <h1 className="m-0 text-h1 text-fg-1">{copy.heading}</h1>
+      <div className={busy ? 'flex flex-col gap-3' : 'flex flex-col gap-6'}>
+        {busy ? null : <h1 className="m-0 text-h1 text-fg-1">{copy.heading}</h1>}
 
         <div className="flex max-w-col-content flex-col gap-4">
-          {parsed ? (
-            <BriefQuote text={text} brief={parsed.brief} />
-          ) : (
-            <TextArea
-              id={TEXT_ID}
-              label={copy.textLabel}
-              placeholder={copy.textPlaceholder}
-              value={text}
-              onChange={(v) => {
-                setText(v);
-                if (failure) setFailure(null);
-              }}
-              maxLength={MAX_LEN}
-              onSubmit={() => void submit()}
-              disabled={busy}
-            />
-          )}
-
-          <div className="flex flex-wrap items-center gap-4">
-            <Button size="lg" onClick={() => void submit()} disabled={!canSubmit && !busy} loading={busy}>
-              {copy.submit}
-            </Button>
-            {busy ? (
-              <Button variant="quiet" onClick={cancel}>
-                {copy.cancel}
-              </Button>
-            ) : text.trim().length < MIN_LEN ? (
-              <span className="text-body text-fg-3">{copy.submitHint}</span>
-            ) : null}
-          </div>
-
-          {message ? (
-            <div role="alert" className="flex flex-wrap items-center gap-3 text-body-lg text-fg-1">
-              <span>{message}</span>
-              {failure === 'network' ? (
-                <Button variant="ghost" size="sm" onClick={() => void submit()}>
-                  {copy.retry}
+          {busy ? (
+            <BriefQuote
+              text={text}
+              brief={parsed?.brief ?? null}
+              compact
+              trailing={
+                <Button variant="quiet" size="sm" onClick={cancel}>
+                  {copy.cancel}
                 </Button>
-              ) : null}
-            </div>
-          ) : null}
-
-          {meta.isError ? (
-            <ErrorState title={copy.pageDataError} onRetry={() => void meta.refetch()} />
-          ) : meta.data ? (
-            <SampleChips samples={meta.data.sampleBriefs} text={text} disabled={busy} onPick={pickSample} />
+              }
+            />
           ) : (
-            <Skeleton width={240} height={36} />
+            <>
+              <TextArea
+                ref={textRef}
+                label={copy.textLabel}
+                placeholder={copy.textPlaceholder}
+                value={text}
+                onChange={(v) => {
+                  setText(v);
+                  if (failure) setFailure(null);
+                }}
+                maxLength={MAX_LEN}
+                onKeyDown={onKeyDown}
+              />
+
+              <div className="flex flex-wrap items-center gap-4">
+                <Button size="lg" onClick={() => void submit()} disabled={!canSubmit}>
+                  {copy.submit}
+                </Button>
+                {unfilled ? (
+                  <span className="text-body text-fg-3">{copy.fillBrackets}</span>
+                ) : text.trim().length < MIN_LEN ? (
+                  <span className="text-body text-fg-3">{copy.submitHint}</span>
+                ) : null}
+              </div>
+
+              {message ? (
+                <div role="alert" className="flex flex-wrap items-center gap-3 text-body-lg text-fg-1">
+                  <span>{message}</span>
+                  {failure === 'network' ? (
+                    <Button variant="ghost" size="sm" onClick={() => void submit()}>
+                      {copy.retry}
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {meta.isError ? (
+                <ErrorState title={copy.pageDataError} onRetry={() => void meta.refetch()} />
+              ) : meta.data ? (
+                <>
+                  <TemplateChips templates={meta.data.briefTemplates} text={text} onPick={(t) => pickTemplate(t.text)} />
+                  <SampleChips samples={meta.data.sampleBriefs} text={text} onPick={pickSample} />
+                </>
+              ) : (
+                <Skeleton width={240} height={36} />
+              )}
+            </>
           )}
         </div>
 
         {meta.isError ? null : (
           <div className="flex flex-col gap-2">
-            <div className="relative aspect-video w-full max-w-[960px] overflow-hidden rounded-md">
+            <div
+              className="relative w-full max-w-[960px] overflow-hidden rounded-md"
+              style={busy ? { height: 'clamp(480px, calc(100vh - 250px), 640px)' } : { aspectRatio: '16 / 9' }}
+            >
               {fieldReady ? (
                 <MatchField
                   status={phase}
