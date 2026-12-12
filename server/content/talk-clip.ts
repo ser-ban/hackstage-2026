@@ -2,16 +2,18 @@
 // step is run and looked at by a person before the next one.
 //
 //   tsx server/content/talk-clip.ts voice <key> <conceptId> <raw.mp3>
-//       The spoken lines (made with speak.ts) sped up by 6%, the trailing silence cut, then half a
-//       second of silence added: the clip is as long as its audio, and the voice has to end at
-//       least 0.3 s before the clip does. Filed as data/media/<key>-<conceptId>.mp3 and listed
-//       under `staged` in the manifest, so the deployed app serves it. Commit, push, deploy.
+//       The spoken lines (made with `speak.ts --talk`: the talking voice settings, no style tag),
+//       not sped up; the trailing silence is cut and half a second of silence added: the clip is
+//       as long as its audio, and the voice has to end at least 0.3 s before the clip does. Filed
+//       as data/media/<key>-<conceptId>.mp3 and listed under `staged` in the manifest, so a
+//       deployed app serves it (only a talking model of the `url` kind needs that).
 //   tsx server/content/talk-clip.ts still <key> <conceptId> <out.jpg>
 //       The talking still, from the creator's face reference and the brand's product photo, in
 //       the creator's world. Writes the two prompts beside it (<out.jpg>.json).
-//   tsx server/content/talk-clip.ts clip <still.jpg> <public audio url> <out.mp4>
-//       The still and the voice through the talking-video model. The audio URL is the deployed
-//       app's media route for the staged mp3.
+//   tsx server/content/talk-clip.ts clip <still.jpg> <voice.mp3> <out.mp4> [public audio url]
+//       The still and the voice through the talking-video model of FAL_TALK_ENDPOINT. The public
+//       URL (the deployed app's media route for the staged mp3) is needed only by a model that
+//       fetches the voice itself.
 //   tsx server/content/talk-clip.ts save <key> <conceptId> <clip.mp4> <still.jpg> <cloned|placeholder>
 //       Re-encodes the clip (720x1280, under 5 MB, the voice kept), checks the 0.3 s tail and adds
 //       the manifest row.
@@ -87,7 +89,7 @@ async function main(): Promise<void> {
     mkdirSync(mediaDir, { recursive: true });
     const name = `${key}-${conceptId}.mp3`;
     const trimEnd = "areverse,silenceremove=start_periods=1:start_silence=0.1:start_threshold=-40dB,areverse";
-    execFileSync("ffmpeg", ["-y", "-v", "error", "-i", raw, "-filter:a", `atempo=1.06,${trimEnd},apad=pad_dur=${PAD_SECONDS}`, "-b:a", "128k", path.join(mediaDir, name)]);
+    execFileSync("ffmpeg", ["-y", "-v", "error", "-i", raw, "-filter:a", `${trimEnd},apad=pad_dur=${PAD_SECONDS}`, "-b:a", "128k", path.join(mediaDir, name)]);
     const manifest = readManifest();
     manifest.staged = [...new Set([...manifest.staged, name])];
     writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
@@ -115,13 +117,13 @@ async function main(): Promise<void> {
   }
 
   if (step === "clip") {
-    const [stillPath, audioUrl, out] = args;
-    if (!stillPath || !audioUrl || !out) stop("usage: clip <still.jpg> <public audio url> <out.mp4>");
+    const [stillPath, audioPath, out, audioUrl] = args;
+    if (!stillPath || !audioPath || !out) stop("usage: clip <still.jpg> <voice.mp3> <out.mp4> [public audio url]");
     const talk = previewAdaptersFromEnv(process.env).talk ?? stop("FAL_KEY and FAL_TALK_ENDPOINT are needed.");
     const { motion } = JSON.parse(readFileSync(`${stillPath}.json`, "utf8")) as { motion: string };
     const signal = new AbortController().signal;
     const started = Date.now();
-    const job = await talk.submit({ prompt: motion, still: readFileSync(stillPath), audioUrl, signal });
+    const job = await talk.submit({ prompt: motion, still: readFileSync(stillPath), audio: readFileSync(audioPath), audioUrl: /^https:\/\//.test(audioUrl ?? "") ? audioUrl : null, signal });
     console.log(`submitted as ${job.requestId}`);
     for (;;) {
       await new Promise((resolve) => setTimeout(resolve, POLL_MS));

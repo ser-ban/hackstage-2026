@@ -1,7 +1,7 @@
 // Makes the spoken lines of one concept of a saved run as mp3, with the voice of the environment
 // (ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID, ELEVENLABS_MODEL and the optional settings).
 //
-//   tsx server/content/speak.ts <key> <conceptId> <out.mp3> [--voice <voice id>]
+//   tsx server/content/speak.ts <key> <conceptId> <out.mp3> [--voice <voice id>] [--talk]
 //
 // --voice names another voice than ELEVENLABS_VOICE_ID for this one file, such as a stock voice
 // for a saved clip. Such a voice is always a placeholder, never a clone.
@@ -14,11 +14,13 @@ import { DEFAULT_DATA_DIR } from "../store/dataset";
 import { SAVED_RUNS_FOLDER, SavedRunSchema } from "./saved-runs";
 import { loadPronunciation, spokenText, voiceAdapterFromEnv } from "./voice";
 
-const args = process.argv.slice(2);
+// --talk makes the track of a talking clip: the talking model and settings, no style tag.
+const talk = process.argv.includes("--talk");
+const args = process.argv.slice(2).filter((arg) => arg !== "--talk");
 const at = args.indexOf("--voice");
 const stockVoice = at >= 0 ? args[at + 1] : undefined;
 const [key, conceptId, out] = args.filter((_, i) => at < 0 || (i !== at && i !== at + 1));
-const voice = voiceAdapterFromEnv(stockVoice ? { ...process.env, ELEVENLABS_VOICE_ID: stockVoice, ELEVENLABS_VOICE_CLONED: "" } : process.env);
+const voice = voiceAdapterFromEnv(stockVoice ? { ...process.env, ELEVENLABS_VOICE_ID: stockVoice, ELEVENLABS_VOICE_CLONED: "" } : process.env, talk ? "talking" : "faceless");
 if (!key || !conceptId || !out || !voice) {
   console.log("usage: tsx server/content/speak.ts <key> <conceptId> <out.mp3>, with the three ELEVENLABS variables set");
   process.exit(1);

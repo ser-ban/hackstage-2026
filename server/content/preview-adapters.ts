@@ -44,31 +44,22 @@ export interface VideoAdapter {
 
 /**
  * A talking clip: one still of a person and the spoken lines as audio in, a clip with lip
- * movement and that audio out. The provider fetches the audio itself, so it is given as a public
- * https URL (it refuses a data URI for audio); the still goes inline.
+ * movement and that audio out. `audio` says how the model takes the voice: `inline` (a data URI
+ * in the request) or `url` (it fetches a public https address itself).
  */
 export interface TalkAdapter {
-  submit(input: { prompt: string; still: Buffer; audioUrl: string; signal: AbortSignal }): Promise<VideoJob>;
+  readonly audio: "inline" | "url";
+  /** `audioUrl` is the public address of the same mp3, when this app has one. */
+  submit(input: { prompt: string; still: Buffer; audio: Buffer; audioUrl: string | null; signal: AbortSignal }): Promise<VideoJob>;
   status(job: VideoJob, signal: AbortSignal): Promise<VideoState>;
   download(job: VideoJob, signal: AbortSignal): Promise<Buffer>;
 }
 
-/**
- * An optional second step of a talking job: a pass over the finished clip, such as a lip-sync
- * refinement. The runner calls it when one is configured and keeps the unrefined clip when it
- * fails. No adapter is built yet: FAL_LIPSYNC_ENDPOINT is the variable reserved for it, and
- * `previewAdaptersFromEnv` returns none until the comparison test has chosen a model.
- */
-export interface ClipRefiner {
-  /** `clipUrl` and `audioUrl` are public addresses of this app's media route; `clip` is the same clip as bytes. */
-  refine(input: { clip: Buffer; clipUrl: string; audioUrl: string; signal: AbortSignal }): Promise<Buffer>;
-}
-
 const STILL_SIZE = "1152x2048";
 /**
- * The still of a talking clip is made at the size the talking-video model works at. Measured on
- * 12 Dec: with a 720 x 1280 still a clip took about 150 s; with a 1152 x 2048 still the same job
- * was still running after 300 s, past the cap.
+ * The still of a talking clip is made at 720 x 1280, the size of every still that was tested.
+ * Measured on 12 Dec with the model of the first test: 146 s and 227 s from a 720 x 1280 still,
+ * 421 s from a 1152 x 2048 one, past the cap.
  */
 export const TALK_STILL_SIZE = "720x1280";
 const CLIP_SECONDS = 5;
@@ -181,14 +172,48 @@ export function createFalVideoAdapter(options: { apiKey: string; endpoint: strin
 }
 
 /**
- * The talking-video model on fal's queue: a still and an audio URL in, 720p. The clip is as long
- * as the audio. Measured on 12 Dec: about 150 s for 6 s of speech.
+ * The request shapes of the talking-video models, named after the field the motion text goes in.
+ * Which model runs stays a setting (FAL_TALK_ENDPOINT); this table only says how to ask it.
+ * Measured on 12 Dec: `motion_prompt` (the model in use) answers in 50 to 100 s at 1080 x 1920 and
+ * takes the voice as a data URI; `prompt` (the model of the first test) took 146 s to 227 s at
+ * 704 x 1248 and refuses a data URI for audio.
  */
-export function createFalTalkAdapter(options: { apiKey: string; endpoint: string; baseURL?: string }): TalkAdapter {
+export const TALK_REQUEST_SHAPES = {
+  motion_prompt: { promptField: "motion_prompt", resolution: "1080p", audio: "inline" },
+  prompt: { promptField: "prompt", resolution: "720p", audio: "url" },
+} as const satisfies Record<string, { promptField: string; resolution: string; audio: "inline" | "url" }>;
+export type TalkShape = keyof typeof TALK_REQUEST_SHAPES;
+
+/** The shape each provider family on fal takes, by a segment of its endpoint path. */
+const TALK_SHAPE_BY_FAMILY: Record<string, TalkShape> = { heygen: "motion_prompt", bytedance: "prompt" };
+
+/** The request shape of an endpoint: FAL_TALK_SHAPE when set, else by the endpoint's family, else none. */
+export function talkShapeFor(endpoint: string, explicit?: string): TalkShape | null {
+  if (explicit && explicit in TALK_REQUEST_SHAPES) return explicit as TalkShape;
+  for (const segment of endpoint.toLowerCase().split("/")) {
+    const shape = TALK_SHAPE_BY_FAMILY[segment];
+    if (shape) return shape;
+  }
+  return null;
+}
+
+export function createFalTalkAdapter(options: { apiKey: string; endpoint: string; shape: TalkShape; baseURL?: string }): TalkAdapter {
   const queue = falQueue(options);
+  const shape = TALK_REQUEST_SHAPES[options.shape];
   return {
-    submit: ({ prompt, still, audioUrl, signal }) =>
-      queue.submit({ prompt, image_url: `data:image/jpeg;base64,${still.toString("base64")}`, audio_url: audioUrl, resolution: "720p" }, signal),
+    audio: shape.audio,
+    async submit({ prompt, still, audio, audioUrl, signal }) {
+      if (shape.audio === "url" && !audioUrl) throw new Error("This talking model needs the voice at a public address.");
+      return queue.submit(
+        {
+          [shape.promptField]: prompt,
+          image_url: `data:image/jpeg;base64,${still.toString("base64")}`,
+          audio_url: shape.audio === "url" ? audioUrl : `data:audio/mpeg;base64,${audio.toString("base64")}`,
+          resolution: shape.resolution,
+        },
+        signal,
+      );
+    },
     status: queue.status,
     download: queue.download,
   };
@@ -196,8 +221,9 @@ export function createFalTalkAdapter(options: { apiKey: string; endpoint: string
 
 /**
  * Where this app is reachable from outside: PUBLIC_BASE_URL, else the domain Railway gives the
- * service (RAILWAY_PUBLIC_DOMAIN). The talking-video provider fetches the voice track from the
- * app's own media route, so with neither set no live talking job can be made.
+ * service (RAILWAY_PUBLIC_DOMAIN). A provider that fetches a file itself (the voice, for a
+ * talking model of the `url` kind; the clip a sound bed is made for) gets it from the app's own
+ * media route; with neither variable set those steps cannot run.
  */
 export function publicBaseUrl(env: Record<string, string | undefined>): string | null {
   const explicit = env.PUBLIC_BASE_URL?.trim().replace(/\/+$/, "");
@@ -213,7 +239,7 @@ function clipSeconds(value: string | undefined): number {
 }
 
 /** The adapters this environment can build. Either may be null: then no live preview is made. */
-export function previewAdaptersFromEnv(env: Record<string, string | undefined>): { image: ImageAdapter | null; video: VideoAdapter | null; talk: TalkAdapter | null; refine: ClipRefiner | null } {
+export function previewAdaptersFromEnv(env: Record<string, string | undefined>): { image: ImageAdapter | null; video: VideoAdapter | null; talk: TalkAdapter | null } {
   const image =
     env.OPENAI_API_KEY && env.AI_IMAGE_MODEL
       ? createOpenAiImageAdapter({ apiKey: env.OPENAI_API_KEY, model: env.AI_IMAGE_MODEL, baseURL: env.OPENAI_BASE_URL || undefined })
@@ -223,7 +249,9 @@ export function previewAdaptersFromEnv(env: Record<string, string | undefined>):
       ? createFalVideoAdapter({ apiKey: env.FAL_KEY, endpoint: env.FAL_VIDEO_ENDPOINT, baseURL: env.FAL_QUEUE_URL || undefined, seconds: clipSeconds(env.FAL_VIDEO_SECONDS) })
       : null;
   // The talking-video model is its own variable; with it missing only faceless previews are made.
-  const talk = env.FAL_KEY && env.FAL_TALK_ENDPOINT ? createFalTalkAdapter({ apiKey: env.FAL_KEY, endpoint: env.FAL_TALK_ENDPOINT, baseURL: env.FAL_QUEUE_URL || undefined }) : null;
-  // The refinement step of a talking clip (FAL_LIPSYNC_ENDPOINT) has no adapter yet: always skipped.
-  return { image, video, talk, refine: null };
+  const shape = env.FAL_TALK_ENDPOINT ? talkShapeFor(env.FAL_TALK_ENDPOINT, env.FAL_TALK_SHAPE) : null;
+  if (env.FAL_TALK_ENDPOINT && !shape) console.warn("[content] FAL_TALK_ENDPOINT is of an unknown family and FAL_TALK_SHAPE is not set: no talking preview.");
+  const talk =
+    env.FAL_KEY && env.FAL_TALK_ENDPOINT && shape ? createFalTalkAdapter({ apiKey: env.FAL_KEY, endpoint: env.FAL_TALK_ENDPOINT, shape, baseURL: env.FAL_QUEUE_URL || undefined }) : null;
+  return { image, video, talk };
 }

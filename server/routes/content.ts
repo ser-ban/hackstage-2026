@@ -26,7 +26,7 @@ import { conceptGenerator } from "../content/generate";
 import { contentInputFor, type ContentInput, type SongInput } from "../content/input";
 import { ContentPlanStore } from "../content/plans";
 import { FaceReferences } from "../content/face-refs";
-import { previewAdaptersFromEnv, publicBaseUrl, type ClipRefiner, type ImageAdapter, type TalkAdapter, type VideoAdapter } from "../content/preview-adapters";
+import { previewAdaptersFromEnv, publicBaseUrl, type ImageAdapter, type TalkAdapter, type VideoAdapter } from "../content/preview-adapters";
 import { MEDIA_ROUTE, NO_PREVIEW, PreviewRunner, type StartResult } from "../content/preview-runner";
 import type { SceneContext } from "../content/preview-scene";
 import { isMediaFileName, SavedClips } from "../content/saved-clips";
@@ -49,7 +49,8 @@ export interface ContentRouteOptions {
   savedRuns?: boolean;
   /**
    * Where OPENAI_API_KEY, AI_IMAGE_MODEL, FAL_KEY and FAL_VIDEO_ENDPOINT are read from, and for a
-   * talking preview FAL_TALK_ENDPOINT and PUBLIC_BASE_URL (else RAILWAY_PUBLIC_DOMAIN).
+   * talking preview FAL_TALK_ENDPOINT (FAL_TALK_SHAPE), the voice variables with their _TALK
+   * forms, and PUBLIC_BASE_URL (else RAILWAY_PUBLIC_DOMAIN).
    */
   env?: Record<string, string | undefined>;
   /** Live clips are written to <persistDir>/preview-media, else to the OS temp folder. */
@@ -60,7 +61,7 @@ export interface ContentRouteOptions {
     video?: VideoAdapter | null;
     voice?: VoiceAdapter | null;
     talk?: TalkAdapter | null;
-    refine?: ClipRefiner | null;
+    talkVoice?: VoiceAdapter | null;
     publicBaseUrl?: string | null;
     /** False: no creator has a face reference, whatever data/media/people/ holds. */
     faces?: boolean;
@@ -147,8 +148,9 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     // The talking-video model, and the public address it fetches the voice track from.
     talk: options.preview?.talk !== undefined ? options.preview.talk : fromEnv.talk,
     publicBaseUrl: options.preview?.publicBaseUrl !== undefined ? options.preview.publicBaseUrl : publicBaseUrl(options.env ?? {}),
-    // The optional refinement of a finished talking clip: skipped until an adapter exists.
-    refine: options.preview?.refine !== undefined ? options.preview.refine : fromEnv.refine,
+    // The voice of a talking clip: in tests the scripted voice serves both kinds unless one is given.
+    talkVoice:
+      options.preview?.talkVoice !== undefined ? options.preview.talkVoice : options.preview?.voice !== undefined ? options.preview.voice : voiceAdapterFromEnv(options.env ?? {}, "talking"),
     runtimeDir,
     pollMs: options.preview?.pollMs,
     capMs: options.preview?.capMs,

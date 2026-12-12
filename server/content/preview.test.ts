@@ -656,9 +656,9 @@ describe("the committed clips of the stage examples", () => {
 
 describe("previewAdaptersFromEnv", () => {
   it("builds an adapter only when its key and its model variable are both set", () => {
-    expect(previewAdaptersFromEnv({})).toEqual({ image: null, video: null, talk: null, refine: null });
-    expect(previewAdaptersFromEnv({ OPENAI_API_KEY: "k", FAL_KEY: "k" })).toEqual({ image: null, video: null, talk: null, refine: null });
-    expect(previewAdaptersFromEnv({ AI_IMAGE_MODEL: "m", FAL_VIDEO_ENDPOINT: "e", FAL_TALK_ENDPOINT: "t" })).toEqual({ image: null, video: null, talk: null, refine: null });
+    expect(previewAdaptersFromEnv({})).toEqual({ image: null, video: null, talk: null });
+    expect(previewAdaptersFromEnv({ OPENAI_API_KEY: "k", FAL_KEY: "k" })).toEqual({ image: null, video: null, talk: null });
+    expect(previewAdaptersFromEnv({ AI_IMAGE_MODEL: "m", FAL_VIDEO_ENDPOINT: "e", FAL_TALK_ENDPOINT: "t" })).toEqual({ image: null, video: null, talk: null });
     const both = previewAdaptersFromEnv({ OPENAI_API_KEY: "k", AI_IMAGE_MODEL: "m", FAL_KEY: "k", FAL_VIDEO_ENDPOINT: "owner/model" });
     expect(both.image).not.toBeNull();
     expect(both.video).not.toBeNull();

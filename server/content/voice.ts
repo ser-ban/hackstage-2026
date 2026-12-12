@@ -93,12 +93,18 @@ export function createElevenLabsVoiceAdapter(options: {
 }
 
 /** The voice adapter this environment can build, or null: then no voice is made. */
-export function voiceAdapterFromEnv(env: Record<string, string | undefined>): VoiceAdapter | null {
-  if (!env.ELEVENLABS_API_KEY || !env.ELEVENLABS_VOICE_ID || !env.ELEVENLABS_MODEL) return null;
+export function voiceAdapterFromEnv(env: Record<string, string | undefined>, kind: "faceless" | "talking" = "faceless"): VoiceAdapter | null {
+  // A talking clip has a face on screen, so its voice is tuned for likeness: its own model and
+  // settings (ELEVENLABS_MODEL_TALK, ELEVENLABS_VOICE_SETTINGS_TALK, each falling back to the
+  // variable without the suffix) and never a style tag.
+  const talking = kind === "talking";
+  const model = (talking && env.ELEVENLABS_MODEL_TALK) || env.ELEVENLABS_MODEL;
+  const rawSettings = (talking && env.ELEVENLABS_VOICE_SETTINGS_TALK) || env.ELEVENLABS_VOICE_SETTINGS;
+  if (!env.ELEVENLABS_API_KEY || !env.ELEVENLABS_VOICE_ID || !model) return null;
   let settings: Record<string, unknown> | null = null;
-  if (env.ELEVENLABS_VOICE_SETTINGS) {
+  if (rawSettings) {
     try {
-      const parsed: unknown = JSON.parse(env.ELEVENLABS_VOICE_SETTINGS);
+      const parsed: unknown = JSON.parse(rawSettings);
       if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) settings = parsed as Record<string, unknown>;
       else console.warn("[content] ELEVENLABS_VOICE_SETTINGS is not a JSON object: ignored.");
     } catch {
@@ -108,11 +114,11 @@ export function voiceAdapterFromEnv(env: Record<string, string | undefined>): Vo
   return createElevenLabsVoiceAdapter({
     apiKey: env.ELEVENLABS_API_KEY,
     voiceId: env.ELEVENLABS_VOICE_ID,
-    model: env.ELEVENLABS_MODEL,
+    model,
     // A cloned voice is claimed only when the environment says so.
     kind: env.ELEVENLABS_VOICE_CLONED === "true" || env.ELEVENLABS_VOICE_CLONED === "1" ? "cloned" : "placeholder",
     settings,
-    styleTag: env.ELEVENLABS_STYLE_TAG || null,
+    styleTag: talking ? null : env.ELEVENLABS_STYLE_TAG || null,
     baseURL: env.ELEVENLABS_BASE_URL || undefined,
   });
 }

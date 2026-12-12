@@ -590,18 +590,27 @@ Solc (a woman of about twenty, sporty). Both are generated and both rows say "Fi
    two short descriptions, what is around the person and how they speak; code writes the person,
    the framing, the hand and the product (`talk-scene.ts`, `TALK_PROMPT_VERSION`). The model
    never describes the face or the product: the two reference images decide them.
-5. The clip: the still and the voice through a talking-video model on fal (`FAL_TALK_ENDPOINT`),
-   720p. The prompt asks for small, natural head movement, a steady gaze, and a hand that holds
-   the product still. The clip is as long as the audio. Same queue, poll every 3 s, cap of 300 s
-   from the submission, ceiling of 12 live jobs and kill switch as the faceless job.
-6. The provider fetches the voice itself and refuses a data URI for audio, so the mp3 is served
-   from this app's media route at its public address: `PUBLIC_BASE_URL`, else
-   `RAILWAY_PUBLIC_DOMAIN`. With neither set, or without `FAL_TALK_ENDPOINT` or a voice, a live
-   talking job is unavailable and saved runs still play. A failed voice fails the job: there is
-   no talking clip without the lines.
-7. A second step is prepared and not built: a lip-sync pass over the finished clip
-   (`ClipRefiner` in `preview-adapters.ts`, variable `FAL_LIPSYNC_ENDPOINT`). With no adapter the
-   step is skipped. When it runs and fails, the first clip is kept.
+5. The clip: the still and the voice through a talking-video model on fal (`FAL_TALK_ENDPOINT`).
+   The clip is as long as the audio. Same queue, poll every 3 s, cap of 300 s from the
+   submission, ceiling of 12 live jobs and kill switch as the faceless job. The motion prompt is
+   written by code, in the wording the lead approved: "The person talks calmly to the camera with
+   a relaxed face, small natural head movement and subtle mouth movement. No exaggerated
+   expressions. The hand holding the can stays still." (the noun comes from the product's
+   description).
+6. Which model runs is a setting; how to ask it is one table, `TALK_REQUEST_SHAPES` in
+   `preview-adapters.ts`, with two shapes. `motion_prompt`: the motion text in `motion_prompt`,
+   1080p, the voice inline as a data URI, so no public address is needed. `prompt`: the text in
+   `prompt`, 720p, and the model fetches the voice itself, so the mp3 is served from this app's
+   media route at `PUBLIC_BASE_URL`, else `RAILWAY_PUBLIC_DOMAIN`; with neither set a job of that
+   shape is unavailable. The shape is chosen by the family in the endpoint's path, or by
+   `FAL_TALK_SHAPE`; an endpoint of an unknown family with no shape set gives no talking preview.
+   Saved runs play in every case. A failed voice fails the job: there is no talking clip without
+   the lines.
+7. The voice of a talking clip is tuned for sounding like the person, because a face is on
+   screen: `ELEVENLABS_MODEL_TALK` and `ELEVENLABS_VOICE_SETTINGS_TALK` (each falls back to the
+   variable without the suffix), no style tag, no speed-up. The brand name is still sent in title
+   case (item 18). The voice of the faceless clips is unchanged. A lip-sync pass over a finished
+   clip was considered and dropped with the first model.
 8. Review of a talking still and of a saved talking clip, on six frames: rules (a), (b) and (c)
    of section 7, no other brand and no readable wrong text, and three more: the face matches the
    reference in every frame, the hand has five intact fingers, the lettering is correct.
@@ -619,51 +628,56 @@ sound, then it loops muted again.
 
 **Measured**
 
-| Measured (12 Dec, 12:15 to 12:45) | Value |
-|---|---|
-| First test: a 720 x 1280 still and 6.1 s of voice, submit to clip | 146 s |
-| Attempt 1 of the saved clip: a 1152 x 2048 still and 6.8 s of voice | 421 s, past the cap |
-| Attempt 2: the same still at 720 x 1280 | 227 s |
-| Scene description (task `preview_talk`) | 1.9 s |
-| Still from two reference images, 1152 x 2048 | 12.4 s |
-| Still from two reference images, 720 x 1280, asked for at that size | 10.3 s |
-| Voice, three lines | 2.8 s for 7.0 s of audio |
-| Clip as returned | 704 x 1248, 25 frames a second, as long as the audio, 2.0 MB to 2.8 MB, sound inside |
-| Cost of one clip | about 1.10 US dollars: 0.16 a second at the provider (1.08 for 6.76 s) and about 0.02 for the still |
+The lead compared the models on 12 Dec on a clip of his own face and chose the one of the
+`motion_prompt` shape: lips that close in a pause, clean teeth, the steadiest can and hand. The
+model of the first test (`prompt` shape) stays in the table as a setting and is not used.
 
-The large still is why attempt 1 ran long, so a live job asks the image model for the still at
-720 x 1280 (`TALK_STILL_SIZE`). Two of two jobs from a still of that size finished inside the cap;
-that is too few to promise it, and the page offers one retry as for the faceless clip. The lead
-judged the lip movement of the first test "barely a pass" and the face a little unnatural; the
-prompt was tightened afterwards and the refinement step of rule 7 is waiting for a comparison
-test.
+| Measured (12 Dec, 12:15 to 13:00) | Value |
+|---|---|
+| Model in use, `motion_prompt` shape: a 720 x 1280 still and about 7 s of voice, submit to clip | 103 s (the lead's test), 52 s and 50 s (this concept, voice inline) |
+| Its clip as returned | 1080 x 1920, 25 frames a second, 11 MB to 14 MB, sound inside, 0.14 s shorter than the audio |
+| Its cost | 0.10 US dollars a second at 1080p: about 0.70 for this clip, plus about 0.02 for the still |
+| Model of the first test, `prompt` shape: a 720 x 1280 still | 146 s and 227 s; 704 x 1248; 0.16 US dollars a second |
+| The same model from a 1152 x 2048 still | 421 s, past the cap |
+| Scene description (task `preview_talk`) | 1.9 s |
+| Still from two reference images, 720 x 1280, asked for at that size | 10.3 s (12.4 s at 1152 x 2048) |
+| Voice, three lines | 0.4 s with the talking settings, 2.0 s to 2.8 s with the faceless ones, for about 7 s of audio |
+
+A live job asks the image model for the still at 720 x 1280 (`TALK_STILL_SIZE`), the size of
+every still that was tested. A live clip is served as returned (11 MB or more at 1080p); a saved
+clip is re-encoded to 720 x 1280 under 5 MB.
 
 **What is saved**
 
-- `off_demo_tavo` k2 ("Pauză în culise", `day_in_life`): a saved talking clip, 6.76 s, 720 x
-  1280, 0.7 MB, with the lines of k2 in the cloned voice of the environment inside the clip. The
-  voice was sped up by 6%, its trailing silence cut and 0.5 s of silence added, so it ends 0.6 s
-  before the clip does (`talk-clip.ts` refuses a clip with less than 0.3 s).
+- `off_demo_tavo` k2 ("Pauză în culise", `day_in_life`): a saved talking clip, 6.89 s, 720 x
+  1280, 0.8 MB, with the lines of k2 in the cloned voice inside the clip, made with the model in
+  use and the talking voice settings. The voice is not sped up; its trailing silence was cut and
+  0.5 s of silence added, so it ends 0.49 s before the clip does (`talk-clip.ts` refuses a clip
+  with less than 0.3 s).
 - The saved runs stay frozen: no concept was written again. k1 keeps its faceless clip and k2
   has the talking clip; the manager approves one concept and that concept's own saved preview
   plays. A talking clip answers only while the creator's face reference is the file it was made
   from and `TALK_PROMPT_VERSION` is the one in its manifest row; it does not depend on
   `SCENE_PROMPT_VERSION`.
-- Reviewed on six frames, attempt 1 of 2 kept. Backstage: flight cases, coiled cables, a dark
-  curtain, warm stage light, a microphone stand. The face is the reference's in all six. The
-  hand and the can stay where they are; five fingers; "ZMEU" and the violet ring are correct in
-  every frame; a towel lies on the shoulder throughout. The mouth moves in the first four frames
-  and is closed in the last two. Known limits: the eyes are closed in the fourth frame and half
-  closed in the fifth (blinks). Attempt 2 was rejected: the hand and the can drift down, the
-  framing widens and a lamp appears at the top right.
+- Reviewed on six frames. Backstage: flight cases, coiled cables, a dark curtain, warm stage
+  light, a microphone stand. The face is the reference's in all six. The hand and the can stay
+  where they are; five fingers; "ZMEU" and the violet ring are correct in every frame; a towel
+  lies on the shoulder throughout. The mouth is open in the second and third frames and closed
+  in the others. Known limits: the eyes are closed in the fourth frame (a blink) and the
+  eyebrows are raised in the third.
+- Four clips were made for this concept, about 3.60 US dollars in all: two with the model of the
+  first test (one took 421 s, one was rejected because the hand and the can drift down and the
+  background changes), one with the model in use and the earlier voice settings, and the one
+  that is kept.
 - Not judged here: the sound of the voice and how well the lips follow it. Nobody has listened
   to this clip yet; the lead does before the stage.
 
 Variables of a live talking job: `OPENAI_API_KEY`, `AI_IMAGE_MODEL`, `FAL_KEY`,
-`FAL_TALK_ENDPOINT`, the three voice variables of item 18, and `PUBLIC_BASE_URL` or
-`RAILWAY_PUBLIC_DOMAIN`. No key and no model id is in the repository.
+`FAL_TALK_ENDPOINT` (optionally `FAL_TALK_SHAPE`), the three voice variables of item 18 with
+`ELEVENLABS_MODEL_TALK` and `ELEVENLABS_VOICE_SETTINGS_TALK`, and, only for the `prompt` shape,
+`PUBLIC_BASE_URL` or `RAILWAY_PUBLIC_DOMAIN`. No key and no model id is in the repository.
 
-The tool: `tsx server/content/talk-clip.ts voice | still | clip | save`. The voice track is filed
-first and listed under `staged` in `data/media/manifest.json`, so the deployed app serves it
-before its clip exists; then the still, the clip against the deployed mp3, and the manifest row.
-
+The tool: `tsx server/content/talk-clip.ts voice | still | clip | save`, after
+`speak.ts --talk` for the raw voice. For a model that fetches the voice itself the track is
+listed under `staged` in `data/media/manifest.json`, so a deployed app serves it before its clip
+exists.
