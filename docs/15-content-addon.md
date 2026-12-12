@@ -1671,6 +1671,9 @@ Not built, on purpose: live audience data, a trend feed, a series deal or retain
 
 ## 23. The excitement of the voice (12 Dec, 23:55)
 
+> 13 Dec: the lead heard the study's five "energy levels" as the same, so this measure is
+> rejected. The switch stays off; the code is left in place. Section 24 has what replaced it.
+
 An addendum of the same study (`SPEC-2.md` beside the first, read on 12 Dec at 23:39): two takes
 that both pass the cadence checks of section 21 can still differ in how lively they sound, and
 the cadence score does not see it. On the line the lead liked, eight takes and the lowest score
@@ -1766,3 +1769,125 @@ the cloned one and any language but Romanian; whether what the transcriber mishe
 If his order of the five-take ladder is not the order of the numbers, the switch stays off.
 The study's insertion route (a video model first, lip-sync after) is another pipeline and is
 not built.
+
+## 24. A refused voice, and pauses where a person breathes (13 Dec, 01:11)
+
+Written with the voice provider's account out of credits (since 13 Dec, 00:30): nothing in this
+section has been run against the provider. Everything is tested with scripted adapters, made
+signals and saved files.
+
+### When the voice provider refuses the account
+
+Before: a talking preview started without credits made its still (an image call) and then
+failed with "Preview failed."; a faceless one went on without a voice.
+
+- `server/content/voice.ts` reads the refusal. The quota answer, as it was saved that night, is
+  `{"detail":{"type":"invalid_request","code":"quota_exceeded","message":"This request exceeds
+  your quota of ...","status":"quota_exceeded","request_id":"..."}}`. Its HTTP status was not
+  recorded, so the body decides: `code` or `status` of `quota_exceeded` under any refusing
+  status is `quota`; a 401 or a 403 with another body is `authorisation`. Both are thrown as
+  `VoiceRefusedError`. A wrong voice id, a busy moment and a server error are not refusals.
+- A talking preview (`runTalk` in `preview-runner.ts`) now makes its voice first: before the
+  portrait, the scene and the still. A refusal fails the job there, and the preview carries
+  `failure: "voice_unavailable"` (additive in `ContentPreview`). The page then reads **"The
+  voice cannot be made right now, so a talking preview cannot be made either."** in the place
+  of "Preview failed.", with the same one retry. A refusal stops the take picker after its first
+  batch (three requests at most).
+- The refusal is remembered for five minutes (`VOICE_REFUSAL_MEMORY_MS`). In that time a talking
+  preview fails at once in `start()`, with the same reason and no call to any provider, and a
+  faceless preview is made without asking for its voice. The next voice that arrives clears it.
+- A faceless preview without a voice is as before: the clip has the configured length
+  (`clipSecondsFor(null)`), `audioUrl` and `voice` are null, the player has no audio element and
+  the captions are the title line over the whole clip.
+- `AiRuntime.releaseCall()` gives back a model call that `start()` promised and that was never
+  made because the voice failed first: the trial slot of an open breaker would otherwise stay
+  taken.
+
+### The pause rule (`server/content/take-pauses.ts`), behind `ELEVENLABS_TALK_PAUSES`
+
+The lead on the talking proof of section 23: "after the question theres no pause, doesnt feel
+like a question. Also after the word 'preview' same thing". The third round of the study found
+why: the checks of section 21 count how much silence a take has, so the picker chose the take
+with the least (0.15 s after the question) and failed takes for a pause of 0.45 s. Its rule
+asks where the silences are. **Off by default; with the variable unset the takes are picked as
+in section 21, and the text sent to the voice is the same.**
+
+| Rule | What it asks | Status |
+|---|---|---|
+| R1 | no silence (0.12 s or more under -35 dB) after a word with no punctuation that is not followed by a clause word ("și", "dar", "iar", "însă", "sau", "ori", "că", "care", "când", "dacă", "deși", "fiindcă", "pentru", "ca") | his words on the first clips |
+| R2 | a silence at a comma or before a clause word is a breath of 0.30 s at most | not confirmed by ear |
+| R3 | the pause at every sentence end is written by the code: 0.35 s; 0.55 s after a question; 0.50 s before a last sentence that turns to the viewer (a question, or a call to act) | not confirmed by ear |
+| R4 | 6.2 to 7.6 syllables a second while speaking, pauses left out | upper bound not confirmed |
+| R5 | no more than two stretches under 0.9 s in a row | kept from section 21 |
+
+The numbers are the study's and sit in `PAUSE_RULE`, marked as unconfirmed.
+
+- **Takes.** Made one at a time with the seeds of section 21 (47, 11, 12, 7); the first that
+  passes R1, R2, R4 and R5 is used and no more are made, since nothing chooses between passing
+  takes. When none of four passes, four more are made once, then the take with the fewest
+  findings is used. The study asked for four takes made together; one at a time gives the same
+  take for fewer characters. `ELEVENLABS_TALK_TAKES` sets the takes of a round, as before.
+- **Which word a silence follows.** Two ways, used together. (a) The provider's request with
+  character times (`synthesizeTimed` in `voice.ts`, `POST .../with-timestamps`): the answer is
+  read as the provider's reference documents it (`audio_base64`; `alignment` with `characters`,
+  `character_start_times_seconds`, `character_end_times_seconds`). **That shape is written from
+  memory of the reference and has never been called from here.** So an answer in another form
+  gives the audio with no times, an endpoint that fails is asked once and never again in that
+  process, and times are used only when their characters spell the text word for word. (b) The
+  audio alone: the stretches of speech between the silences are matched to the words by their
+  syllables at the take's own pace, all silences placed together, a sentence end or a comma
+  preferred to the middle of a phrase. On 272 takes of the study that a transcriber had timed,
+  (b) names the same stops inside a phrase as the study's own rule on 255 and measures the same
+  pause at 438 of 442 sentence ends; the two takes it gets wrong fail R2 and are not rewritten.
+- **Writing the pauses** (`rewritePauses`): at each sentence end the silence found there at -40
+  dB (0.06 s or more) is replaced by digital silence of the set length, and the last 8 ms before
+  it fade out. Commas, the head and the tail are left as spoken. The pauses are written only
+  when the sentence ends are placed with confidence: every end has a silence; where both (a) and
+  (b) exist they name the same silence for every end (otherwise the audio alone judges the take
+  and its pauses are kept); and with (b) alone the take has no stop and no overlong breath,
+  either of which can be a misplaced silence.
+- **The comma repair of section 21** took every comma out of the opening sentence. Under this
+  rule a breath at a comma is allowed and what must not happen is a comma in a short opening, so
+  with the switch on only an opening of up to 16 syllables loses its commas; a longer one is
+  treated like any other sentence (one comma at most, 5 syllables or more on both sides). With
+  the switch off the repair is unchanged.
+- Romanian lines only: the clause words, the syllable count and every measurement are Romanian.
+  An English line keeps the picker of section 21. The transcriber check of section 23 still
+  applies to the take that passes. The energy step is not used while this rule is on.
+
+| Variable | What it does | Default |
+|---|---|---|
+| `ELEVENLABS_TALK_PAUSES` | `on`: the pause rule, with the provider's character times and the audio read together. `audio`: the same, never asking for the times | off |
+| `ELEVENLABS_TALK_TAKES` | takes in a round | 8, or 4 under the pause rule |
+
+**What the pause writing does to saved takes** (measured offline; `server/content/take-pauses.test.ts`
+holds the first as a test):
+
+| Take | Sentence ends as made | After writing | Length | Joins |
+|---|---|---|---|---|
+| The approved take (`data/media/consented-serban.mp3`) | 0.26 s, 0.21 s; comma 0.18 s | 0.36 s, 0.36 s; comma 0.18 s | 6.061 s to 6.315 s, as computed | sample before 0, after 333 and 343 of 32768 |
+| The talking proof of section 23 | 0.15 s after the question, 0.33 s before "Spuneți-mi ..." | 0.57 s, 0.52 s | 7.786 s to 8.371 s | 0, then 359 and 354 |
+| The study's morning take 1 | 0.33 s, 0.28 s | 0.57 s, 0.37 s (the study's own rewrite of this take measures 0.57 s for its 0.55) | 7.263 s to 7.592 s | 0, then 462 and 394 |
+
+A written pause measures about 0.02 s over its set length because the voice's own quiet edges
+on both sides count as silence at -35 dB. The step back into the voice is the take's own first
+sample above -40 dB (328 of 32768), so nothing is added at the join. As an mp3 again each take
+reads the same.
+
+**To run when the account has credits** (no picture is made, four takes at most):
+
+```
+ELEVENLABS_TALK_PAUSES=on npx tsx server/content/pause-check.ts
+```
+
+with the voice variables of a talking clip set. It says the study's question line. Expected,
+from the study's eight takes of that line with today's recipe: seven pass this reading (seed 21
+is at 6.15 syllables a second, just under the bound), and seed 47, the first one made, measured
+6.71 syllables a second with 0.39 s after the question, 0.39 s before the last sentence and a
+breath of 0.16 s at the comma. So: the first take is used; "which spell the text word for
+word" and "times and audio place every sentence end at the same silence" if the endpoint is
+what the reference says; "Pauses set: after "cod?" 0.33 to 0.45 s to 0.55 s, after "zahăr!" 0.28
+to 0.40 s to 0.35 s"; as sent on, "passes", 6.2 to 7.6 syllables a second, sentence ends 0.55 to
+0.59 s and 0.35 to 0.39 s; last line `OK`. A seed does not give the same take every time, so the
+numbers move inside those ranges. If the line about the endpoint says it failed or gave no
+times, the rule still works from the audio, and `=audio` saves the failed request.

@@ -42,6 +42,7 @@ import { soundAdapterFromEnv, type SoundAdapter } from "../content/sound";
 import { clipTranscoder, ffmpegAvailable, type ClipTranscoder } from "../content/transcode";
 import { takeEnergyFromEnv, type TakeEnergy } from "../content/take-energy";
 import { transcriberFromEnv, type Transcriber } from "../content/take-heard";
+import { takePausesFromEnv, type TakePauses } from "../content/take-pauses";
 import { measureTake, type TakeMeasure } from "../content/take-pick";
 import { talkMotionStyle } from "../content/talk-scene";
 import type { SceneContext } from "../content/preview-scene";
@@ -92,6 +93,7 @@ export interface ContentRouteOptions {
     takes?: ((mp3: Buffer) => TakeMeasure | null) | null;
     takeEnergy?: { measure: (mp3: Buffer) => TakeEnergy | null; max?: number; low?: number } | null;
     hears?: Transcriber | null;
+    takePauses?: TakePauses | null;
     /** The clock of the preview runner and how long it remembers a refusal of the voice provider, for tests. */
     now?: () => number;
     voiceRefusalMemoryMs?: number;
@@ -228,6 +230,8 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     // ELEVENLABS_TALK_ENERGY=on: the liveliest take that passes is used, up to ELEVENLABS_TALK_ENERGY_MAX
     // (default 7.0), with a warning in the log under ELEVENLABS_TALK_ENERGY_LOW (default 5.0). Off by default.
     takeEnergy: options.preview ? (options.preview.takeEnergy ?? null) : takeEnergyFromEnv(options.env ?? {}),
+    // ELEVENLABS_TALK_PAUSES=on (or =audio): the pause rule takes the place of the cadence checks. Off by default.
+    takePauses: options.preview ? (options.preview.takePauses ?? null) : takePausesFromEnv(options.env ?? {}),
     // ELEVENLABS_HEAR_MODEL: the take about to be used is transcribed and listened to for the brand's name.
     hears: options.preview ? (options.preview.hears ?? null) : transcriberFromEnv(options.env ?? {}),
     // FAL_TALK_MOTION: gestures (default), raise, palm or still.

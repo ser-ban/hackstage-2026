@@ -11,6 +11,7 @@ import path from "node:path";
 import { z } from "zod";
 import { fetchWithRetry } from "./preview-adapters";
 import { sentencesForVoice } from "./spoken-line";
+import type { CharTimes } from "./take-pauses";
 
 export type VoiceKind = "cloned" | "placeholder";
 
@@ -22,6 +23,12 @@ export interface VoiceAdapter {
    * a take repeatable: takes differ a lot between seeds, so a saved run records the one it used.
    */
   synthesize(input: { text: string; lang: "ro" | "en"; signal: AbortSignal; seed?: number; voice?: CreatorVoice | null }): Promise<Buffer>;
+  /**
+   * The same take with the time of every character of the text, where the provider gives it
+   * (take-pauses.ts places the pauses with it). `characters` is null when the answer carries no
+   * times this code can read: the audio is still the take. An adapter may not have it at all.
+   */
+  synthesizeTimed?(input: { text: string; lang: "ro" | "en"; signal: AbortSignal; seed?: number; voice?: CreatorVoice | null }): Promise<{ audio: Buffer; characters: CharTimes | null }>;
 }
 
 /**
@@ -79,11 +86,12 @@ export function spokenText(lines: string[], table: Pronunciation = NO_PRONUNCIAT
  * first sentence ends with a full stop. With "!" the pitch rises at the end of the first line and
  * the hand-off to the next line sounds rushed. Later sentences keep their "!".
  */
-export function talkSpokenText(lines: string[], table: Pronunciation = NO_PRONUNCIATION, options: { lang?: "ro" | "en"; brand?: string } = {}): string {
+export function talkSpokenText(lines: string[], table: Pronunciation = NO_PRONUNCIATION, options: { lang?: "ro" | "en"; brand?: string; breaths?: boolean } = {}): string {
   const written = (spokenText(lines, table).match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) ?? []).map((sentence) => sentence.trim()).filter(Boolean);
   // A comma that would make the voice stop and start is taken out of what is sent (spoken-line.ts):
   // every comma of the opening sentence, and any that leaves a fragment. Measured for Romanian only.
-  const sentences = options.lang ? sentencesForVoice(written, options.lang, spokenText([options.brand ?? ""], table)) : written;
+  // `breaths`: the pause rule is on (take-pauses.ts), under which a breath at a comma is allowed, so a long opening keeps one.
+  const sentences = options.lang ? sentencesForVoice(written, options.lang, spokenText([options.brand ?? ""], table), options.breaths ?? false) : written;
   if (sentences[0]) sentences[0] = sentences[0].replace(/!+$/, ".");
   return sentences.join("\n\n");
 }
@@ -150,45 +158,73 @@ export function createElevenLabsVoiceAdapter(options: {
   retryWaitMs?: { busy: number; other: number };
 }): VoiceAdapter {
   const base = (options.baseURL ?? "https://api.elevenlabs.io").replace(/\/+$/, "");
+  /** One request for a take: `timed` asks the endpoint that returns the audio as JSON with the character times. */
+  const ask = async ({ text, lang, signal, seed, voice }: Parameters<VoiceAdapter["synthesize"]>[0], timed: boolean): Promise<Response> => {
+    const previous = options.previousText?.[lang];
+    const takeSeed = seed ?? options.seed ?? null;
+    // A creator's own delivery replaces the general tag, only where the model reads tags at all.
+    const ownTag = options.styleTag && voice?.delivery ? `${voice.delivery}, talking to a phone camera` : options.styleTag;
+    const tag = ownTag?.trim().replace(/^\[|\]$/g, "");
+    const body = JSON.stringify({
+      text: tag ? `[${tag}] ${text}` : text,
+      model_id: options.model,
+      language_code: lang,
+      ...(options.settings ? { voice_settings: options.settings } : {}),
+      ...(previous ? { previous_text: previous } : {}),
+      ...(takeSeed !== null ? { seed: takeSeed } : {}),
+    });
+    // The provider limits calls at the same moment (429): one more try after a short wait.
+    const res = await fetchWithRetry(
+      () =>
+        fetch(`${base}/v1/text-to-speech/${encodeURIComponent(voice?.id ?? options.voiceId)}${timed ? "/with-timestamps" : ""}?output_format=mp3_44100_128`, {
+          method: "POST",
+          signal,
+          headers: { "xi-api-key": options.apiKey, "content-type": "application/json", accept: timed ? "application/json" : "audio/mpeg" },
+          body,
+        }),
+      signal,
+      options.retryWaitMs,
+    );
+    if (!res.ok) {
+      const answer = (await res.text()).slice(0, 400);
+      const refusal = voiceRefusal(res.status, answer);
+      if (refusal) throw new VoiceRefusedError(refusal, `The voice provider refused the request (${res.status}, ${refusal}). ${answer.slice(0, 200)}`);
+      throw new Error(`The voice provider answered ${res.status}. ${answer.slice(0, 200)}`);
+    }
+    return res;
+  };
   return {
     kind: options.kind,
-    async synthesize({ text, lang, signal, seed, voice }) {
-      const previous = options.previousText?.[lang];
-      const takeSeed = seed ?? options.seed ?? null;
-      // A creator's own delivery replaces the general tag, only where the model reads tags at all.
-      const ownTag = options.styleTag && voice?.delivery ? `${voice.delivery}, talking to a phone camera` : options.styleTag;
-      const tag = ownTag?.trim().replace(/^\[|\]$/g, "");
-      const body = JSON.stringify({
-        text: tag ? `[${tag}] ${text}` : text,
-        model_id: options.model,
-        language_code: lang,
-        ...(options.settings ? { voice_settings: options.settings } : {}),
-        ...(previous ? { previous_text: previous } : {}),
-        ...(takeSeed !== null ? { seed: takeSeed } : {}),
-      });
-      // The provider limits calls at the same moment (429): one more try after a short wait.
-      const res = await fetchWithRetry(
-        () =>
-          fetch(`${base}/v1/text-to-speech/${encodeURIComponent(voice?.id ?? options.voiceId)}?output_format=mp3_44100_128`, {
-            method: "POST",
-            signal,
-            headers: { "xi-api-key": options.apiKey, "content-type": "application/json", accept: "audio/mpeg" },
-            body,
-          }),
-        signal,
-        options.retryWaitMs,
-      );
-      if (!res.ok) {
-        const answer = (await res.text()).slice(0, 400);
-        const refusal = voiceRefusal(res.status, answer);
-        if (refusal) throw new VoiceRefusedError(refusal, `The voice provider refused the request (${res.status}, ${refusal}). ${answer.slice(0, 200)}`);
-        throw new Error(`The voice provider answered ${res.status}. ${answer.slice(0, 200)}`);
-      }
+    async synthesize(input) {
+      const res = await ask(input, false);
       const bytes = Buffer.from(await res.arrayBuffer());
       if (bytes.length < 500) throw new Error("The voice provider returned no audio.");
       return bytes;
     },
+    // NOT YET CALLED AGAINST THE PROVIDER: the account had no credits on 13 Dec. The shape read
+    // here is the one its reference documents for this endpoint (`audio_base64`, and `alignment`
+    // with `characters`, `character_start_times_seconds`, `character_end_times_seconds`),
+    // written from memory of that page. So nothing is trusted: an answer without audio is an
+    // error like any other, and times that are missing or malformed come back as null, which
+    // makes the caller read the audio alone.
+    async synthesizeTimed(input) {
+      const res = await ask(input, true);
+      const body = (await res.json()) as { audio_base64?: unknown; alignment?: unknown };
+      const audio = typeof body.audio_base64 === "string" ? Buffer.from(body.audio_base64, "base64") : Buffer.alloc(0);
+      if (audio.length < 500) throw new Error("The voice provider returned no audio with its character times.");
+      return { audio, characters: charTimesOf(body.alignment) };
+    },
   };
+}
+
+/** The character times of a timed take as the provider's reference documents them, or null when they are not there in that form. */
+export function charTimesOf(alignment: unknown): CharTimes | null {
+  if (!alignment || typeof alignment !== "object") return null;
+  const { characters, character_start_times_seconds: starts, character_end_times_seconds: ends } = alignment as Record<string, unknown>;
+  if (!Array.isArray(characters) || !Array.isArray(starts) || !Array.isArray(ends)) return null;
+  if (characters.length === 0 || starts.length !== characters.length || ends.length !== characters.length) return null;
+  if (!characters.every((char) => typeof char === "string") || ![...starts, ...ends].every((time) => typeof time === "number" && Number.isFinite(time) && time >= 0)) return null;
+  return { characters: characters as string[], starts: starts as number[], ends: ends as number[] };
 }
 
 /** The voice adapter this environment can build, or null: then no voice is made. */

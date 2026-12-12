@@ -20,6 +20,7 @@ import { mp3DurationMs } from "./captions";
 import { CLIP_MAX_SECONDS, clipSecondsFor, holdSecondsFor, TALK_PAD_SECONDS } from "./clip-timing";
 import type { TakeEnergy } from "./take-energy";
 import { HEARD_TRIES, hearsNames, namesInLines, type Transcriber } from "./take-heard";
+import { agreedEnds, decodeTake, encodeTake, PAUSE_RATE, readPauses, rewritePauses, wordTimes, type PauseReading, type TakePauses } from "./take-pauses";
 import { ENERGY_LOW, ENERGY_MAX, judgeTake, MORE_TAKE_SEEDS, pickTake, pickTakeByEnergy, TAKE_SEEDS, type TakeMeasure, type TakeVerdict } from "./take-pick";
 import type { AiRuntime } from "../ai/runtime";
 import type { FaceReference } from "./face-refs";
@@ -29,6 +30,7 @@ import type { SavedClips } from "./saved-clips";
 import { soundPrompt, type SoundAdapter } from "./sound";
 import type { ClipTranscoder } from "./transcode";
 import { describeTalk, talkMotion, type TalkMotionStyle } from "./talk-scene";
+import type { CharTimes } from "./take-pauses";
 import { spokenText, talkSpokenText, VoiceRefusedError, type CreatorVoice, type Pronunciation, type VoiceAdapter } from "./voice";
 
 export const PREVIEW_POLL_MS = 3_000;
@@ -91,6 +93,12 @@ export interface PreviewRunnerOptions {
    * voice keeps the pick by cadence. Null or absent: the lowest cadence score, as before.
    */
   takeEnergy?: { measure: (mp3: Buffer) => TakeEnergy | null; max?: number; low?: number } | null;
+  /**
+   * The pause rule (take-pauses.ts, needs ffmpeg): up to four takes, the first without a stop
+   * inside a phrase, and the pause at each sentence end written to a set length. Romanian lines
+   * only. It takes the place of `takes` and `takeEnergy` where it applies. Null or absent: off.
+   */
+  takePauses?: TakePauses | null;
   /** Transcribes a take, to listen for the brand's name in the one about to be used (take-heard.ts). Null or absent: no take is transcribed. */
   hears?: Transcriber | null;
   /** How the body moves in a talking clip (talk-scene.ts). Absent: the default style. */
@@ -146,6 +154,9 @@ export interface PreviewTarget {
  */
 export const VOICE_REFUSAL_MEMORY_MS = 5 * 60_000;
 
+/** Under the pause rule: the takes of a round. One at a time, and the first that passes ends the round. */
+export const PAUSE_TAKES = 4;
+
 export type StartResult = { ok: true; preview: ContentPreview } | { ok: false; reason: "unavailable" | "ceiling" | "switched_off" };
 
 export class PreviewRunner {
@@ -156,6 +167,8 @@ export class PreviewRunner {
   private readonly ceiling: number;
   /** When the voice provider last refused the account, or null. */
   private voiceRefusedAt: number | null = null;
+  /** True once the provider's endpoint with character times has failed: takes are then asked for plainly. */
+  private timedFailed = false;
 
   /**
    * The generator of each pipeline. The concept's format selects the pipeline
@@ -516,6 +529,92 @@ export class PreviewRunner {
   }
 
   /**
+   * The voice of a talking clip under the pause rule (take-pauses.ts). Takes are made one at a
+   * time with the seeds of take-pick.ts, and the first without a stop inside a phrase, with
+   * breaths of 0.30 s at most and a speaking rate in range, is used: nothing chooses between
+   * passing takes, so no more are made than are needed (four in a round at most, and four more
+   * once when none passes; then the take with the fewest findings). The pause at each sentence
+   * end of the chosen take is then written to its set length. Where the sentence ends cannot be
+   * placed with confidence (the provider's times and the audio disagree, a sentence end has no
+   * silence, or, reading the audio alone, the take has a stop or an overlong breath that could
+   * be a misplaced silence), the take's own pauses are left as they are.
+   */
+  private async pausedTake(target: PreviewTarget, say: (seed: number) => Promise<{ audio: Buffer; characters: CharTimes | null }>, text: string, count: number, signal: AbortSignal): Promise<Buffer> {
+    const label = `[content] talking preview ${target.planKey} ${target.concept.id}`;
+    const all = [...TAKE_SEEDS, ...MORE_TAKE_SEEDS];
+    const round = Math.max(1, Math.min(8, Math.round(count)));
+    type Made = { seed: number; audio: Buffer; pcm: Int16Array | null; byAudio: PauseReading | null; byTimes: PauseReading | null };
+    const made: Made[] = [];
+    // The provider's times are believed only where the audio places the sentence ends at the same silences; otherwise the audio alone judges the take.
+    const reading = (take: Made) => (take.byTimes && agreedEnds(take.byAudio, take.byTimes) ? take.byTimes : take.byAudio);
+    const hears = this.options.hears ?? null;
+    const names = hears ? namesInLines(target.concept.voiceover, [target.speak?.brand]) : [];
+    const misheard: number[] = [];
+    let chosen: Made | null = null;
+    let heard = "";
+    search: for (const seeds of [all.slice(0, round), all.slice(round, 2 * round)]) {
+      for (const seed of seeds) {
+        // A refusal of the account is thrown on: the preview fails and says why. Any other failed take is left out.
+        const take = await say(seed).catch((error: unknown) => {
+          if (error instanceof VoiceRefusedError) throw error;
+          return null;
+        });
+        if (!take) continue;
+        const pcm = decodeTake(take.audio);
+        const times = pcm && take.characters ? wordTimes(text, take.characters) : null;
+        const entry: Made = { seed, audio: take.audio, pcm, byAudio: pcm ? readPauses(pcm, PAUSE_RATE, text, null) : null, byTimes: pcm && times ? readPauses(pcm, PAUSE_RATE, text, times) : null };
+        made.push(entry);
+        if (!reading(entry)?.passes) continue;
+        // The brand's name, as a transcriber hears it in a take that passes (take-heard.ts).
+        if (hears && names.length > 0 && misheard.length < HEARD_TRIES) {
+          const transcript = await hears({ mp3: entry.audio, lang: target.speak?.lang ?? "ro", signal });
+          if (transcript !== null && !hearsNames(transcript, names)) {
+            misheard.push(seed);
+            continue;
+          }
+          heard = transcript === null ? "; the take could not be transcribed" : `; a transcriber hears ${names.join(" and ")} in it`;
+        }
+        chosen = entry;
+        break search;
+      }
+    }
+    if (made.length === 0) throw new Error("No take of the voice arrived.");
+    const passed = chosen !== null;
+    if (!chosen) {
+      // None passed and was heard right: a passing take the transcriber doubted, else the take with the fewest findings.
+      const passing = made.find((take) => reading(take)?.passes);
+      chosen = passing ?? made.reduce((least, take) => ((reading(take)?.reasons.length ?? 99) < (reading(least)?.reasons.length ?? 99) ? take : least));
+    }
+    if (misheard.length > 0) heard += `; a transcriber did not hear ${names.join(" and ")} in the take${misheard.length > 1 ? "s" : ""} of seed ${misheard.join(", ")}`;
+    const read = reading(chosen);
+    console.log(
+      `${label}: takes ${made.map((take) => `${take.seed} ${reading(take) ? (reading(take)?.passes ? "passes" : `fails (${reading(take)?.reasons.join("; ")})`) : "not read"}`).join("; ")}`,
+    );
+
+    // R3: the pause at each sentence end, written to its set length.
+    let audio = chosen.audio;
+    let written = "its own pauses are kept";
+    const alone = chosen.byTimes === null;
+    const sure = !alone || (read !== null && read.stops.length === 0 && !read.reasons.some((reason) => / s at the (comma|clause break) /.test(reason)));
+    const ends = sure ? agreedEnds(chosen.byAudio, chosen.byTimes) : null;
+    if (chosen.pcm && ends && ends.length > 0) {
+      const encoded = encodeTake(rewritePauses(chosen.pcm, PAUSE_RATE, ends.map((end) => ({ ...(end.silence as { start: number; end: number }), target: end.target }))));
+      if (encoded) {
+        audio = encoded;
+        written = `pauses set: ${ends.map((end) => `after "${end.after}" ${end.was.toFixed(2)} s to ${end.target.toFixed(2)} s`).join(", ")}`;
+      }
+    } else if (read && read.ends.length === 0) {
+      written = "one sentence, no pause to set";
+    } else if (chosen.byAudio && chosen.byTimes && sure) {
+      written = "its own pauses are kept: the provider's times and the audio place the sentence ends differently, or one has no silence";
+    }
+    console.log(
+      `${label}: voice take of seed ${chosen.seed} used among ${made.length}${passed ? "" : `; none passed, this one has ${read ? read.reasons.join("; ") : "not been read"}`}${read ? `: ${read.rate} syllables a second while speaking, breaths ${read.breaths.map((breath) => `${breath.seconds.toFixed(2)} s after "${breath.after}"`).join(", ") || "none"}` : ""}; sentence ends placed by ${alone ? "the audio alone" : "the provider's times and the audio"}; ${written}${heard}`,
+    );
+    return audio;
+  }
+
+  /**
    * A talking preview: the spoken lines first, then the still of the person holding the product,
    * then the talking-video model. Without the voice there is no clip, so a failed voice fails
    * the job before anything else is made; a refusal of the account is said on the page.
@@ -556,7 +655,9 @@ export class PreviewRunner {
       // kind fetches them from there.
       let at = Date.now();
       const lang = target.speak?.lang ?? "en";
-      const text = talkSpokenText(target.concept.voiceover, this.options.pronunciation, { lang, brand: target.speak?.brand });
+      // The pause rule is measured for Romanian; another language keeps the picker it had.
+      const pauses = lang === "ro" ? (this.options.takePauses ?? null) : null;
+      const text = talkSpokenText(target.concept.voiceover, this.options.pronunciation, { lang, brand: target.speak?.brand, ...(pauses ? { breaths: true } : {}) });
       const say = (seed?: number) => voice.synthesize({ text, lang, signal: controller.signal, voice: target.speak?.voice ?? null, ...(seed === undefined ? {} : { seed }) });
       const measure = this.options.takes ?? null;
       // The energy step is for the voice of the environment only: its bounds are numbers of that one
@@ -566,8 +667,28 @@ export class PreviewRunner {
       // Eight takes; all sixteen up front when their energy is measured too, unless the count is set.
       const count = Math.max(1, Math.min(TAKE_SEEDS.length + MORE_TAKE_SEEDS.length, Math.round(this.options.takeCount ?? (energy ? TAKE_SEEDS.length + MORE_TAKE_SEEDS.length : TAKE_SEEDS.length))));
       // The picker never costs the preview: when it cannot give a take, one plain take is made, as before.
+      const input = (seed?: number) => ({ text, lang, signal: controller.signal, voice: target.speak?.voice ?? null, ...(seed === undefined ? {} : { seed }) });
+      const sayTimed = async (seed: number): Promise<{ audio: Buffer; characters: CharTimes | null }> => {
+        if (pauses?.timed && voice.synthesizeTimed && !this.timedFailed) {
+          try {
+            return await voice.synthesizeTimed(input(seed));
+          } catch (error) {
+            if (error instanceof VoiceRefusedError || controller.signal.aborted) throw error;
+            // The endpoint with the character times did not answer as expected: it is not asked again, and the audio alone is read.
+            this.timedFailed = true;
+            console.warn(`[content] talking preview ${target.planKey} ${target.concept.id}: no take with character times (${error instanceof Error ? error.message.slice(0, 120) : "the call failed"}); plain takes from here on.`);
+          }
+        }
+        return { audio: await say(seed), characters: null };
+      };
       const take = await within(TALK_VOICE_TIMEOUT_MS, () =>
-        measure && count > 1
+        pauses && count > 0
+          ? this.pausedTake(target, sayTimed, text, this.options.takeCount ?? PAUSE_TAKES, controller.signal).catch((error: unknown) => {
+              if (error instanceof VoiceRefusedError) throw error;
+              console.warn(`[content] talking preview ${target.planKey} ${target.concept.id}: the pause rule gave nothing (${error instanceof Error ? error.message.slice(0, 120) : "it failed"}); one take is made instead.`);
+              return say();
+            })
+          : measure && count > 1
           ? this.pickedTake(target, say, text, measure, count, controller.signal, energy).catch((error: unknown) => {
               if (error instanceof VoiceRefusedError) throw error;
               console.warn(`[content] talking preview ${target.planKey} ${target.concept.id}: the take picker gave nothing (${error instanceof Error ? error.message.slice(0, 120) : "it failed"}); one take is made instead.`);

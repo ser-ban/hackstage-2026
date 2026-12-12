@@ -22,7 +22,7 @@
 // way (a sentence that is itself a fragment, or far too long) fails the concept in the guard.
 import { syllablesOf } from "./syllables";
 
-export const LINE_RULES = { openingMin: 8, openingMax: 22, sentenceMin: 8, sentenceMax: 30, wordsMin: 3, fragmentMin: 5 } as const;
+export const LINE_RULES = { openingMin: 8, openingShort: 16, openingMax: 22, sentenceMin: 8, sentenceMax: 30, wordsMin: 3, fragmentMin: 5 } as const;
 
 /** The sentences of the lines, in order, each with its closing mark. */
 export function sentencesOf(lines: readonly string[]): string[] {
@@ -42,11 +42,16 @@ function isBrandPhrase(sentence: string, brand: string): boolean {
  * The opening sentence loses all of them (one clause, one breath). Any other sentence keeps at
  * most one, and only where both sides are 5 syllables or more; with two such commas the one
  * nearer the middle stays. The brand phrase keeps its comma.
+ *
+ * `breaths`: under the pause rule (take-pauses.ts) a breath of up to 0.30 s at a comma is
+ * allowed, and what must not happen is a comma in a short opening. So there only an opening of
+ * up to 16 syllables (the first study's bound) loses its commas; a longer one is treated like
+ * any other sentence and may keep one comma between two full halves.
  */
-export function withoutBreakingCommas(sentence: string, opening: boolean, brand = ""): string {
+export function withoutBreakingCommas(sentence: string, opening: boolean, brand = "", breaths = false): string {
   if (!sentence.includes(",")) return sentence;
   const drop = (text: string) => text.replace(/\s*,\s*/g, " ");
-  if (opening) return drop(sentence);
+  if (opening && !(breaths && syllablesOf(sentence) > LINE_RULES.openingShort)) return drop(sentence);
   if (isBrandPhrase(sentence, brand)) return sentence;
   const parts = sentence.split(",").map((part) => part.trim());
   // A comma between parts i and i+1 may stay when what is before it and what is after it are both 5 syllables or more.
@@ -61,8 +66,8 @@ export function withoutBreakingCommas(sentence: string, opening: boolean, brand 
 }
 
 /** The lines as the voice gets them, sentence by sentence (Romanian only; other languages are sent as written). */
-export function sentencesForVoice(sentences: readonly string[], lang: "ro" | "en", brand = ""): string[] {
-  return lang === "ro" ? sentences.map((sentence, i) => withoutBreakingCommas(sentence, i === 0, brand)) : [...sentences];
+export function sentencesForVoice(sentences: readonly string[], lang: "ro" | "en", brand = "", breaths = false): string[] {
+  return lang === "ro" ? sentences.map((sentence, i) => withoutBreakingCommas(sentence, i === 0, brand, breaths)) : [...sentences];
 }
 
 /**
