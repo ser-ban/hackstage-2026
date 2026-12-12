@@ -1,27 +1,27 @@
 {
   "key": "off_seed_fuguta_mirabela",
-  "promptVersion": "2026-12-13.p1",
+  "promptVersion": "2026-12-13.p2",
   "inputHash": "3392095053656202f1a9d6628f305d3d",
-  "savedAt": "2026-12-12T20:37:57.772Z",
+  "savedAt": "2026-12-12T20:51:45.781Z",
   "source": "ai",
   "windows": [
     {
-      "day": "mon",
+      "day": "tue",
       "from": "18:00",
       "to": "20:00",
-      "why": "Iași și ritualuri mici pentru zile mari; luni seara se potrivește cu o pauză calmă după cursuri."
+      "why": "Studenții din Iași ajung acasă după cursuri, iar un reel cu ritm lent stă firesc atunci."
     },
     {
-      "day": "wed",
+      "day": "thu",
       "from": "12:00",
       "to": "14:00",
-      "why": "Studenți care comandă pe bune; la prânz, miercurea, un reel cu ce vine se leagă firesc de pauza de masă."
+      "why": "„Cum îmi organizez colțul de scris” arată o zi de lucru, bună pentru pauza de prânz."
     },
     {
       "day": "sun",
       "from": "10:00",
       "to": "12:00",
-      "why": "Dimineața mea de duminică, fără telefon; duminica la prânz devreme merge cu un reel filmat fără grabă."
+      "why": "„Dimineața mea de duminică, fără telefon” se potrivește cu o dimineață liniștită pe Instagram."
     }
   ]
 }

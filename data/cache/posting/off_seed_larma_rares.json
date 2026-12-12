@@ -1,27 +1,27 @@
 {
   "key": "off_seed_larma_rares",
-  "promptVersion": "2026-12-13.p1",
+  "promptVersion": "2026-12-13.p2",
   "inputHash": "78d43c3de88110b470557b1262336073",
-  "savedAt": "2026-12-12T20:38:10.351Z",
+  "savedAt": "2026-12-12T20:51:59.916Z",
   "source": "ai",
   "windows": [
     {
       "day": "thu",
       "from": "18:00",
       "to": "20:00",
-      "why": "Bucharest food reviews fit a Thursday dinner plan, when people choose where to go out"
+      "why": "Bucharest food reviews fit a Thursday dinner scroll, when people plan where to eat."
     },
     {
       "day": "sat",
       "from": "11:00",
       "to": "13:00",
-      "why": "New openings in Bucharest suit a Saturday lunch scroll, when people plan the weekend"
+      "why": "\"Noi deschideri în fiecare lună\" suits a Saturday lunch window for weekend plans."
     },
     {
       "day": "sun",
       "from": "19:00",
       "to": "21:00",
-      "why": "Honest prices and what you order fit a Sunday evening reel, when people save ideas for next week"
+      "why": "The brief wants local creators from the crowd, and Sunday evening suits festival planning."
     }
   ]
 }

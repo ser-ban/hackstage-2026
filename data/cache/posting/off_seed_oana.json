@@ -1,27 +1,27 @@
 {
   "key": "off_seed_oana",
-  "promptVersion": "2026-12-13.p1",
+  "promptVersion": "2026-12-13.p2",
   "inputHash": "661d8599654c052276c099df9f234b15",
-  "savedAt": "2026-12-12T20:37:55.269Z",
+  "savedAt": "2026-12-12T20:51:44.521Z",
   "source": "ai",
   "windows": [
     {
       "day": "fri",
       "from": "18:00",
       "to": "20:00",
-      "why": "Weekend trip planning fits Friday evening, when girls in Timișoara can map a short escape."
+      "why": "Weekend trip planning fits Friday evening, when solo travelers can map a short Romania escape."
     },
     {
       "day": "sat",
       "from": "10:00",
       "to": "12:00",
-      "why": "Solo travel and cheap flights suit a Saturday morning, when trip ideas feel easy to save."
+      "why": "\"O săptămână\" and cheap flights point to a calm Saturday morning for trip ideas and booking."
     },
     {
       "day": "sun",
       "from": "19:00",
       "to": "21:00",
-      "why": "A week of Europe itineraries fits Sunday night, when weekend plans are getting set."
+      "why": "Timișoara and safe hostels suit a Sunday night slot, when girls plan the next getaway."
     }
   ]
 }

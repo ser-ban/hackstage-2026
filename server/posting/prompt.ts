@@ -8,7 +8,7 @@ import { deliverableLabel } from "../../shared/format";
 import type { ModelRequest } from "../ai/types";
 import type { PostingInput } from "./input";
 
-export const POSTING_PROMPT_VERSION = "2026-12-13.p1";
+export const POSTING_PROMPT_VERSION = "2026-12-13.p2";
 export const POSTING_TIMEOUT_MS = 8_000;
 const MAX_OUTPUT_TOKENS = 500;
 
@@ -59,7 +59,9 @@ Rules for "why":
 - It is a reason, not a measurement. Never mention data, statistics, studies, analytics, an algorithm, peak hours, percentages or "most active".
 - Plain words a creator would use when planning a week. No exclamation mark, no question mark, no emoji, no hashtag.
 - Each window has its own reason, built on a different fact.
-- Do not name the brand or its product. Do not promise a result. Do not say "the bio" or "the caption": say what it says.`;
+- Write about the creator and the audience in the third person. Never "I", "my", "we", "you" or "your". Words copied from a caption go inside quotation marks.
+- Do not name the brand or its product. Do not promise a result. Do not say "the bio" or "the caption": say what it says.
+- End the sentence with a period.`;
 
 export function postingRequest(input: PostingInput): ModelRequest {
   const lines = [

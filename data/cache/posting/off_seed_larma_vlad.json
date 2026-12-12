@@ -1,27 +1,27 @@
 {
   "key": "off_seed_larma_vlad",
-  "promptVersion": "2026-12-13.p1",
+  "promptVersion": "2026-12-13.p2",
   "inputHash": "7b6098229c2a41a37ef678d88ce744f7",
-  "savedAt": "2026-12-12T20:38:11.561Z",
+  "savedAt": "2026-12-12T20:52:01.036Z",
   "source": "ai",
   "windows": [
     {
-      "day": "thu",
+      "day": "fri",
       "from": "18:00",
       "to": "20:00",
-      "why": "Food challenges and honest reactions fit a Thursday evening when people plan weekend festivals."
+      "why": "Food challenges and honest reactions fit a Friday evening crowd planning weekend fun."
     },
     {
       "day": "sat",
       "from": "11:00",
       "to": "13:00",
-      "why": "București and airport food captions suit a Saturday midday post while people are on the move."
+      "why": "București and \"Ce mănânci în aeroport cu 50 de lei\" suit a Saturday trip-planning slot."
     },
     {
       "day": "sun",
       "from": "19:00",
       "to": "21:00",
-      "why": "He tries the spiciest and biggest meals, so a Sunday night slot matches a relaxed watch mood."
+      "why": "\"Mereu cu apă lângă mine\" matches a Sunday night post for people winding down after the weekend."
     }
   ]
 }

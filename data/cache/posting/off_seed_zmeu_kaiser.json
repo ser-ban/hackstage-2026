@@ -1,27 +1,27 @@
 {
   "key": "off_seed_zmeu_kaiser",
-  "promptVersion": "2026-12-13.p1",
+  "promptVersion": "2026-12-13.p2",
   "inputHash": "d2033f200120fcff038ba1bab556cda4",
-  "savedAt": "2026-12-12T20:38:05.096Z",
+  "savedAt": "2026-12-12T20:51:53.912Z",
   "source": "ai",
   "windows": [
     {
       "day": "thu",
       "from": "18:00",
       "to": "20:00",
-      "why": "Trap din București și concertul din club se potrivesc cu o seară de joi, înainte de repetiții și ieșiri."
+      "why": "Publicul 18-24 e liber după cursuri, iar un freestyle pe un bit nou stă bine joi seara."
     },
     {
       "day": "sat",
       "from": "11:00",
       "to": "13:00",
-      "why": "EP-ul „Beton și lumină” și bit-urile făcute în apartament merg bine într-o sâmbătă de lucru creativ."
+      "why": "Bucureștiul prinde ritm de ieșit, iar un artist cu rap în română merge natural sâmbătă la prânz."
     },
     {
       "day": "sun",
-      "from": "16:00",
-      "to": "18:00",
-      "why": "Rap în română și publicul 18-24 prind bine duminica, când lumea își pregătește săptămâna."
+      "from": "19:00",
+      "to": "21:00",
+      "why": "„Concertul din club, backstage” cere seara de duminică, când pregătirea de scenă se simte firesc."
     }
   ]
 }
