@@ -57,3 +57,7 @@ Human changes: none yet
 Sat 13:13 | Claude Code (Fable 5.2) | generated
 web/src/features/inbox/OfferDetail.test.tsx: the render test no longer names a class; docs/board/inbox.md: acknowledgement of the design second pass
 Human changes: none yet
+
+Sat 14:36 | Claude Code (Fable 5.2) | generated
+web/src/features/inbox/InboxList.tsx: overflow-x-hidden on the list scroller (a 1 px overflow drew a horizontal scrollbar); docs/board/inbox.md: read-only pass of the restyled screens on staging, run in a browser by the agent
+Human changes: none yet

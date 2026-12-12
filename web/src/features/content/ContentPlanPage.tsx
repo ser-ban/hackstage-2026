@@ -1,5 +1,5 @@
 import { useEffect, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, CalendarDays, Info } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, CircleSlash, Info } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { ConceptId, MediaPolicy, Offer } from '@shared/contracts';
 import { deliverableLabel } from '@shared/format';
@@ -8,7 +8,8 @@ import { Avatar, Banner, Button, EmptyState, ErrorState, Overline, PageShell, Pl
 import { briefWithoutMoney } from './brief';
 import { ConceptCard } from './ConceptCard';
 import { ConsentedClip } from './ConsentedClip';
-import { copy, previewCopy, studioCopy } from './copy';
+import { copy, likenessCopy, previewCopy, studioCopy } from './copy';
+import { consentBlocks, likenessPath, STUDIO_MANAGER } from './likeness';
 import { inputItems, previewOffered, previewShown } from './preview';
 import { PreviewPanel } from './PreviewPanel';
 import { dealCaptions } from './captions/captions';
@@ -49,6 +50,30 @@ function LoadingCards() {
           </Surface>
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * In place of the control that starts a talking preview, while the creator's consent level is
+ * `none`: one line that says so and, for a creator of the studio's roster, where the level is set.
+ */
+function ConsentBlocked({ offer }: { offer: Offer }) {
+  const onStudioRoster = offer.managerId === STUDIO_MANAGER;
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md bg-tint-1 p-2.5 shadow-[inset_0_0_0_1px_var(--rule-1)]" data-preview="consent">
+      <p className="m-0 flex min-w-0 flex-1 basis-[200px] items-start gap-2 text-label text-fg-2">
+        <CircleSlash aria-hidden="true" size={14} strokeWidth={1.8} className="mt-0.5 shrink-0 text-fg-3" />
+        <span className="min-w-0">
+          {likenessCopy.blocked(offer.creator.name)}
+          {onStudioRoster ? ` ${likenessCopy.blockedWhere}` : ''}
+        </span>
+      </p>
+      {onStudioRoster ? (
+        <Button asChild variant="ghost" size="sm" iconRight={<ArrowRight aria-hidden="true" />}>
+          <Link to={likenessPath(offer.creator.id)}>{likenessCopy.openRoster}</Link>
+        </Button>
+      ) : null}
     </div>
   );
 }
@@ -139,10 +164,13 @@ export function ContentPlanPage() {
           onStart={startPreview}
           starting={previewAction.isPending}
           captionStyle={dealCaptions(plan.captionStyle, offer.creator)}
+          consent={plan.likenessConsent}
           {...extra}
         />
       );
       const staged = onStage?.id === concept.id;
+      // Only the manager starts a preview, so only the manager is told why this one cannot start.
+      const blocked = viewer === 'manager' && consentBlocks(plan, concept);
       return (
         <ConceptCard
           key={concept.id}
@@ -153,7 +181,7 @@ export function ContentPlanPage() {
           onApprove={viewer === 'manager' && approvedId === null ? () => approve(concept.id) : undefined}
           approving={approvingId === concept.id}
           disabled={action.isPending}
-          preview={shown && !staged ? panel() : undefined}
+          preview={blocked ? <ConsentBlocked offer={offer} /> : shown && !staged ? panel() : undefined}
           stage={staged ? ({ header, text }) => panel({ size: 'stage', header, children: text }) : undefined}
         />
       );

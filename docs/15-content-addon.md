@@ -91,9 +91,9 @@ of templates, pricing of the add-on on screen, anything that claims a trend.
 | `title` | string, at most 60 chars | |
 | `hook` | string, at most 120 | the first two seconds |
 | `beats` | 3 to 5 strings, at most 110 each | shots in order |
-| `onScreenText` | 1 to 3 strings, at most 40 each | what the creator overlays on the clip (section 15): a hook, a "pov:" line, the title of a list; never a label of the scene |
-| `voiceover` | 1 to 3 strings, at most 110 chars each | what the creator says, in their own voice and words (section 15): 2 or 3 lines, at most 12 words each and 30 together, the brand said once, no claim the brief does not make. For a song concept: why this song for them, never a lyric |
-| `caption` | string, at most 150 | the creator's own words (section 15), then the tag of the brand or the song, then "#ad" last: "... #ZMEUEnergy #ad" |
+| `onScreenText` | 1 to 3 strings, at most 40 each | what the creator overlays on the clip (section 16): a hook, a "pov:" line, the title of a list; never a label of the scene |
+| `voiceover` | 1 to 3 strings, at most 110 chars each | what the creator says, in their own voice and words (section 16): 2 or 3 lines, at most 12 words each and 30 together, the brand said once, no claim the brief does not make. For a song concept: why this song for them, never a lyric |
+| `caption` | string, at most 150 | the creator's own words (section 16), then the tag of the brand or the song, then "#ad" last: "... #ZMEUEnergy #ad" |
 | `sound` | string, at most 80 | a direction, never a title or an artist |
 | `whyItFits` | string, at most 180 | must rest on the brief or the profile's niche or captions |
 | `approvedConceptId` | concept id or null | set once, by the manager |
@@ -104,6 +104,7 @@ of templates, pricing of the add-on on screen, anything that claims a trend.
 | `preview.clipKind` | `"faceless"` \| `"talking"` \| null | section 12. The existing `preview.kind` stays `"video"`, so the new field has its own name |
 | `preview.face` | `"fictional"` \| `"consented"` \| null | what the person in a talking clip was made from |
 | `faceReference` | `{ url, kind }` or null | the creator's face reference, when there is one |
+| `likenessConsent` | `"none"` \| `"preview"` \| `"licensed"` | section 15. The creator's consent level that holds today, worked out on every read. Absent on an older server |
 
 Endpoints:
 
@@ -384,7 +385,8 @@ shows no euro amount, and with the model off three template concepts still rende
     under "What you say". No voice is generated anywhere in the product.
 16. **Layer 2, as built.**
     - `POST /api/offers/:id/content-plan/preview` answers, in this order: 409
-      `preview_not_allowed`, 409 `not_approved`, 409 `not_previewable`; then a saved clip
+      `preview_not_allowed`, 409 `not_approved`, 409 `not_previewable` (and, since section 15,
+      409 `consent_required` for a talking clip of a creator whose level is `none`); then a saved clip
       (`ready`, `saved: true`), else a live job (`queued`), else 409 `preview_unavailable` (no
       provider, the kill switch, or the ceiling of 12 live jobs per process). A second request
       while a job runs, or after it is `ready`, returns the plan as it is.
@@ -938,7 +940,94 @@ roster profile, so no content plan uses his face. He approved committing it.
   person); the label for this clip is the note.
 - `server/content/align.ts consented-serban.mp3` times the cues again.
 
-## 15. Creator voice (12 Dec, 14:40)
+## 15. Who may generate what (12 Dec, 14:30 onward)
+
+Labels are wary of AI-generated content. The answer here is consent held per artist, by the
+label, with a veto on every output. The model has three levels. The product builds the first two
+and the record that says which one a creator agreed to.
+
+| Level | What it is | Who approves | Price |
+|---|---|---|---|
+| 1. Strategy only (the default) | Three concepts for a deal. The creator films the one that is approved. Nothing is generated from the creator | The manager approves one concept | No likeness fee: no face or voice is used |
+| 2. AI preview (built) | A generated mock-up of an approved concept. Never published | The manager allows generated media for the deal and starts the preview. A talking preview also needs the creator's level at `preview` or `licensed` | No likeness fee: a preview is not published. The price of the content add-on is said in the pitch, not shown (section 2, rule 5) |
+| 3. AI-made deliverable (not built, pitch only) | A clip a brand may publish, made from a licensed face and voice | The talent side approves every output before the brand sees it | A licence fee on the manager's rate card. No amount is set anywhere |
+
+**Rules**
+
+1. The talent side sees every output first. The brand gets an output only after the manager has
+   approved that output.
+2. The brand buys usage of approved outputs for named deliverables, named platforms and a term.
+   It never receives the likeness: no face reference, no voice sample, no model made from them.
+3. A label holds consent per artist. It does not have AI rights by default. Whether a label may
+   grant them depends on each artist's contract. This has not been checked against Romanian law
+   or against any label's terms.
+
+**What is built**
+
+- **The record**, one per creator: `{ consent, faceOnFile, faceKind, voiceOnFile, excluded, until,
+  updatedAt }`. `consent` is `none`, `preview` or `licensed`. `excluded` holds categories from a
+  fixed list: `alcohol`, `gambling`, `politics`, `tobacco`, `crypto`. `until` is the last day the
+  consent holds (`YYYY-MM-DD`), or null for no end date. The level that holds on a day is the
+  recorded one through `until` and `none` after it (`consentInForce` in `shared/contracts.ts`).
+  `updatedAt` is null for a creator with no record.
+- **What is on file** is read from `data/media/` and cannot be set by a request. `faceOnFile` and
+  `faceKind` come from the face references (`data/media/people/manifest.json`). `voiceOnFile`
+  is true where a saved clip of one of the creator's deals is filed with a voice cloned from a
+  sample (`voice: "cloned"` in `data/media/manifest.json`). The talking pipeline has one voice
+  for every creator, the one of the environment, so no other creator has a voice of their own.
+  In the committed data that is one creator, TAVO.
+- **The seed**, `data/likeness.json`: one row for each of the 23 creators of the label's roster
+  (`mgr_label`). TAVO, the one with a face reference, starts at `preview`. Diana Albu (until
+  2027-06-30, not for gambling) and Dan Cârjă (until 2027-12-31, not for alcohol) start at
+  `licensed`. The other 20 start at `none`. Creators of the other manager and independent
+  creators have no row and read as `none`.
+- **The store**, `server/store/likeness.ts`: in memory, written to `<DATA_DIR>/likeness.json`
+  when `DATA_DIR` is set and read back at boot, like the offers. `POST /api/admin/reset` puts
+  every record back to the seed.
+- **Endpoints.** The manager is named in the query, as in the inbox; this demo has no sign-in.
+
+  | Endpoint | Request | Response | Behaviour |
+  |---|---|---|---|
+  | `GET /api/likeness?managerId=mgr_label` | | `{ managerId, creators }`, each creator the record with `creatorId`, `name`, `handle`, `tier`, `platform` | the whole roster of that manager, in roster order. `managerId` defaults to `mgr_label`; an unknown one answers 400 `invalid_request`. No money field |
+  | `PATCH /api/likeness/:creatorId?managerId=mgr_label` | `{ consent?, excluded?, until? }`, at least one | the creator's item, as in the list | sets the named fields and stamps `updatedAt`. Any other field, an unknown level or category, a repeated category or a day that does not exist: 400 `invalid_request`. An unknown creator, an independent creator, or a creator of another manager's roster: 404 `not_found` |
+
+- **The gate.** `POST /api/offers/:id/content-plan/preview` answers 409 `consent_required` when
+  the approved concept gets a talking clip and the creator's level in force is `none`. It comes
+  after `preview_not_allowed`, `not_approved` and `not_previewable`, and before a saved clip is
+  served, so the saved talking clip of the stage example does not start either. A faceless
+  preview uses no face and is not asked. The check runs when a preview is started: a preview
+  that already plays keeps playing after the level goes back to `none`.
+- **The plan** carries `likenessConsent`, the level in force, beside `faceReference`. With a
+  talking concept approved and the level at `none`, `preview.available` is false.
+- **The studio roster** (`/studio`). A row above the cards counts the levels of the whole
+  roster. Each card shows the creator's level and opens the sheet "Likeness and consent": the
+  level with one sentence on what it allows, what is on file, the categories under "Not for",
+  and "Valid until". A change is saved at once. The cards are the creators that fit the song;
+  "Show all 23" lists the whole roster, because the fits leave out the label's artists.
+  `/studio?likeness=<creatorId>` opens one creator's record.
+- **The content plan** (`/deal/:offerId/content`). Where the manager could start a talking
+  preview and the level is `none`, one line says so in place of the control. For a creator of
+  the label's roster it links to the record. Beside a clip that plays, one more line names the
+  level on record.
+
+**What is not built (pitch only)**
+
+- Level 3. No publishable clip is made. `licensed` is a recorded level; in the product it
+  allows what `preview` allows, and the sheet says "Not available in this demo."
+- Pricing: no licence fee, no rate card entry, no amount on any screen.
+- Licence terms: deliverables, platforms and a term per output are not recorded.
+- Uploading a face reference or a voice sample. What is on file is what the repository holds.
+- Approval of a finished output before the brand sees it (rule 1). Today only the manager
+  starts a preview, and the brand's page shows the clip as soon as it is ready.
+- Checking "Not for". The categories are recorded and shown. Nothing compares them with a brand
+  or a brief, and the data has no category per brand.
+- A record for creators outside a label's roster. An independent creator reads as `none`, so
+  their talking preview is refused, and no screen sets it. The other manager's roster can be
+  set through the endpoint and has no screen.
+- A sign-in. Anyone who can reach the endpoint can change a record, as with the other manager
+  actions of this demo.
+
+## 16. Creator voice (12 Dec, 14:40)
 
 The lead read the studio on staging and called the spoken lines and captions robot text: "Nobody's
 gonna post some cute UGC with the caption 'Dansez pe Morenito pe terasa mea. #ad'. That's literally
