@@ -37,12 +37,12 @@ describe('the voice label and the inputs row', () => {
 
   it('the inputs row names the product photo, and a voice sample only for a cloned voice', () => {
     const photo = '/api/media/product/zmeu-energy.jpg';
-    expect(inputLines({ productPhotoUrl: photo, preview: preview() }, 'ZMEU Energy', 'TAVO')).toEqual(['Product photo from ZMEU Energy.']);
-    expect(inputLines({ productPhotoUrl: photo, preview: preview({ audioUrl: '/a.mp3', voice: 'placeholder' }) }, 'ZMEU Energy', 'TAVO')).toEqual(['Product photo from ZMEU Energy.']);
-    expect(inputLines({ productPhotoUrl: photo, preview: preview({ audioUrl: '/a.mp3', voice: 'cloned' }) }, 'ZMEU Energy', 'TAVO')).toEqual([
+    expect(inputLines({ productPhotoUrl: photo, preview: preview() }, 'ZMEU Energy')).toEqual(['Product photo from ZMEU Energy.']);
+    expect(inputLines({ productPhotoUrl: photo, preview: preview({ audioUrl: '/a.mp3', voice: 'placeholder' }) }, 'ZMEU Energy')).toEqual(['Product photo from ZMEU Energy.']);
+    expect(inputLines({ productPhotoUrl: photo, preview: preview({ audioUrl: '/a.mp3', voice: 'cloned' }) }, 'ZMEU Energy')).toEqual([
       'Product photo from ZMEU Energy.',
-      'Voice sample from TAVO, given with consent.',
+      'Voice sample, given with consent.',
     ]);
-    expect(inputLines({ productPhotoUrl: null, preview: preview() }, 'Brumela', 'Veda')).toEqual([]);
+    expect(inputLines({ productPhotoUrl: null, preview: preview() }, 'Brumela')).toEqual([]);
   });
 });

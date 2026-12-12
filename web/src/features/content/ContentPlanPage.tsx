@@ -98,10 +98,10 @@ export function ContentPlanPage() {
         {plan.source === 'fallback' ? <Banner tone="info">{copy.fallbackBanner}</Banner> : null}
         {plan.productPhotoUrl ? (
           <div className="flex items-center gap-4" data-inputs="">
-            <span className="text-label text-fg-3">{copy.inputs}</span>
+            <span className="text-body text-fg-3">{copy.inputs}</span>
             <img src={plan.productPhotoUrl} alt="" className="h-16 w-11 rounded-sm object-cover" />
             <div className="flex flex-col">
-              {inputLines(plan, offer.brand.name, offer.creator.name).map((line) => (
+              {inputLines(plan, offer.brand.name).map((line) => (
                 <span key={line} className="text-body text-fg-2">
                   {line}
                 </span>
@@ -171,7 +171,7 @@ export function ContentPlanPage() {
             </Quote>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="m-0 text-body text-fg-3">{copy.addOnNote}</p>
-              <Button asChild variant="quiet" size="sm">
+              <Button asChild variant="quiet">
                 <Link to={viewer === 'manager' ? `/inbox/o/${encodeURIComponent(offer.id)}?view=${offer.managerId ?? 'independent'}` : `/brand/c/${encodeURIComponent(offer.campaignId)}`}>
                   {viewer === 'manager' ? copy.backManager : copy.backBrand}
                 </Link>

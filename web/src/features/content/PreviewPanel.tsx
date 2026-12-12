@@ -16,7 +16,7 @@ export interface PreviewPanelProps {
 
 /** A 9:16 frame at a fixed width, so the card does not jump between states. */
 function Frame({ children }: { children: React.ReactNode }) {
-  return <div className="relative aspect-[9/16] w-[180px] shrink-0 overflow-hidden rounded-md bg-surface-3">{children}</div>;
+  return <div className="relative aspect-[9/16] w-[200px] shrink-0 overflow-hidden rounded-md bg-surface-3">{children}</div>;
 }
 
 /**
@@ -66,7 +66,6 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
         {canStart && !retried ? (
           <Button
             variant="ghost"
-            size="sm"
             loading={starting}
             onClick={() => {
               setRetried(true);
@@ -113,9 +112,9 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
             className="h-full w-full object-cover"
           />
         ) : null}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[14%] flex flex-col items-center gap-1 px-2">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[5%] flex flex-col items-center gap-1 px-2">
           {onScreenText.map((text, i) => (
-            <span key={i} className="max-w-full rounded-sm bg-black/70 px-2 py-0.5 text-center text-label text-white">
+            <span key={i} className="max-w-full rounded-sm bg-black/70 px-2 py-0.5 text-center text-body text-white">
               {text}
             </span>
           ))}
@@ -128,7 +127,7 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
           <div className="mt-2 flex flex-col items-start gap-2" data-voice={preview.voice}>
             {/* The video stays muted; the lines are a separate track that the viewer switches on. */}
             <audio ref={audioRef} src={preview.audioUrl} preload="none" onEnded={() => setSoundOn(false)} />
-            <Button variant="ghost" size="sm" onClick={toggleSound} aria-pressed={soundOn}>
+            <Button variant="ghost" onClick={toggleSound} aria-pressed={soundOn}>
               {soundOn ? copy.soundOff : copy.soundOn}
             </Button>
             <p className="m-0 text-body text-fg-3">{voiceLabel(preview)}</p>

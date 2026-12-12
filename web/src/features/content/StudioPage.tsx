@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STUDIO_LIMITS, STUDIO_PRESET, type BriefTemplate, type MediaPolicy } from '@shared/contracts';
+import { compactFollowers } from '@shared/format';
 import { briefPrefillPath } from '@/app/brief-prefill';
-import { useMeta, useStudioPlan, useStudioPlanById, useStudioPreview, useStudioPreviewAvailable } from '@/lib';
-import { Banner, Button, Chip, ErrorState, PageShell, Skeleton, Surface, TextArea, toast } from '@/ui';
+import { useMeta, useStudioPlan, useStudioPlanById, useStudioPreview, useStudioPreviewAvailable, useStudioRosterFits } from '@/lib';
+import { Avatar, Banner, Button, Chip, EmptyState, ErrorState, PageShell, PlatformIcon, Skeleton, Surface, TextArea, toast } from '@/ui';
 import { ConceptCard } from './ConceptCard';
 import { previewCopy, studioCopy as copy } from './copy';
 import { PreviewPanel } from './PreviewPanel';
@@ -22,9 +23,59 @@ export function songBrief(templates: BriefTemplate[] | undefined, lang: Lang, ar
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-label text-fg-3">{label}</span>
+      <span className="text-body text-fg-3">{label}</span>
       <span className="text-h3 text-fg-1">{value}</span>
     </div>
+  );
+}
+
+const TIER_LABEL = { nano: 'Nano', micro: 'Micro', mid: 'Mid', macro: 'Macro' } as const;
+
+/**
+ * The label's own creators that fit the song's mood: a card and a reason each, no money. The tier
+ * is on every row, because a label signs creators of every size.
+ */
+function RosterFits({ mood, manager }: { mood: string; manager: string | undefined }) {
+  const fits = useStudioRosterFits(mood);
+  const list = fits.data?.fits;
+  return (
+    <section className="mt-8 flex flex-col gap-3" data-roster-fits="">
+      <div className="flex flex-col gap-1">
+        <h2 className="m-0 text-h2 text-fg-1">{copy.rosterTitle}</h2>
+        {manager ? <p className="m-0 text-body text-fg-3">{copy.rosterNote(manager)}</p> : null}
+      </div>
+      {list === undefined ? (
+        fits.isError ? (
+          <ErrorState title={copy.rosterError} onRetry={() => void fits.refetch()} />
+        ) : (
+          <div className="flex flex-col gap-2" aria-busy="true">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} shape="block" height={64} />
+            ))}
+          </div>
+        )
+      ) : list.length === 0 ? (
+        <EmptyState title={copy.rosterEmpty} />
+      ) : (
+        <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          {list.map(({ creator, reason }) => (
+            <Surface as="li" key={creator.id} level={1} padding="sm" className="flex flex-wrap items-center gap-x-4 gap-y-2 lg:flex-nowrap">
+              <Avatar id={creator.id} name={creator.name} ring="example" />
+              <div className="flex min-w-0 flex-col lg:w-56 lg:shrink-0">
+                <span className="truncate text-h3 text-fg-1">{creator.name}</span>
+                <span className="truncate text-body text-fg-3">@{creator.handle}</span>
+              </div>
+              <div className="flex shrink-0 items-center gap-3 whitespace-nowrap text-body text-fg-2 lg:w-80">
+                <PlatformIcon platform={creator.platform} withLabel />
+                <span className="tabular-nums">{copy.followers(compactFollowers(creator.followers))}</span>
+                <Chip size="lg">{TIER_LABEL[creator.tier]}</Chip>
+              </div>
+              <p className="m-0 min-w-0 basis-full text-body text-fg-2 lg:basis-auto lg:flex-1">{reason}</p>
+            </Surface>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -76,7 +127,7 @@ export function StudioPage() {
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div className="flex flex-wrap gap-8">
             <div className="flex flex-col gap-2">
-              <span className="text-label text-fg-3">{copy.language}</span>
+              <span className="text-body text-fg-3">{copy.language}</span>
               <div className="flex gap-2">
                 <Chip size="lg" selected={lang === 'ro'} onClick={() => setLang('ro')}>
                   RO
@@ -87,7 +138,7 @@ export function StudioPage() {
               </div>
             </div>
             <div className="flex flex-col gap-2">
-              <span className="text-label text-fg-3">{copy.output}</span>
+              <span className="text-body text-fg-3">{copy.output}</span>
               {/* The second option, with a generated preview, is rendered only when a preview is available. */}
               {previewAvailable ? (
                 <div className="flex flex-wrap gap-2">
@@ -106,7 +157,7 @@ export function StudioPage() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            {brief ? (
+            {brief && !result ? (
               <Button asChild variant="ghost" size="lg">
                 <Link to={briefPrefillPath(brief)}>{copy.findCreators}</Link>
               </Button>
@@ -179,6 +230,16 @@ export function StudioPage() {
           </div>
         ) : null}
       </section>
+
+      {result ? <RosterFits mood={result.mood} manager={meta.data?.managers.find((manager) => manager.id === 'mgr_label')?.name} /> : null}
+
+      {result && brief ? (
+        <div className="mt-4">
+          <Button asChild variant="ghost" size="lg">
+            <Link to={briefPrefillPath(brief)}>{copy.findCreators}</Link>
+          </Button>
+        </div>
+      ) : null}
     </PageShell>
   );
 }

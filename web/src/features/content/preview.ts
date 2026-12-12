@@ -34,9 +34,10 @@ export function voiceLabel(preview: Pick<ContentPreview, 'audioUrl' | 'voice'>):
 }
 
 /** The lines of the "Inputs" row: the product photo, and the voice sample only when the voice is a clone of it. */
-export function inputLines(plan: Pick<ContentPlan, 'productPhotoUrl' | 'preview'>, brand: string, creator: string): string[] {
+export function inputLines(plan: Pick<ContentPlan, 'productPhotoUrl' | 'preview'>, brand: string): string[] {
   const lines: string[] = [];
   if (plan.productPhotoUrl) lines.push(copy.productPhoto(brand));
-  if (plan.preview.audioUrl && plan.preview.voice === 'cloned') lines.push(copy.voiceSample(creator));
+  // The line does not say whose sample it is: the creators of the example roster are fictional.
+  if (plan.preview.audioUrl && plan.preview.voice === 'cloned') lines.push(copy.voiceSample);
   return lines;
 }
