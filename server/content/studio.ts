@@ -1,6 +1,9 @@
 // The song studio (docs/15-content-addon.md section 10): a song in, three concepts for creators
 // out. No deal, no offer, no price. The artist and the label come from the one preset.
-import { STUDIO_PRESET, StudioPlanSchema, type StudioPlan, type StudioPlanRequest } from "../../shared/contracts";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { z } from "zod";
+import { ContentPreviewSchema, STUDIO_PRESET, StudioPlanSchema, type StudioPlan, type StudioPlanRequest } from "../../shared/contracts";
 import { fallbackFor } from "./fallback";
 import { generateConcepts, type ConceptGenerator } from "./generate";
 import type { SongInput } from "./input";
@@ -35,18 +38,93 @@ export async function studioPlan(request: StudioPlanRequest, generate: ConceptGe
   return plan;
 }
 
+export interface StudioEntry {
+  planId: string;
+  plan: StudioPlan;
+  input: SongInput;
+}
+
+export interface StudioPersistence {
+  /** The plans read at boot, oldest first. */
+  initial: StudioEntry[];
+  /** Called with every kept plan after each change, and with none after a reset. */
+  save: (entries: StudioEntry[]) => void;
+}
+
+/** A preview that was never asked for: what a restored plan answers when its clip is gone. */
+const NO_STUDIO_PREVIEW = ContentPreviewSchema.parse({ status: "none", kind: null, url: null, posterUrl: null, saved: false });
+
+const SongInputSchema = z.object({ kind: z.literal("song"), lang: z.enum(["ro", "en"]), artist: z.string(), label: z.string(), song: z.string(), mood: z.string() });
+const StoredEntrySchema = z.object({ planId: z.string().min(1), plan: StudioPlanSchema, input: SongInputSchema });
+
+/**
+ * Write-through for the studio plans when DATA_DIR is set, like the content plans: a strategy
+ * written before a redeploy is still there after it, with its finished clip. The file is
+ * <DATA_DIR>/studio-plans.json, written atomically. At boot a plan whose clip file is gone, or
+ * whose job was still running when the process stopped, comes back with no preview, so one can
+ * be asked for again. A plan that no longer matches the contract is skipped.
+ */
+export function studioPlanPersistence(dir: string | undefined, clipExists: (url: string) => boolean): StudioPersistence | undefined {
+  if (!dir) return undefined;
+  const file = path.join(dir, "studio-plans.json");
+  const initial: StudioEntry[] = [];
+  if (existsSync(file)) {
+    try {
+      const raw: unknown = JSON.parse(readFileSync(file, "utf8"));
+      for (const candidate of Array.isArray(raw) ? raw : []) {
+        const parsed = StoredEntrySchema.safeParse(candidate);
+        if (!parsed.success) continue;
+        const { planId, plan, input } = parsed.data;
+        const preview = plan.preview;
+        const kept = preview?.status === "ready" && preview.url !== null && clipExists(preview.url);
+        const idle = !preview || preview.status === "none";
+        initial.push({ planId, input, plan: kept || idle ? plan : { ...plan, preview: NO_STUDIO_PREVIEW, previewConceptId: null } });
+      }
+    } catch (error) {
+      console.warn(`[store] could not read ${file}; studio plans start empty (${error instanceof Error ? error.message : "unknown error"}).`);
+    }
+  }
+  let warned = false;
+  const save = (entries: StudioEntry[]): void => {
+    try {
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(`${file}.tmp`, JSON.stringify(entries));
+      renameSync(`${file}.tmp`, file);
+    } catch (error) {
+      if (!warned) console.warn(`[store] DATA_DIR is not writable; studio plans are kept in memory only (${error instanceof Error ? error.message : "unknown error"}).`);
+      warned = true;
+    }
+  };
+  return { initial, save };
+}
+
 /**
  * Layer 2: the studio keeps the plans it answered, so a preview can be asked for one of their
- * concepts. In memory, the last 50, cleared with the offers on reset.
+ * concepts. The newest 50, cleared with the offers on reset; with DATA_DIR set they are also
+ * written to a file and read back at boot.
  */
 export class StudioPlanStore {
   private readonly plans = new Map<string, { plan: StudioPlan; input: SongInput }>();
 
-  constructor(private readonly max = 50) {}
+  constructor(
+    private readonly max = 50,
+    private readonly persistence?: StudioPersistence,
+  ) {
+    for (const entry of (persistence?.initial ?? []).slice(-max)) this.plans.set(entry.planId, { plan: entry.plan, input: entry.input });
+  }
+
+  private changed(): void {
+    this.persistence?.save([...this.plans.entries()].map(([planId, entry]) => ({ planId, ...entry })));
+  }
+
+  get size(): number {
+    return this.plans.size;
+  }
 
   add(planId: string, plan: StudioPlan, input: SongInput): StudioPlan {
     this.plans.set(planId, { plan, input });
     if (this.plans.size > this.max) this.plans.delete(this.plans.keys().next().value as string);
+    this.changed();
     return plan;
   }
 
@@ -59,11 +137,13 @@ export class StudioPlanStore {
     const entry = this.plans.get(planId);
     if (!entry) return false;
     this.plans.set(planId, { ...entry, plan: { ...entry.plan, ...change } });
+    this.changed();
     return true;
   }
 
   clear(): void {
     this.plans.clear();
+    this.changed();
   }
 }
 

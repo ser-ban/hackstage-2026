@@ -131,15 +131,21 @@ describe("template fallback", () => {
       brandName: "Viral Drinks",
       profile: { ...tavo.profile, name: "Top Performing Tavi", captions: ["Clipul ăsta a ajuns viral", "Trending acum pe pagină", "Top-performing din toate"] },
     };
+    // 610 inputs, seven templates each, about fourteen texts a template: some 60 000 texts. One
+    // `expect` per text and per banned word was 240 000 assertions, and that alone took the test
+    // past vitest's 5 s on a slow machine. The offenders are collected and asserted once; the
+    // loop itself is what remains, so the test also has room.
+    const offenders: string[] = [];
     for (const input of [...everyInput(), loaded, { ...loaded, lang: "en" as const }]) {
       for (const concept of allTemplateConcepts(input)) {
         for (const text of conceptTexts(concept)) {
-          expect(hasBannedWord(text), `${input.offerId} ${concept.format}: ${text}`).toBe(false);
-          for (const word of BANNED_WORDS) expect(text.toLowerCase()).not.toContain(word);
+          const lower = text.toLowerCase();
+          if (hasBannedWord(text) || BANNED_WORDS.some((word) => lower.includes(word))) offenders.push(`${input.offerId} ${concept.format}: ${text}`);
         }
       }
     }
-  });
+    expect(offenders).toEqual([]);
+  }, 20_000);
 
   it("no euro amount in any template text", () => {
     for (const input of [tavo, { ...tavo, lang: "en" as const }]) {

@@ -121,8 +121,9 @@ describe("mp3DurationMs", () => {
   it("reads the length of a saved mp3 from its frames", () => {
     // ffprobe says 6.139 s for this file; the frame count includes the encoder's padding.
     const duration = mp3DurationMs(readFileSync(path.join(DEFAULT_DATA_DIR, "media", "off_demo_tavo-k1.mp3")));
-    expect(duration).toBeGreaterThan(6100);
-    expect(duration).toBeLessThan(6200);
+    // The voice of TAVO k1 as it was recorded again for the new lines: 5.56 s.
+    expect(duration).toBeGreaterThan(5500);
+    expect(duration).toBeLessThan(5650);
   });
 
   it("answers null for bytes that are not an mp3", () => {
@@ -170,7 +171,7 @@ describe("CaptionSource", () => {
     const cues = source.cuesFor(ready(), { voiceover: ["Altă replică decât cea salvată."], onScreenText: ["x"] }) ?? [];
     expect(cues.map((cue) => cue.text)).toEqual(["Altă replică decât", "cea salvată."]);
     expect(cues[0]?.startMs).toBe(0);
-    expect(cues[1]?.endMs).toBeGreaterThan(6100);
+    expect(cues[1]?.endMs).toBeGreaterThan(5500);
   });
 
   it("times a live preview from the mp3 beside the clip in the runtime folder", () => {

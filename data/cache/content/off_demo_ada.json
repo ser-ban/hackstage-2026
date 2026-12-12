@@ -16,16 +16,16 @@
         "Ada Solc pune doza în buzunarul lateral și închide rucsacul"
       ],
       "onScreenText": [
-        "pov: planul meu de festival",
-        "mai încape un hanorac?"
+        "pov: 3 zile, bagaj de 3 săptămâni",
+        "ce nu lași niciodată acasă?"
       ],
-      "caption": "Recunosc, împachetez de parcă plec o săptămână. Măcar am loc și pentru ceva fără zahăr. #ZMEUEnergy #ad",
+      "caption": "eu împachetez mereu prea mult. voi ce nu lăsați niciodată acasă când plecați la festival? #ZMEUEnergy #ad",
       "sound": "pop electronic, tempo mediu, ritm de pregătire",
       "whyItFits": "Ada Solc are o postare despre ce pune în rucsac pentru trei zile de festival.",
       "voiceover": [
-        "Îmi fac rucsacul pentru trei zile de festival!",
-        "ZMEU Energy, fără zahăr.",
-        "Îl pun lângă lucrurile pe care le iau cu mine."
+        "Trei zile de festival, bagaj de trei săptămâni.",
+        "ZMEU Energy fără zahăr are locul lui.",
+        "Restul vedem!"
       ],
       "previewable": true
     },
@@ -78,5 +78,5 @@
       "previewable": true
     }
   ],
-  "note": "Written again with prompt 2026-12-12.c6. Kept as they were, because a saved clip was made from them: the format, hook and beats of k1, and their spoken lines where a voice is recorded. Their caption and on-screen texts are new. The other concepts are new."
+  "note": "Written again with prompt 2026-12-12.c6. Kept as they were, because a saved clip was made from them: the format, hook and beats of k1, and their spoken lines where a voice is recorded. Their caption and on-screen texts are new. The other concepts are new. On 12 Dec, later: the spoken lines, on-screen texts and captions of the concepts with a recorded voice were written again by hand, by the creator-voice rules and inside a word budget that fits the clip (the model did not keep to the budget and dropped the brand); their voice was recorded again."
 }

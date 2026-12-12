@@ -405,7 +405,12 @@ shows no euro amount, and with the model off three template concepts still rende
       `planId`, `mediaPolicy`, `preview`, `previewConceptId` and `previewAvailableFor`.
       `GET /api/studio/preview` says whether the second output choice is offered,
       `POST /api/studio/plans/:planId/preview` with `{ conceptId }` starts or serves the preview,
-      `GET /api/studio/plans/:planId` is polled while it renders. The last 50 plans are kept.
+      `GET /api/studio/plans/:planId` is polled while it renders. The newest 50 plans are kept;
+      with `DATA_DIR` set they are written to `<DATA_DIR>/studio-plans.json` on every change and
+      read back at boot, so a strategy written before a redeploy is still there with its
+      finished clip. A plan whose clip file is gone, or whose job was running when the process
+      stopped, comes back with `preview.status: "none"` and can be asked for again. The admin
+      reset clears the file with the plans.
     - Clips are served from `GET /api/media/preview/:file` with range support. Live clips are
       written to `<DATA_DIR>/preview-media`, else to the OS temp folder.
     - Saved clips: `data/media/` with `manifest.json`. A clip answers only for the concept it was
@@ -819,34 +824,27 @@ clip is re-encoded to 720 x 1280 under 5 MB.
 
 **What is saved**
 
-- `off_demo_tavo` k2 ("Pauză în culise", `day_in_life`): a saved talking clip, 6.76 s, 720 x
-  1280, 0.8 MB, with the lines of k2 in the cloned voice inside the clip. Made with the recipe of
-  section 11's third round: voice take of seed 47 (recorded as `voiceSeed`), the motion prompt of
-  rule 5, the camera drift of rule 7a. The voice ends 0.47 s before the clip does
-  (`talk-clip.ts` refuses a clip with less than 0.3 s).
-- The saved runs stay frozen: no concept was written again. k1 keeps its faceless clip and k2
-  has the talking clip; the manager approves one concept and that concept's own saved preview
-  plays. A talking clip answers only while the creator's face reference is the file it was made
-  from and `TALK_PROMPT_VERSION` is the one in its manifest row; it does not depend on
+- `off_demo_tavo` k2 ("Pauză în culise", `day_in_life`): a saved talking clip, 8.0 s, 720 x
+  1280, 1.2 MB, made again on 12 Dec at 15:20 with new spoken lines (section 16) and a new still.
+  The earlier clip had a flat face: no frame of six smiled and the eyes were half closed in two.
+  The cause was the still, which asked for a neutral expression; the still now asks for a
+  relaxed, friendly resting face with a slight smile and open eyes (`TALK_PROMPT_VERSION` t4).
+  Voice take of seed 47 (first-line gap 0.38 s), the motion prompt of rule 5, the camera drift
+  of rule 7a. The voice ends 0.49 s before the clip does.
+- The saved runs stay frozen in their plans: k1 keeps its faceless clip and k2 has the talking
+  clip; the manager approves one concept and that concept's own saved preview plays. A talking
+  clip answers only while the creator's face reference is the file it was made from and
+  `TALK_PROMPT_VERSION` is the one in its manifest row; it does not depend on
   `SCENE_PROMPT_VERSION`.
-- The voice take: four seeds were made (47, 7, 23, 101); their first-line gaps measured 0.43,
-  0.35, 0.34 and 0.37 s and their lengths 6.2 to 6.6 s, so the measurement could not tell them
-  apart. Seed 47 was filed because it was the lively one on the lead's own text. That is not a
-  judgement of this take.
-- Three clips were rendered from that take and the second is kept, on six frames. Backstage:
-  flight cases, coiled cables, a dark curtain, warm stage light, a microphone stand. The face is
-  the reference's in all six. The hand and the can are steady and sharp from the first frame;
-  five fingers; "ZMEU" and the violet ring are correct in every frame; a towel lies on the
-  shoulder throughout. The mouth is open in the first four frames and closed in the last two.
-  Known limits: the eyes are half closed in the third and fourth frames, and no frame of the six
-  shows a smile. Render 1 was rejected because it lifts the can with motion blur in its first
-  third of a second; render 3 because the arm that holds the phone turns into a hand that
-  gestures at the camera and leaves the frame again.
-- Its caption cues were timed again to the new voice track by forced alignment (worst gap to the
-  proportional timing: 514 ms).
-- Seven clips were made for this concept during the day, about 5.60 US dollars: four before the
-  recipe was final (two with the model of the first test, two with the model in use) and three
-  with it.
+- One still and one render were made and kept, on six frames and on sixteen faces sampled twice
+  a second. Backstage: flight cases, coiled cables, a dark curtain, warm stage light, a
+  microphone stand. The face is the reference's throughout. The hand and the can are steady and
+  sharp from the first frame; five fingers; "ZMEU" and the violet ring are correct in every
+  frame; a towel lies on the shoulder. Of the six frames five show open eyes and an animated
+  face, one shows the eyes half closed (a blink); a slight smile shows in the first and the last.
+  Of the sixteen samples thirteen have the eyes open.
+- Its caption cues are timed to the new voice track by forced alignment.
+- Eight clips were made for this concept during the day, about 6.40 US dollars.
 - Not judged here: the sound of the voice, its energy, and how well the lips follow it. Nobody
   has listened to this clip; the lead does before the stage. The files to listen to are
   `data/media/off_demo_tavo-k2.mp4` and `data/media/off_demo_tavo-k2.mp3`.
@@ -1121,4 +1119,29 @@ would post it: the examples and the template strings were checked by the people 
 none of them a native speaker, and the lead is the judge. Whether the three concepts of a plan
 take three different angles: no check exists for it. A guard cannot tell a good line from a dull
 one that happens not to be a description.
+
+**Later the same day (15:20): the three recorded concepts.** The lead's complaint still held
+for `off_demo_tavo` k1 and k2 and `off_demo_ada` k1, whose spoken lines were kept above because
+their voice was recorded. They are done again.
+
+- New spoken lines, captions and on-screen texts, written by hand by the rules above. The model
+  was asked first (`warm.ts --words ... --new-voice --max-words`) and did not keep to a budget
+  short enough for clips that are already filmed; in its shorter answers it dropped the brand.
+  The saved runs say so in their `note`.
+- The two faceless clips keep their video. `server/content/revoice.ts` files a new voice take
+  for an existing clip and refuses one that does not end 0.3 s before the video; `add-bed.ts`
+  mixes the existing bed under it; `align.ts` times the cues again (it now also aligns the
+  voice track of a clip that plays a mix).
+  - TAVO k1: the cloned voice with the recipe of section 11's third round, seed 7, 5.56 s for a
+    clip of 7.0 s. Seed 47 gave a pause of 0.62 s after the first line and seed 7 one of 0.50 s;
+    both are longer than the 0.25 to 0.45 s of the talking clips.
+  - Ada Solc k1: her stock voice as before (the faceless recipe, sped up 6%), seed 47, 7.68 s
+    for a clip of 8.0 s. The first take ran past the clip; the commas of two lines were removed
+    and the second take fits with 0.32 s to spare.
+- TAVO k2: section 12, "What is saved".
+- A caption no longer ends with a stray name. On staging a live caption read "Uneori îmi
+  trebuie doar o piesă bună ca să mă urnesc. Morenito #Morenito #ad": the model had written the
+  title as a tag without its "#", and code then added the real tag. Nothing in the code appends
+  a name. `finishCaption` now drops the song or the brand when it stands alone at the end of a
+  caption; a name inside a sentence stays, and a caption without the name is left as it is.
 
