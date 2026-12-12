@@ -1,6 +1,7 @@
 import { PageShell } from '@/ui';
 import { EntryDoors } from './EntryDoors';
 import { HeroFilm } from './HeroFilm';
+import { Intro } from './Intro';
 import { LandingSections } from './landing/LandingSections';
 import { ViewDemo } from './ViewDemo';
 
@@ -15,6 +16,7 @@ export function RoleEntry() {
       <EntryDoors />
       <LandingSections />
       <ViewDemo />
+      <Intro />
     </PageShell>
   );
 }
