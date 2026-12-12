@@ -21,6 +21,8 @@ language only. No code, stylesheet, image, logo or sentence was taken.
 | 7 | Fluid motion on every interactive element | `07`, section 8: one curve, four durations, three states on every clickable thing, money never moves |
 | 8 | The part of the first page under the film, after a picture ("three doors"); then: too many boxes on the first page, nothing can be understood | No grid, no dividing lines, no cells. A headline, one sentence that says what the product does, three role cards with no fill until the pointer is on them. The line of counts and the demo note were taken off this page on request (`web/src/app/EntryDoors.tsx`, `entry.css`) |
 
+| 9 | Add the search: the creators as dots that are gathered into the ring | On `/`, beside the headline: the match visual at rest (every dot is one profile in the data, no frame, no captions) and a one-line brief field with "Find who fits". The brief is handed to the composer (`/brand?brief=...`), where the search runs and the dots are gathered |
+
 ## 2. Files
 
 | Layer | Files |
@@ -39,8 +41,9 @@ language only. No code, stylesheet, image, logo or sentence was taken.
 3. **Brand and "Write a brief"** in the navigation open the same page, `/brand`, as specified.
 4. **Under 720 px** the navigation shows three cells, as specified; the connection square is then not on screen (it is still announced to assistive technology).
 5. **Gold kept rare.** The word "Live" on something that just arrived, the dot of a live toast and the studio's "strategy only" tag are white, not gold. The record label in the studio is grey.
-6. **No demo note on `/`.** `02-product.md` puts the one-line disclaimer under every page; the entry page no longer shows it. Profiles are still marked "Example. Fictional profile." where they appear.
-7. **Avatars.** Two of the ten monogram hues were magenta and pink (310 and 335); they are 75 and 350 now. Profiles that hashed to those two change colour.
+6. **The search on `/` does not run there.** The visual needs the real candidates of a search to gather them, and those come from the composer's own run. So `/` shows the dots at rest and hands the brief over; on `/brand` one press of "Find who fits" plays the gathering. Starting the run by itself on arrival would be a change in the composer (BRAND's file).
+7. **No demo note on `/`.** `02-product.md` puts the one-line disclaimer under every page; the entry page no longer shows it. Profiles are still marked "Example. Fictional profile." where they appear.
+8. **Avatars.** Two of the ten monogram hues were magenta and pink (310 and 335); they are 75 and 350 now. Profiles that hashed to those two change colour.
 
 ## 4. For the lead, before any of this reaches `main`
 
@@ -51,7 +54,9 @@ language only. No code, stylesheet, image, logo or sentence was taken.
 
 ## 5. The entry page
 
-`/` is the film's slot, then `EntryDoors`: the headline, the sentence and the three role cards.
+`/` is the film's slot, then `EntryDoors`: on the left the headline, the sentence and the search (a
+brief typed there goes to the composer with `briefPrefillPath`; nothing is searched on `/` itself);
+on the right, from 1000 px, the match visual at rest; then the three role cards.
 The line of counts and the demo note under the page are left out on `/` (Miriam, Sat 12 Dec);
 every other page keeps the note. A card is one link (`hover-edge press press-soft`): at rest it has
 no fill and no border; under the pointer or keyboard focus the gold edge wipes in along its top,

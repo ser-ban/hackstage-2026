@@ -43,7 +43,7 @@ export function RoleEntry() {
   return (
     <PageShell area="neutral" register="stage" width="wide" footer={false} className="flex flex-col !px-0 !pb-0 !pt-0">
       {/* The film's slot: the block inside takes all of it. */}
-      <div className="flex h-[46vh] min-h-[180px] shrink-0 flex-col [@media(max-height:640px)]:h-[38vh]">
+      <div className="flex h-[40vh] min-h-[150px] shrink-0 flex-col [@media(max-height:640px)]:h-[26vh]">
         <HeroFilm />
       </div>
       <EntryDoors />
