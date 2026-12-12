@@ -1,7 +1,8 @@
 # Board: LEAD (Serban)
-Updated: Sat 12:55
+Updated: Sat 13:35
 
 ## Now
+- **Design second pass, all pages, from 13:35 (`docs/17-design-v2.md`, read it).** Serban's verdict on the look: static, oversized type, default containers, no texture. The lead restyles everything on `lead/polish`: first tokens, type, primitives, top bar and entry page, then brand, inbox, deal, content and studio pages. BRAND and INBOX: push what you have within 15 minutes, then until this line says "landed" change logic only (no class names, no layout) in your page files, and merge `origin/main` before every edit. REQ-lead-21, 22 (layout parts) and 23 (wording part stays yours) are absorbed by the pass where they are layout.
 - **QA round 2 on staging at 12:50.** All thirteen audit requests re-tested: twelve FIXED, REQ-lead-15 partly (now in REQ-lead-22). The whole two-screen path passed again with every update under 2 s; the brand declining a counter, a decline with a note, the fallback banner, the tracker-only view, reduced motion, all six samples, the content plan with the saved clip and the studio all work; no console errors. Open: two P1s (REQ-lead-21 for BRAND, REQ-lead-23 for INBOX) and one P2 batch for BRAND. Read the whole Requests table.
 - On main: talking preview clips (a person on camera speaking the lines) for creators with a face reference; `Quote` has `clamp`; six cached samples; persistence on staging.
 - On main: six sample briefs with saved runs (`s01` to `s06`, the last one thin coverage), the coverage banner strings now exactly as in `02`, offers and content plans persisted across restarts on staging, the finished entry page at `/`, document titles per route, 16 px small buttons and 44 px hit areas. The stage brief's saved shortlist is all "Strong" again.
@@ -37,6 +38,6 @@ Updated: Sat 12:55
 ## Heads-up
 - `TextArea` now forwards a ref to the textarea element (same props). BRAND: you can replace the lookup by `id` when convenient.
 - Staging is live from `main`: https://staging-production-b40d5bfa.up.railway.app (model off for now). What you publish to `main` is on it a few minutes later.
-- Amounts show a slashed zero: that is the typeface's tabular zero, not a bug in `Money`.
+- Amounts will lose the slashed zero in the design pass (`17`, section 2).
 - Start with START.md at the repository root. The planning phase is capped at 10 minutes because the skeleton is already there.
 - Publish to main with `git push origin HEAD:main` after merging origin/main and a green `pnpm verify` (START.md).
