@@ -14,7 +14,7 @@ import type { AiRuntime } from "../ai/runtime";
 import type { ModelRequest } from "../ai/types";
 import { HOME_TERMS, type World } from "./world";
 
-export const SCENE_PROMPT_VERSION = "2026-12-12.p4";
+export const SCENE_PROMPT_VERSION = "2026-12-12.p5";
 const SCENE_TIMEOUT_MS = 8_000;
 
 export const SCENE_SCHEMA_NAME = "preview_scene";
@@ -52,7 +52,7 @@ Input: the place, the product (when there is one), a concept (format, hook, beat
 
 Output two descriptions in plain English:
 - still: the first frame, 3 or 4 sentences. It is in the given place: name three or four of that place's objects in the frame and its light. Say what the hands hold or do. Never move the scene somewhere else, and never into a home unless the place given is a home.
-- motion: what happens in the next five seconds, 1 or 2 sentences. One continuous action taken from the beats, done by the hands that are in the still. Small and physical: open, lift, pour, tap, turn, walk. Everything else in the frame stays as it is.
+- motion: what happens in the next five seconds, 1 or 2 sentences. One continuous action taken from the beats, done by the hands that are in the still. Small and physical: open, lift, pour, tap, turn, walk. Everything else in the frame stays as it is. A product that is held stays where it is in the frame while the other hand acts on it, so that it does not change size.
 
 The product: when a product is given, it is in the still and it is the one from the reference photo. Name it by what the photo shows ("the can from the reference photo", or the bottle, the bag, the pouch, the wristband) and do not describe its colour, its lettering or its markings: the photo decides them. When no product is given, a product is plain and unlabelled, described by shape and material only.
 
@@ -100,11 +100,11 @@ const STILL_PLAIN = "No text, no letters, no numbers, no logos, no labels: every
 const STILL_WITH_PRODUCT =
   "The product is exactly the one in the reference photo: the same shape, colour and markings, the right way up, any lettering spelled as in the photo. No other text, letters, numbers or logos anywhere in the frame.";
 const MOTION_RULES =
-  "Handheld phone footage with slight natural camera shake, real time, one continuous take. The ground, the walls, the hands and every object keep their exact shape, pattern and markings from the first frame to the last. No face. No new text, no captions, no logos appear.";
+  "Handheld phone footage with slight natural camera shake, real time, one continuous take. The ground, the walls, the hands and every object keep their exact shape, size, proportions, pattern and markings from the first frame to the last. No face. No new text, no captions, no logos appear.";
 
 // With a product in frame the phone is held still, so the room and the product do not drift.
 const MOTION_WITH_PRODUCT =
-  "The phone is held in one place: no pan, no turn, no zoom, no cut, and the background stays the same from start to finish. The product stays inside the frame from the first frame to the last: it is never lifted out of the frame and never brought towards a mouth. It is the right way up and keeps its shape, colour and markings exactly as in the first frame.";
+  "The phone is held in one place: no pan, no turn, no zoom, no cut, and the background stays the same from start to finish. The product stays inside the frame from the first frame to the last: it is never lifted out of the frame and never brought towards a mouth. It is the right way up and keeps its shape, colour and markings exactly as in the first frame. The product keeps its shape and proportions for the whole clip: it is as tall, as wide and as far from the lens in the last frame as in the first, and its label and markings stay at the same height on it. What closes it (a tab, a cap, a lid, a seal) is closed in the first frame and stays closed until a finger opens it.";
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

@@ -249,6 +249,13 @@ describe("a faceless concept asks only for what hands and a product can show", (
     const scene = finishScene({ still: "A hand holds the can from the reference photo beside an amplifier.", motion: "The hand opens the can at chest height." }, { subject: "a clip", never: [], world: { place: "a band rehearsal room", homeAllowed: false }, product: "a tall slim can" });
     expect(scene.motion).toContain("The product stays inside the frame from the first frame to the last: it is never lifted out of the frame and never brought towards a mouth.");
     expect(scene.motion).not.toMatch(/to drink/);
+    // The object holds: a can that turned shorter and wider in the middle of the stage clip is what this is for.
+    expect(scene.motion).toContain("The product keeps its shape and proportions for the whole clip: it is as tall, as wide and as far from the lens in the last frame as in the first, and its label and markings stay at the same height on it.");
+    expect(scene.motion).toContain("What closes it (a tab, a cap, a lid, a seal) is closed in the first frame and stays closed until a finger opens it.");
+    // Every faceless clip, with or without a product photo: nothing changes size.
+    const plain = finishScene({ still: "A hand holds a plain can beside an amplifier.", motion: "The hand opens the can." }, { subject: "a clip", never: [], world: { place: "a band rehearsal room", homeAllowed: false }, product: null });
+    expect(plain.motion).toContain("every object keep their exact shape, size, proportions, pattern and markings from the first frame to the last");
+    expect(SCENE_SYSTEM).toContain("A product that is held stays where it is in the frame while the other hand acts on it, so that it does not change size.");
     expect(scene.still).not.toMatch(/\bring\b/);
   });
 });

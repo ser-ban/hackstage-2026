@@ -1495,6 +1495,19 @@ silence detection):
   pass.
 - The saved runs and clips are filed against the new prompt versions (`c7`, `p4`): their text
   passes the new guards, and their pictures were looked at again.
+- The stage clip's picture was made a third time at 23:30 (QA finding Q4-37). In the second one
+  the can stayed in frame but turned shorter and wider in the third second, its label and ring
+  moved down, and its tab was open before a finger pulled it. So the scene prompt (`p5`) now
+  says, for every faceless clip, that nothing changes size or proportions, and for a product:
+  "The product keeps its shape and proportions for the whole clip: it is as tall, as wide and as
+  far from the lens in the last frame as in the first, and its label and markings stay at the
+  same height on it. What closes it (a tab, a cap, a lid, a seal) is closed in the first frame
+  and stays closed until a finger opens it." The scene writer is told to keep a held product in
+  place while the other hand acts on it. Measured on the can itself, at four frames a second (the
+  lettering as the unit: how far it sits under the rim, and how far the ring sits under it):
+  second picture 1.82 to 2.58 and 1.02 to 1.12 between the first and the last second; third
+  picture 1.85 to 1.81 and 1.04 to 1.03. One generation was enough. The voice is the accepted
+  take; the bed was made again for the new picture.
 - `data/cache/s01.json` to `s06.json` are shortlists: they hold no clip and no shot list.
 
 ## 21. A talking clip that sounds and moves like one person talking (12 Dec, 22:50)
