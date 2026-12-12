@@ -214,7 +214,7 @@ describe('the creator page', () => {
     expect(html).toContain('href="/inbox/o/off_demo_tavo?view=mgr_label"');
     // No tax line for a managed creator, and the line under the receipt says why.
     expect(html).toContain('data-why="company"');
-    expect(html).toContain('company invoices the brand');
+    expect(html).toContain('company invoices, so nothing is withheld');
     expect(html).not.toContain(copy.whyTax(6));
   });
 
