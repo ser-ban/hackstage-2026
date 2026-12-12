@@ -1,4 +1,4 @@
-import { useOffers } from '@/lib';
+import { useNewOfferIds, useOffers } from '@/lib';
 import { Avatar, EmptyState, ErrorState, PageShell, Skeleton, StatusPill, Surface } from '@/ui';
 import { copy } from './copy';
 
@@ -6,6 +6,7 @@ import { copy } from './copy';
 export function InboxPlaceholderPage() {
   const offers = useOffers();
   const list = offers.data?.offers;
+  const fresh = useNewOfferIds(list, 'all');
   return (
     <PageShell area="inbox">
       <h1 className="m-0 text-h1">{copy.placeholderTitle}</h1>
@@ -22,7 +23,7 @@ export function InboxPlaceholderPage() {
               <Avatar id={offer.creator.id} name={offer.creator.name} ring="example" />
               <span className="min-w-0 flex-1 truncate text-h3">{offer.creator.name}</span>
               <span className="hidden truncate text-body text-fg-3 sm:inline">{offer.brand.name}</span>
-              <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="manager" size="sm" />
+              <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="manager" live={fresh.has(offer.id)} size="sm" />
             </Surface>
           ))
         )}
