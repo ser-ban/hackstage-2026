@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { brandRoutes } from '@/features/brand/routes';
 import { contentRoutes } from '@/features/content/routes';
+import { creatorRoutes } from '@/features/creator/routes';
 import { dealRoutes } from '@/features/deal/routes';
 import { inboxRoutes } from '@/features/inbox/routes';
 import { LabMatchField } from '@/viz';
@@ -16,6 +17,7 @@ export const router = createBrowserRouter([
   ...brandRoutes,
   ...dealRoutes,
   ...contentRoutes,
+  ...creatorRoutes,
   ...inboxRoutes,
   { path: '/ops', element: <OpsPage /> },
   { path: '/lab/matchfield', element: <LabMatchField /> },

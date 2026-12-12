@@ -36,7 +36,7 @@ language only. No code, stylesheet, image, logo or sentence was taken.
 
 ## 3. Decisions the request left open
 
-1. **The third role card.** The picture has "I am a creator: See my offers". There is no creator screen; the card opens the inbox's Independents view (`/inbox?view=independent`), which holds the offers of creators with no manager. The song studio stays in the navigation.
+1. **The third role card.** The picture has "I am a creator: See my offers". There is no creator screen; the card opens the inbox's Independents view (`/inbox?view=independent`), which holds the offers of creators with no manager. The song studio stays in the navigation. (Since Sat 12 Dec, evening: a creator page exists at `/creator`, and the card opens it. The navigation keeps its three areas: at 1024 px wide the bar has no free width for a fourth cell, the cell of who is acting already cuts its second line there.)
 2. **"Set your rate card once"** on that card is the picture's sentence. The demo has rate cards in its data and no screen to set one.
 3. **Brand and "Write a brief"** in the navigation open the same page, `/brand`, as specified.
 4. **Under 720 px** the navigation shows three cells, as specified; the connection square is then not on screen (it is still announced to assistive technology).

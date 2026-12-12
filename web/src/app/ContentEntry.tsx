@@ -7,6 +7,10 @@ export interface ContentEntryProps {
   offerId: string;
   /** Who is looking: sets `?as=` on the content plan page. */
   viewer: 'brand' | 'manager';
+  /** The words of the link, where a screen names the step itself. Default "Content plan". */
+  label?: string;
+  /** `ink` where the link is the one next step of the screen (the inbox after an acceptance). Default `ghost`. */
+  variant?: 'ghost' | 'ink';
   className?: string;
 }
 
@@ -20,13 +24,13 @@ export function contentPlanPath(offerId: string, viewer: 'brand' | 'manager'): s
  * Renders nothing unless the offer is accepted. Reads the shared offers poll, so any number of
  * entries on one screen cost one request.
  */
-export function ContentEntry({ offerId, viewer, className }: ContentEntryProps) {
+export function ContentEntry({ offerId, viewer, label = 'Content plan', variant = 'ghost', className }: ContentEntryProps) {
   const offers = useOffers();
   const offer = offers.data?.offers.find((item) => item.id === offerId);
   if (offer?.status !== 'accepted') return null;
   return (
-    <Button asChild variant="ghost" size="sm" iconLeft={<Clapperboard aria-hidden="true" />} className={className}>
-      <Link to={contentPlanPath(offerId, viewer)}>Content plan</Link>
+    <Button asChild variant={variant} size="sm" iconLeft={<Clapperboard aria-hidden="true" />} className={className}>
+      <Link to={contentPlanPath(offerId, viewer)}>{label}</Link>
     </Button>
   );
 }

@@ -1,4 +1,5 @@
 import { AuthoritySection } from './AuthoritySection';
+import { DemoFilmSection } from './DemoFilm';
 import { Sides } from './Sides';
 import { WhatItIs } from './WhatItIs';
 import './landing.css';
@@ -16,6 +17,7 @@ export function LandingSections() {
       <WhatItIs />
       <Sides />
       <AuthoritySection />
+      <DemoFilmSection />
     </div>
   );
 }

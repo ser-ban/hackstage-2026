@@ -154,8 +154,14 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
         <p ref={statusRef} role="status" tabIndex={-1} className="rise m-0 min-w-[12rem] flex-1 rounded-sm text-body text-fg-1 outline-offset-4">
           {line}
         </p>
-        {/* The next step rises in once the offer is accepted; after the sweep when that happened on screen. */}
-        <ContentEntry offerId={offer.id} viewer="manager" className={cn('rise', signed && '![animation-delay:520ms]')} />
+        {/* The next step, as the bar's one button, rises in once the offer is accepted; after the sweep when that happened on screen. */}
+        <ContentEntry
+          offerId={offer.id}
+          viewer="manager"
+          label={copy.actions.planContent}
+          variant="ink"
+          className={cn('rise', signed && '![animation-delay:520ms]')}
+        />
       </div>
     );
   }
