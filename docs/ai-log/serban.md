@@ -12,4 +12,9 @@ Human changes: none yet
 
 Sat 10:26 | Claude Code | generated
 web/src/ui/ (Avatar, AiMark, TextArea, States, FlyIn), web/src/styles/tokens.css (print rules in normal flow), web/src/app/LabUi.tsx: remaining primitives brought to docs/07-design.md, multi-page Paper print
+server/match/{dictionary,text,parser,matcher}.ts and matcher.test.ts (the niche term dictionary in Romanian and English included), server/routes/briefs.ts, scripts/data-check.ts: the plain-code matcher and data:check, built from docs/05-ai-pipeline.md section 8, docs/04-contracts.md section 4 and docs/06-data.md section 6
+Human changes: none yet
+
+Sat 10:34 | Claude Code | generated
+shared/contracts.ts (content plan additions) and shared/content-plan.test.ts, server/content/ (templates in Romanian and English, guards, the generateConcepts seam, plan store, tests), server/routes/content.ts and its test, web/src/lib/content-hooks.ts, web/src/features/content/, web/src/app/ContentEntry.tsx and its test, docs/15-content-addon.md section 9: layer 1 of the content plan add-on, built from docs/15-content-addon.md. The Romanian and English template wording is generated text
 Human changes: none yet

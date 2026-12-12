@@ -2,3 +2,4 @@
 // routes, and features import this file, so exporting it would close an import cycle.
 export * from './example-brand';
 export * from './providers';
+export * from './ContentEntry';

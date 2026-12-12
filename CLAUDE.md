@@ -35,6 +35,9 @@ event's rules. `docs/00-decisions.md` is the source of truth when documents disa
     stop and tell your human. Commit small and often, staging only your own paths. Never
     force-push, rebase shared history, squash, or touch `demo`. Merge `main` into your branch at
     least hourly. Merge to `main` only with `pnpm verify` green.
+15. **Copy.** Every string a person reads (UI copy, templates, sample and seed texts, prompt
+    requirements, pitch lines) passes `docs/16-copy-rules.md` before it is committed: the
+    `no-ai-slop` skill if your tool has it (`/no-ai-slop`), else the checklist in that file.
 14. **Secrets.** Never write a key into any file. Builders need no keys: with none present the
     server answers from the plain-code matcher.
 
@@ -74,6 +77,8 @@ until the lead board says it is done, then merge `main` and delete the local cop
 | Dataset, lanes, seed | `docs/06-data.md` |
 | Tokens, type, motion, stage legibility; the UI primitives and their props (section 4, the only definition) | `docs/07-design.md` |
 | The match visual, and every caption it renders | `docs/08-match-field.md` |
+| The content plan add-on and the song studio | `docs/15-content-addon.md` |
+| Copy rules for every string | `docs/16-copy-rules.md` |
 | Sequence, gates, merging, cut list | `docs/09-build-plan.md` |
 
 ## Commands (exist once the skeleton is on `main`)

@@ -1,17 +1,23 @@
 // What every route file receives, plus the error envelope helpers.
 import type { z } from "zod";
+import type { BriefPipeline } from "./ai/pipeline";
+import type { AiRuntime } from "./ai/runtime";
+import type { Matcher } from "./match/matcher";
 import type { Dataset } from "./store/dataset";
 import type { OfferStore } from "./store/offers";
 
 export interface AppContext {
   dataset: Dataset;
+  matcher: Matcher;
   store: OfferStore;
   bootId: string;
   startedAtMs: number;
   sha: string;
-  ai: { mode: "live" | "cache_only"; provider: "openai" | "anthropic" | null };
+  ai: AiRuntime;
+  pipeline: BriefPipeline;
   adminToken: string | null;
-  fixtureDelays: boolean;
+  /** Hold instant answers of the brief endpoints to their minimum duration, so the visual can play. */
+  holdResults: boolean;
   production: boolean;
 }
 

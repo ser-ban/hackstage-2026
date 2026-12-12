@@ -6,10 +6,16 @@ import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance } from "fastify";
 import { nanoid } from "nanoid";
+import type { CallTimeouts } from "./ai/calls";
+import { BriefPipeline } from "./ai/pipeline";
+import { AiRuntime } from "./ai/runtime";
+import type { ProviderAdapter } from "./ai/types";
 import { envelope, HttpError, type AppContext } from "./context";
+import { Matcher } from "./match/matcher";
 import { registerAdminRoutes } from "./routes/admin";
 import { registerBriefRoutes } from "./routes/briefs";
 import { registerCampaignRoutes } from "./routes/campaigns";
+import { registerContentRoutes } from "./routes/content";
 import { registerCreatorRoutes } from "./routes/creators";
 import { registerOfferRoutes } from "./routes/offers";
 import { registerSystemRoutes } from "./routes/system";
@@ -23,25 +29,21 @@ export interface AppOptions {
   persistDir?: string;
   /** Null or unset: the admin routes are open. */
   adminToken?: string | null;
-  /** The fixture delays of the two brief endpoints. Off in tests. */
-  fixtureDelays?: boolean;
+  /** Hold instant answers of the two brief endpoints to their minimum duration. Off in tests. */
+  holdResults?: boolean;
   /** The built web app. Default: <repo>/web/dist. */
   webDist?: string;
   production?: boolean;
   logger?: boolean;
   now?: () => number;
   env?: Record<string, string | undefined>;
+  /** Provider adapters that are ready to call. None is registered until a key exists. */
+  adapters?: ProviderAdapter[];
+  /** Timeouts of the two model calls. Tests shorten them. */
+  timeouts?: CallTimeouts;
 }
 
 const DEFAULT_WEB_DIST = fileURLToPath(new URL("../web/dist", import.meta.url));
-
-function aiState(env: Record<string, string | undefined>): AppContext["ai"] {
-  const provider = env.AI_PROVIDER === "anthropic" ? "anthropic" : "openai";
-  const hasKey = Boolean(provider === "anthropic" ? env.ANTHROPIC_API_KEY : env.OPENAI_API_KEY);
-  // No key: cache_only, and every brief is answered by plain code.
-  if (!hasKey) return { mode: "cache_only", provider: null };
-  return { mode: env.AI_MODE === "cache_only" ? "cache_only" : "live", provider };
-}
 
 export async function buildApp(options: AppOptions = {}): Promise<FastifyInstance> {
   const env = options.env ?? {};
@@ -54,15 +56,19 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
     bootId,
   });
 
+  const matcher = new Matcher(dataset);
+  const ai = new AiRuntime({ env, adapters: options.adapters, now: options.now });
   const ctx: AppContext = {
     dataset,
+    matcher,
+    pipeline: new BriefPipeline(matcher, ai, options.timeouts),
     store,
     bootId,
     startedAtMs: Date.now(),
     sha: env.RAILWAY_GIT_COMMIT_SHA || "dev",
-    ai: aiState(env),
+    ai,
     adminToken: options.adminToken || null,
-    fixtureDelays: options.fixtureDelays ?? true,
+    holdResults: options.holdResults ?? true,
     production: options.production ?? false,
   };
 
@@ -111,6 +117,7 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   registerBriefRoutes(app, ctx);
   registerCreatorRoutes(app, ctx);
   registerOfferRoutes(app, ctx);
+  registerContentRoutes(app, ctx);
   registerCampaignRoutes(app, ctx);
   registerAdminRoutes(app, ctx);
 
