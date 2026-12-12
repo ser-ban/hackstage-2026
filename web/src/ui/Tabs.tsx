@@ -1,4 +1,4 @@
-import { useId, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/cn';
 
@@ -7,6 +7,8 @@ export interface TabsProps {
   value: string;
   onChange: (value: string) => void;
   items: { value: string; label: string; count?: number }[];
+  /** A count that changes while the strip is on screen pops (an offer arrived in another tab). */
+  popCounts?: boolean;
   className?: string;
 }
 
@@ -15,9 +17,14 @@ export const SLIDE = { type: 'tween', duration: 0.26, ease: [0.16, 1, 0.3, 1] } 
 export const SLIDE_NONE = { duration: 0 } as const;
 
 /** The strip only; the screen renders the panel for `value`. One violet underline slides between the tabs. */
-export function Tabs({ value, onChange, items, className }: TabsProps) {
+export function Tabs({ value, onChange, items, popCounts = false, className }: TabsProps) {
   const group = useId();
   const reduced = useReducedMotion();
+  // True once the strip has been on screen: a count that appears after that is a change too.
+  const shown = useRef(false);
+  useEffect(() => {
+    shown.current = true;
+  }, []);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     const i = items.findIndex((it) => it.value === value);
@@ -51,16 +58,7 @@ export function Tabs({ value, onChange, items, className }: TabsProps) {
             )}
           >
             {it.label}
-            {it.count !== undefined ? (
-              <span
-                className={cn(
-                  'figure inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] px-1 text-[11px] font-[560] leading-none transition-colors duration-press ease-stage',
-                  active ? 'bg-tint-3 text-fg-1' : 'bg-tint-2 text-fg-3 group-hover:text-fg-2',
-                )}
-              >
-                {it.count}
-              </span>
-            ) : null}
+            {it.count !== undefined ? <TabCount count={it.count} active={active} pop={popCounts} late={shown.current} /> : null}
             {active ? (
               <motion.span
                 layoutId={`tab-${group}`}
@@ -73,5 +71,24 @@ export function Tabs({ value, onChange, items, className }: TabsProps) {
         );
       })}
     </div>
+  );
+}
+
+function TabCount({ count, active, pop, late }: { count: number; active: boolean; pop: boolean; late: boolean }) {
+  // The count that is there when the strip appears does not pop; one that appears or changes later does.
+  const first = useRef(count);
+  const changed = useRef(late);
+  if (count !== first.current) changed.current = true;
+  return (
+    <span
+      key={pop ? count : undefined}
+      className={cn(
+        'figure inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] px-1 text-[11px] font-[560] leading-none transition-colors duration-press ease-stage',
+        active ? 'bg-tint-3 text-fg-1' : 'bg-tint-2 text-fg-3 group-hover:text-fg-2',
+        pop && changed.current && 'pop',
+      )}
+    >
+      {count}
+    </span>
   );
 }
