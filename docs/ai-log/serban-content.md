@@ -5,3 +5,7 @@ Human changes: none yet
 Sat 10:50 | Claude Code | generated
 Media policy (shared/contracts.ts, server/content/plans.ts, server/routes/content.ts, web/src/features/content/ with _local/Switch.tsx); brief templates (the ten texts under "templates" in data/seed/briefs.json, BriefTemplate and Meta.briefTemplates, server/store/dataset.ts, server/routes/system.ts, server/content/copy-words.ts and banned.ts); song studio (server/content/song-templates.ts, studio.ts, fallback.ts, POST /api/studio/plan, web/src/features/content/StudioPage.tsx, web/src/app/brief-prefill.ts, the third link in web/src/app/RoleEntry.tsx); tests for all three; docs/15-content-addon.md section 9 items 8 to 12. The template wording in Romanian and English is generated text. no-ai-slop not installed; checklist of docs/16-copy-rules.md applied
 Human changes: none yet
+
+Sat 11:03 | Claude Code | generated
+Model call 3: server/content/prompt.ts (the prompt text and the JSON schema), generate.ts, guards.ts, saved-runs.ts, warm.ts, model.test.ts; two additive lines in server/ai/types.ts and server/ai/runtime.ts (tasks content_plan and studio_plan, AI_CONTENT_MODEL). The four saved runs under data/cache/content/ are model output (OpenAI, the model set in AI_RERANK_MODEL at the time), written by warm.ts and not edited. Deal and song templates reworded after .claude/skills/no-ai-slop (SKILL.md and eval.md applied by hand: the skill cannot be invoked from this session); its banned word list added to server/content/banned.ts
+Human changes: none yet
