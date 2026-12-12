@@ -12,7 +12,7 @@ import { ConceptCard } from './ConceptCard';
 import { ConsentedClip } from './ConsentedClip';
 import { copy, likenessCopy, previewCopy, studioCopy } from './copy';
 import { consentBlocks, likenessPath, STUDIO_MANAGER } from './likeness';
-import { awaitsRelease, inputItems, previewOffered, previewShown, previewShownToBrand } from './preview';
+import { awaitsRelease, inputItems, previewOffered, previewShown, previewShownToBrand, previewUnavailable } from './preview';
 import { PreviewPanel } from './PreviewPanel';
 import { dealCaptions } from './captions/captions';
 
@@ -77,6 +77,16 @@ function ConsentBlocked({ offer }: { offer: Offer }) {
         </Button>
       ) : null}
     </div>
+  );
+}
+
+/** In the place of the control: the manager allowed a preview, and the server cannot make one right now. */
+function PreviewUnavailable() {
+  return (
+    <p className="m-0 flex items-start gap-2 rounded-md bg-tint-1 p-2.5 text-label text-fg-2 shadow-[inset_0_0_0_1px_var(--rule-1)]" data-preview="unavailable">
+      <CircleSlash aria-hidden="true" size={14} strokeWidth={1.8} className="mt-0.5 shrink-0 text-fg-3" />
+      {previewCopy.unavailable}
+    </p>
   );
 }
 
@@ -219,6 +229,7 @@ export function ContentPlanPage() {
       const staged = onStage?.id === concept.id;
       // Only the manager starts a preview, so only the manager is told why this one cannot start.
       const blocked = viewer === 'manager' && consentBlocks(plan, concept);
+      const unavailable = viewer === 'manager' && !blocked && previewUnavailable(plan, concept);
       return (
         <ConceptCard
           key={concept.id}
@@ -229,7 +240,7 @@ export function ContentPlanPage() {
           onApprove={viewer === 'manager' && approvedId === null ? () => approve(concept.id) : undefined}
           approving={approvingId === concept.id}
           disabled={action.isPending}
-          preview={blocked ? <ConsentBlocked offer={offer} /> : shown && !staged ? panel() : undefined}
+          preview={blocked ? <ConsentBlocked offer={offer} /> : unavailable ? <PreviewUnavailable /> : shown && !staged ? panel() : undefined}
           stage={staged ? ({ header, text }) => panel({ size: 'stage', header, children: text }) : undefined}
           action={
             staged && viewer === 'manager' && plan.preview.status === 'ready' ? (

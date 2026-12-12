@@ -93,6 +93,8 @@ export const previewCopy = {
   label: 'AI-generated preview. Fictional example. Not published.',
   saved: 'Saved run.',
   failed: 'Preview failed.',
+  // In the place of the control, when the manager allows a preview and the server cannot make one now.
+  unavailable: 'A preview cannot be made right now.',
   retry: 'Try again',
   startError: 'The preview could not be started.',
   play: 'Play',
