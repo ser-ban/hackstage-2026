@@ -36,7 +36,7 @@ export function IndexCard({ item, origin, index, onOpen }: IndexCardProps) {
             {c.niches[0]} · {compactFollowers(c.followers)}
           </span>
         </div>
-        <AuthorityRing value={c.authority} caption="under" className="self-center" />
+        <AuthorityRing value={c.authority} caption="under" hint={copy.authorityLine} className="self-center" />
       </div>
       <div className={cn('flex flex-1 flex-col gap-2.5 px-4 pb-4 pt-3.5', origin ? 'settle-item' : null)} style={origin ? bodyStep(index) : undefined}>
         <div className="flex items-center gap-3">
