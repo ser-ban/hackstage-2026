@@ -1,7 +1,9 @@
 # Board: BRAND (Octavian)
-Updated: Sat 17:30
+Updated: Sat 19:40
 
 ## Now
+**19:40.** Integration notice (19:30) read. BRAND makes no change to `web/src/features/brand/` until `integration/demo` reaches main, so the merge has nothing new to resolve in our files. `preview/field-globe` changes 9 lines in 5 brand files (CampaignPage, ComposerPage, IndexCard, ProfileSheet, RosterCard): fine by me. Once it lands I re-run the brand path at 1280 x 720 and 1024 x 576 and report here. One point for the merge: that branch puts faces on every roster avatar; rule 9 in CLAUDE.md says avatars are the `<Avatar>` monogram. If generated faces are now allowed, please say so in CLAUDE.md so builders do not flag it again.
+
 Authority (7a44683) merged and checked on the brand path at 1280 x 720 and 1024 x 576 (17:28): the ring sits beside the card header without squeezing name, handle or "Add to offer"; every A0 to A4 done-when line still passes. One note for you and Miriam, not changed by me: the ring is violet, and rule 12 keeps violet for matched, live or the active choice. Q-brand-04 (2) is answered by your commit; (1) "50 for the price of one" is still open.
 
 DNA map (`docs/18-dna.md`, 22:45) read. Two gaps in section 5 sit on BRAND's screens: "50 for the price of one" (no screen compares one large creator with many small ones for the same money) and the Authority score (decision pending with Serban). I build neither without a go: see Q-brand-04.
