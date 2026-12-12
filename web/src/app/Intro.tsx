@@ -31,7 +31,7 @@ type Phase = 'gather' | 'land' | 'done';
 export function Intro() {
   const reduced = useReducedMotion();
   const [phase, setPhase] = useState<Phase>(() => (played ? 'done' : 'gather'));
-  const [place, setPlace] = useState<{ start: string; end: string; lineTop: number } | null>(null);
+  const [place, setPlace] = useState<{ start: string; end: string; lineTop: number; scale: number } | null>(null);
   const lockup = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -52,10 +52,12 @@ export function Intro() {
     const midY = window.innerHeight * 0.44;
     const endX = mark ? mark.left : 24;
     const endY = mark ? mark.top + mark.height / 2 - h / 2 : 16;
+    // Drawn at its large size and shrunk into the bar, so the mark and the name are sharp while they are large.
     setPlace({
-      start: `translate(${((window.innerWidth - w * scale) / 2).toFixed(1)}px, ${(midY - (h * scale) / 2).toFixed(1)}px) scale(${scale.toFixed(3)})`,
-      end: `translate(${endX.toFixed(1)}px, ${endY.toFixed(1)}px) scale(1)`,
+      start: `translate(${((window.innerWidth - w * scale) / 2).toFixed(1)}px, ${(midY - (h * scale) / 2).toFixed(1)}px) scale(1)`,
+      end: `translate(${endX.toFixed(1)}px, ${endY.toFixed(1)}px) scale(${(1 / scale).toFixed(4)})`,
       lineTop: Math.round(midY + (h * scale) / 2 + 28),
+      scale,
     });
   }, [phase, place]);
 
@@ -101,9 +103,9 @@ export function Intro() {
   return (
     <div className="intro" data-phase={phase}>
       <div className="intro-ground" />
-      <div ref={lockup} aria-hidden="true" className="intro-lockup" style={{ transform: place ? (phase === 'gather' ? place.start : place.end) : undefined, visibility: place ? 'visible' : 'hidden' }}>
+      <div ref={lockup} aria-hidden="true" className="intro-lockup" style={{ '--s': place ? place.scale : 1, transform: place ? (phase === 'gather' ? place.start : place.end) : undefined, visibility: place ? 'visible' : 'hidden' } as CSSProperties}>
         <span className="intro-pulse" />
-        <svg width="32" height="32" viewBox="6 6 28 28" className="intro-mark">
+        <svg viewBox="6 6 28 28" className="intro-mark">
           {DOTS.map((dot, i) => (
             <circle key={i} cx={dot.cx.toFixed(2)} cy={dot.cy.toFixed(2)} r="1.75" fill="var(--accent)" fillOpacity={dot.opacity.toFixed(2)} style={{ '--i': i } as CSSProperties} />
           ))}
