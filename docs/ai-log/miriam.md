@@ -37,3 +37,7 @@ Human changes: none yet
 Sat 12:28 | Claude Code (Fable 5.2) | generated
 web/src/features/deal/ (CountersRow.tsx, copy.ts, copy.test.ts), web/src/features/inbox/ (OfferRow.tsx, OfferDetail.tsx, view.ts, view.test.ts, _local/BriefQuote.tsx): the audit fixes REQ-lead-16 to 19 (28 px figures in the counters row, the whole brief, the reason from 1150 px, fixed columns, group order by creation time, two-line rows in the pane, status line out of the sticky bar, 16 px section labels)
 Human changes: none yet
+
+Sat 12:36 | Claude Code (Fable 5.2) | generated
+web/src/features/inbox/OfferDetail.tsx: the brief through Quote clamp={false}, local block deleted; docs/board/inbox.md: the content plan pass as the manager (localhost in full, staging read only), run in a browser by the agent
+Human changes: none yet

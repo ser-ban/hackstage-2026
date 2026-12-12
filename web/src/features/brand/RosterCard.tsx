@@ -45,11 +45,8 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
             {c.niches[0]} · {compactFollowers(c.followers)}
           </span>
         </div>
-        {offer ? (
-          <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" className="shrink-0" />
-        ) : justSent ? (
-          <StatusPill status="sent" awaiting="manager" viewer="brand" className="shrink-0" />
-        ) : (
+        {/* Once sent, the status pill goes to the footer: in the header it squeezed the name to one letter per line. */}
+        {offer || justSent ? null : (
           <label className="-mt-2 flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-body text-fg-1">
             <input
               type="checkbox"
@@ -95,7 +92,14 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
         )}
       </div>
 
-      <span className="mt-auto pt-1 text-label text-fg-3">{copy.example}</span>
+      <div className="mt-auto flex flex-col gap-3 pt-1">
+        <span className="text-label text-fg-3">{copy.example}</span>
+        {offer ? (
+          <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" className="self-start" />
+        ) : justSent ? (
+          <StatusPill status="sent" awaiting="manager" viewer="brand" className="self-start" />
+        ) : null}
+      </div>
     </Surface>
   );
 }
