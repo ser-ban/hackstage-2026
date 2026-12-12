@@ -1,0 +1,388 @@
+[
+  {
+    "id": "off_demo_tavo",
+    "campaignId": "cmp_demo",
+    "demoCampaign": true,
+    "creatorId": "tiktok:tavo",
+    "brand": {
+      "name": "ZMEU Energy",
+      "contact": "Ilinca Pop, Brand Manager"
+    },
+    "brief": {
+      "title": "Lansare băutură energizantă fără zahăr",
+      "summary": "Lansare înainte de sezonul de festivaluri; public 18-24, TikTok întâi; București, Cluj și Constanța.",
+      "text": "Lansăm o băutură energizantă fără zahăr înainte de sezonul de festivaluri. Public 18-24, TikTok întâi, București, Cluj și Constanța. Vrem creatori care chiar ar folosi produsul și un artist care urcă pe scenă vara asta. 12.000 EUR.",
+      "lang": "ro"
+    },
+    "budgetCents": 1200000,
+    "deliverable": {
+      "type": "tiktok_video",
+      "qty": 1
+    },
+    "dueDate": "2027-01-20",
+    "message": "Un clip de lansare în ianuarie.",
+    "fit": {
+      "level": "strong",
+      "reason": "Artist trap cu public 18-24 și sezon de festivaluri în față.",
+      "reasonSource": "template",
+      "evidence": [],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 350000,
+        "ageMinutes": 190
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 170
+      },
+      {
+        "type": "countered",
+        "priceCents": 400000,
+        "note": "Tariful pentru un clip dedicat.",
+        "ageMinutes": 150
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 120
+      }
+    ]
+  },
+  {
+    "id": "off_demo_ada",
+    "campaignId": "cmp_demo",
+    "demoCampaign": true,
+    "creatorId": "tiktok:ada.solc",
+    "brand": {
+      "name": "ZMEU Energy",
+      "contact": "Ilinca Pop, Brand Manager"
+    },
+    "brief": {
+      "title": "Lansare băutură energizantă fără zahăr",
+      "summary": "Lansare înainte de sezonul de festivaluri; public 18-24, TikTok întâi; București, Cluj și Constanța.",
+      "text": "Lansăm o băutură energizantă fără zahăr înainte de sezonul de festivaluri. Public 18-24, TikTok întâi, București, Cluj și Constanța. Vrem creatori care chiar ar folosi produsul și un artist care urcă pe scenă vara asta. 12.000 EUR.",
+      "lang": "ro"
+    },
+    "budgetCents": 1200000,
+    "deliverable": {
+      "type": "tiktok_video",
+      "qty": 1
+    },
+    "dueDate": "2027-01-20",
+    "message": null,
+    "fit": {
+      "level": "strong",
+      "reason": "Creatoare de fitness din Cluj, cu public de studenți 18-24 și drumuri la festivaluri vara.",
+      "reasonSource": "template",
+      "evidence": [],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 150000,
+        "ageMinutes": 185
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 160
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 140
+      }
+    ]
+  },
+  {
+    "id": "off_seed_veda",
+    "campaignId": "cmp_seed_brumela",
+    "demoCampaign": false,
+    "creatorId": "instagram:veda.lorin",
+    "brand": {
+      "name": "Brumela",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Lansare ser de noapte",
+      "summary": "Lansarea unui ser de noapte pentru ten sensibil; public feminin 20-30, Instagram, estetică curată.",
+      "text": "Lansăm un ser de noapte pentru ten sensibil. Căutăm artiste și creatoare cu public feminin 20-30, Instagram, estetică curată. Buget 4.000 EUR.",
+      "lang": "ro"
+    },
+    "budgetCents": 400000,
+    "deliverable": {
+      "type": "ig_reel",
+      "qty": 1
+    },
+    "dueDate": "2027-02-15",
+    "message": null,
+    "fit": {
+      "level": "strong",
+      "reason": "Cantautoare pop din Cluj, pe Instagram, cu colaborări în zona de modă.",
+      "reasonSource": "template",
+      "evidence": [],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 70000,
+        "ageMinutes": 12
+      }
+    ]
+  },
+  {
+    "id": "off_seed_blocul7",
+    "campaignId": "cmp_seed_corvitta",
+    "demoCampaign": false,
+    "creatorId": "youtube:blocul.7",
+    "brand": {
+      "name": "Corvitta",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Snackuri pentru seri cu prietenii",
+      "summary": "Lansarea unei game de snackuri pentru seri cu prietenii; umor, muzică și mâncare, TikTok și YouTube, public 18-30.",
+      "text": "Corvitta lansează o gamă de snackuri pentru seri cu prietenii. Vrem umor, muzică și mâncare, TikTok și YouTube, public 18-30. Buget 8.000 EUR.",
+      "lang": "ro"
+    },
+    "budgetCents": 800000,
+    "deliverable": {
+      "type": "yt_integration",
+      "qty": 1
+    },
+    "dueDate": "2027-02-15",
+    "message": null,
+    "fit": {
+      "level": "strong",
+      "reason": "Trupă de trap pe YouTube, cu public tânăr; muzică pentru seri cu prietenii.",
+      "reasonSource": "template",
+      "evidence": [],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 170000,
+        "ageMinutes": 95
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 40
+      }
+    ]
+  },
+  {
+    "id": "off_seed_irina",
+    "campaignId": "cmp_seed_brumela",
+    "demoCampaign": false,
+    "creatorId": "instagram:irina.vertej",
+    "brand": {
+      "name": "Brumela",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Lansare ser de noapte",
+      "summary": "Lansarea unui ser de noapte pentru ten sensibil; public feminin 20-30, Instagram, estetică curată.",
+      "text": "Lansăm un ser de noapte pentru ten sensibil. Căutăm artiste și creatoare cu public feminin 20-30, Instagram, estetică curată. Buget 4.000 EUR.",
+      "lang": "ro"
+    },
+    "budgetCents": 400000,
+    "deliverable": {
+      "type": "ig_reel",
+      "qty": 1
+    },
+    "dueDate": "2027-02-15",
+    "message": null,
+    "fit": {
+      "level": "strong",
+      "reason": "Cântăreață pop din București, pe Instagram, cu conținut de modă și lifestyle.",
+      "reasonSource": "template",
+      "evidence": [],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 150000,
+        "ageMinutes": 300
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 280
+      },
+      {
+        "type": "declined",
+        "note": "Calendar plin în februarie.",
+        "ageMinutes": 260
+      }
+    ]
+  },
+  {
+    "id": "off_seed_dani",
+    "campaignId": "cmp_seed_corvitta",
+    "demoCampaign": false,
+    "creatorId": "tiktok:dulcele.lui.dani",
+    "brand": {
+      "name": "Corvitta",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Snackuri pentru seri cu prietenii",
+      "summary": "Lansarea unei game de snackuri pentru seri cu prietenii; umor, muzică și mâncare, TikTok și YouTube, public 18-30.",
+      "text": "Corvitta lansează o gamă de snackuri pentru seri cu prietenii. Vrem umor, muzică și mâncare, TikTok și YouTube, public 18-30. Buget 8.000 EUR.",
+      "lang": "ro"
+    },
+    "budgetCents": 800000,
+    "deliverable": {
+      "type": "tiktok_video",
+      "qty": 1
+    },
+    "dueDate": "2027-02-15",
+    "message": null,
+    "fit": {
+      "level": "strong",
+      "reason": "Cofetar pe TikTok, cu deserturi de sezon; mâncare pentru seri cu prietenii.",
+      "reasonSource": "template",
+      "evidence": [],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 100000,
+        "ageMinutes": 25
+      }
+    ]
+  },
+  {
+    "id": "off_seed_cosmin",
+    "campaignId": "cmp_seed_corvitta",
+    "demoCampaign": false,
+    "creatorId": "tiktok:umor.de.zi.cu.zi",
+    "brand": {
+      "name": "Corvitta",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Snackuri pentru seri cu prietenii",
+      "summary": "Lansarea unei game de snackuri pentru seri cu prietenii; umor, muzică și mâncare, TikTok și YouTube, public 18-30.",
+      "text": "Corvitta lansează o gamă de snackuri pentru seri cu prietenii. Vrem umor, muzică și mâncare, TikTok și YouTube, public 18-30. Buget 8.000 EUR.",
+      "lang": "ro"
+    },
+    "budgetCents": 800000,
+    "deliverable": {
+      "type": "tiktok_video",
+      "qty": 1
+    },
+    "dueDate": "2027-02-15",
+    "message": null,
+    "fit": {
+      "level": "strong",
+      "reason": "Umor cotidian pe TikTok, pentru public 18-35.",
+      "reasonSource": "template",
+      "evidence": [],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 180000,
+        "ageMinutes": 210
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 180
+      },
+      {
+        "type": "countered",
+        "priceCents": 220000,
+        "note": "Tariful pentru un clip dedicat.",
+        "ageMinutes": 75
+      }
+    ]
+  },
+  {
+    "id": "off_seed_radu",
+    "campaignId": "cmp_seed_corvitta",
+    "demoCampaign": false,
+    "creatorId": "tiktok:radu.pe.bara",
+    "brand": {
+      "name": "Corvitta",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Snackuri pentru seri cu prietenii",
+      "summary": "Lansarea unei game de snackuri pentru seri cu prietenii; umor, muzică și mâncare, TikTok și YouTube, public 18-30.",
+      "text": "Corvitta lansează o gamă de snackuri pentru seri cu prietenii. Vrem umor, muzică și mâncare, TikTok și YouTube, public 18-30. Buget 8.000 EUR.",
+      "lang": "ro"
+    },
+    "budgetCents": 800000,
+    "deliverable": {
+      "type": "tiktok_video",
+      "qty": 1
+    },
+    "dueDate": "2027-02-15",
+    "message": null,
+    "fit": {
+      "level": "strong",
+      "reason": "Creator pe TikTok cu public de studenți și începători.",
+      "reasonSource": "template",
+      "evidence": [],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 70000,
+        "ageMinutes": 8
+      }
+    ]
+  },
+  {
+    "id": "off_seed_oana",
+    "campaignId": "cmp_seed_zalmo",
+    "demoCampaign": false,
+    "creatorId": "instagram:calator.solitar.ro",
+    "brand": {
+      "name": "Zalmo",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Weekend trips app",
+      "summary": "An app for planning weekend trips in Romania; travel creators with a loyal audience, Instagram first.",
+      "text": "Zalmo is an app for planning weekend trips in Romania. We want travel creators with a loyal audience, Instagram first. Budget 2,000 EUR.",
+      "lang": "en"
+    },
+    "budgetCents": 200000,
+    "deliverable": {
+      "type": "ig_reel",
+      "qty": 1
+    },
+    "dueDate": "2027-02-15",
+    "message": null,
+    "fit": {
+      "level": "strong",
+      "reason": "Solo travel creator on Instagram who publishes complete itineraries for a loyal audience.",
+      "reasonSource": "template",
+      "evidence": [],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 55000,
+        "ageMinutes": 400
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 380
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 350
+      }
+    ]
+  }
+]
