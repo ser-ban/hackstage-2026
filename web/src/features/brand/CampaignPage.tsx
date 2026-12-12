@@ -8,6 +8,7 @@ import { receiptCounts } from './receipt';
 import { BriefQuote } from './BriefQuote';
 import { copy } from './copy';
 import { IndexCard } from './IndexCard';
+import { ProfileSheet } from './ProfileSheet';
 import { RosterCard } from './RosterCard';
 import { ShortlistBanners } from './ShortlistBanners';
 import { OfferDrawer } from './OfferDrawer';
@@ -59,6 +60,7 @@ export function CampaignPage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [blocks, setBlocks] = useState<Record<string, OfferBlockState>>({});
   const [sentCreators, setSentCreators] = useState<ReadonlySet<string>>(new Set());
+  const [profileId, setProfileId] = useState<string | null>(null);
   const offersQuery = useOffers({ campaignId });
   const [tab, setTab] = useState<'roster' | 'index'>('roster');
 
@@ -153,7 +155,7 @@ export function CampaignPage() {
         {onIndexTab ? (
           <div className={GRID}>
             {shortlist.index.map((item, i) => (
-              <IndexCard key={item.creator.id} item={item} index={i} origin={origins.get(item.creator.id)} />
+              <IndexCard key={item.creator.id} item={item} index={i} onOpen={setProfileId} origin={origins.get(item.creator.id)} />
             ))}
           </div>
         ) : (
@@ -171,6 +173,7 @@ export function CampaignPage() {
                     origin={origins.get(item.creator.id)}
                     selected={selected.has(item.creator.id)}
                     onToggle={toggle}
+                    onOpen={setProfileId}
                     offer={offerOf(item.creator.id)}
                     justSent={sentCreators.has(item.creator.id)}
                   />
@@ -184,6 +187,18 @@ export function CampaignPage() {
           </section>
         )}
         {!onIndexTab && chosen.length > 0 ? <OfferTray count={chosen.length} onSend={openDrawer} /> : null}
+        <ProfileSheet
+          item={
+            profileId === null
+              ? null
+              : (shortlist.roster.find((r) => r.creator.id === profileId) ?? shortlist.index.find((r) => r.creator.id === profileId) ?? null)
+          }
+          onClose={() => setProfileId(null)}
+          selected={profileId !== null && selected.has(profileId)}
+          onToggle={toggle}
+          offer={profileId === null ? undefined : offerOf(profileId)}
+          justSent={profileId !== null && sentCreators.has(profileId)}
+        />
         <OfferDrawer
           open={drawerOpen}
           onOpenChange={setDrawerOpen}

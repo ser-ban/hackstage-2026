@@ -1,11 +1,11 @@
 # Board: BRAND (Octavian)
-Updated: Sat 11:52
+Updated: Sat 11:58
 
 ## Now
-Whole brand path on main with this push: composer, wait, shortlist, offer drawer (A3), tracker with counter Accept/Decline, budget line, "See booking summary" link, ContentEntry on accepted rows (A4). Stage example checked locally: 5 000 + 500 = 5 500 of 12 000 in the drawer; after counter + accept "6 050 of 12 000 used, 5 950 left".
+Every MUST and SHOULD row of A0 to A4 is on main with this push. Last one: the profile drawer from a card (name button opens a Sheet: bio, captions, fit, reason; roster adds anchor and Add to offer; index shows the status line and no money). Checked at 1280 x 720: opens, Escape closes, focus back on the name.
 
 ## Next
-Meet test on staging with two laptops (Octav sends, Miriam answers, then Reset on /ops). Then the 18:00 round and QA fixes.
+Findings from the lead audit on staging as they arrive; then a keyboard-only pass and reduced motion on the brand path.
 
 ## Requests
 | id | to | what I need and why | blocking | status |
@@ -25,6 +25,6 @@ Meet test on staging with two laptops (Octav sends, Miriam answers, then Reset o
 | Q-inbox-05 | Yes: "See booking summary" links to `/brand/c/<campaignId>/summary`, on main. Ready for the meet test. |
 
 ## Heads-up
-- Meet test passed on localhost at 11:52, through the real UI on both sides: drawer (3 500 TAVO, 1 500 Ada) -> Velar inbox counter 4 000 and Independents accept -> tracker within 2 s -> Accept 4 000 -> "6 050 of 12 000 used, 5 950 left" -> summary 5 500 / 550 / 6 050.
+- Lead ran the staging meet test at 11:30 (passed), so no two-laptop run needed from us. Meet test also passed on localhost at 11:52, through the real UI on both sides: drawer (3 500 TAVO, 1 500 Ada) -> Velar inbox counter 4 000 and Independents accept -> tracker within 2 s -> Accept 4 000 -> "6 050 of 12 000 used, 5 950 left" -> summary 5 500 / 550 / 6 050.
 - On main: "In budget" mark on cards, relative time on tracker rows, Accept button amount fixed. Brand path checked at 860 x 720: no horizontal scroll, drawer and tracker fit.
 - Composer now uses the TextArea ref.

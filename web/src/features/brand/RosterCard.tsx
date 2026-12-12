@@ -11,6 +11,7 @@ export interface RosterCardProps {
   index: number;
   selected: boolean;
   onToggle: (id: string) => void;
+  onOpen: (id: string) => void;
   /** This creator's offer in the campaign, once the poll returns it. */
   offer?: Offer;
   /** An offer was just sent and the poll has not returned it yet. */
@@ -18,7 +19,7 @@ export interface RosterCardProps {
 }
 
 /** One shortlist item from the roster lane. */
-export function RosterCard({ item, origin, index, selected, onToggle, offer, justSent = false }: RosterCardProps) {
+export function RosterCard({ item, origin, index, selected, onToggle, onOpen, offer, justSent = false }: RosterCardProps) {
   const c = item.creator;
   return (
     <Surface level={1} selected={selected} className="flex h-full flex-col gap-3">
@@ -27,7 +28,13 @@ export function RosterCard({ item, origin, index, selected, onToggle, offer, jus
           <Avatar id={c.id} name={c.name} size="md" ring="example" />
         </FlyIn>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate text-h3 text-fg-1">{c.name}</span>
+          <button
+            type="button"
+            onClick={() => onOpen(c.id)}
+            className="cursor-pointer truncate border-0 bg-transparent p-0 text-left text-h3 text-fg-1 hover:underline"
+          >
+            {c.name}
+          </button>
           <span className="flex items-center gap-2 text-body text-fg-2">
             <PlatformIcon platform={c.platform} size={20} />
             <span className="truncate">@{c.handle}</span>

@@ -6,10 +6,11 @@ export interface IndexCardProps {
   item: IndexItem;
   origin?: { x: number; y: number; size: number };
   index: number;
+  onOpen: (id: string) => void;
 }
 
 /** An index-lane item. Carries no money field and renders no euro amount. */
-export function IndexCard({ item, origin, index }: IndexCardProps) {
+export function IndexCard({ item, origin, index, onOpen }: IndexCardProps) {
   const c = item.creator;
   return (
     <Surface level={1} className="flex h-full flex-col gap-3">
@@ -20,7 +21,13 @@ export function IndexCard({ item, origin, index }: IndexCardProps) {
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2 text-h3 text-fg-1">
             <PlatformIcon platform={c.platform} size={20} />
-            <span className="truncate">@{c.handle}</span>
+            <button
+              type="button"
+              onClick={() => onOpen(c.id)}
+              className="cursor-pointer truncate border-0 bg-transparent p-0 text-left text-h3 text-fg-1 hover:underline"
+            >
+              @{c.handle}
+            </button>
           </span>
           <span className="text-body text-fg-3">
             {c.niches[0]} · {compactFollowers(c.followers)}

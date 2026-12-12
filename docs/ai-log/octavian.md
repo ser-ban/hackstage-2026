@@ -19,3 +19,7 @@ Human changes: none; stage example checked end to end on localhost by Opus
 Sat 11:20 | Claude Code (Opus 5.5 reviewing, Sonnet 5.5 subagent writing) | generated
 web/src/features/brand/{RosterCard,TrackerRow,copy}: Accept amount visible on the primary button, "In budget" mark, relative time on tracker rows; 860 px pass (no changes needed)
 Human changes: none
+
+Sat 11:58 | Claude Code (Opus 5.5 reviewing, Sonnet 5.5 subagent writing) | generated
+web/src/features/brand/{ProfileSheet,RosterCard,IndexCard,CampaignPage,copy}: A2 SHOULD profile drawer from a card (roster with anchor and Add to offer; index without money)
+Human changes: none
