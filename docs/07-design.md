@@ -527,6 +527,12 @@ the feature's own files.
 **Page.** A column of at most 1040 px, centred, padding 40 px 48 px, 28 px between blocks. Under
 720 px the padding is 24 px 16 px. In a window shorter than 640 px the top and bottom padding is
 24 px and the gap 20 px, so the four example offers fit a 1024 x 576 screen without scrolling.
+Since QA round 4 (Sat 12 Dec, night; the label's seed grew to six offers and a seventh arrives on
+stage): in a window under 900 px high the top and bottom padding is 28 px and the gap 20 px, so
+seven rows fit 1512 x 860; under 800 px high the padding is 20 px, the gap 16 px, a row is 60 px
+and its avatar is shown at 36 px, so seven rows fit 1280 x 720 and five and a half show at
+1024 x 576. A taller window keeps the 76 px row. This is a fit to the data, not a choice of look:
+Miriam may set other values.
 
 1. **Header row**, wraps, centred on its line. Left: the title "Inbox" (40 px, weight 700,
    line-height 1, tracking -0.01em, capitals by style), alone: the roster line that stood under it
