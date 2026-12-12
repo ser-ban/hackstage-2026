@@ -10,6 +10,8 @@ import { AnchorLabel, Button, ErrorState, PageShell, Segmented, Skeleton, Stagge
 import { receiptCounts } from './receipt';
 import { BriefQuote } from './BriefQuote';
 import { copy } from './copy';
+import { fiftyForOne } from './fifty';
+import { FiftyStrip } from './FiftyStrip';
 import { IndexCard } from './IndexCard';
 import { ProfileSheet } from './ProfileSheet';
 import { RosterCard } from './RosterCard';
@@ -202,11 +204,16 @@ export function CampaignPage() {
     return left !== null && left >= 0;
   };
 
+  const noOffersYet = offersQuery.data !== undefined && offerRows.length === 0 && !anyJustSent;
+  // "50 for the price of one": what the brief's budget books, one creator or several. Shown until an offer is
+  // out; "Pick these" ticks the set.
+  const fifty = !onIndexTab && noOffersYet ? fiftyForOne(shortlist.roster, brief.budgetCents) : null;
+  const pickMany = fifty ? () => setSelected(new Set(fifty.many.items.map((item) => item.creator.id))) : undefined;
+
   // Once the order has been changed the cards settle into their new places; nothing flies in from the Field again.
   const flying = origins.size > 0 && sortRuns === 0;
   const List = flying ? 'div' : Stagger;
   const rosterShown = sort === 'authority' ? [...shortlist.roster].sort((a, b) => b.creator.authority - a.creator.authority || a.rank - b.rank) : shortlist.roster;
-  const noOffersYet = offersQuery.data !== undefined && offerRows.length === 0 && !anyJustSent;
 
   return (
     <PageShell area="brand" identity={identity} rail={<BrandRail page="campaign" campaignId={campaignId} offers={offerRows} />} className={SHORT_TOP}>
@@ -215,6 +222,8 @@ export function CampaignPage() {
             above the fold in a short window, then the brief collapsed to a quoted panel. */}
         <aside className={cn(SIDE, 'lg:col-start-2 lg:row-start-1')}>
           {onIndexTab ? null : <BudgetPanel campaignId={campaignId} briefBudgetCents={brief.budgetCents} />}
+          {/* In a window up to 760 px high the strip stands here, so the first row of cards stays above the fold. */}
+          {fifty ? <FiftyStrip fifty={fifty} layout="stack" onPick={pickMany} className="hidden [@media(max-height:760px)]:lg:flex" /> : null}
           <BriefQuote
             text={store.briefText}
             brief={brief}
@@ -260,6 +269,8 @@ export function CampaignPage() {
 
             <ShortlistBanners shortlist={shortlist} retrying={retrying} onRetry={doRetry} />
             {retry.isError ? <ErrorState compact title={copy.refetchError} onRetry={doRetry} /> : null}
+
+            {fifty ? <FiftyStrip fifty={fifty} layout="row" onPick={pickMany} className="[@media(max-height:760px)]:lg:hidden" /> : null}
 
             {hasIndex ? (
               <Tabs
