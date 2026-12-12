@@ -11,3 +11,7 @@ Human changes: none yet
 Sat 21:00 | Claude Code | generated
 web/src/app/landing/ on the page: HowItWorks.tsx (three core tiles, two bolt-on tiles, pictures in pictures.tsx), ClipStrip.tsx (six clips from the gallery through useGallery, chosen by pickStripClips in logic.ts: brands in turn, one clip per creator, only clips with a creator of the example roster), Closing.tsx and FilmCredits.tsx (three ways in, the footer line, a dialog that reads /hero/credits.json and is absent without it). Tests for the strip's rule in logic.test.ts. Checked in Chromium: the clip under the pointer plays muted and stops on leaving, a press keeps it; the three buttons go where the doors go; the credits dialog with a test file (not committed); no entrance and no running animation under reduced motion; full pages at 1440, 1152, 1024 and 390 wide
 Human changes: none yet
+
+Sat 21:00 | Claude Code | generated
+After the merge of main (the draft demo film in web/public/hero/, the creator door to /creator): web/src/app/landing/Closing.tsx (the third button follows the door). The draft film played in the player (chapters, keys, sound, full screen); the fallbacks checked with the requests blocked (fixed example numbers in the Authority chart, the still in place of the film, no clip strip, no credits link)
+Human changes: none yet
