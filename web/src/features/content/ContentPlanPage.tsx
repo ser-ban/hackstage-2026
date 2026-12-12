@@ -307,7 +307,7 @@ export function ContentPlanPage() {
         <div className="flex flex-col gap-3">
           <p className="m-0 flex items-center gap-2 text-label text-fg-3">
             <Info aria-hidden="true" size={13} className="shrink-0" />
-            {copy.addOnNote}
+            {plan.source === 'fallback' ? copy.addOnNoteTemplates : copy.addOnNote}
           </p>
           {/* The cards settle in their own order: it starts at zero, not at this block's place on the page. */}
           <Stagger solid style={{ '--i': 0 } as CSSProperties} className={onStage ? 'grid items-stretch gap-3 lg:grid-cols-2' : 'grid items-stretch gap-3 lg:grid-cols-3'}>
