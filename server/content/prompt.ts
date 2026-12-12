@@ -13,7 +13,7 @@ import type { ModelRequest } from "../ai/types";
 import { captionTag, emojiAllowed } from "./creator-voice";
 import { isSongInput, type ConceptInput, type ContentInput, type SongInput } from "./input";
 
-export const CONTENT_PROMPT_VERSION = "2026-12-12.c6";
+export const CONTENT_PROMPT_VERSION = "2026-12-12.c7";
 export const CONTENT_TIMEOUT_MS = 8_000;
 const MAX_OUTPUT_TOKENS = 1_500;
 
@@ -58,7 +58,7 @@ const PLAN_FIELDS = `- title: at most 45 characters. A label for the idea, no fu
 - sound: at most 60 characters.
 - whyItFits: one sentence, at most 140 characters.`;
 
-const VOICE_FIELDS = `- voiceover: 2 or 3 lines the creator says out loud. Each line is at most 10 words and all of them together at most 26 words, about six seconds when spoken. Count the words. On a faceless concept the lines are said off camera.
+const VOICE_FIELDS = `- voiceover: 2 or 3 lines the creator says out loud. Each line is at most 10 words and all of them together at most 26 words. Count the words. On a faceless concept the lines are said off camera and have to fit a short clip: at most 9 words a line and 20 words together, about seven seconds when spoken. They never tell of a sip, a taste, a smile or a look into the camera, which the clip cannot show.
 - onScreenText: 2 short texts the creator overlays on the clip, each at most 30 characters.
 - caption: what the creator posts under the clip, at most 120 characters, then the two tags described below.`;
 
@@ -107,6 +107,7 @@ const FORMATS = `Faceless, nobody's face is in the clip:
 - product_in_hand: hands hold, open or use the thing, close to the lens.
 - before_after: the same frame before and after one change.
 - text_overlay: one simple shot carried by a few words on screen.
+A faceless concept asks only for what hands and the product can show. Its hook and its beats never have anyone drink, sip, taste, bite or eat, never have anyone smile, laugh, wink, speak to the camera or look into it, and never show a face, a mouth or eyes. The hands open, hold, pour, pack, set down, unwrap or apply the product, and the product stays in the frame from the first beat to the last.
 With the creator on camera, filming themselves as they do in their own posts:
 - day_in_life: short scenes of the creator's own day.
 - get_ready: the creator gets ready for something, phone propped up.

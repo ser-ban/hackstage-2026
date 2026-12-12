@@ -9,7 +9,7 @@ import { captionCopy as copy } from './copy';
  * The media element's time in milliseconds, read on every animation frame and handed on only when
  * the caption would look different (its key changes), so the player does not re-render per frame.
  */
-function useCaptionTime(media: RefObject<HTMLMediaElement | null>, cues: readonly CaptionCue[], preset: CaptionPreset): number {
+function useCaptionTime(media: RefObject<{ currentTime: number } | null>, cues: readonly CaptionCue[], preset: CaptionPreset): number {
   const [state, setState] = useState({ key: 'none', timeMs: 0 });
   useEffect(() => {
     let frame = 0;
@@ -26,8 +26,8 @@ function useCaptionTime(media: RefObject<HTMLMediaElement | null>, cues: readonl
 }
 
 export interface PlayerCaptionsProps {
-  /** The clip. Its clock times the captions: the voice starts with the clip. */
-  media: RefObject<HTMLVideoElement | null>;
+  /** The clip's clock, in seconds: a media element, or the player's own timeline. The voice starts with the clip. */
+  media: RefObject<{ currentTime: number } | null>;
   cues: readonly CaptionCue[];
   style: PlayerCaptionStyle;
 }

@@ -16,6 +16,8 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { nanoid } from "nanoid";
 import { conceptPreviewKind, type Concept, type ContentPreview, type PreviewClipKind } from "../../shared/contracts";
+import { mp3DurationMs } from "./captions";
+import { CLIP_MAX_SECONDS, CLIP_TAIL_SECONDS, clipSecondsFor, holdSecondsFor } from "./clip-timing";
 import type { AiRuntime } from "../ai/runtime";
 import type { FaceReference } from "./face-refs";
 import { TALK_STILL_SIZE, type ImageAdapter, type ImageReference, type TalkAdapter, type VideoAdapter, type VideoJob } from "./preview-adapters";
@@ -66,8 +68,10 @@ export interface PreviewRunnerOptions {
   /** The sound bed of a faceless clip. Null or absent, or no public address: no bed. */
   sound?: SoundAdapter | null;
   bedTimeoutMs?: number;
-  /** The length of a faceless clip in seconds: the bed is made as long. */
+  /** The configured length of a faceless clip in seconds: the shortest a clip is made. */
   clipSeconds?: number;
+  /** The longest clip the video model is asked for, in seconds. Default 10. */
+  maxClipSeconds?: number;
   /** Where uploaded song excerpts live (<DATA_DIR>/songs): files that are not in the repository. */
   musicDir?: string | null;
   /** The talking-video model. Null: no live talking preview. */
@@ -264,15 +268,17 @@ export class PreviewRunner {
       writeFileSync(path.join(runtimeDir, `${name}.jpg`), still);
       const posterUrl = `${MEDIA_ROUTE}/${name}.jpg`;
 
-      // The spoken lines, once per preview, while the clip renders. A failed voice costs the
-      // audio, never the clip.
+      // The spoken lines, once per preview, before the clip is asked for: the clip is made as
+      // long as they take (clip-timing.ts). A failed voice costs the audio, never the clip.
       const voice = this.options.voice ?? null;
-      const voiceJob: Promise<VoiceAdapter["kind"] | null> =
+      let voiceMs: number | null = null;
+      const spoken: VoiceAdapter["kind"] | null =
         voice && target.speak
-          ? voice
+          ? await voice
               .synthesize({ text: spokenText(target.concept.voiceover, this.options.pronunciation), lang: target.speak.lang, signal: controller.signal, voice: target.speak.voice ?? null })
               .then((audio) => {
                 writeFileSync(path.join(runtimeDir, `${name}.mp3`), audio);
+                voiceMs = mp3DurationMs(audio);
                 // A creator's stock voice is a placeholder, whatever the voice of the environment is.
                 return target.speak?.voice ? ("placeholder" as const) : voice.kind;
               })
@@ -280,14 +286,19 @@ export class PreviewRunner {
                 console.warn(`[content] preview ${target.planKey} ${target.concept.id}: no voice: ${error instanceof Error ? error.message.slice(0, 200) : "the call failed"}`);
                 return null;
               })
-          : Promise.resolve(null);
+          : null;
+      const seconds = clipSecondsFor(voiceMs, this.options.clipSeconds, this.options.maxClipSeconds ?? CLIP_MAX_SECONDS);
+      // A voice that even the longest clip does not cover: the last frame is held for the rest.
+      const holdTo = holdSecondsFor(voiceMs, seconds);
 
       // 3. The motion: submitted, then polled.
       // The cap counts from here: the scene has its own 8 s and the still its own 60 s.
       const submitted = Date.now();
       cap = setTimeout(() => controller.abort(), this.capMs);
-      const job = await video.submit({ prompt: scene.motion, still, signal: controller.signal });
-      console.log(`[content] preview ${target.planKey} ${target.concept.id}: submitted as ${job.requestId} after ${Date.now() - started} ms`);
+      const job = await video.submit({ prompt: scene.motion, still, seconds, signal: controller.signal });
+      console.log(
+        `[content] preview ${target.planKey} ${target.concept.id}: submitted as ${job.requestId} after ${Date.now() - started} ms; the voice is ${voiceMs === null ? "absent" : `${(voiceMs / 1000).toFixed(2)} s`}, the clip is asked for at ${seconds} s${holdTo ? `, to be held to ${holdTo} s` : ""}`,
+      );
       let shown: "queued" | "rendering" = "queued";
       if (!target.update({ ...NO_PREVIEW, status: "queued", kind: "video", clipKind: "faceless", posterUrl })) return;
 
@@ -305,9 +316,8 @@ export class PreviewRunner {
 
       const raw = await video.download(job, controller.signal);
       clearTimeout(cap);
-      const clip = this.options.transcode ? await this.options.transcode.slim(raw, { drift: false }) : raw;
+      const clip = this.options.transcode ? await this.options.transcode.slim(raw, { drift: false, holdTo }) : raw;
       writeFileSync(path.join(runtimeDir, `${name}.mp4`), clip);
-      const spoken = await voiceJob;
       const ready: ContentPreview = {
         ...NO_PREVIEW,
         status: "ready",
@@ -321,7 +331,7 @@ export class PreviewRunner {
       const kept = target.update(ready);
       console.log(`[content] preview ${target.planKey} ${target.concept.id}: ready after ${Date.now() - started} ms, ${clip.length} bytes`);
       clearTimeout(cap);
-      if (kept) await this.addBed(target, name, scene.action ?? "", ready);
+      if (kept) await this.addBed(target, name, scene.action ?? "", ready, seconds);
     } catch (error) {
       fail(controller.signal.aborted ? "the still or the clip did not arrive in time" : error instanceof Error ? error.message.slice(0, 200) : "the job failed");
     } finally {
@@ -333,7 +343,7 @@ export class PreviewRunner {
    * of the action, made by a model that fetches the clip from this app's public media route. The
    * clip is already shown; a bed that fails or is late costs nothing.
    */
-  private async addBed(target: PreviewTarget, name: string, action: string, ready: ContentPreview): Promise<void> {
+  private async addBed(target: PreviewTarget, name: string, action: string, ready: ContentPreview, seconds: number): Promise<void> {
     const { sound, publicBaseUrl, runtimeDir } = this.options;
     if (!sound || !publicBaseUrl) return;
     const controller = new AbortController();
@@ -342,7 +352,7 @@ export class PreviewRunner {
       const bed = await sound.make({
         videoUrl: `${publicBaseUrl}${MEDIA_ROUTE}/${name}.mp4`,
         prompt: soundPrompt(target.context.world.place, action),
-        seconds: this.options.clipSeconds ?? 5,
+        seconds,
         signal: controller.signal,
       });
       // The provider returns the clip again with the bed as its sound; the page plays only its audio.
@@ -409,9 +419,12 @@ export class PreviewRunner {
 
       // 3. The spoken lines, stored where the media route serves them: a model of the `url` kind fetches them from there.
       at = Date.now();
-      const audio = await within(TALK_VOICE_TIMEOUT_MS, () =>
+      const take = await within(TALK_VOICE_TIMEOUT_MS, () =>
         voice.synthesize({ text: talkSpokenText(target.concept.voiceover, this.options.pronunciation), lang: target.speak?.lang ?? "en", signal: controller.signal, voice: target.speak?.voice ?? null }),
       );
+      // The talking clip is as long as its audio: a short silence at the end keeps the loop from
+      // cutting the last word (the saved clips get the same in talk-clip.ts). Needs ffmpeg.
+      const audio = this.options.transcode ? await this.options.transcode.padVoice(take, CLIP_TAIL_SECONDS) : take;
       step("voice", at);
       writeFileSync(path.join(runtimeDir, `${name}.mp3`), audio);
       const audioUrl = this.options.publicBaseUrl ? `${this.options.publicBaseUrl}${MEDIA_ROUTE}/${name}.mp3` : null;

@@ -1,6 +1,6 @@
 {
   "key": "off_seed_fuguta_mirabela",
-  "promptVersion": "2026-12-12.c6",
+  "promptVersion": "2026-12-12.c7",
   "inputHash": "a039d6c73890247b06f4bd6fb7188e00",
   "savedAt": "2026-12-12T17:42:15.684Z",
   "source": "ai",
@@ -13,7 +13,7 @@
       "beats": [
         "Mirabela Chirilă își așază pixul lângă caiet, pe pătura de picnic",
         "Mâinile ei deschid punga primită",
-        "Ea revine la caiet după ce mănâncă"
+        "Lasă punga deschisă lângă caiet"
       ],
       "onScreenText": [
         "pauza care-mi prinde bine",
@@ -78,5 +78,5 @@
       "previewable": false
     }
   ],
-  "note": "The title, hook and beats of k1 were edited by hand to describe what the saved clip shows. Its spoken lines, on-screen texts and caption are the model's."
+  "note": "The title, hook and beats of k1 were edited by hand to describe what the saved clip shows. Its spoken lines, on-screen texts and caption are the model's. On 12 Dec a shot that asked for a sip, a taste or a bite in a faceless concept was reworded by hand: a faceless clip cannot show it."
 }

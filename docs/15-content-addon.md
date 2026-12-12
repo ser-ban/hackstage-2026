@@ -579,7 +579,9 @@ has to come from the voice; the motion prompt only allows it.
     - The TAVO clip is 7 s so the spoken lines (6.1 s) end before it does. `FAL_VIDEO_SECONDS`
       (5 to 10, default 5) sets the length of a clip.
     - When someone drinks, the scene keeps the phone at chest height or behind the shoulder and
-      the can leaves the top of the frame: the face never enters it.
+      the can leaves the top of the frame: the face never enters it. Withdrawn on 12 Dec, 22:00
+      (section 20): a can that leaves the frame for a sip nobody sees reads as a mistake. Nobody
+      drinks in a faceless clip, and the product stays in frame.
 21. **Voices of the saved clips (12 Dec, 12:20).**
     - TAVO: the cloned voice of the environment, label "Voice cloned from a sample given with
       consent." Ada Solc and the studio clip: a stock voice each, named in the manifest
@@ -1406,3 +1408,92 @@ spot, the avatar atlas given through `AVATAR_ATLAS_DIR`):
 All three finished at the first try, the portrait matched the avatar, and the six frames showed
 no warped face or product. The long gap in the third take is inside a first line of two
 sentences ("Eu comand repede. În teorie."), each of which is its own paragraph for the voice.
+
+## 20. One timeline per clip, and a script that fits its format (12 Dec, 22:00)
+
+The lead's report from the demo, on a live point-of-view preview for TAVO: the picture started
+again while the voice was still speaking, the position line went back to zero with it, and the
+shot list said "TAVO deschide doza și ia o gură" while the can drifted out of the frame.
+
+**Why.** Three causes, each in one place.
+
+1. The picture and the voice of a live faceless preview were made independently
+   (`preview-runner.ts`, `run()`): the video at the configured length (5 s unless
+   `FAL_VIDEO_SECONDS` says more), the voice as long as its words. The prompt promised "about six
+   seconds" for 26 words; measured, three spoken lines take 6.5 to 7.3 s (17, 24 and 23 words,
+   the silence at both ends included). So every live voice was longer than its clip.
+2. The player (`ClipPlayer.tsx`) used the video element's own loop and clock. A sound more than
+   one second longer than the picture was treated like a song excerpt and left running while the
+   picture looped; the position line and the captions followed the picture.
+3. The plan prompt let a faceless concept use the product in any way ("opened, drunk, worn"),
+   no guard looked at it, and the scene prompt had a rule for drinking in a faceless clip: lift
+   the can out of the top of the frame.
+
+**The timeline rule** (`server/content/clip-timing.ts`):
+
+- The voice is made first and measured (`mp3DurationMs`), then the video is asked for
+  `clipSecondsFor(voice)`: the voice plus 0.4 s, in whole seconds, never under the configured
+  length and never over 10 s (`FAL_VIDEO_MAX_SECONDS` lowers that). The sound bed is made as long.
+- The spoken lines of a faceless concept are held to 26 words by the guard (under nine seconds
+  by the measurements) and the prompt asks for 20 there ("about seven seconds"), so the clip
+  stays inside what the model offers. A concept with the creator on camera keeps its budget (26
+  asked for, 30 allowed): its clip is as long as its voice.
+- A voice that even the longest clip does not cover: with ffmpeg the last frame is held to the
+  end of the voice (`tpad`, in `transcode.ts`); without ffmpeg the player does the same.
+- A live talking clip is as long as its audio. With ffmpeg the voice gets 0.4 s of silence at
+  its end before the talking model is called, as the saved clips do, so the loop does not cut
+  the last word. Measured: the voice ended 0.53 s before the cut.
+- The player (`web/src/features/content/timeline.ts`, `ClipPlayer.tsx`): one timeline, as long
+  as the longer of the picture and the sound that belongs to it. When the sound is the longer
+  one the picture rests on its last frame until the sound has ended, then both start again
+  together. The position line, the clock and the captions follow that timeline. Two lengths
+  within 0.15 s are one length (an mp3 pads its end). A song excerpt is not part of the clip
+  and runs on while the clip loops, as before (`soundRunsOn`).
+- Not muxed. Putting the voice inside a faceless clip's file was considered: it would make the
+  player trivial, but a live bed arrives after the clip is shown, the song slot is a file from
+  outside the clip, the runtime may have no ffmpeg, and the page takes its sound control and
+  its voice label from the separate track. One clock in the player covers every case.
+- A live faceless preview with a voice now costs 0.70 to 0.80 USD of video in place of 0.50:
+  the clip is seven or eight seconds long.
+
+**The format rule** (`server/content/format-fit.ts`):
+
+- A faceless concept (`pov`, `product_in_hand`, `before_after`, `text_overlay`) asks only for
+  what hands and a product can show. In its hook and shots: no sip, taste, bite, drinking or
+  eating, no smile, laugh or wink, no look or word to the camera. In its spoken lines: no telling
+  of a sip, a smile or a look ("iau o gură"); saying that one drinks the thing is allowed.
+- The prompt says so (`FORMATS` in `prompt.ts`), and the guard repairs: a hook or a shot loses
+  the part a face would have to do when something filmable is left ("TAVO deschide doza și ia o
+  gură" becomes "TAVO deschide doza"). A shot that is nothing but the action, or a spoken line
+  that tells of one, fails the concept, and a template takes its place.
+- The scene prompt (`preview-scene.ts`, version `p4`): nobody drinks; the product stays inside
+  the frame from the first frame to the last and is never brought towards a mouth. The fixed
+  sentences no longer speak of "lettering and ring", which was true of the can only.
+
+**The video model's own prompt rewriting** is switched off (`promptExpansionFor` in
+`preview-adapters.ts`; `FAL_VIDEO_PROMPT_EXPANSION=on` brings it back). The provider rewrites a
+prompt before it renders, by default. Ours is already written out in full and carries rules that
+must hold. Two comparisons on 12 Dec, same still and same prompt, one clip each way: with the
+rewriting the camera moved from a wide view to a close one and the brand's name appeared on a
+bag, and a wristband moved to the other wrist; without it the camera stayed in place and the
+markings held. It does not stop every invention: in the second comparison a phone appeared on
+the table without it. Two pairs are a small sample.
+
+**The audit of what is saved** (12 Dec, 22:00; lengths by ffprobe, the end of the voice by
+silence detection):
+
+- All 19 saved clips: no sound file is longer than its picture by more than an mp3's padding
+  (0.03 to 0.05 s), every voice ends 0.4 s or more before the cut, every caption ends inside its
+  clip. One exception: the consented clip's voice runs to its last frame and its last caption
+  ended 0.19 s after the clip. The caption was shortened; the clip is not processed again.
+- The 54 concepts of the 18 saved runs against the format rule: six faceless concepts asked for
+  a sip, a taste or a bite. Their shots were reworded by hand (each file's `note` says so). Two
+  faceless concepts were over the word budget (27 words) and had their own words written again.
+- The stage clip `off_demo_tavo` k1 had the flaw of the report: the can was lifted out of the
+  frame. Its picture was made again (the can is held and opened in frame); the voice is the
+  accepted take, mixed with a new sound bed. The earlier files are in the scratch folder of the
+  pass.
+- The saved runs and clips are filed against the new prompt versions (`c7`, `p4`): their text
+  passes the new guards, and their pictures were looked at again.
+- `data/cache/s01.json` to `s06.json` are shortlists: they hold no clip and no shot list.
+

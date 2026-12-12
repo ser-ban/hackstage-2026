@@ -1,6 +1,6 @@
 {
   "key": "off_seed_zmeu_radu",
-  "promptVersion": "2026-12-12.c6",
+  "promptVersion": "2026-12-12.c7",
   "inputHash": "4b33364951ac2618d4a15fb6176bac65",
   "savedAt": "2026-12-12T17:43:26.156Z",
   "source": "ai",
@@ -12,7 +12,7 @@
       "hook": "Radu Pe Bară își șterge palmele și deschide ZMEU Energy.",
       "beats": [
         "Degetele lui Radu Pe Bară se strâng pe bara din parc",
-        "Radu Pe Bară bea din doză, cu mâinile în cadru",
+        "Radu Pe Bară ridică doza, cu mâinile în cadru",
         "Palmele lui Radu Pe Bară revin pe bară"
       ],
       "onScreenText": [
@@ -77,5 +77,6 @@
       ],
       "previewable": false
     }
-  ]
+  ],
+  "note": "On 12 Dec a shot that asked for a sip, a taste or a bite in a faceless concept was reworded by hand: a faceless clip cannot show it."
 }

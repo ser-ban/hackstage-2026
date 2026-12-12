@@ -62,3 +62,7 @@ Human changes: none yet
 Sat 21:40 | Claude Code | generated
 GET /api/likeness/:creatorId (server/routes/likeness.ts, LikenessStore.one in server/store/likeness.ts), its test, the endpoint row in docs/15-content-addon.md section 15
 Human changes: none yet
+
+Sat 21:55 | Claude Code | generated
+One timeline per clip and a script that fits its format: server/content/clip-timing.ts, format-fit.ts, the voice-first order and the clip length in preview-runner.ts, the held last frame and the padded voice in transcode.ts, the prompt and guard changes (prompt.ts, guards.ts, preview-scene.ts), web/src/features/content/timeline.ts and the player's clock (ClipPlayer.tsx, one-clip.ts, PlayerCaptions.tsx), tests, docs/15-content-addon.md section 20. Model output committed, not edited: data/media/off_demo_tavo-k1.mp4 and .jpg made again (OpenAI image API, image-to-video on fal, re-encoded with ffmpeg), its sound bed (video-to-audio model on fal) mixed under the kept voice with ffmpeg; the own words of two concepts written again (text model). Written by the tool, not model output: the shots of six saved concepts reworded so that a faceless clip can show them (each file's note says so); the end of one caption cue
+Human changes: none yet

@@ -35,8 +35,8 @@ export interface VideoJob {
 export type VideoState = "queued" | "rendering" | "completed" | "failed";
 
 export interface VideoAdapter {
-  /** Submits one job: five seconds, 9:16, from the still. */
-  submit(input: { prompt: string; still: Buffer; signal: AbortSignal }): Promise<VideoJob>;
+  /** Submits one job: 9:16, from the still, `seconds` long (the adapter's own length when absent). */
+  submit(input: { prompt: string; still: Buffer; seconds?: number; signal: AbortSignal }): Promise<VideoJob>;
   status(job: VideoJob, signal: AbortSignal): Promise<VideoState>;
   /** The finished clip, as MP4 bytes. */
   download(job: VideoJob, signal: AbortSignal): Promise<Buffer>;
@@ -185,18 +185,36 @@ export function falQueue(options: { apiKey: string; endpoint: string; baseURL?: 
   };
 }
 
-export function createFalVideoAdapter(options: { apiKey: string; endpoint: string; baseURL?: string; seconds?: number }): VideoAdapter {
+/**
+ * Whether the video model rewrites the prompt it is given before it renders ("prompt expansion",
+ * on by default at the provider). Our motion prompt is already written out in full, with rules
+ * that must hold (the phone is held in one place, the product stays in frame, no new text). In
+ * two comparisons on 12 Dec, same still and same prompt, the rewriting moved the camera and put
+ * lettering on a bag in one and moved a wristband to the other wrist in the other; without it
+ * the camera stayed and the markings held. So it is switched off for the model family that has
+ * the switch, unless FAL_VIDEO_PROMPT_EXPANSION says `on`. Other families are sent nothing.
+ */
+export function promptExpansionFor(endpoint: string, setting: string | undefined): boolean | null {
+  const value = setting?.trim().toLowerCase();
+  if (value === "on" || value === "true") return true;
+  if (value === "off" || value === "false") return false;
+  return /(^|\/)wan[-/]/i.test(endpoint) ? false : null;
+}
+
+export function createFalVideoAdapter(options: { apiKey: string; endpoint: string; baseURL?: string; seconds?: number; promptExpansion?: boolean | null; retryWaitMs?: { busy: number; other: number } }): VideoAdapter {
   const queue = falQueue(options);
   return {
-    submit: ({ prompt, still, signal }) =>
+    submit: ({ prompt, still, seconds, signal }) =>
       queue.submit(
         {
           prompt,
           start_image_url: `data:image/jpeg;base64,${still.toString("base64")}`,
           resolution: "720p",
           aspect_ratio: "9:16",
-          duration: options.seconds ?? CLIP_SECONDS,
+          // The length that covers the voice (clip-timing.ts), else the configured one.
+          duration: seconds ?? options.seconds ?? CLIP_SECONDS,
           audio: false,
+          ...(options.promptExpansion === true || options.promptExpansion === false ? { enable_prompt_expansion: options.promptExpansion } : {}),
         },
         signal,
       ),
@@ -280,7 +298,13 @@ export function previewAdaptersFromEnv(env: Record<string, string | undefined>):
       : null;
   const video =
     env.FAL_KEY && env.FAL_VIDEO_ENDPOINT
-      ? createFalVideoAdapter({ apiKey: env.FAL_KEY, endpoint: env.FAL_VIDEO_ENDPOINT, baseURL: env.FAL_QUEUE_URL || undefined, seconds: clipSeconds(env.FAL_VIDEO_SECONDS) })
+      ? createFalVideoAdapter({
+          apiKey: env.FAL_KEY,
+          endpoint: env.FAL_VIDEO_ENDPOINT,
+          baseURL: env.FAL_QUEUE_URL || undefined,
+          seconds: clipSeconds(env.FAL_VIDEO_SECONDS),
+          promptExpansion: promptExpansionFor(env.FAL_VIDEO_ENDPOINT, env.FAL_VIDEO_PROMPT_EXPANSION),
+        })
       : null;
   // The talking-video model is its own variable; with it missing only faceless previews are made.
   const shape = env.FAL_TALK_ENDPOINT ? talkShapeFor(env.FAL_TALK_ENDPOINT, env.FAL_TALK_SHAPE) : null;

@@ -15,7 +15,9 @@ import { driftFilter } from "./drift";
 
 export interface ClipTranscoder {
   /** The clip made lighter, and with the camera drift when `drift` is set. Never throws: on any failure the input comes back. */
-  slim(clip: Buffer, options: { drift: boolean }): Promise<Buffer>;
+  slim(clip: Buffer, options: { drift: boolean; holdTo?: number | null }): Promise<Buffer>;
+  /** The voice with silence added to its end, so a clip made from it does not stop on its last word. Never throws. */
+  padVoice(mp3: Buffer, seconds: number): Promise<Buffer>;
 }
 
 const TRANSCODE_TIMEOUT_MS = 90_000;
@@ -35,15 +37,17 @@ export function ffmpegAvailable(): boolean {
 }
 
 /** The arguments of the encode: lighter, sound kept, playable from the first bytes. */
-export function transcodeArgs(input: string, output: string, size: { width: number; height: number } | null): string[] {
+export function transcodeArgs(input: string, output: string, size: { width: number; height: number } | null, holdSeconds = 0): string[] {
+  // The drift is baked in at the clip's own size, so the frame keeps its dimensions. A clip that
+  // is shorter than its voice holds its last frame for the rest (clip-timing.ts).
+  const filters = [...(size ? [driftFilter(size.width, size.height)] : []), ...(holdSeconds > 0 ? [`tpad=stop_mode=clone:stop_duration=${holdSeconds.toFixed(2)}`] : [])];
   return [
     "-y",
     "-v",
     "error",
     "-i",
     input,
-    // The drift is baked in at the clip's own size, so the frame keeps its dimensions.
-    ...(size ? ["-vf", driftFilter(size.width, size.height)] : []),
+    ...(filters.length > 0 ? ["-vf", filters.join(",")] : []),
     "-c:v",
     "libx264",
     "-preset",
@@ -68,32 +72,59 @@ function sizeOf(file: string): { width: number; height: number } | null {
   return Number.isInteger(width) && Number.isInteger(height) && width > 0 && height > 0 ? { width, height } : null;
 }
 
+function secondsOf(file: string): number | null {
+  const out = spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { encoding: "utf8" }).stdout ?? "";
+  const seconds = Number(out.trim());
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+}
+
+/** Runs ffmpeg and says whether it ended well within the time. */
+function run(args: string[], timeoutMs: number): Promise<boolean> {
+  return new Promise<boolean>((resolve) => {
+    const child = spawn("ffmpeg", args, { stdio: "ignore" });
+    const timer = setTimeout(() => child.kill("SIGKILL"), timeoutMs);
+    child.on("error", () => resolve(false));
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      resolve(code === 0);
+    });
+  });
+}
+
 /** The transcoder of this runtime, or null when it has no ffmpeg: then live clips are served as they were downloaded. */
 export function clipTranscoder(timeoutMs = TRANSCODE_TIMEOUT_MS): ClipTranscoder | null {
   if (!ffmpegAvailable()) return null;
   return {
-    async slim(clip, { drift }) {
+    async slim(clip, { drift, holdTo }) {
       const dir = mkdtempSync(path.join(os.tmpdir(), "clip-"));
       const [input, output] = [path.join(dir, "in.mp4"), path.join(dir, "out.mp4")];
       try {
         writeFileSync(input, clip);
         // Without a readable size there is no drift; the clip is still made lighter.
         const size = drift ? sizeOf(input) : null;
-        const ok = await new Promise<boolean>((resolve) => {
-          const child = spawn("ffmpeg", transcodeArgs(input, output, size), { stdio: "ignore" });
-          const timer = setTimeout(() => child.kill("SIGKILL"), timeoutMs);
-          child.on("error", () => resolve(false));
-          child.on("close", (code) => {
-            clearTimeout(timer);
-            resolve(code === 0);
-          });
-        });
-        if (!ok) return clip;
+        // The picture is held on its last frame when the voice is longer than the clip.
+        const length = holdTo ? secondsOf(input) : null;
+        const hold = holdTo && length !== null && holdTo > length + 0.05 ? holdTo - length : 0;
+        if (!(await run(transcodeArgs(input, output, size, hold), timeoutMs))) return clip;
         const slim = readFileSync(output);
-        // A result that is empty, or no lighter and without drift, is not worth the swap.
-        return slim.length === 0 || (!size && slim.length >= clip.length) ? clip : slim;
+        // A result that is empty, or no lighter and unchanged in what it shows, is not worth the swap.
+        return slim.length === 0 || (!size && hold === 0 && slim.length >= clip.length) ? clip : slim;
       } catch {
         return clip;
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+    async padVoice(mp3, seconds) {
+      const dir = mkdtempSync(path.join(os.tmpdir(), "voice-"));
+      const [input, output] = [path.join(dir, "in.mp3"), path.join(dir, "out.mp3")];
+      try {
+        writeFileSync(input, mp3);
+        const ok = await run(["-y", "-v", "error", "-i", input, "-af", `apad=pad_dur=${seconds.toFixed(2)}`, "-c:a", "libmp3lame", "-b:a", "128k", output], Math.min(timeoutMs, 20_000));
+        const padded = ok ? readFileSync(output) : mp3;
+        return padded.length > 0 ? padded : mp3;
+      } catch {
+        return mp3;
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }

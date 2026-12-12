@@ -14,7 +14,7 @@ import type { AiRuntime } from "../ai/runtime";
 import type { ModelRequest } from "../ai/types";
 import { HOME_TERMS, type World } from "./world";
 
-export const SCENE_PROMPT_VERSION = "2026-12-12.p3";
+export const SCENE_PROMPT_VERSION = "2026-12-12.p4";
 const SCENE_TIMEOUT_MS = 8_000;
 
 export const SCENE_SCHEMA_NAME = "preview_scene";
@@ -54,9 +54,9 @@ Output two descriptions in plain English:
 - still: the first frame, 3 or 4 sentences. It is in the given place: name three or four of that place's objects in the frame and its light. Say what the hands hold or do. Never move the scene somewhere else, and never into a home unless the place given is a home.
 - motion: what happens in the next five seconds, 1 or 2 sentences. One continuous action taken from the beats, done by the hands that are in the still. Small and physical: open, lift, pour, tap, turn, walk. Everything else in the frame stays as it is.
 
-The product: when a product is given, it is in the still and it is the one from the reference photo. Write "the can from the reference photo" (or the bottle, the box) and do not describe its colour, its lettering or its markings: the photo decides them. When no product is given, a product is plain and unlabelled, described by shape and material only.
+The product: when a product is given, it is in the still and it is the one from the reference photo. Name it by what the photo shows ("the can from the reference photo", or the bottle, the bag, the pouch, the wristband) and do not describe its colour, its lettering or its markings: the photo decides them. When no product is given, a product is plain and unlabelled, described by shape and material only.
 
-Drinking: when the beats have someone drink, the phone is at chest height looking down at the hands, or behind the shoulder. The can is lifted up and out of the top of the frame and comes back down; the mouth and the face never enter the frame.
+The product stays in the frame for the whole clip. Nobody drinks, eats or tastes: there is no mouth in a faceless clip, so nothing is ever lifted towards one or out of the frame. When a beat says so all the same, describe the step before it: the hands open the product, hold it up to the lens, pour it, or set it down.
 
 How it looks: vertical, handheld, a little off-centre, slight grain, the light of the place only, nothing staged, nothing glossy. The camera is the person's own eyes or their phone held in one hand.
 
@@ -98,13 +98,13 @@ export function sceneRequest(concept: Concept, context: SceneContext): ModelRequ
 const STILL_LOOK = "Vertical 9:16 phone photo, candid, handheld, slight grain, the light of that place only. No face, no other people.";
 const STILL_PLAIN = "No text, no letters, no numbers, no logos, no labels: every product and every surface is plain and unmarked.";
 const STILL_WITH_PRODUCT =
-  "The product is exactly the one in the reference photo: the same shape, colour, lettering and ring, the right way up, the lettering spelled as in the photo. No other text, letters, numbers or logos anywhere in the frame.";
+  "The product is exactly the one in the reference photo: the same shape, colour and markings, the right way up, any lettering spelled as in the photo. No other text, letters, numbers or logos anywhere in the frame.";
 const MOTION_RULES =
   "Handheld phone footage with slight natural camera shake, real time, one continuous take. The ground, the walls, the hands and every object keep their exact shape, pattern and markings from the first frame to the last. No face. No new text, no captions, no logos appear.";
 
 // With a product in frame the phone is held still, so the room and the product do not drift.
 const MOTION_WITH_PRODUCT =
-  "The phone is held in one place: no pan, no turn, no zoom, no cut, and the background stays the same from start to finish. Whenever the product is in frame it is the right way up and keeps its lettering and its ring exactly as in the first frame; it may be lifted out of the top of the frame to drink and brought back down.";
+  "The phone is held in one place: no pan, no turn, no zoom, no cut, and the background stays the same from start to finish. The product stays inside the frame from the first frame to the last: it is never lifted out of the frame and never brought towards a mouth. It is the right way up and keeps its shape, colour and markings exactly as in the first frame.";
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

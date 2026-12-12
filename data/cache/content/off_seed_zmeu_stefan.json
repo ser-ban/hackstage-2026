@@ -1,6 +1,6 @@
 {
   "key": "off_seed_zmeu_stefan",
-  "promptVersion": "2026-12-12.c6",
+  "promptVersion": "2026-12-12.c7",
   "inputHash": "508642e6de5583623691952c9297cd3f",
   "savedAt": "2026-12-12T17:40:57.831Z",
   "source": "ai",
@@ -12,7 +12,7 @@
       "hook": "Ștefan Zilnic își strânge cureaua înainte de primul set.",
       "beats": [
         "Ștefan Zilnic își așază palmele pe bara încărcată",
-        "Deschide doza lângă bancă și ia o gură",
+        "Deschide doza lângă bancă",
         "Își fixează centura și începe seria"
       ],
       "onScreenText": [
@@ -78,5 +78,5 @@
       "previewable": true
     }
   ],
-  "note": "The format, hook, beats of k3 were edited by hand to describe what the saved clip shows. Its spoken lines, on-screen texts and caption are the model's."
+  "note": "The format, hook, beats of k3 were edited by hand to describe what the saved clip shows. Its spoken lines, on-screen texts and caption are the model's. On 12 Dec a shot that asked for a sip, a taste or a bite in a faceless concept was reworded by hand: a faceless clip cannot show it."
 }

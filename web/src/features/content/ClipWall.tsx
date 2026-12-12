@@ -199,6 +199,7 @@ export function ClipDialog({ clip, viewer = 'manager', onClose }: { clip: Galler
                 label={shown.title}
                 talking={shown.clipKind === 'talking'}
                 audioUrl={shown.audioUrl}
+                soundRunsOn={shown.music}
                 bedUrl={shown.bedUrl}
                 cues={shown.cues}
                 className="wall-dialog-frame"
