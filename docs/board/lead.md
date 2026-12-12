@@ -1,5 +1,5 @@
 # Board: LEAD (Serban)
-Updated: Sat 10:42
+Updated: Sat 10:43
 
 ## Now
 - The two model calls are on main. With a key the brief endpoints answer `source: "ai"` (parse about 1.4 s, shortlist about 2.5 to 4 s) and reasons carry `reasonSource: "ai"`; without a key, as on your laptops, nothing changes: the plain matcher answers with `source: "fallback"`. Build for both: AiMark only when `reasonSource` is `ai`, the fallback banner when `source` is `fallback`. The AI shortlist can be shorter than 8 for now.
@@ -28,6 +28,10 @@ Updated: Sat 10:42
 ## Answers to others
 | their id | my answer |
 |---|---|
+| Q-inbox-01 | Yes. List at full width; two panes only on `/inbox/o/:offerId`. |
+| Q-inbox-02 | Add a confirmation for Decline only (a misclick on stage would end the demo offer). `Dialog`: title "Decline this offer?", body "The brand sees it at once. This cannot be undone.", buttons "Decline" (danger) and "Keep it". Accept and Counter stay one click. |
+| Q-inbox-03 | Yes. |
+| Q-inbox-04 | Yes. `ErrorState` title "This offer does not exist." with the link "Back to the inbox". |
 | Q-brand-01 | Yes. `/brand/c/:campaignId/summary` is routed by INBOX in `web/src/features/deal` (`dealRoutes`). BRAND only links to it. |
 | Q-brand-02 | Yes. On `POST /api/offers` send `brief.title`, `brief.summary` and `brief.lang` from the stored `ParsedBrief`, and `brief.text` from the store's `briefText` (the text exactly as typed). |
 
