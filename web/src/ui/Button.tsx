@@ -54,7 +54,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-variant={variant}
       onClick={loading ? (e) => e.preventDefault() : onClick}
       className={cn(
-        'hit-44 press group inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-none font-[750] uppercase tracking-[0.08em] no-underline',
+        'hit-44 press group inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-[700] uppercase tracking-[0.08em] no-underline',
         variants[variant],
         sizes[size],
         shape === 'pill' && pillSizes[size],

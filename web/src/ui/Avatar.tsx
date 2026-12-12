@@ -1,6 +1,7 @@
 import { cn } from '@/lib/cn';
 
-const HUES = [0, 18, 95, 140, 165, 190, 210, 225, 310, 335] as const;
+// Ten hues, none between blue and red and none near the gold of the accent.
+const HUES = [0, 18, 95, 140, 165, 190, 210, 225, 75, 350] as const;
 
 /** FNV-1a, 32-bit. */
 function fnv1a(input: string): number {

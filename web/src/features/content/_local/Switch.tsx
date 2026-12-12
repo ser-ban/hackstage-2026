@@ -11,7 +11,7 @@ export interface SwitchProps {
 
 /**
  * An on/off switch. Local to the content feature until `@/ui` has one (request on the lead
- * board). On is the active choice, so the track is violet. Drawn 28 px high; the hit area is 44.
+ * board). On is the active choice, so the track is the accent and the knob on it is dark. Drawn 28 px high; the hit area is 44.
  */
 export function Switch({ checked, onChange, label, disabled = false, className }: SwitchProps) {
   return (
@@ -31,14 +31,14 @@ export function Switch({ checked, onChange, label, disabled = false, className }
       <span
         aria-hidden="true"
         className={cn(
-          'relative h-4 w-7 shrink-0 rounded-full transition-[background-color,box-shadow] duration-press ease-stage',
+          'relative h-4 w-7 shrink-0 rounded-full transition-[background-color,box-shadow] duration-quick ease-stage',
           checked ? 'bg-match shadow-[inset_0_0_0_1px_var(--match-rule),inset_0_1px_0_rgba(255,255,255,0.18)]' : 'bg-tint-3 shadow-[inset_0_0_0_1px_var(--rule-2)]',
         )}
       >
         <span
           className={cn(
-            'absolute left-0.5 top-0.5 h-3 w-3 rounded-full bg-fg-1 shadow-[0_1px_2px_rgba(0,0,0,0.6)] transition-transform duration-press ease-stage',
-            checked && 'translate-x-3',
+            'absolute left-0.5 top-0.5 h-3 w-3 rounded-full shadow-[0_1px_2px_rgba(0,0,0,0.6)] transition-[transform,background-color] duration-quick ease-stage',
+            checked ? 'translate-x-3 bg-on-accent' : 'bg-fg-1',
           )}
         />
       </span>

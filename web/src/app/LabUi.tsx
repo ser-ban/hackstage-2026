@@ -513,7 +513,7 @@ export function LabUi() {
         </div>
       </Block>
 
-      <Block title="TextArea, field, Quote" note="Focus is a violet ring with a halo">
+      <Block title="TextArea, field, Quote" note="Focus is a 2 px accent ring">
         <div className="grid gap-x-8 gap-y-5 md:grid-cols-2">
           <TextArea
             label="Your brief"

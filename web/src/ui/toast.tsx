@@ -3,7 +3,7 @@ import { useSyncExternalStore, type ReactNode } from 'react';
 export interface ToastInput {
   title: ReactNode;
   body?: ReactNode;
-  /** `live` carries the violet dot: an answer or a counter just arrived for the viewer. */
+  /** `live` carries a white dot: an answer or a counter just arrived for the viewer. */
   tone?: 'neutral' | 'live' | 'error';
   durationMs?: number;
 }
@@ -65,11 +65,11 @@ export function ToastHost() {
         <div
           key={t.id}
           data-tone={t.tone ?? 'neutral'}
-          className={`lift-3 pointer-events-auto rounded-lg px-3.5 py-3 ${t.leaving ? 'anim-sink-out' : 'anim-rise-in'}`}
+          className={`lift-3 pointer-events-auto rounded-lg px-3.5 py-3 ${t.leaving ? 'toast-out' : 'toast-in'}`}
         >
           <p className="m-0 flex items-baseline gap-2 text-[13px] font-[560] leading-[18px] text-fg-1">
             {t.tone === 'live' ? (
-              <span aria-hidden="true" className="anim-pulse-twice h-1.5 w-1.5 shrink-0 -translate-y-px rounded-full bg-match" />
+              <span aria-hidden="true" className="anim-pulse-twice h-1.5 w-1.5 shrink-0 -translate-y-px rounded-full bg-fg-1" />
             ) : null}
             {t.tone === 'error' ? <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 -translate-y-px rounded-full bg-state-no" /> : null}
             <span className="min-w-0">{t.title}</span>

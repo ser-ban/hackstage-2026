@@ -181,14 +181,14 @@ export function ComposerPage() {
         ) : (
           // The column starts a fixed step below the Field's top edge on a tall window, so a message that
           // appears in the composer never moves the headline.
-          <Stagger className="flex min-w-0 flex-col gap-5 lg:pt-[clamp(0px,calc((100vh-740px)*0.5),88px)]">
+          <Stagger className="flex min-w-0 flex-col gap-5 lg:pt-[clamp(0px,calc((100vh-756px)*0.5),88px)]">
             <h1 className="m-0 text-display text-fg-1 lg:mb-2">{copy.heading}</h1>
 
             {/* The composer: the field on top, a footer bar with the count, the template language and the one primary button. */}
             <div
               className={cn(
                 'lift-2 rounded-lg transition-shadow duration-press ease-stage',
-                'has-[textarea:focus]:shadow-[0_0_0_1px_var(--match-rule),0_0_0_4px_var(--match-wash),inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-24px_rgba(0,0,0,0.9)]',
+                'has-[textarea:focus]:shadow-[0_0_0_2px_var(--accent),inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-24px_rgba(0,0,0,0.9)]',
               )}
             >
               <div
@@ -289,8 +289,8 @@ export function ComposerPage() {
             className={cn(
               'mf-frame m-0 flex min-w-0 flex-col',
               busy
-                ? 'h-[clamp(320px,calc(100vh-356px),640px)] lg:col-start-1 lg:row-start-1 lg:h-[calc(100vh-165px)] lg:max-h-[760px] lg:min-h-[480px]'
-                : 'settle-item h-[340px] lg:h-[calc(100vh-165px)] lg:max-h-[700px] lg:min-h-[460px]',
+                ? 'h-[clamp(320px,calc(100vh-356px),640px)] lg:col-start-1 lg:row-start-1 lg:h-[calc(100vh_-_var(--nav-h)_-_117px)] lg:max-h-[760px] lg:min-h-[480px]'
+                : 'settle-item h-[340px] lg:h-[calc(100vh_-_var(--nav-h)_-_117px)] lg:max-h-[700px] lg:min-h-[460px]',
             )}
             style={busy ? undefined : ({ '--i': 2 } as CSSProperties)}
           >

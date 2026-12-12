@@ -22,6 +22,9 @@ export default {
       // Translucent white fills: the hover and pressed steps on any surface.
       tint: { 1: v('tint-1'), 2: v('tint-2'), 3: v('tint-3') },
       focus: v('focus'),
+      // The one accent (gold) and the ink that sits on it. `match` and `money` below are the same colour by meaning.
+      accent: { DEFAULT: v('accent'), hover: v('accent-hover'), pressed: v('accent-pressed'), soft: v('accent-soft') },
+      'on-accent': v('on-accent'),
       scrim: v('scrim'),
       match: { DEFAULT: v('match'), fg: v('match-fg'), wash: v('match-wash'), rule: v('match-rule') },
       money: { DEFAULT: v('money'), wash: v('money-wash'), rule: v('money-rule') },
@@ -51,26 +54,27 @@ export default {
       doc: v('radius-doc'),
     },
     fontFamily: {
-      sans: ['"Mona Sans Variable"', 'system-ui', 'sans-serif'],
+      // The family is named once, in tokens.css.
+      sans: ['var(--font-sans)'],
     },
-    // docs/19-frontend-reference.md: heavy capital titles, light text, one family.
+    // docs/19-frontend-reference.md: capital titles at 700, text at 400, labels at 500, one family (400 to 700).
     fontSize: {
-      display: ['clamp(44px, 6.75vw, 97px)', { lineHeight: '0.88', letterSpacing: '-0.015em', fontWeight: '800' }],
-      h1: ['30px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '800' }],
-      h2: ['16px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '750' }],
-      h3: ['15px', { lineHeight: '20px', letterSpacing: '0', fontWeight: '650' }],
-      'body-lg': ['18px', { lineHeight: '27px', letterSpacing: '0.02em', fontWeight: '300' }],
-      body: ['15px', { lineHeight: '22px', letterSpacing: '0', fontWeight: '350' }],
-      label: ['13px', { lineHeight: '18px', letterSpacing: '0', fontWeight: '400' }],
-      micro: ['11px', { lineHeight: '14px', letterSpacing: '0.1em', fontWeight: '750' }],
-      'figure-xl': ['38px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '800' }],
-      'figure-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '750' }],
+      display: ['clamp(44px, 6.75vw, 97px)', { lineHeight: '0.88', letterSpacing: '-0.015em', fontWeight: '700' }],
+      h1: ['30px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '700' }],
+      h2: ['16px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '700' }],
+      h3: ['15px', { lineHeight: '20px', letterSpacing: '0', fontWeight: '600' }],
+      'body-lg': ['18px', { lineHeight: '27px', letterSpacing: '0.02em', fontWeight: '400' }],
+      body: ['15px', { lineHeight: '22px', letterSpacing: '0', fontWeight: '400' }],
+      label: ['13px', { lineHeight: '18px', letterSpacing: '0', fontWeight: '500' }],
+      micro: ['11px', { lineHeight: '14px', letterSpacing: '0.1em', fontWeight: '700' }],
+      'figure-xl': ['38px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
+      'figure-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '700' }],
       'figure-md': ['15px', { lineHeight: '20px', letterSpacing: '0', fontWeight: '700' }],
-      'figure-sm': ['13px', { lineHeight: '18px', letterSpacing: '0', fontWeight: '650' }],
+      'figure-sm': ['13px', { lineHeight: '18px', letterSpacing: '0', fontWeight: '600' }],
     },
     extend: {
       transitionTimingFunction: { stage: v('ease-stage') },
-      transitionDuration: { press: v('dur-press'), move: v('dur-move'), travel: v('dur-travel') },
+      transitionDuration: { press: v('dur-press'), quick: v('dur-quick'), move: v('dur-move'), panel: v('dur-panel'), long: v('dur-long'), travel: v('dur-travel') },
       zIndex: { sticky: '10', fly: '20', grain: '30', scrim: '40', sheet: '50', dialog: '60', toast: '70' },
       boxShadow: {
         'lift-1': v('lift-1-shadow'),

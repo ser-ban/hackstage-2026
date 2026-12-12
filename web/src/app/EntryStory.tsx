@@ -52,7 +52,7 @@ export function EntryStory({ className }: { className?: string }) {
   const sample = meta.data?.sampleBriefs.find((brief) => brief.label === SAMPLE_LABEL);
   return (
     <div aria-hidden="true" className={cn('pointer-events-none select-none', className)}>
-      {/* The thread of the story: the brief goes to the core, the core finds the profile (the one violet
+      {/* The thread of the story: the brief goes to the core, the core finds the profile (the one accent
           link: a match), the profile's answer closes the offer. Drawn in the column's own percentages;
           the cards cover the ends and a hole keeps the lines off the core. */}
       <svg

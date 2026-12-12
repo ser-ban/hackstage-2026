@@ -17,6 +17,6 @@ describe('monogram', () => {
     expect(a.fill).toBe(b.fill);
     expect(a.text).toBe(b.text);
     const hue = Number(/hsl\((\d+) /.exec(a.fill)?.[1]);
-    expect([0, 18, 95, 140, 165, 190, 210, 225, 310, 335]).toContain(hue);
+    expect([0, 18, 95, 140, 165, 190, 210, 225, 75, 350]).toContain(hue);
   });
 });

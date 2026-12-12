@@ -79,7 +79,7 @@ function NowPlaying({ song, mood, playing }: { song: string; mood: string; playi
         <span aria-hidden="true" className="disc h-[68px] w-[68px]" data-playing={playing} />
         <dl className="m-0 flex min-w-0 flex-1 flex-col gap-0.5">
           <Overline as="dt">{copy.artist}</Overline>
-          <dd className="m-0 truncate text-[30px] font-[640] leading-9 tracking-[-0.03em] text-fg-1 [font-stretch:108%]">{STUDIO_PRESET.artist}</dd>
+          <dd className="m-0 truncate text-[30px] font-[640] leading-9 tracking-[-0.03em] text-fg-1">{STUDIO_PRESET.artist}</dd>
         </dl>
         <span aria-hidden="true" className="eq" data-playing={playing}>
           {EQ_BARS.map((style, i) => (
@@ -417,7 +417,7 @@ export function StudioPage() {
             <Overline as="span">{copy.output}</Overline>
             <div className="flex h-[38px] max-w-full items-center overflow-x-auto">
               {/* The second option, with a generated preview, is rendered only when a preview is available. */}
-              {previewAvailable ? <Segmented label={copy.output} size="md" value={output} onChange={setOutput} items={OUTPUT_ITEMS} /> : <Chip tone="match">{copy.strategyOnly}</Chip>}
+              {previewAvailable ? <Segmented label={copy.output} size="md" value={output} onChange={setOutput} items={OUTPUT_ITEMS} /> : <Chip>{copy.strategyOnly}</Chip>}
             </div>
           </div>
           <Button size="lg" onClick={submit} loading={plan.isPending} disabled={!ready} className="ml-auto">

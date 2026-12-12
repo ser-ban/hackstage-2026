@@ -9,7 +9,6 @@
   isolation: isolate;
   overflow: hidden;
   background-color: var(--surface-0);
-  background-image: radial-gradient(120% 70% at 50% 0%, rgba(124, 106, 247, 0.13), transparent 62%);
 }
 .stage-well::before {
   content: '';
@@ -30,7 +29,7 @@
 }
 @media (min-width: 980px) {
   .stage-frame {
-    width: clamp(232px, calc((100vh - 296px) * 0.5625), 340px);
+    width: clamp(232px, calc((100vh - var(--nav-h) - 248px) * 0.5625), 340px);
   }
 }
 
@@ -155,7 +154,6 @@
   font-size: 11px;
   font-weight: 580;
   line-height: 1;
-  font-stretch: 87%;
 }
 
 /* An empty concept column, before the strategy is written. */
@@ -211,7 +209,7 @@
   border-radius: 999px;
   background:
     radial-gradient(circle, var(--surface-0) 0 7%, transparent 7.5%),
-    radial-gradient(circle, rgba(124, 106, 247, 0.9) 0 19%, transparent 19.5%),
+    radial-gradient(circle, var(--fg-2) 0 19%, transparent 19.5%),
     repeating-radial-gradient(circle, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 4px), #0d0d10;
   box-shadow:
     0 0 0 1px var(--rule-2),

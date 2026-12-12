@@ -12,11 +12,11 @@ export interface TabsProps {
   className?: string;
 }
 
-/** How the one indicator of Tabs, Segmented and the top-bar navigation moves: 260 ms, the stage easing. */
-export const SLIDE = { type: 'tween', duration: 0.26, ease: [0.16, 1, 0.3, 1] } as const;
+/** How the one indicator of Tabs, Segmented and the top navigation moves: dur-panel (320 ms), the one curve. */
+export const SLIDE = { type: 'tween', duration: 0.32, ease: [0.16, 1, 0.3, 1] } as const;
 export const SLIDE_NONE = { duration: 0 } as const;
 
-/** The strip only; the screen renders the panel for `value`. One violet underline slides between the tabs. */
+/** The strip only; the screen renders the panel for `value`. One accent underline slides between the tabs. */
 export function Tabs({ value, onChange, items, popCounts = false, className }: TabsProps) {
   const group = useId();
   const reduced = useReducedMotion();

@@ -1,5 +1,5 @@
 // The canvas painter of the Field, levels 1 and 2. One canvas, no shadowBlur, no layout reads inside
-// a frame. Paints black (transparent), neutrals and violet only; violet appears when winners lock.
+// a frame. Paints black (transparent), neutrals and the accent only; the accent appears when winners lock.
 //
 // Level 1: the field, candidates on the orbit, one handle label; the core is a DOM element drawn by
 //          the owner. Level 2 adds the drawn core, attention that visibly travels, several labels
@@ -97,7 +97,8 @@ const WINNER_R = 12;
 const SPRITE_R = 16;
 const ALPHA_STEPS = [0.58, 0.66, 0.74, 0.8];
 const DIM_ALPHA = 0.3;
-const FONT = '"Mona Sans Variable", system-ui, sans-serif';
+// The canvas uses the page's one typeface, read from the token (tokens.css names it, nothing else does).
+const FONT = (typeof document !== 'undefined' && getComputedStyle(document.documentElement).getPropertyValue('--font-sans').trim()) || 'sans-serif';
 const LABEL_FONT = `520 16px ${FONT}`;
 const LABEL_H = 22;
 const LABEL_GAP = 6;
@@ -484,7 +485,7 @@ export class FieldRenderer {
       }
     }
 
-    // 3. The drawn core (level 2). Neutral; never violet.
+    // 3. The drawn core (level 2). Neutral; never the accent.
     if (this.level >= 2) this.paintCore(now, dt);
 
     if (!active) {
@@ -597,7 +598,7 @@ export class FieldRenderer {
       ctx.textAlign = 'left';
     }
 
-    // The candidate under attention: monogram, white ring, handle. Never violet.
+    // The candidate under attention: monogram, white ring, handle. Never the accent.
     if (focus) {
       const g = easeStage((now - this.focusAt) / 150);
       const r = focus.nodeR + (FOCUS_R - focus.nodeR) * g;
@@ -632,7 +633,7 @@ export class FieldRenderer {
       }
     }
 
-    // Winners: the first and only violet. They lock in order and are gone once handed off.
+    // Winners: the first and only accent. They lock in order and are gone once handed off.
     if (resolved && !scene.handedOff) {
       const strong = this.level >= 2;
       for (let n = 0; n < this.nodes.length; n += 1) {
@@ -640,7 +641,7 @@ export class FieldRenderer {
         if (node.order < 0) continue;
         const since = now - (this.resolveAt + lockDelay(node.order, winnerCount));
         if (resolvedRole(node.order, winnerCount, now - this.resolveAt) === 'chosen') {
-          // Chosen, not yet locked: already its monogram, with a neutral ring and link. Violet comes with the lock.
+          // Chosen, not yet locked: already its monogram, with a neutral ring and link. The accent comes with the lock.
           const g = easeStage((now - this.resolveAt) / 150);
           const rc = node.nodeR + (WINNER_R - node.nodeR) * g;
           ctx.strokeStyle = this.colors.bright;
@@ -671,7 +672,7 @@ export class FieldRenderer {
           ctx.stroke();
         }
         if (strong && since < RIPPLE_MS) {
-          // The lock: one violet ring opens from the node and is gone.
+          // The lock: one accent ring opens from the node and is gone.
           const e = since / RIPPLE_MS;
           ctx.globalAlpha = 1 - e;
           ctx.strokeStyle = this.colors.match;

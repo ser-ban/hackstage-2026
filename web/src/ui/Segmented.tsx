@@ -43,7 +43,7 @@ export function Segmented<T extends string = string>({ value, onChange, items, l
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(it.value)}
             className={cn(
-              'press relative inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-none text-[11px] font-[750] uppercase leading-4 tracking-[0.1em]',
+              'press relative inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-sm text-[11px] font-[700] uppercase leading-4 tracking-[0.1em]',
               size === 'md' ? 'h-7 px-3' : 'h-6 px-2.5',
               active ? 'text-fg-1' : 'text-fg-3 hover:text-fg-1',
             )}

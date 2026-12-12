@@ -10,7 +10,7 @@ import { offerPath } from './view';
 
 export interface OfferRowProps {
   offer: Offer;
-  /** The offer arrived while the viewer was watching: the row rises in under a violet wash, pill "Live". */
+  /** The offer arrived while the viewer was watching: the row rises in under an accent wash, pill "Live". */
   fresh?: boolean;
   /** The status the offer just moved to while the viewer was watching: the wash again, and a gold sweep on "accepted". */
   changedTo?: Offer['status'];
@@ -28,7 +28,7 @@ const BAR = { type: 'tween', duration: 0.26, ease: [0.16, 1, 0.3, 1] } as const;
 /**
  * One offer in the inbox list, 56 px: the name and the brand over the deliverable, the amount over
  * the status, both right-aligned so they share an edge down the list. No gold. The open offer
- * carries a 2 px violet bar on its left and a one-step-up fill; the bar slides between rows.
+ * carries a 2 px accent bar on its left and a one-step-up fill; the bar slides between rows.
  */
 export function OfferRow({ offer, fresh = false, changedTo, selected = false, settleAt }: OfferRowProps) {
   const reduced = useReducedMotion();
@@ -55,8 +55,7 @@ export function OfferRow({ offer, fresh = false, changedTo, selected = false, se
         aria-current={selected ? 'page' : undefined}
         data-selected={selected || undefined}
         className={cn(
-          'light-card relative flex min-h-[56px] items-center gap-3 py-2.5 pl-4 pr-3.5 text-inherit no-underline outline-offset-[-2px]',
-          'transition-colors duration-press ease-stage',
+          'light-card hover-edge press press-soft relative flex min-h-[56px] items-center gap-3 py-2.5 pl-4 pr-3.5 text-inherit no-underline !outline-offset-[-2px]',
           selected ? 'bg-tint-2' : 'hover:bg-tint-1 active:bg-tint-2',
           (fresh || changedTo !== undefined) && 'row-in',
         )}

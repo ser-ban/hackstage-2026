@@ -20,8 +20,8 @@ primitive in `@/ui` stay as they are (additions only), so pages keep compiling w
 
 ## 2. Type
 
-Family stays Mona Sans Variable with the width axis (`wdth.css`). Check in the browser that
-`font-stretch` takes effect: a 112% headline must be visibly wider than a 100% one.
+Superseded (third pass): the family is Instrument Sans, weights 400 to 700, no width axis. See
+`07-design.md`, section 3.
 
 | Style | Size / line | Weight | Width | Tracking | Register and use |
 |---|---|---|---|---|---|

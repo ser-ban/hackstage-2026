@@ -8,7 +8,7 @@ export interface StatusPillProps {
   awaiting: 'manager' | 'brand' | null;
   /** Who is looking; decides the wording. */
   viewer: 'manager' | 'brand';
-  /** A violet dot and the word "Live" before the status word. */
+  /** A dot and the word "Live" before the status word, in the tag's own ink. */
   live?: boolean;
   /** 20 px or 24 px high, 12 px text. */
   size?: 'sm' | 'md';
@@ -52,7 +52,7 @@ export function StatusPill({ status, awaiting, viewer, live = false, size = 'md'
       data-status={status}
       title={size === 'sm' && turn ? full : undefined}
       className={cn(
-        'inline-flex items-center gap-1 whitespace-nowrap rounded-none border border-transparent text-[11px] font-[700] uppercase leading-4 tracking-[0.06em] transition-colors duration-press ease-stage',
+        'inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-transparent text-[11px] font-[700] uppercase leading-4 tracking-[0.06em] transition-colors duration-press ease-stage',
         size === 'sm' ? 'h-5 px-2' : 'h-6 px-2.5',
         looks[status],
         changed.current && 'pop',
@@ -60,10 +60,10 @@ export function StatusPill({ status, awaiting, viewer, live = false, size = 'md'
       )}
     >
       {live ? (
-        <span className={cn('inline-flex items-center gap-1.5 pr-0.5', status === 'countered' ? 'text-black' : 'text-match-fg')}>
+        <span className={cn('inline-flex items-center gap-1.5 pr-0.5', status === 'countered' ? 'text-black' : 'text-fg-1')}>
           <span aria-hidden="true" className="relative inline-flex h-1.5 w-1.5">
-            <span className="anim-pulse-twice absolute -inset-[3px] rounded-full bg-match-wash" />
-            <span className="relative h-1.5 w-1.5 rounded-full bg-match" />
+            <span className="anim-pulse-twice absolute -inset-[3px] rounded-full bg-current opacity-20" />
+            <span className="relative h-1.5 w-1.5 rounded-full bg-current" />
           </span>
           Live
         </span>
