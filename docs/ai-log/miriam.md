@@ -49,3 +49,7 @@ Human changes: none yet
 Sat 12:58 | Claude Code (Fable 5.2) | generated
 web/src/features/inbox/ (breakdown.ts, breakdown.test.ts, OfferActions.tsx, OfferDetail.tsx, copy.ts): REQ-lead-23, the offer detail after the brand declines a counter; checked by unit tests, not in a browser
 Human changes: none yet
+
+Sat 13:03 | Claude Code (Fable 5.2) | generated
+web/src/features/inbox/OfferDetail.test.tsx: a render test of the offer detail for closed offers (declined counter, plain decline, accepted)
+Human changes: none yet
