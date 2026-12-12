@@ -1,0 +1,3 @@
+Sat 12:58 | Claude Code | generated
+Captions on preview clips: server/content/style.ts, captions.ts, align.ts and their tests; the captions section of data/media/manifest.json (word times from the voice provider's forced alignment of the four saved mp3s, which were not changed); web/src/features/content/captions/ (overlay, four presets, switch, style line, tests); additive contract fields captionStyle and preview.captions; a few lines in server/routes/content.ts, PreviewPanel.tsx and ContentPlanPage.tsx; docs/15-content-addon.md "As built". Checked in headless Chromium at 1280 x 720.
+Human changes: none yet

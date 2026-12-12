@@ -37,6 +37,9 @@ import { planPersistence } from "../store/plan-file";
 import { loadPronunciation, voiceAdapterFromEnv, type VoiceAdapter } from "../content/voice";
 import { worldForDeal, worldForSong } from "../content/world";
 import { checked, HttpError, parseBody, type AppContext } from "../context";
+// Captions on preview clips: the cues of a finished clip and the style matched to the creator.
+import { CaptionSource } from "../content/captions";
+import { captionStyleFor } from "../content/style";
 
 const RESET_PATH = "/api/admin/reset";
 const PRODUCT_ROUTE = "/api/media/product";
@@ -162,6 +165,9 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     return offer;
   };
 
+  // Captions: saved cues from data/media/manifest.json, else timed over the mp3 beside the clip.
+  const captionSource = new CaptionSource(useSaved ? savedClips.dir : null, [runtimeDir]);
+
   /** The plan as it is sent: `preview.available` says whether the control may exist right now. */
   const shown = (plan: ContentPlan): ContentPlan => {
     const approved = plan.concepts.find((concept) => concept.id === plan.approvedConceptId);
@@ -172,9 +178,11 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     const product = products.find(offer?.brand.name ?? "");
     return {
       ...plan,
-      preview: { ...plan.preview, available },
+      preview: captionSource.attach({ ...plan.preview, available }, approved),
       productPhotoUrl: product ? `${PRODUCT_ROUTE}/${product.file}` : null,
       faceReference: face ? { url: `${PERSON_ROUTE}/${face.file}`, kind: face.kind } : null,
+      // The caption style matched to the creator's own bio and captions, worked out on every read.
+      captionStyle: captionStyleFor(ctx.dataset.byId.get(offer?.creator.id ?? "")?.row.bio ?? "", ctx.dataset.byId.get(offer?.creator.id ?? "")?.row.recentCaptions ?? []),
     };
   };
 
@@ -183,7 +191,9 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     const key = savedRunKey(input);
     const previewAvailableFor =
       plan.mediaPolicy === "preview_allowed" && idle ? plan.concepts.filter((concept) => runner.available(key, concept)).map((concept) => concept.id) : [];
-    return { ...plan, previewAvailableFor };
+    // The cues of a finished studio clip. No creator here, so no matched style.
+    const captioned = plan.preview ? { preview: captionSource.attach(plan.preview, plan.concepts.find((concept) => concept.id === plan.previewConceptId)) } : {};
+    return { ...plan, ...captioned, previewAvailableFor };
   };
 
   // Reset clears the plans with the offers. The plans live in this file's stores, so the reset

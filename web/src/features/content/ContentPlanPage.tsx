@@ -9,6 +9,7 @@ import { ConceptCard } from './ConceptCard';
 import { copy, previewCopy } from './copy';
 import { inputLines, previewOffered, previewShown } from './preview';
 import { PreviewPanel } from './PreviewPanel';
+import { dealCaptions } from './captions/captions';
 
 type Viewer = 'brand' | 'manager';
 
@@ -143,6 +144,7 @@ export function ContentPlanPage() {
                     canStart={previewOffered(plan, concept)}
                     onStart={startPreview}
                     starting={previewAction.isPending}
+                    captionStyle={dealCaptions(plan.captionStyle, offer.creator)}
                   />
                 ) : undefined
               }

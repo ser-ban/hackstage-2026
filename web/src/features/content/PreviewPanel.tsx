@@ -3,6 +3,9 @@ import type { ContentPreview } from '@shared/contracts';
 import { Button, Skeleton } from '@/ui';
 import { previewCopy as copy } from './copy';
 import { voiceLabel } from './preview';
+// Captions drawn over the clip (docs/15-content-addon.md, "Captions on preview clips").
+import { STUDIO_CAPTIONS, type PlayerCaptionStyle } from './captions/captions';
+import { CaptionStyleLine, CaptionToggle, PlayerCaptions } from './captions/PlayerCaptions';
 
 export interface PreviewPanelProps {
   preview: ContentPreview;
@@ -12,6 +15,8 @@ export interface PreviewPanelProps {
   canStart: boolean;
   onStart: () => void;
   starting?: boolean;
+  /** The caption style of this player. Default: the plain preset of the studio, which has no creator. */
+  captionStyle?: PlayerCaptionStyle;
 }
 
 /** A 9:16 frame at a fixed width, so the card does not jump between states. */
@@ -24,7 +29,10 @@ function Frame({ children }: { children: React.ReactNode }) {
  * available; then the rendering state, then the player. The clip is muted, loops, and has no
  * controls, so there is no download control. The fixed label sits beside the player.
  */
-export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false }: PreviewPanelProps) {
+export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false, captionStyle = STUDIO_CAPTIONS }: PreviewPanelProps) {
+  // Captions are on until the viewer switches them off; the choice is not stored.
+  const [captionsOn, setCaptionsOn] = useState(true);
+  const cues = preview.captions ?? [];
   // One retry after a failure; a second failure leaves the message without a button.
   const [retried, setRetried] = useState(false);
   // The spoken lines play only after a click on "Sound on": never on their own.
@@ -94,7 +102,7 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
   }
 
   return (
-    <div data-preview="ready" className="flex gap-4">
+    <div data-preview="ready" className="grid grid-cols-[200px_minmax(0,1fr)] gap-4">
       <Frame>
         {preview.url ? (
           <video
@@ -112,8 +120,10 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
             className="h-full w-full object-cover"
           />
         ) : null}
+        {captionsOn && cues.length > 0 ? <PlayerCaptions media={videoRef} cues={cues} style={captionStyle} /> : null}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[5%] flex flex-col items-center gap-1 px-2">
-          {onScreenText.map((text, i) => (
+          {/* With captions on, the on-screen texts stay on the card and leave the frame. */}
+          {(captionsOn && cues.length > 0 ? [] : onScreenText).map((text, i) => (
             <span key={i} className="max-w-full rounded-sm bg-black/70 px-2 py-0.5 text-center text-body text-white">
               {text}
             </span>
@@ -123,6 +133,7 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
       <div className="flex min-w-0 flex-col gap-1">
         <p className="m-0 text-body text-fg-1">{copy.label}</p>
         {preview.saved ? <p className="m-0 text-body text-fg-3">{copy.saved}</p> : null}
+        {cues.length > 0 ? <CaptionToggle on={captionsOn} onChange={setCaptionsOn} /> : null}
         {preview.audioUrl && preview.voice ? (
           <div className="mt-2 flex flex-col items-start gap-2" data-voice={preview.voice}>
             {/* The video stays muted; the lines are a separate track that the viewer switches on. */}
@@ -134,6 +145,7 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
           </div>
         ) : null}
       </div>
+      {cues.length > 0 ? <CaptionStyleLine style={captionStyle} className="col-span-2 m-0 text-body text-fg-3" /> : null}
     </div>
   );
 }
