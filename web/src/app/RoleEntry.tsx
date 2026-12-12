@@ -2,14 +2,15 @@ import { useMemo, type CSSProperties } from 'react';
 import { ArrowRight, Inbox, Music2, PenLine } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { FieldTuple } from '@shared/contracts';
-import { APP_NAME } from '@shared/constants';
 import { useField } from '@/lib';
-import { CountUp, LightCard, PageShell } from '@/ui';
+import { Button, CountUp, LightCard, PageShell } from '@/ui';
 import { MatchField } from '@/viz';
+import { EntryStory } from './EntryStory';
 
-// Checked against docs/16-copy-rules.md and the no-ai-slop skill. The positioning is decision B1.
+// Checked against docs/16-copy-rules.md and the no-ai-slop skill.
 const copy = {
-  positioning: `${APP_NAME} takes a brand's brief to a booked deal with a Romanian artist or creator in minutes.`,
+  headline: "A brand's brief becomes a booked deal.",
+  lead: 'Write what you are promoting. See which Romanian artists and creators fit and why, send offers, and get an answer from their manager.',
   brandTitle: 'I am a brand',
   brandBody: 'Write a brief, then send offers to the artists and creators who fit.',
   brandAction: 'Write a brief',
@@ -28,9 +29,9 @@ const copy = {
 } as const;
 
 const entries = [
-  { to: '/brand', title: copy.brandTitle, body: copy.brandBody, action: copy.brandAction, Icon: PenLine },
-  { to: '/inbox', title: copy.managerTitle, body: copy.managerBody, action: copy.managerAction, Icon: Inbox },
-  { to: '/studio', title: copy.studioTitle, body: copy.studioBody, action: copy.studioAction, Icon: Music2 },
+  { to: '/brand', title: copy.brandTitle, body: copy.brandBody, action: copy.brandAction, Icon: PenLine, primary: true },
+  { to: '/inbox', title: copy.managerTitle, body: copy.managerBody, action: copy.managerAction, Icon: Inbox, primary: false },
+  { to: '/studio', title: copy.studioTitle, body: copy.studioBody, action: copy.studioAction, Icon: Music2, primary: false },
 ] as const;
 
 /** What the field holds, counted: [id, nicheIndex, platformCode, followers, laneCode]. */
@@ -54,84 +55,109 @@ function fieldStats(nodes: readonly FieldTuple[] | undefined): { value: number; 
 
 const step = (i: number) => ({ '--i': i }) as CSSProperties;
 
-// The Field fades out towards every edge of its band, so it reads as depth behind the page and not as a box.
-const fieldMask = 'radial-gradient(ellipse 60% 78% at 50% 52%, #000 34%, transparent 100%)';
+// The Field has no box here: it is drawn on the page itself (no fill of its own, no caption band)
+// and fades out towards every edge of its area.
+const fieldMask = 'radial-gradient(ellipse 50% 50% at 50% 50%, #000 66%, transparent 100%)';
+const fieldVars = { '--mf-bg': 'transparent', '--mf-caption-min': '0px', maskImage: fieldMask, WebkitMaskImage: fieldMask } as CSSProperties;
 
 /**
- * `/`: the role entry, a stage page. The product in one line, the three ways in, a line of counts,
- * and behind them the match visual at rest: one dot per profile in the data.
+ * `/`: the role entry, a stage page. Left: what the product does, the three ways in as rows, a line
+ * of counts. Right: the match visual at rest, one dot per profile in the data, with the product's
+ * story floating over it (a brief, a profile that fits, an accepted offer). Below 860 px it stacks.
  */
 export function RoleEntry() {
   const field = useField();
   const stats = useMemo(() => fieldStats(field.data), [field.data]);
   return (
-    <PageShell area="neutral" register="stage" className="flex flex-col items-center pb-0">
-      <div className="flex w-full flex-col items-center pt-6 text-center lg:pt-9 xl:pt-12 [@media(max-height:780px)]:pt-1">
-        <p
-          className="settle-item m-0 inline-flex h-7 items-center gap-2 rounded-full bg-tint-1 px-3 text-micro text-fg-2 shadow-[inset_0_0_0_1px_var(--rule-2),inset_0_1px_0_rgba(255,255,255,0.06)]"
-          style={step(0)}
-        >
-          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-fg-3" />
-          {copy.example}
-        </p>
-        <h1 className="settle-item m-0 mt-5 text-display text-fg-1 xl:mt-6" style={step(1)}>
-          {APP_NAME}
-        </h1>
-        <p className="settle-item m-0 mt-4 max-w-[540px] text-balance text-body-lg text-fg-2 xl:mt-5" style={step(2)}>
-          {copy.positioning}
-        </p>
+    <PageShell area="neutral" register="stage" className="flex flex-col max-md:pb-0">
+      <div className="grid flex-1 items-center gap-x-8 gap-y-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] xl:gap-x-14">
+        <div className="relative z-10 flex flex-col items-start pt-2 md:py-2 xl:py-6">
+          <p
+            className="settle-item m-0 inline-flex h-7 items-center gap-2 rounded-full bg-tint-1 px-3 text-micro text-fg-2 shadow-[inset_0_0_0_1px_var(--rule-2),inset_0_1px_0_rgba(255,255,255,0.06)]"
+            style={step(0)}
+          >
+            <span aria-hidden="true" className="h-1 w-1 rounded-full bg-fg-3" />
+            {copy.example}
+          </p>
+          <h1 className="settle-item m-0 mt-5 text-display text-fg-1 xl:mt-6" style={step(1)}>
+            {copy.headline}
+          </h1>
+          <p className="settle-item m-0 mt-4 max-w-[468px] text-pretty text-body-lg text-fg-2 xl:mt-5" style={step(2)}>
+            {copy.lead}
+          </p>
 
-        <div className="relative z-10 mt-8 grid w-full gap-3 text-left md:grid-cols-3 xl:mt-11">
-          {entries.map((entry, i) => (
-            <LightCard key={entry.to} as="section" padding="none" className="settle-item group relative flex flex-col" style={step(3 + i)}>
-              <div className="flex flex-1 flex-col p-5">
+          <div className="mt-7 flex w-full flex-col gap-2 xl:mt-9">
+            {entries.map((entry, i) => (
+              <LightCard
+                key={entry.to}
+                as="section"
+                padding="none"
+                className="settle-item group relative flex items-center gap-3 py-2.5 pl-3 pr-3.5"
+                style={step(3 + i)}
+              >
                 <span
                   aria-hidden="true"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-tint-2 text-fg-1 shadow-[inset_0_0_0_1px_var(--rule-2),inset_0_1px_0_rgba(255,255,255,0.08)]"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-tint-2 text-fg-1 shadow-[inset_0_0_0_1px_var(--rule-2),inset_0_1px_0_rgba(255,255,255,0.08)]"
                 >
-                  <entry.Icon size={15} strokeWidth={1.8} />
+                  <entry.Icon size={16} strokeWidth={1.8} />
                 </span>
-                <h2 className="m-0 mt-4 text-h2 text-fg-1">{entry.title}</h2>
-                <p className="m-0 mt-1 text-label text-fg-3">{entry.body}</p>
-              </div>
-              {/* The link is the action's own words; its hit area is the whole card. */}
-              <Link
-                to={entry.to}
-                className="flex h-11 items-center justify-between border-t border-rule-1 px-5 text-[13px] font-[560] leading-[18px] text-fg-2 no-underline outline-none transition-colors duration-press ease-stage after:absolute after:inset-0 after:rounded-md group-hover:text-fg-1 focus-visible:text-fg-1 focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus"
-              >
-                {entry.action}
-                <ArrowRight aria-hidden="true" size={14} className="nudge" />
-              </Link>
-            </LightCard>
-          ))}
+                <div className="min-w-0 flex-1">
+                  <h2 className="m-0 text-h3 text-fg-1">{entry.title}</h2>
+                  <p className="m-0 text-balance text-label text-fg-3">{entry.body}</p>
+                </div>
+                {/* The link is the action's own words; its hit area is the whole row. The first row carries the
+                    page's one primary button. That button does not scale when pressed (the row does): a scaled
+                    element would pull its stretched hit area back onto itself in the middle of the click. */}
+                {entry.primary ? (
+                  <Button
+                    asChild
+                    shape="pill"
+                    iconRight={<ArrowRight aria-hidden="true" />}
+                    className="static after:absolute after:inset-0 after:rounded-md active:![scale:none]"
+                  >
+                    <Link to={entry.to}>{entry.action}</Link>
+                  </Button>
+                ) : (
+                  <Link
+                    to={entry.to}
+                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap pr-1 text-[13px] font-[560] leading-[18px] text-fg-2 no-underline outline-none transition-colors duration-press ease-stage after:absolute after:inset-0 after:rounded-md group-hover:text-fg-1 focus-visible:text-fg-1 focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus"
+                  >
+                    {entry.action}
+                    <ArrowRight aria-hidden="true" size={14} className="nudge" />
+                  </Link>
+                )}
+              </LightCard>
+            ))}
+          </div>
+
+          {/* The line keeps its height while the counts load, so nothing below it moves. */}
+          <p className="settle-item m-0 mt-4 flex min-h-5 flex-wrap items-baseline gap-x-2 gap-y-1 pl-0.5 text-label text-fg-3 xl:mt-5" style={step(6)}>
+            {stats.map((stat, i) => (
+              <span key={stat.label} className="inline-flex items-baseline gap-x-2">
+                {i > 0 ? (
+                  <span aria-hidden="true" className="text-fg-4">
+                    ·
+                  </span>
+                ) : null}
+                <span className="inline-flex items-baseline gap-1">
+                  <CountUp value={stat.value} from={0} durationMs={900} delayMs={320} align="right" className="text-figure-md text-fg-1" />
+                  {stat.label}
+                </span>
+              </span>
+            ))}
+          </p>
         </div>
 
-        {/* The line keeps its height while the counts load, so nothing below it moves. */}
-        <p className="settle-item relative z-10 m-0 mt-6 flex min-h-5 flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-label text-fg-3" style={step(6)}>
-          {stats.map((stat, i) => (
-            <span key={stat.label} className="inline-flex items-baseline gap-x-2">
-              {i > 0 ? (
-                <span aria-hidden="true" className="text-fg-4">
-                  ·
-                </span>
-              ) : null}
-              <span className="inline-flex items-baseline gap-1">
-                <CountUp value={stat.value} from={0} durationMs={900} delayMs={320} align="right" className="text-figure-md text-fg-1" />
-                {stat.label}
-              </span>
-            </span>
-          ))}
-        </p>
-      </div>
-
-      {/* The Field at rest: a band as wide as the window (the column centres it), behind the page. It takes
-          no pointer. Its own count line is cropped away below the band: the stats line above carries the count. */}
-      <div
-        className="pointer-events-none relative -z-10 -mt-3 min-h-[264px] w-screen flex-1 overflow-hidden"
-        style={{ maskImage: fieldMask, WebkitMaskImage: fieldMask }}
-      >
-        <div className="absolute inset-x-0 -bottom-[104px] top-0">
-          <MatchField status="idle" field={field.data} candidates={null} winnerIds={null} />
+        {/* The hero object. Decoration for assistive technology: the stats line carries the Field's count,
+            and the fragments repeat what the rows say. It takes no pointer. */}
+        <div aria-hidden="true" className="pointer-events-none relative min-h-[280px] self-stretch md:min-h-[440px]">
+          <div
+            className="absolute -inset-x-4 inset-y-0 md:-inset-x-20 md:-inset-y-12 xl:-inset-x-28 xl:-inset-y-16 [&_.mf-captions]:hidden"
+            style={fieldVars}
+          >
+            <MatchField status="idle" field={field.data} candidates={null} winnerIds={null} />
+          </div>
+          <EntryStory className="absolute inset-0 hidden md:block" />
         </div>
       </div>
     </PageShell>

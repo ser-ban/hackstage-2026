@@ -38,7 +38,7 @@ import type { SceneContext } from "../content/preview-scene";
 import { isMediaFileName, SavedClips } from "../content/saved-clips";
 import { ProductReferences, type ProductReference } from "../content/product-refs";
 import { savedRunKey, SavedRuns } from "../content/saved-runs";
-import { songInputFor, songSlug, studioPlan, StudioPlanStore } from "../content/studio";
+import { songInputFor, songSlug, studioPlan, studioPlanPersistence, StudioPlanStore } from "../content/studio";
 import { planPersistence } from "../store/plan-file";
 import { loadPronunciation, voiceAdapterFromEnv, type VoiceAdapter } from "../content/voice";
 import { worldForDeal, worldForSong } from "../content/world";
@@ -138,7 +138,6 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   const generate = conceptGenerator({ ai: ctx.ai, saved });
   // With DATA_DIR set the plans survive a restart; a plan whose offer is gone or no longer accepted is dropped.
   const plans = new ContentPlanStore(Date.now, generate, planPersistence(options.persistDir, (id) => ctx.store.get(id)?.status === "accepted"));
-  const studioPlans = new StudioPlanStore();
 
   // Layer 2: saved clips, and live jobs when the keys and the two model variables exist.
   const savedClips = new SavedClips(useSaved ? (options.dataDir as string) : null);
@@ -149,6 +148,14 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   const faces = new FaceReferences(options.preview?.faces === false ? null : (options.dataDir ?? null));
   const fromEnv = previewAdaptersFromEnv(options.env ?? {});
   const runtimeDir = options.preview?.runtimeDir ?? path.join(options.persistDir ?? os.tmpdir(), "preview-media");
+  // Studio plans survive a restart like the content plans. A finished clip counts only while its
+  // file is still there: a saved clip under data/media, a live one in the runtime folder.
+  const studioClipExists = (url: string): boolean => {
+    const file = url.split("/").pop() ?? "";
+    if (!isMediaFileName(file)) return false;
+    return (savedClips.has(file) && existsSync(path.join(savedClips.dir, file))) || existsSync(path.join(runtimeDir, file));
+  };
+  const studioPlans = new StudioPlanStore(50, studioPlanPersistence(options.persistDir, studioClipExists));
   // Music that is not in the repository: the song excerpt uploaded from /ops to <DATA_DIR>/songs.
   const musicDir = options.persistDir ? path.join(options.persistDir, SONGS_FOLDER) : null;
   const runner = new PreviewRunner({

@@ -32,12 +32,30 @@ export function emojiAllowed(input: ConceptInput): boolean {
 
 export const EMOJI = /\p{Extended_Pictographic}/gu;
 
-/** The caption as it is stored: its own words, then the tag, then "#ad" last. Hashtags the model wrote are dropped. */
+const nameKey = (text: string): string => normalizeText(text).replace(/[^a-z0-9]+/g, "");
+
+/**
+ * The caption as it is stored: its own words, then the tag, then "#ad" last. Hashtags the model
+ * wrote are dropped. So is the brand or the song when the model leaves it standing alone at the
+ * end, as a tag without its "#" ("... ca să mă urnesc. Morenito"): the tag already names it, and
+ * a caption that does not name the song or the brand in a sentence is fine as it is.
+ */
 export function finishCaption(caption: string, input: ConceptInput): string {
-  const words = caption
+  let words = caption
     .replace(/#[\p{L}\p{N}_]+/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
+  const name = nameKey(isSongInput(input) ? input.song : input.brandName);
+  // The last fragment: what follows the last sentence end, or a dash, a bar or a stray "#". A
+  // full stop after the name itself ("... Morenito.") is not that sentence end.
+  const body = words.replace(/[.!?…\s]+$/, "");
+  const cut = Math.max(...[".", "!", "?", "…", "|", "#", " - ", " – "].map((mark) => body.lastIndexOf(mark)));
+  if (name.length >= 2 && cut >= 0 && nameKey(body.slice(cut + 1)) === name && nameKey(body.slice(0, cut + 1)).length > 0) {
+    words = body
+      .slice(0, cut + 1)
+      .replace(/[\s#|–-]+$/, "")
+      .trim();
+  }
   return [words, captionTag(input), "#ad"].filter(Boolean).join(" ");
 }
 

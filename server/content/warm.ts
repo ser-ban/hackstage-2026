@@ -10,6 +10,11 @@
 //                                         saved run, after a person has read it and wants another
 //                                         take: the caption and on-screen texts, and the spoken
 //                                         lines when no voice is recorded. Nothing else changes.
+//   ... --words k1 --new-voice [--max-words 20]
+//                                         also the spoken lines of a concept whose voice is
+//                                         recorded. The voice then has to be recorded again
+//                                         (revoice.ts, or talk-clip.ts for a talking clip);
+//                                         --max-words keeps the lines short enough for the clip.
 //
 // A saved run that exists is never overwritten without --force. With --force, a concept that has
 // a saved clip in data/media/manifest.json stays: its format, hook and beats are what the clip
@@ -96,11 +101,16 @@ async function main(): Promise<void> {
   const clips = existsSync(manifestPath) ? MediaManifestSchema.parse(JSON.parse(readFileSync(manifestPath, "utf8"))).clips : [];
 
   /** The creator's own words of a kept concept, written again; the plan and a recorded voice stay. */
-  const refreshed = async (input: ConceptInput, concept: Concept, recorded: boolean, siblings: Concept[] = []): Promise<Concept | null> => {
+  const refreshed = async (input: ConceptInput, concept: Concept, recorded: boolean, siblings: Concept[] = [], maxWords?: number): Promise<Concept | null> => {
     const others = siblings.filter((other) => other.id !== concept.id).flatMap((other) => [...other.voiceover, ...other.onScreenText, other.caption]);
     for (let attempt = 1; attempt <= TRIES; attempt += 1) {
       try {
-        const out = (await ai.callModel(voiceCopyRequest(input, concept, recorded, others), VoiceCopyOutputSchema)).data;
+        const out = (await ai.callModel(voiceCopyRequest(input, concept, recorded, others, maxWords), VoiceCopyOutputSchema)).data;
+        const spokenWords = out.voiceover.join(" ").split(/\s+/).filter(Boolean).length;
+        if (!recorded && maxWords && spokenWords > maxWords) {
+          console.log(`    ${concept.id}: own words, try ${attempt}: ${spokenWords} spoken words, more than ${maxWords}: ${out.voiceover.join(" | ")}`);
+          continue;
+        }
         const tidied = normaliseConcept({ ...concept, onScreenText: out.onScreenText, caption: out.caption, voiceover: recorded ? concept.voiceover : out.voiceover }, concept.id, input);
         const parsed = ConceptSchema.safeParse(tidied);
         const next = parsed.success ? parsed.data : null;
@@ -127,7 +137,10 @@ async function main(): Promise<void> {
   // Keys given on the command line limit the run: `tsx server/content/warm.ts off_demo_tavo`.
   const wordsAt = process.argv.indexOf("--words");
   const wordsOf = wordsAt >= 0 ? (process.argv[wordsAt + 1] ?? "").split(",").filter(Boolean) : [];
-  const only = process.argv.slice(2).filter((arg, i, all) => !arg.startsWith("--") && all[i - 1] !== "--words");
+  const newVoice = process.argv.includes("--new-voice");
+  const maxWordsAt = process.argv.indexOf("--max-words");
+  const maxWords = maxWordsAt >= 0 && /^\d{1,2}$/.test(process.argv[maxWordsAt + 1] ?? "") ? Number(process.argv[maxWordsAt + 1]) : undefined;
+  const only = process.argv.slice(2).filter((arg, i, all) => !arg.startsWith("--") && all[i - 1] !== "--words" && all[i - 1] !== "--max-words");
   let failed = 0;
   for (const input of inputs) {
     const key = savedRunKey(input);
@@ -143,7 +156,7 @@ async function main(): Promise<void> {
       const recordedIds = clips.filter((clip) => clip.key === key && (clip.kind === "talking" || clip.voice !== null)).map((clip) => clip.conceptId as string);
       const next: Concept[] = [];
       for (const concept of run.concepts) {
-        const again = wordsOf.includes(concept.id) ? await refreshed(input, concept, recordedIds.includes(concept.id), run.concepts) : concept;
+        const again = wordsOf.includes(concept.id) ? await refreshed(input, concept, !newVoice && recordedIds.includes(concept.id), run.concepts, maxWords) : concept;
         if (!again) {
           console.log(`${key}: no clean take for ${concept.id}. Nothing written.`);
           process.exit(1);
@@ -155,7 +168,7 @@ async function main(): Promise<void> {
         console.log(`${key}: the new lines do not make a plan (${problem}). Nothing written.`);
         process.exit(1);
       }
-      console.log(`\n${key}${dry ? " (dry run)" : ""}; own words written again: ${wordsOf.join(", ")}`);
+      console.log(`\n${key}${dry ? " (dry run)" : ""}; own words written again: ${wordsOf.join(", ")}${newVoice ? ". The spoken lines of a recorded concept changed: record its voice again." : ""}`);
       for (const concept of next) if (wordsOf.includes(concept.id)) console.log(show(concept));
       if (!dry) writeSavedRun(DEFAULT_DATA_DIR, input, next, new Date().toISOString(), run.note);
       continue;

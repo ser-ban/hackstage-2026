@@ -78,6 +78,26 @@ describe("the tag and the emoji of a caption", () => {
     expect(finishCaption("fără nume", { ...tavo, brandName: "!" })).toBe("fără nume #ad");
   });
 
+  it("the song or the brand left standing alone at the end of a caption is dropped: the tag names it", () => {
+    // The caption seen on staging.
+    const stray = "Uneori îmi trebuie doar o piesă bună ca să mă urnesc. Morenito #Morenito #ad";
+    const clean = "Uneori îmi trebuie doar o piesă bună ca să mă urnesc. #Morenito #ad";
+    expect(finishCaption(stray, song("ro"))).toBe(clean);
+    for (const written of ["Uneori îmi trebuie doar o piesă bună ca să mă urnesc. Morenito #ad", "Uneori îmi trebuie doar o piesă bună ca să mă urnesc. Morenito", "Uneori îmi trebuie doar o piesă bună ca să mă urnesc. # Morenito #ad", "Uneori îmi trebuie doar o piesă bună ca să mă urnesc. MORENITO. #ad"]) {
+      expect(finishCaption(written, song("ro")), written).toBe(clean);
+    }
+    // A caption that does not name the song is left as it is: nothing is added to it.
+    expect(finishCaption("Uneori îmi trebuie doar o piesă bună ca să mă urnesc.", song("ro"))).toBe(clean);
+    // The song inside a sentence stays.
+    expect(finishCaption("Morenito e pe repeat la mine azi. Tu ce asculți?", song("ro"))).toBe("Morenito e pe repeat la mine azi. Tu ce asculți? #Morenito #ad");
+    expect(finishCaption("azi ascult doar Morenito", song("ro"))).toBe("azi ascult doar Morenito #Morenito #ad");
+    expect(finishCaption("Morenito", song("ro"))).toBe("Morenito #Morenito #ad");
+    // The same for the brand of a deal.
+    expect(finishCaption("după un set, îmi iau un moment doar pentru mine. ZMEU Energy #ZMEUEnergy #ad", tavo)).toBe("după un set, îmi iau un moment doar pentru mine. #ZMEUEnergy #ad");
+    expect(finishCaption("pauza mea de după scenă - ZMEU Energy", tavo)).toBe("pauza mea de după scenă #ZMEUEnergy #ad");
+    expect(finishCaption("fără zahăr, cu ZMEU Energy.", tavo)).toBe("fără zahăr, cu ZMEU Energy. #ZMEUEnergy #ad");
+  });
+
   it("one emoji in the studio; in a deal only for a creator whose own posts carry emoji", () => {
     expect(emojiAllowed(song("en"))).toBe(true);
     expect(emojiAllowed(tavo)).toBe(false);
@@ -171,10 +191,24 @@ describe("the strings that ship without a model", () => {
     }
   });
 
-  it("a concept with a recorded voice keeps its spoken lines word for word", () => {
-    const run = (key: string) => SavedRunSchema.parse(JSON.parse(readFileSync(path.join(DEFAULT_DATA_DIR, "cache", "content", `${key}.json`), "utf8"))).concepts;
-    expect(run("off_demo_tavo")[0]!.voiceover).toEqual(["Mai trec o dată prin set înainte de repetiție!", "ZMEU Energy, fără zahăr.", "Îmi iau doza asta când repet piesele."]);
-    expect(run("off_demo_tavo")[1]!.voiceover).toEqual(["Am ieșit de pe scenă și deschid un ZMEU Energy.", "Încă aud setul în cap.", "N-are zahăr, de-asta îl beau după concert."]);
-    expect(run("off_demo_ada")[0]!.voiceover).toEqual(["Îmi fac rucsacul pentru trei zile de festival!", "ZMEU Energy, fără zahăr.", "Îl pun lângă lucrurile pe care le iau cu mine."]);
+  it("a concept with a recorded voice says what its saved run says: the cues were timed from the same lines", () => {
+    const manifest = JSON.parse(readFileSync(path.join(DEFAULT_DATA_DIR, "media", "manifest.json"), "utf8")) as {
+      clips: Array<{ key: string; conceptId: string; voice: string | null; kind?: string }>;
+      captions: Record<string, { cues: Array<{ text: string }> }>;
+    };
+    const recorded = manifest.clips.filter((clip) => clip.voice !== null);
+    expect(recorded.map((clip) => `${clip.key} ${clip.conceptId}`).sort()).toEqual(["off_demo_ada k1", "off_demo_tavo k1", "off_demo_tavo k2"]);
+    for (const clip of recorded) {
+      const run = SavedRunSchema.parse(JSON.parse(readFileSync(path.join(DEFAULT_DATA_DIR, "cache", "content", `${clip.key}.json`), "utf8")));
+      const concept = run.concepts.find((item) => item.id === clip.conceptId)!;
+      // The cues are keyed by the voice track and carry the words that were sent to the voice.
+      const cues = manifest.captions[`${clip.key}-${clip.conceptId}.mp3`]?.cues ?? [];
+      expect(cues.map((cue) => cue.text).join(" "), `${clip.key} ${clip.conceptId}`).toBe(concept.voiceover.join(" "));
+      // The lines were written by the creator-voice rules: two or three, the brand once, and for the talking clip a full stop first.
+      const input = clip.key === "off_demo_tavo" ? tavo : contentInputFor(offers.get(clip.key)!, dataset);
+      expect(voiceProblem(concept, input), `${clip.key} ${clip.conceptId}`).toBeNull();
+      expect(concept.voiceover.join(" ").split("ZMEU Energy").length - 1).toBe(1);
+      if (clip.kind === "talking") expect(concept.voiceover[0]!.endsWith(".")).toBe(true);
+    }
   });
 });
