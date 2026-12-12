@@ -85,7 +85,7 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
 
       <header className="flex flex-wrap items-center gap-4">
         <Avatar id={creator.id} name={creator.name} size="lg" ring="example" />
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-[12rem] flex-1 flex-col">
           <h1 className="m-0 truncate text-h1 text-fg-1">{creator.name}</h1>
           <p className="m-0 flex flex-wrap items-center gap-x-2 text-label text-fg-3">
             <span>@{creator.handle}</span>

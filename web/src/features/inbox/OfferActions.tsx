@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Offer, OfferActionRequest } from '@shared/contracts';
 import { allowedActions } from '@shared/offer-machine';
 import { ContentEntry } from '@/app';
@@ -30,6 +30,28 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
 
   const allowed = allowedActions(offer, 'manager');
   const pending = action.isPending ? action.variables?.type : null;
+  const counterOpen = draftCents !== null && allowed.includes('counter');
+
+  // Keyboard focus follows the counter field: to "Send counter" when it opens (to the amount when
+  // that button is still disabled), back to "Counter" when it is cancelled.
+  const formRef = useRef<HTMLFormElement>(null);
+  const counterButtonRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (counterOpen && !wasOpen.current) {
+      const send = formRef.current?.querySelector<HTMLButtonElement>('button[type="submit"]:not(:disabled)');
+      const amount = formRef.current?.querySelector<HTMLInputElement>('[role="spinbutton"]');
+      if (send) send.focus();
+      else if (amount) {
+        amount.focus();
+        // After the field has redrawn its value for typing, so the first digit replaces it.
+        requestAnimationFrame(() => amount.select());
+      }
+    } else if (!counterOpen && wasOpen.current) {
+      counterButtonRef.current?.focus();
+    }
+    wasOpen.current = counterOpen;
+  }, [counterOpen]);
 
   const run = (decision: Decision) => {
     setLast(decision);
@@ -60,7 +82,6 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
     );
   }
 
-  const counterOpen = draftCents !== null && allowed.includes('counter');
   const submitCounter = (e: FormEvent) => {
     e.preventDefault();
     if (draftCents === null || draftCents === offer.currentPriceCents) return;
@@ -72,7 +93,7 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
       {failed ? <ErrorState compact title={copy.actionFailed} onRetry={() => last && run(last)} /> : null}
 
       {counterOpen ? (
-        <form onSubmit={submitCounter} className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <form ref={formRef} onSubmit={submitCounter} className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Stepper value={draftCents} onChange={onDraftChange} label={copy.actions.counterLabel} disabled={action.isPending} />
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" loading={pending === 'counter'} disabled={draftCents === offer.currentPriceCents || action.isPending}>
@@ -91,7 +112,7 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
             </Button>
           ) : null}
           {allowed.includes('counter') ? (
-            <Button variant="ghost" disabled={action.isPending} onClick={() => onDraftChange(counterPrefillCents)}>
+            <Button ref={counterButtonRef} variant="ghost" disabled={action.isPending} onClick={() => onDraftChange(counterPrefillCents)}>
               {copy.actions.counter}
             </Button>
           ) : null}
