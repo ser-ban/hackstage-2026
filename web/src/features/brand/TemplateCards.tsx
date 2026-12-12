@@ -1,17 +1,21 @@
 import { BadgeCheck, CalendarDays, Check, FileText, Music, Rocket, Smartphone, type LucideIcon } from 'lucide-react';
-import type { BriefTemplate } from '@shared/contracts';
+import type { BriefTemplate, SampleBrief } from '@shared/contracts';
 import { cn } from '@/lib/cn';
 import { Overline, Stagger } from '@/ui';
 import { copy } from './copy';
+import { sampleForTemplate } from './template-samples';
 
 export type TemplateLang = 'ro' | 'en';
 
 export interface TemplateCardsProps {
   templates: BriefTemplate[];
+  /** The saved sample briefs: a tile fills the one that matches its template (template-samples.ts). */
+  samples: readonly SampleBrief[];
   /** Which language's templates are shown; the switch itself sits in the composer's footer bar. */
   lang: TemplateLang;
   text: string;
-  onPick: (template: BriefTemplate) => void;
+  /** The tile's saved sample, or null when it has none: then the template itself is the brief to fill. */
+  onPick: (template: BriefTemplate, sample: SampleBrief | null) => void;
 }
 
 // One glyph per kind of template, read from its id (`t_launch_ro`, `t_song_en`); a kind this file
@@ -29,9 +33,10 @@ const glyphOf = (id: string): LucideIcon => GLYPHS[id.replace(/^t_/, '').replace
  * "Start from a template": a row of large tiles, one per template of the chosen language. A tile
  * is one button, at least 118 px wide and 112 px high, with a glyph at the top and the template's
  * name at the bottom; the one whose text is in the brief box is marked with the accent and a tick.
+ * A tile puts a whole brief in the box, the saved sample of its kind, which can be sent as it is.
  * Sizes follow Apple's guidance for controls and type: a target well above 44 px, a 15 px label.
  */
-export function TemplateCards({ templates, lang, text, onPick }: TemplateCardsProps) {
+export function TemplateCards({ templates, samples, lang, text, onPick }: TemplateCardsProps) {
   if (templates.length === 0) return null;
   const shown = templates.filter((t) => t.lang === lang);
   return (
@@ -43,13 +48,14 @@ export function TemplateCards({ templates, lang, text, onPick }: TemplateCardsPr
       <Stagger key={lang} className="grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-3">
         {shown.map((t) => {
           const Glyph = glyphOf(t.id);
-          const selected = text === t.text;
+          const sample = sampleForTemplate(t, samples);
+          const selected = text === (sample?.text ?? t.text);
           return (
             <button
               key={t.id}
               type="button"
               aria-pressed={selected}
-              onClick={() => onPick(t)}
+              onClick={() => onPick(t, sample)}
               className={cn(
                 'press relative flex min-h-[112px] cursor-pointer flex-col items-start justify-between gap-3 rounded-[18px] border-0 p-3.5 text-left',
                 'transition-[background-color,box-shadow,color] duration-quick ease-stage',

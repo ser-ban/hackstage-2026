@@ -395,3 +395,227 @@
   background-image: radial-gradient(circle, var(--rule-2) 1px, transparent 1.2px);
   background-size: 16px 16px;
 }
+
+/* ---------------------------------------------------------------------------------------------
+   The studio's wall: the clips made here, as raised tiles (docs/07-design.md: grey steps, rounded
+   corners, soft black shadows; no glow). A tile is one vertical clip; its poster first.
+   --------------------------------------------------------------------------------------------- */
+.wall-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 560px) {
+  .wall-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 980px) {
+  .wall-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .wall-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1360px) {
+  .wall-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+/* A narrower place than the studio (a column of the creator's page). */
+.wall-grid.wall-grid-dense {
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+}
+
+.wall-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-2);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px var(--rule-0),
+    var(--lift-1-shadow);
+}
+button.wall-tile:hover,
+button.wall-tile:focus-visible,
+button.wall-tile[data-playing] {
+  box-shadow:
+    0 0 0 1px var(--rule-2),
+    var(--lift-2-shadow);
+}
+/* A lower window: the tile is cropped to a squarer frame, so the wall's first row stays above the fold. */
+@media (max-height: 780px) {
+  .wall-tile {
+    aspect-ratio: 3 / 4;
+  }
+}
+@media (max-height: 640px) {
+  .wall-tile {
+    aspect-ratio: 4 / 5;
+  }
+}
+.wall-poster,
+.wall-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The clip fades in over its poster once it runs, so a tile never shows an empty frame. */
+.wall-video {
+  opacity: 0;
+  transition: opacity var(--dur-quick) var(--ease);
+}
+.wall-video-on {
+  opacity: 1;
+}
+.wall-tags,
+.wall-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  pointer-events: none;
+}
+.wall-tags {
+  top: 0;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 8px 22px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent);
+}
+.wall-foot {
+  bottom: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 28px 8px 8px;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.5) 55%, transparent);
+}
+.wall-format {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.wall-length {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+}
+.wall-who {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.wall-names {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.wall-name,
+.wall-brand {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wall-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.wall-brand {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 15px;
+}
+/* The tags of a tile are quieter than a player's: the wall holds many. */
+.wall-tile .clip-tag {
+  min-height: 16px;
+  padding: 1px 5px;
+  letter-spacing: 0.04em;
+}
+/* No clips: one panel with a dashed edge, the height of a row, so the page keeps its shape. */
+.wall-empty {
+  display: flex;
+  min-height: 168px;
+  align-items: center;
+  padding: 4px 24px;
+  border: 1px dashed var(--rule-2);
+  border-radius: var(--radius-lg);
+}
+/* The player of an opened clip: as tall as the dialog's room allows. */
+.wall-dialog-frame {
+  width: clamp(190px, calc((100vh - 220px) * 0.5625), 250px);
+  width: clamp(190px, calc((100dvh - 220px) * 0.5625), 250px);
+  max-width: 100%;
+}
+
+/* The studio's three sections: a numbered head a visitor can scan, and the row of the three at
+   the top of the page that jumps to each. */
+.studio-step {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background-color: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--rule-2);
+  color: var(--fg-1);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+.studio-jump {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  color: var(--fg-2);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 15px;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.studio-jump:hover,
+.studio-jump:focus-visible {
+  color: var(--fg-1);
+}
+.studio-jump + .studio-jump {
+  border-left: 1px solid var(--rule-1);
+}
+@media (max-width: 859px) {
+  .studio-jump + .studio-jump {
+    border-left: 0;
+    border-top: 1px solid var(--rule-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall-video {
+    transition: none;
+  }
+}

@@ -9,6 +9,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { fetchWithRetry } from "./preview-adapters";
 
 export type VoiceKind = "cloned" | "placeholder";
 
@@ -19,7 +20,18 @@ export interface VoiceAdapter {
    * The lines as one mp3. `text` has already been through the pronunciation table. `seed` makes
    * a take repeatable: takes differ a lot between seeds, so a saved run records the one it used.
    */
-  synthesize(input: { text: string; lang: "ro" | "en"; signal: AbortSignal; seed?: number }): Promise<Buffer>;
+  synthesize(input: { text: string; lang: "ro" | "en"; signal: AbortSignal; seed?: number; voice?: CreatorVoice | null }): Promise<Buffer>;
+}
+
+/**
+ * The stock voice of one creator (data/voices.json), for one call: it speaks in place of the
+ * voice of the environment, and the result is a placeholder voice, never a clone. `delivery` is
+ * the creator's two or three words on how the lines are said; it reaches only a model that reads
+ * style tags.
+ */
+export interface CreatorVoice {
+  id: string;
+  delivery?: string;
 }
 
 export const PronunciationSchema = z.object({
@@ -95,27 +107,37 @@ export function createElevenLabsVoiceAdapter(options: {
   /** The seed of every take, unless a call brings its own. Absent: the provider picks one. */
   seed?: number | null;
   baseURL?: string;
+  retryWaitMs?: { busy: number; other: number };
 }): VoiceAdapter {
   const base = (options.baseURL ?? "https://api.elevenlabs.io").replace(/\/+$/, "");
   return {
     kind: options.kind,
-    async synthesize({ text, lang, signal, seed }) {
+    async synthesize({ text, lang, signal, seed, voice }) {
       const previous = options.previousText?.[lang];
       const takeSeed = seed ?? options.seed ?? null;
-      const tag = options.styleTag?.trim().replace(/^\[|\]$/g, "");
-      const res = await fetch(`${base}/v1/text-to-speech/${encodeURIComponent(options.voiceId)}?output_format=mp3_44100_128`, {
-        method: "POST",
-        signal,
-        headers: { "xi-api-key": options.apiKey, "content-type": "application/json", accept: "audio/mpeg" },
-        body: JSON.stringify({
-          text: tag ? `[${tag}] ${text}` : text,
-          model_id: options.model,
-          language_code: lang,
-          ...(options.settings ? { voice_settings: options.settings } : {}),
-          ...(previous ? { previous_text: previous } : {}),
-          ...(takeSeed !== null ? { seed: takeSeed } : {}),
-        }),
+      // A creator's own delivery replaces the general tag, only where the model reads tags at all.
+      const ownTag = options.styleTag && voice?.delivery ? `${voice.delivery}, talking to a phone camera` : options.styleTag;
+      const tag = ownTag?.trim().replace(/^\[|\]$/g, "");
+      const body = JSON.stringify({
+        text: tag ? `[${tag}] ${text}` : text,
+        model_id: options.model,
+        language_code: lang,
+        ...(options.settings ? { voice_settings: options.settings } : {}),
+        ...(previous ? { previous_text: previous } : {}),
+        ...(takeSeed !== null ? { seed: takeSeed } : {}),
       });
+      // The provider limits calls at the same moment (429): one more try after a short wait.
+      const res = await fetchWithRetry(
+        () =>
+          fetch(`${base}/v1/text-to-speech/${encodeURIComponent(voice?.id ?? options.voiceId)}?output_format=mp3_44100_128`, {
+            method: "POST",
+            signal,
+            headers: { "xi-api-key": options.apiKey, "content-type": "application/json", accept: "audio/mpeg" },
+            body,
+          }),
+        signal,
+        options.retryWaitMs,
+      );
       if (!res.ok) throw new Error(`The voice provider answered ${res.status}. ${(await res.text()).slice(0, 200)}`);
       const bytes = Buffer.from(await res.arrayBuffer());
       if (bytes.length < 500) throw new Error("The voice provider returned no audio.");

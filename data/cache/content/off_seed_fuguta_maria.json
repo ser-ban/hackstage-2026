@@ -1,0 +1,81 @@
+{
+  "key": "off_seed_fuguta_maria",
+  "promptVersion": "2026-12-12.c6",
+  "inputHash": "afadc97bbbe5d9cb310aa54673dac6ca",
+  "savedAt": "2026-12-12T17:42:02.863Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "pov",
+      "title": "Prânz între cursuri",
+      "hook": "Maria Spiridon deschide o pungă cu mâncare la masa de studiu.",
+      "beats": [
+        "Maria Spiridon ridică punga de pe masă",
+        "Mâinile ei desfac ambalajul lângă caiet",
+        "Ea gustă și revine la notițe"
+      ],
+      "onScreenText": [
+        "azi am sărit peste meal prep",
+        "pauza mea de prânz"
+      ],
+      "caption": "Când planul de meal prep pică, îmi salvează prânzul. #Fuguta #ad",
+      "sound": "lo-fi lent, cu sunetul ambalajului",
+      "whyItFits": "Maria Spiridon vorbește despre mesele pentru studenți din Iași și prânzul făcut la un singur ochi de aragaz.",
+      "voiceover": [
+        "Am uitat să-mi pregătesc prânzul, clasic.",
+        "Am comandat prin Fuguța, că azi chiar n-am timp.",
+        "Tu ce alegi când te prinde foamea între cursuri?"
+      ],
+      "previewable": true
+    },
+    {
+      "id": "k2",
+      "format": "day_in_life",
+      "title": "Seară fără gătit",
+      "hook": "Maria Spiridon își lasă geanta jos și verifică telefonul.",
+      "beats": [
+        "Maria Spiridon intră în cameră cu geanta pe umăr",
+        "Ea comandă de pe telefon, așezată la birou",
+        "Maria Spiridon mănâncă la masa din cameră"
+      ],
+      "onScreenText": [
+        "azi sar peste oală",
+        "pauză de la meal prep"
+      ],
+      "caption": "Îmi place să gătesc, dar uneori aleg cina fără vase. #Fuguta #ad",
+      "sound": "indie pop domol, cu ritm lejer",
+      "whyItFits": "Bio-ul Mariei Spiridon spune că gătește pentru cămin și chirie, iar postările ei includ meal prep.",
+      "voiceover": [
+        "N-am chef să mai spăl o oală.",
+        "Azi am ales Fuguța și mi-am luat ceva de mâncare.",
+        "Uneori, pauza de la gătit e planul meu."
+      ],
+      "previewable": false
+    },
+    {
+      "id": "k3",
+      "format": "get_ready",
+      "title": "Prânz înainte de învățat",
+      "hook": "Maria Spiridon își prinde părul și pune telefonul pe masă.",
+      "beats": [
+        "Maria Spiridon își strânge părul lângă birou",
+        "Ea alege mâncarea pe telefon, apoi îl lasă jos",
+        "Maria Spiridon deschide comanda și se așază să învețe"
+      ],
+      "onScreenText": [
+        "întâi mănânc",
+        "apoi mă apuc de treabă"
+      ],
+      "caption": "Îmi fac loc de prânz înainte să deschid cursurile. #Fuguta #ad",
+      "sound": "acustic calm, tempo mediu",
+      "whyItFits": "Maria Spiridon are nișa food și scrie despre prânz pentru cămin, cu un singur ochi de aragaz.",
+      "voiceover": [
+        "Dacă învăț pe stomacul gol, mă distrag imediat.",
+        "Mi-am comandat prin Fuguța înainte să mă apuc.",
+        "Așa, pot să-mi țin mintea la ce am de citit."
+      ],
+      "previewable": false
+    }
+  ]
+}

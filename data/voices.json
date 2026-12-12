@@ -1,0 +1,2163 @@
+{
+ "note": "One row per creator of the example roster: the stock voice that speaks their lines (`cloned` is the voice of the environment), how it is said, a persona note for the prompt that writes their words, and how a generated portrait presents them. Written by server/content/warm-personas.ts.",
+ "voices": [
+  {
+   "id": "cgSgspJ2msm6clMCkdW9",
+   "name": "Jessica",
+   "presentation": "woman",
+   "ages": "younger",
+   "note": "young, bright, quick"
+  },
+  {
+   "id": "EXAVITQu4vr4xnSDxMaL",
+   "name": "Sarah",
+   "presentation": "woman",
+   "ages": "younger",
+   "note": "young, steady, clear"
+  },
+  {
+   "id": "XrExE9yKIg1WjnnlVkGX",
+   "name": "Matilda",
+   "presentation": "woman",
+   "ages": "older",
+   "note": "middle-aged, even, friendly"
+  },
+  {
+   "id": "bIHbv24MWmeRgasZH58o",
+   "name": "Will",
+   "presentation": "man",
+   "ages": "younger",
+   "note": "young, relaxed, quick"
+  },
+  {
+   "id": "iP95p4xoKVk53GoZ742B",
+   "name": "Chris",
+   "presentation": "man",
+   "ages": "younger",
+   "note": "easy-going, casual"
+  },
+  {
+   "id": "nPczCjzI2devNBz1zQrb",
+   "name": "Brian",
+   "presentation": "man",
+   "ages": "older",
+   "note": "middle-aged, deep, calm"
+  }
+ ],
+ "creators": {
+  "instagram:adoptam.din.adapost": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "gentle, earnest, hopeful",
+   "persona": "shelter volunteer, shares adoption stories and practical ways to help",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:afacere.de.acasa.cj": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "practical, upbeat, clear",
+   "persona": "home candle business, startup costs, packaging, early mistakes",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:agricultor.modern": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "grounded, plainspoken, firm",
+   "persona": "modern farming, subsidies, machinery, data over chemicals",
+   "subject": "He",
+   "age": "40s"
+  },
+  "instagram:alergam.in.iasi": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "encouraging, upbeat",
+   "persona": "club coach energy, talks beginner runs and group training",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:aluat.si.drojdie": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "warm, calm, precise",
+   "persona": "patient, baking-teacher tone, shares sourdough and pastry timing",
+   "subject": "She",
+   "age": "20s"
+  },
+  "instagram:analog.cu.rola": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "soft, reflective",
+   "persona": "slow photography, film developing, old cameras, quiet city walks",
+   "subject": "She",
+   "age": "20s"
+  },
+  "instagram:anamaria.yoga.sibiu": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "soft, slow",
+   "persona": "gentle yoga for office backs, evenings, and sleep",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:apartament.de.38.mp": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "calm, practical, tidy",
+   "persona": "small-space home ideas, shows clever storage and light, airy rooms",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:aplicatii.utile.zilnic": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "clear, helpful, organized",
+   "persona": "app recommender, shares planning, money and study tools she actually uses",
+   "subject": "She",
+   "age": "20s"
+  },
+  "instagram:arheologie.in.romania": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "calm, detailed, curious",
+   "persona": "archaeology digs, ancient objects, ruins, museum and travel guides",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:baby.led.weaning.ro": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "calm, clear, helpful",
+   "persona": "practical, reassuring, explains baby-led weaning and simple baby meals",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:barbierul.din.sibiu": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "direct, confident, efficient",
+   "persona": "barber tutorials, beards and haircuts, quick grooming for men",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:bebe.pe.buget": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "clear, practical, brisk",
+   "persona": "frugal, comparison-driven, helps parents buy baby gear cheaply",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:bicicleta.in.oras": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "practical, brisk, upbeat",
+   "persona": "city cycling, commute times, safety gear, bike comparisons",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:biologie.pentru.curiosi": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "gentle, curious, clear",
+   "persona": "nature walks, birds, plants, insects, simple ecology explanations",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:bricolaj.de.inceput": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "clear, patient, practical",
+   "persona": "beginner diy teacher, walks through drilling, mounting and small repairs",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:bucataria.noua.cu.mircea": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "calm, clear, steady",
+   "persona": "practical, budget-minded, explains kitchen renovation choices step by step",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:bucovina.cu.elena": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "calm, gentle, descriptive",
+   "persona": "quiet regional guide, shares monasteries, traditional food and slow weekends",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:buget.de.student": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "matter-of-fact, brisk, helpful",
+   "persona": "student-focused, practical, shares budget tables, apps and cheap living tips",
+   "subject": "He",
+   "age": "20s"
+  },
+  "instagram:cafea.de.specialitate.sb": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "warm, precise, upbeat",
+   "persona": "talks about specialty coffee, brewing methods, and tasting notes",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:calator.solitar.ro": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "calm, encouraging, precise",
+   "persona": "solo travel coach, plans safe city breaks for women on a budget",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:calatorim.cu.cainele": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "helpful, organized, calm",
+   "persona": "travel planner with dogs, covers pet stays, routes and transport rules",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:calatorim.cu.copiii": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "cheerful, practical, upbeat",
+   "persona": "organized, family-focused, shares kid-friendly trips and weekend itineraries",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:caligrafie.moderna": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "elegant, calm, precise",
+   "persona": "neat calligraphy teacher, shares wedding invites and pen choices",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:catelul.cu.gentuta": {
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "delivery": "warm, playful, light",
+   "persona": "cute dog outings, pet-friendly cafes and small-breed accessories",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:compost.in.apartament": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "friendly, practical, upbeat",
+   "persona": "apartment composting, worms, kitchen scraps, balcony plant results",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:consumator.informat": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "calm, authoritative, practical",
+   "persona": "consumer rights explainer, warranties, returns, complaints, recovering money",
+   "subject": "He",
+   "age": "50s"
+  },
+  "instagram:controller.si.cafea": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "warm, polished, relaxed",
+   "persona": "polished, lifestyle-focused, mixes gaming setups with coffee and evenings",
+   "subject": "She",
+   "age": "20s"
+  },
+  "instagram:corporatista.cu.umor": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "sharp, polished, quick",
+   "persona": "corporate humor, meetings, feedback, and office jargon",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:corvin.daranga": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "soft, thoughtful, unhurried",
+   "persona": "poetic folk songwriter, explains lyrics and acoustic writing process",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:credit.ipotecar.explicat": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "clear, professional, steady",
+   "persona": "broker-like, direct, explains mortgages, rates and bank paperwork",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:culori.pe.panza": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "soft, patient, encouraging",
+   "persona": "gentle watercolor teacher, shares landscapes, supplies, color mixing",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:curbe.si.culoare": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "open, candid, upbeat",
+   "persona": "plus-size outfits, honest sizing reviews, bright looks and easy confidence",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:dan.cristea.coach": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "confident, brisk",
+   "persona": "online coaching, client transformations, diet consistency problems",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:dentist.explicat": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "clear, reassuring",
+   "persona": "straightforward dentist, debunks oral-care myths and explains visits",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:desen.in.metrou": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "casual, quick, observant",
+   "persona": "quick urban sketcher, draws streets, markets, transit scenes",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:dinozauri.si.mai.multe": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "warm, lively, explanatory",
+   "persona": "dinosaur stories, fossils, museum visits, kid-friendly paleontology",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:dresaj.pozitiv": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "calm, encouraging, clear",
+   "persona": "positive dog trainer, teaches basics, socializing and calm routines",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:echilibru.cu.vlad": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "clear, steady",
+   "persona": "sports nutrition for runners and cyclists, simple fueling advice",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:echilibru.interior.ro": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "warm, serene",
+   "persona": "wellness-focused, talks yoga, retreats, books, and calm habits",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:eco.cu.alexia": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "warm, steady",
+   "persona": "careful, practical, talks about sustainable clothes and local makers",
+   "subject": "She",
+   "age": "20s"
+  },
+  "instagram:electrice.in.romania": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "calm, analytical",
+   "persona": "electric car costs, charging stations, range tests, policy updates",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:engleza.in.5.minute": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "friendly, crisp, encouraging",
+   "persona": "five-minute english lessons, office phrases, airport and interview talk",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:escalada.pe.stanca": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "calm, precise, reassuring",
+   "persona": "careful climbing guide, repeats safety, knots, beginner routes",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:evenimente.timisoara": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "bright, organized, friendly",
+   "persona": "weekend event guide, concerts, fairs, family outings, local tips",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:femeie.antreprenor.sv": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "warm, proud, steady",
+   "persona": "small-town women entrepreneurs, sewing workshop, online orders",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:finante.pentru.femei": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "warm, confident, clear",
+   "persona": "empowering, practical, talks about salary negotiation and investing",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:fm.in.romana": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "calm, analytical, steady",
+   "persona": "tactical, story-driven, talks about squads, transfers and press conferences",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:foto.cu.telefonul": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "friendly, precise, upbeat",
+   "persona": "phone photography coach, shares lighting tricks, camera comparisons and editing tips",
+   "subject": "He",
+   "age": "20s"
+  },
+  "instagram:fotograf.de.nunti.tm": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "warm, observant",
+   "persona": "warm wedding stories, practical framing, notices small emotional moments",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:fotografie.de.produs": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "clear, practical",
+   "persona": "simple product photo tips, small budgets, clean light and editing",
+   "subject": "She",
+   "age": "20s"
+  },
+  "instagram:fotografiez.stelele": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "calm, precise",
+   "persona": "night sky obsession, beginner gear, long exposures and dark locations",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:freelancer.in.romania": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "clear, confident, brisk",
+   "persona": "freelance pricing, clients, contracts, invoices, workload balance",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:gadget.de.birou": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "calm, neat, upbeat",
+   "persona": "desk setup stylist, talks lighting, cable hiding and productive home offices",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:garderoba.second.hand": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "playful, quick, chatty",
+   "persona": "thrift finds, upcycling, budget outfits, loves vintage bargains",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:gatesc.ca.la.mama": {
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "delivery": "warm, grounded, unhurried",
+   "persona": "nostalgic, practical, cooks traditional meals and family dishes",
+   "subject": "She",
+   "age": "40s"
+  },
+  "instagram:glow.cu.maria.v": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "polished, warm, composed",
+   "persona": "weekend routines, launch events, beauty and lifestyle with careful visuals",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:glume.de.birou": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "dry, quick, knowing",
+   "persona": "office jokes, open space annoyances, coffee wars, tech and sales",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:gradina.cu.bunica.ioana": {
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "delivery": "warm, patient, earthy",
+   "persona": "grandmotherly gardener, shares vegetables, preserves, and old practical tips",
+   "subject": "She",
+   "age": "60s"
+  },
+  "instagram:handbal.cu.pasiune": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "animated, knowledgeable",
+   "persona": "match analyst, mixes handball talk with interviews and tribune energy",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:hoteluri.de.vis": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "warm, polished, measured",
+   "persona": "couple hotel tester, compares boutique stays, interiors, spa and prices",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:hr.pe.limba.omului": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "clear, friendly, professional",
+   "persona": "cv tips, interviews, salary negotiation, weekly q and a",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:iasi.in.o.zi": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "clear, brisk, informative",
+   "persona": "short city news updates, traffic, culture, investments, twice daily",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:ie.si.blugi": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "calm, thoughtful, warm",
+   "persona": "mixes traditional blouses with jeans, talks local craft and styling",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:indie.pe.romaneste": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "calm, measured, precise",
+   "persona": "clear, thoughtful, reviews indie games and interviews small teams",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:inot.pentru.adulti": {
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "delivery": "warm, clear, steady",
+   "persona": "patient coach, explains breathing and gear for adult beginners",
+   "subject": "She",
+   "age": "40s"
+  },
+  "instagram:invat.germana.cu.anca": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "clear, patient, upbeat",
+   "persona": "daily german vocabulary, exam prep, moving to germany",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:irina.vertej": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "bright, polished, confident",
+   "persona": "glossy pop performer, talks tours, outfits, and music videos",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:kosmetika.diana.blu": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "polished, informed, sleek",
+   "persona": "beauty editor energy, launches, artist interviews, exclusive collections and events",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:lavinia.mereuta.fit": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "calm, clear",
+   "persona": "short home workouts, busy mothers, posture and recovery",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:litoral.fara.aglomeratie": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "calm, soft, observant",
+   "persona": "quiet beach hunter, talks empty shores, off-season stays and seafood spots",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:lunetamuzica": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "gentle, airy, relaxed",
+   "persona": "indie band voice, reflective lyrics, rehearsal and small gigs",
+   "subject": "She",
+   "age": "20s"
+  },
+  "instagram:luxury.cu.ana.t": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "smooth, polished, composed",
+   "persona": "luxury fashion and travel, hotels, designer bags, polished weekend escapes",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:machiaj.simplu.cu.ioana": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "friendly, quick, encouraging",
+   "persona": "simple daytime makeup, beginner-friendly, quick routines for busy students",
+   "subject": "She",
+   "age": "20s"
+  },
+  "instagram:mama.de.bebe.cj": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "soft, candid, calm",
+   "persona": "honest, tired, shares baby routines and real postpartum days",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:mama.singura.ro": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "direct, calm, efficient",
+   "persona": "practical, budget-minded, balances work, childcare, and saving time",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:mancare.de.camin": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "practical, friendly",
+   "persona": "student meal prep on a tight budget, one-pot cooking",
+   "subject": "She",
+   "age": "20s"
+  },
+  "instagram:marketing.fara.buget": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "practical, concise, confident",
+   "persona": "small business marketing, low budgets, social ads, email",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:masa.de.duminica": {
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "delivery": "warm, reassuring",
+   "persona": "lighter Romanian comfort food, family meals, holiday cooking",
+   "subject": "She",
+   "age": "40s"
+  },
+  "instagram:maya.stelian": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "bright, polished, energetic",
+   "persona": "high-energy pop star, talks dance, tours, and stage looks",
+   "subject": "She",
+   "age": "20s"
+  },
+  "instagram:meditatie.in.pauza": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "calm, soothing",
+   "persona": "soft-spoken guide, short meditations for busy days",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:meme.si.cafea": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "snappy, sarcastic, fast",
+   "persona": "late-night meme maker, jokes about work, coffee, and cats",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:mersul.zilnic": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "easygoing, practical",
+   "persona": "everyday walker, shares routes, shoes, and step goals",
+   "subject": "He",
+   "age": "40s"
+  },
+  "instagram:meteo.pe.inteles": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "calm, explanatory, precise",
+   "persona": "weather explainer, fronts, storms, road advice, simple forecasts",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:mic.dejun.in.5": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "bright, quick",
+   "persona": "fast filling breakfasts with few ingredients for rushed mornings",
+   "subject": "She",
+   "age": "20s"
+  },
+  "instagram:minimalism.pe.romaneste": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "calm, matter-of-fact, steady",
+   "persona": "practical minimalism, small wardrobes, careful buying, home order",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:mireasa.la.moda": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "elegant, reassuring, polished",
+   "persona": "bridal styling, wedding guest rules, local ateliers and dress details",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:mobilitate.zilnica": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "practical, steady",
+   "persona": "short mobility fixes for drivers, desk workers, tight hips",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:moldoveanul.vorbeste": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "warm, chatty, playful",
+   "persona": "moldovan accent jokes, family sayings, market scenes, warm teasing",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:montessori.acasa.sb": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "calm, clear, helpful",
+   "persona": "encouraging, practical, shows simple montessori activities and room setups",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:moto.de.weekend": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "friendly, relaxed",
+   "persona": "weekend rides, beginner gear, routes, and road habits",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:mtb.apuseni": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "energetic, practical",
+   "persona": "outdoor gear and trail enthusiast, talks bikes and muddy rides",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:natura.din.delta": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "calm, observant, gentle",
+   "persona": "delta birds, boat mornings, wildlife photos, respectful eco guidance",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:nutritie.cu.dana.v": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "clear, calm",
+   "persona": "simple nutrition myth-busting, labels, no miracle cures",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:organizare.fara.stres": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "calm, organized, encouraging",
+   "persona": "declutter coach, sorts rooms fast and explains what to keep",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:parfum.cu.poveste": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "smooth, thoughtful, measured",
+   "persona": "fragrance reviews, notes, longevity, value for money comparisons",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:pe.drumuri.cu.vali": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "calm, clear, steady",
+   "persona": "practical mountain guide, explains trails clearly, talks gear and hut rules",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:pe.stadion.cu.dan": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "loud, excited, energetic",
+   "persona": "fan-first sports reporter, chases stadium atmosphere and interviews",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:peisaje.romanesti": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "calm, expansive",
+   "persona": "nature landscapes, long waits, prints and calendars, mountain and delta scenes",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:pensia.mea.la.40": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "calm, instructive, steady",
+   "persona": "plain-language, advisory, explains pensions for midlife planners",
+   "subject": "He",
+   "age": "50s"
+  },
+  "instagram:pensionar.fericit": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "warm, relaxed, conversational",
+   "persona": "cheerful retiree, shares trips, gardening, and budget-friendly days",
+   "subject": "He",
+   "age": "60s"
+  },
+  "instagram:pesteri.si.fosile": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "calm, instructive, steady",
+   "persona": "caves, fossils, safe trips, explains rocks and formations",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:pilates.cu.miruna": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "warm, composed",
+   "persona": "calm reformer pilates, posture, boutique studio routines",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:plante.pe.balcon": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "gentle, encouraging, simple",
+   "persona": "easy plant care, recommends hardy plants, pots and watering routines",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:prajituri.fara.zahar": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "warm, soft, calm",
+   "persona": "gentle, reassuring, shares lighter desserts for kids and mothers",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:psiholog.cu.raluca": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "calm, reassuring",
+   "persona": "gentle psychologist, talks anxiety, boundaries, and couple communication",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:pufosii.mei": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "bright, playful, lively",
+   "persona": "cheerful multi-pet chaos, jokes about animals, toys and mess",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:restaurare.vintage": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "calm, methodical",
+   "persona": "hands-on restoration, talks through sanding, varnish, and old furniture",
+   "subject": "He",
+   "age": "40s"
+  },
+  "instagram:retro.cu.nelu": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "warm, steady, practical",
+   "persona": "nostalgic, hands-on, talks about retro consoles, repairs and cartridges",
+   "subject": "He",
+   "age": "40s"
+  },
+  "instagram:ritualuri.cu.maria": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "soft, calm",
+   "persona": "quiet evening-routine voice, tea, journaling, and sleep prep",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:salata.si.atat": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "organized, matter-of-fact",
+   "persona": "sunday meal prep, office lunches, shopping lists and timings",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:scoala.de.acasa": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "warm, organized",
+   "persona": "patient homeschooling mom, shares printables and weekly plans",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:scoala.de.soferi.ro": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "patient, instructive",
+   "persona": "driving school coaching, exam tips, beginner mistakes, test questions",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:second.hand.cu.fane": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "blunt, practical",
+   "persona": "straight talk about used cars, checks ads, mileage, hidden damage",
+   "subject": "He",
+   "age": "40s"
+  },
+  "instagram:slow.living.iasi": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "soft, slow, warm",
+   "persona": "unhurried and soft-spoken, talks about tea, notebooks, ceramics and small rituals",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:stand.up.in.pivnita": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "lively, conversational, punchy",
+   "persona": "club comic, riffs on banat life, traffic, and dating",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:stefania.runa.style": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "glamorous, lively, poised",
+   "persona": "event looks, fashion week moments, brand collaborations, behind the scenes",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:stiri.fara.zgomot": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "calm, measured, soft",
+   "persona": "quiet news recaps, adds context, speaks for tired viewers",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:stiri.locale.cluj": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "clear, brisk, factual",
+   "persona": "street-level local news, transport, works, events, city updates",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:strada.in.alb.negru": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "calm, restrained",
+   "persona": "quiet street scenes, geometry, shadows, and careful candid shooting",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:studii.in.strainatate": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "calm, precise",
+   "persona": "organized advisor, breaks down applications, scholarships, visas",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:studio.cerneala": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "creative, upbeat",
+   "persona": "collective voice, talks posters, collaborations, workshops, and visual projects",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:tatuaje.cu.poveste": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "confident, focused",
+   "persona": "direct tattoo talk, folklore motifs, studio stories and client choices",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:techno.irina.ro": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "warm, stylish, upbeat",
+   "persona": "fashionable gadget guide, presents phones and wearables like lifestyle accessories",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:toaletare.cu.drag": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "friendly, reassuring, brisk",
+   "persona": "dog grooming tips, talks coats, baths and easy salon visits",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:trei.pe.roti": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "warm, lively, chatty",
+   "persona": "family road-trip storyteller, juggling three kids, caravan mishaps and child-friendly stops",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:tuning.cu.iulian": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "measured, precise, calm",
+   "persona": "quiet tuning nerd, explains wheels, suspension and legal mods",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:unde.mancam.in.bucuresti": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "clear, skeptical, steady",
+   "persona": "straightforward, critical, compares restaurants, prices, and what to order",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:unghii.cu.suflet": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "gentle, detailed, warm",
+   "persona": "hand-painted nails, bridal sets, special occasion designs, salon life",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:veda.lorin": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "soft, melodic, polished",
+   "persona": "dreamy pop storyteller, sings about city nights and fashion visuals",
+   "subject": "She",
+   "age": "20s"
+  },
+  "instagram:viata.cu.stil.alina": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "polished, upbeat, smooth",
+   "persona": "fashion, beauty, routines, events, city weekends",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:viata.de.doctorand": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "thoughtful, steady, precise",
+   "persona": "lab life, research writing, conferences, student doctorat advice",
+   "subject": "She",
+   "age": "20s"
+  },
+  "instagram:viata.la.tara.cu.ema": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "soft, calm, warm",
+   "persona": "peaceful, reflective, talks garden work, hens, and rural routines",
+   "subject": "She",
+   "age": "30s"
+  },
+  "instagram:viteza.si.stil": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "polished, upbeat, confident",
+   "persona": "luxury car host, covers launches, collectors and track days",
+   "subject": "He",
+   "age": "30s"
+  },
+  "instagram:zero.waste.iasi": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "calm, practical, encouraging",
+   "persona": "low-waste shopping, jars, bulk stores, small practical steps",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:acvariu.de.acasa": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "calm, explanatory, patient",
+   "persona": "beginner aquarium guide, explains setup, fish choices and water problems",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:ada.solc": {
+   "voice": "FGY2WhTYpPnrIDTdsKH5",
+   "delivery": "bright, quick",
+   "persona": "early gym routines, student life, festival packing tips",
+   "subject": "She",
+   "age": "20s"
+  },
+  "tiktok:adolescenti.fara.drame": {
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "delivery": "warm, measured, reassuring",
+   "persona": "calm, thoughtful, coaches parents through teen communication and conflict",
+   "subject": "She",
+   "age": "40s"
+  },
+  "tiktok:afla.ceva.nou.azi": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "fast, crisp",
+   "persona": "rapid-fire trivia host, packs one fact into every clip",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:ai.pe.limba.noastra": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "quick, practical, modern",
+   "persona": "ai workflow explainer, gives prompts, tools and concrete work examples",
+   "subject": "She",
+   "age": "20s"
+  },
+  "tiktok:ardeleanu.de.serviciu": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "dry, restrained, slow",
+   "persona": "deadpan office sketches, slow banter, polite regional misunderstandings",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:banii.de.maine": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "quick, clear, matter-of-fact",
+   "persona": "short-form explainer, breaks down inflation, rates and household economics",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:banii.pe.intelesul.tau": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "clear, calm, friendly",
+   "persona": "plainspoken, reassuring, explains budgets, debt and compound interest",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:bunica.zoita.gateste": {
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "delivery": "warm, steady",
+   "persona": "warm village storyteller, cooks old recipes on the stove, talks about family food",
+   "subject": "She",
+   "age": "60s"
+  },
+  "tiktok:burnout.la.birou": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "direct, calm",
+   "persona": "practical workplace advocate, talks burnout, limits, and saying no",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:calorii.pe.bune": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "playful, quick",
+   "persona": "counts street food calories with jokes and blunt numbers",
+   "subject": "She",
+   "age": "20s"
+  },
+  "tiktok:cariera.fara.diploma": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "direct, encouraging, practical",
+   "persona": "career paths without university, short courses, better-paid trades",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:catei.din.cartier": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "playful, chatty, warm",
+   "persona": "funny neighborhood dog stories, names strays and follows local rescues",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:ce.s.a.intamplat.azi": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "clear, concise, steady",
+   "persona": "fast news explainer, gives context without opinions or spin",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:ceramica.cu.sufletul": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "warm, tactile, calm",
+   "persona": "hands-on ceramic maker, shows clay to kiln process",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:chimie.distractiva": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "playful, clear, upbeat",
+   "persona": "safe home chemistry, colorful experiments, explains reactions for kids",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:clasice.si.retro": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "enthusiastic, nostalgic",
+   "persona": "classic car nostalgia, restorations, meetups, family histories",
+   "subject": "He",
+   "age": "40s"
+  },
+  "tiktok:cozy.gamer.ro": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "gentle, calm, slow",
+   "persona": "soft-spoken, cozy pace, talks about relaxing games and decorating",
+   "subject": "She",
+   "age": "20s"
+  },
+  "tiktok:crosetat.cu.drag": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "warm, patient, cheerful",
+   "persona": "friendly crochet guide, teaches amigurumi, blankets, yarn choices",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:cumparaturi.fara.plastic": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "practical, honest, calm",
+   "persona": "plastic-free supermarket shopping, price comparisons, realistic alternatives",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:curatam.muntele": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "energetic, direct, motivating",
+   "persona": "mountain cleanups, trash counts, invites people to join weekends",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:curatenie.fara.chimicale": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "calm, practical, reassuring",
+   "persona": "budget cleaning tips, uses simple kitchen ingredients for chores",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:design.interior.pe.buget": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "bright, practical, quick",
+   "persona": "budget interior makeovers, swaps paint, lights and textiles fast",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:detailing.pe.bune": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "energetic, practical",
+   "persona": "car cleaning transformations, step by step detailing and before afters",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:dulcele.lui.dani": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "bright, confident, quick",
+   "persona": "precise, upbeat, teaches pastry techniques and seasonal desserts",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:economii.in.doi": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "honest, steady, conversational",
+   "persona": "transparent, couple-focused, tracks savings goals and shared expenses",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:experimente.cu.cosmin": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "boisterous, funny, fast",
+   "persona": "loud science experiments, self-mocking humor, small explosions and surprises",
+   "subject": "He",
+   "age": "40s"
+  },
+  "tiktok:fata.cu.pensula": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "playful, quick",
+   "persona": "self-mocking humour, explains contemporary art with simple examples",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:fetele.de.la.sala.cj": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "playful, chatty",
+   "persona": "two friends joking through gym life and beginner workouts",
+   "subject": "She",
+   "age": "20s"
+  },
+  "tiktok:fizica.de.zi.cu.zi": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "dry, warm, quick",
+   "persona": "everyday physics with jokes, explains odd household and travel effects",
+   "subject": "He",
+   "age": "40s"
+  },
+  "tiktok:fotbal.de.cartier": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "lively, humorous",
+   "persona": "street-football comic, jokes about Sunday matches and cheap gear",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:foto.cu.drona.sb": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "calm, technical",
+   "persona": "technical aerial shots, legal flying tips, landscapes and sunrise missions",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:foto.de.familie.cu.ela": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "warm, practical",
+   "persona": "family photo tips, kids and grandparents, easy phone shots",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:fps.pe.zero": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "firm, focused, concise",
+   "persona": "direct, coach-like, breaks down aim, positioning and mistakes",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:frugal.si.fericit": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "warm, sensible, calm",
+   "persona": "practical, family-minded, talks about frugal living, reuse and home cooking",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:gemeni.si.cafea": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "dry, tired, quick",
+   "persona": "darkly funny, exhausted, talks twins, routines, and house chaos",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:gen.z.in.romania": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "quick, ironic, playful",
+   "persona": "gen z sketches, exams, first jobs, family interruptions",
+   "subject": "He",
+   "age": "20s"
+  },
+  "tiktok:glam.de.sarbatori": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "bright, confident, polished",
+   "persona": "event makeup and hair, long-wear looks, special occasions and photos",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:graffiti.in.oras": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "calm, steady",
+   "persona": "street art process, practical tone, talks about murals and workshops",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:gustari.cu.eli": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "cheerful, practical",
+   "persona": "kids snacks and school lunchboxes that actually get eaten",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:hack.uri.de.casa": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "quick, amused, direct",
+   "persona": "playful tester, tries household hacks and says what fails",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:imobiliare.cu.sorina": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "direct, practical, confident",
+   "persona": "numbers-first, candid, talks about rentals, yields and mistakes",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:istoria.pe.scurt": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "warm, quick",
+   "persona": "fast-paced storyteller, turns history into short dramatic episodes",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:kaiser.nord": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "raw, quick, confident",
+   "persona": "gritty trap rapper, talks beats, freestyles, studio hustle",
+   "subject": "He",
+   "age": "20s"
+  },
+  "tiktok:la.ghiseu.nr.3": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "dry, theatrical, brisk",
+   "persona": "bureaucracy sketches, queues, stamps, and absurd office rules",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:limba.romana.corect": {
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "delivery": "warm, witty, quick",
+   "persona": "playful grammar teacher, fixes spelling and pronunciation mistakes",
+   "subject": "She",
+   "age": "40s"
+  },
+  "tiktok:lumea.explicata": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "calm, steady",
+   "persona": "clear, neutral explainer of international news, maps and context",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:make.up.fara.filtre": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "loud, playful, quick",
+   "persona": "funny fast makeup transformations, bold voice, budget tricks for young girls",
+   "subject": "She",
+   "age": "20s"
+  },
+  "tiktok:mama.de.trei.cu.umor": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "dry, fast, lively",
+   "persona": "sharp, funny, turns three-kid chaos into everyday comedy",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:mananc.tot.cu.vlad": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "energetic, joking, fast",
+   "persona": "loud, playful, does food challenges with honest reactions",
+   "subject": "He",
+   "age": "20s"
+  },
+  "tiktok:masina.familiei.romania": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "friendly, practical, steady",
+   "persona": "family car dad, focuses on space, safety seats and costs",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:mate.pentru.bac": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "clear, patient, brisk",
+   "persona": "math exam prep, short explanations, bac and national evaluation",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:mecanic.in.garaj": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "clear, no-nonsense",
+   "persona": "plainspoken mechanic advice, common faults, maintenance, avoiding bad service",
+   "subject": "He",
+   "age": "40s"
+  },
+  "tiktok:minecraft.cu.tavi": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "friendly, patient, playful",
+   "persona": "family minecraft coach, builds safe worlds for kids and explains rules",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:mma.explicat.ro": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "fast, funny, casual",
+   "persona": "humorous mma explainer, jokes about training mistakes and rules",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:mobila.recuperata": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "creative, hands-on, upbeat",
+   "persona": "upcycling maker, turns discarded furniture into stylish pieces",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:mobile.gaming.stefan": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "quick, practical, upbeat",
+   "persona": "fast, helpful, talks about mobile games, phones and saving money",
+   "subject": "He",
+   "age": "20s"
+  },
+  "tiktok:nicu.maratonistul": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "steady, encouraging",
+   "persona": "older runner sharing marathon training and walking starts",
+   "subject": "He",
+   "age": "60s"
+  },
+  "tiktok:o.zi.cu.mine.buc": {
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "delivery": "quick, casual, bright",
+   "persona": "day-in-the-life vlogs, gym, friends, cat, city routines",
+   "subject": "She",
+   "age": "20s"
+  },
+  "tiktok:outfit.de.facultate": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "light, quick, relatable",
+   "persona": "student outfits, budget styling, repeats pieces for classes and exams",
+   "subject": "She",
+   "age": "20s"
+  },
+  "tiktok:par.ondulat.timis": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "friendly, practical, upbeat",
+   "persona": "curly hair routines, product testing, teaches beginners what to do",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:pensiune.de.la.munte": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "direct, skeptical, steady",
+   "persona": "straight-talking lodge reviewer, checks prices, rooms and hidden downsides",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:pisica.mea.comanda": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "dry, amused, quick",
+   "persona": "dry cat comedy, jokes about a bossy pet and household chaos",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:pisici.de.apartament": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "practical, upbeat, quick",
+   "persona": "apartment cat hacks, makes homes scratch-proof and cat friendly",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:planeta.de.zi.cu.zi": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "bright, quick",
+   "persona": "friendly, brisk, shares tiny daily habits for less waste",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:portret.la.apus": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "warm, reassuring",
+   "persona": "friendly portrait guidance, outdoor light, easing nervous subjects",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:pozele.care.nu.merg": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "dry, playful",
+   "persona": "comic photo fails, points out classic mistakes with sharp irony",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:prim.ajutor.pe.scurt": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "firm, clear",
+   "persona": "hands-on first aid instructor, gives clear emergency steps",
+   "subject": "He",
+   "age": "40s"
+  },
+  "tiktok:proteina.pe.buget": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "direct, practical",
+   "persona": "cheap protein meals, market finds, cost per gram",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:radu.pe.bara": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "motivating, casual",
+   "persona": "calisthenics progress, first pull-up journeys, park sessions",
+   "subject": "He",
+   "age": "20s"
+  },
+  "tiktok:ramasul.bun": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "quick, versatile, comic",
+   "persona": "short everyday sketches, many characters, family and neighborhood situations",
+   "subject": "He",
+   "age": "40s"
+  },
+  "tiktok:ranked.cu.sebi": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "fast, loud, comedic",
+   "persona": "hyperactive, exaggerated, jokes about ranked disasters and bad luck",
+   "subject": "He",
+   "age": "20s"
+  },
+  "tiktok:reciclare.pe.bune": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "clear, firm, practical",
+   "persona": "correct recycling rules, sorting myths, visits to collection centers",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:review.tech.ionut": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "casual, quick, practical",
+   "persona": "budget gadget reviewer, tests cheap phones and accessories for students and parents",
+   "subject": "He",
+   "age": "20s"
+  },
+  "tiktok:romania.la.buget": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "bright, brisk, practical",
+   "persona": "budget travel planner, breaks down costs, trains, camping and cheap weekends",
+   "subject": "She",
+   "age": "20s"
+  },
+  "tiktok:rutina.de.dimineata.ro": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "calm, brisk, focused",
+   "persona": "early routines, productivity, quiet mornings before work",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:sacou.si.sneakers": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "confident, clear, brisk",
+   "persona": "smart-casual rules, interview outfits, breaks down fit and shoes",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:sandu.ceapraz": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "loud, playful, cheeky",
+   "persona": "party singer with comic flair, riffs on remixes and gigs",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:shop.online.de.la.zero": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "direct, energetic, practical",
+   "persona": "starting online shops, suppliers, shipping costs, first orders",
+   "subject": "He",
+   "age": "20s"
+  },
+  "tiktok:side.hustle.ro": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "blunt, practical, quick",
+   "persona": "side income experiments, earnings, time spent, what fails",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:ski.la.poiana": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "friendly, brisk, informative",
+   "persona": "practical ski guide, talks prices, rentals, beginner lessons",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:smart.home.ieftin": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "practical, upbeat, clear",
+   "persona": "budget smart-home tinkerer, explains automations for renters without drilling holes",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:sneakers.rares.cj": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "energetic, casual, fast",
+   "persona": "sneaker drops, cleaning tips, budget shoe reviews, streetwear talk",
+   "subject": "He",
+   "age": "20s"
+  },
+  "tiktok:soacra.si.nora": {
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "delivery": "playful, lively, teasing",
+   "persona": "mother-in-law and daughter-in-law banter, kitchen fights, family visits",
+   "subject": "She",
+   "age": "40s"
+  },
+  "tiktok:somn.mai.bun": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "calm, measured",
+   "persona": "sleep-routine nerd, details evenings, screens, and bedroom setup",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:spatiu.pe.scurt": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "enthusiastic, quick, clear",
+   "persona": "space facts in short bursts, planets, rockets, night sky",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:stefan.zilnic.sala": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "driven, energetic",
+   "persona": "daily bodybuilding logs, meals, bulking numbers, chest day",
+   "subject": "He",
+   "age": "20s"
+  },
+  "tiktok:stil.de.birou.cu.ema": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "clear, practical, calm",
+   "persona": "office outfits, interview looks, professional style on a budget",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:stirile.pe.scurt": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "quick, clear, steady",
+   "persona": "fast news summaries, brisk pace, covers economy and local changes",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:street.food.iasi": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "energetic, blunt, quick",
+   "persona": "fast-paced, streetwise, reviews snacks, prices, and late-night bites",
+   "subject": "He",
+   "age": "20s"
+  },
+  "tiktok:stretching.de.birou": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "calm, efficient",
+   "persona": "tiny desk stretches, office breaks, busy workdays",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:student.in.cluj": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "casual, quick, upbeat",
+   "persona": "relatable, energetic, shares student life, exams, and campus routines",
+   "subject": "He",
+   "age": "20s"
+  },
+  "tiktok:tati.in.actiune": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "playful, quick, conversational",
+   "persona": "self-deprecating, funny, turns parenting chaos into short stories",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:tavo": {
+   "voice": "cloned",
+   "delivery": "energetic, quick",
+   "persona": "trap energy, talks fast about new songs and festival shows",
+   "subject": "He",
+   "age": "20s"
+  },
+  "tiktok:tehnici.de.invatat": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "calm, brisk",
+   "persona": "student voice, practical study hacks, fights procrastination",
+   "subject": "She",
+   "age": "20s"
+  },
+  "tiktok:telefon.stricat.ce.faci": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "calm, firm, practical",
+   "persona": "phone repair troubleshooter, warns about batteries, screens and water damage",
+   "subject": "He",
+   "age": "40s"
+  },
+  "tiktok:ten.sensibil.cu.alina": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "calm, precise, reassuring",
+   "persona": "sensitive skin care, simple routines, ingredient explanations without jargon",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:tenis.de.amatori": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "casual, clear",
+   "persona": "friendly beginner coach, covers tennis basics and budget gear",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:terapie.pe.scurt": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "calm, thoughtful",
+   "persona": "concise therapy educator, explains psychology concepts in plain language",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:tren.si.rucsac": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "quick, practical, upbeat",
+   "persona": "student rail-budget planner, tracks every euro and hunts cheap hostels",
+   "subject": "He",
+   "age": "20s"
+  },
+  "tiktok:umor.de.zi.cu.zi": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "fast, exaggerated, energetic",
+   "persona": "everyday city comedy, exaggerated reactions to traffic, shopping, relationships",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:vanzari.pe.bune": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "firm, persuasive, fast",
+   "persona": "sales negotiation, objection handling, closing deals, client messages",
+   "subject": "He",
+   "age": "40s"
+  },
+  "tiktok:vegan.la.tara": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "warm, rustic",
+   "persona": "country-style vegan cooking, preserves, hearty family dishes",
+   "subject": "He",
+   "age": "40s"
+  },
+  "tiktok:veghe.dj": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "cool, rhythmic, concise",
+   "persona": "club dj, explains transitions, sets, and festival nights",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:verificare.fapte.ro": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "calm, skeptical, precise",
+   "persona": "fact-checker, debunks viral posts and family group messages",
+   "subject": "She",
+   "age": "30s"
+  },
+  "tiktok:weekend.din.avion": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "quick, dry, conversational",
+   "persona": "fast weekend-travel storyteller, jokes about airports, carry-ons and missed flights",
+   "subject": "He",
+   "age": "30s"
+  },
+  "tiktok:zeno.parlog": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "cool, sharp, assertive",
+   "persona": "confident trap voice, mixes music, streetwear, diaspora shows",
+   "subject": "He",
+   "age": "20s"
+  },
+  "tiktok:zilele.mele.cu.irina": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "soft, polished, quick",
+   "persona": "beauty routines, outfit checks, day-to-day life between cities",
+   "subject": "She",
+   "age": "20s"
+  },
+  "youtube:amenajari.cu.sufletul": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "warm, measured, professional",
+   "persona": "thoughtful interior designer, talks budgets, layouts, and real projects",
+   "subject": "She",
+   "age": "30s"
+  },
+  "youtube:arena.noastra": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "booming, energetic, confident",
+   "persona": "big-community hype, talks about live events, tournaments and studio builds",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:arte.martiale.cluj": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "calm, direct, energetic",
+   "persona": "straightforward martial arts explainer, covers techniques and club choice",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:bac.fara.panica": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "calm, structured, reassuring",
+   "persona": "bac exam summaries, essay structures, romanian and history",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:banii.la.microfon": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "steady, conversational, informed",
+   "persona": "podcast-style, interview-led, discusses economy, money and business stories",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:blocul.7": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "bold, rough, fast",
+   "persona": "streetwise trap trio voice, talks blocks, studio sessions, shows",
+   "subject": "He",
+   "age": "20s"
+  },
+  "youtube:boxzero.oradea": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "direct, upbeat",
+   "persona": "step by step crossfit coaching, lifting basics, community stories",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:bucataria.anei.v": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "friendly, brisk, organized",
+   "persona": "busy, practical, gives quick family dinners and picky-kid tricks",
+   "subject": "She",
+   "age": "30s"
+  },
+  "youtube:bucatarul.fit": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "warm, brisk, practical",
+   "persona": "fast meal prep, high-protein recipes, talks about feeding three boys",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:bunicii.sanatosi": {
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "delivery": "warm, gentle",
+   "persona": "kind senior wellness guide, simple movement and evening routines",
+   "subject": "She",
+   "age": "60s"
+  },
+  "youtube:ce.stim.si.ce.nu": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "calm, thoughtful, measured",
+   "persona": "long science conversations, asks big questions, careful with evidence",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:clima.explicata.simplu": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "calm, factual, reassuring",
+   "persona": "climate data, graphs, practical solutions, debunks myths carefully",
+   "subject": "She",
+   "age": "30s"
+  },
+  "youtube:coding.pentru.incepatori": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "clear, steady",
+   "persona": "patient coding explainer, starts from zero, job-focused",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:cum.pornesc.un.startup": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "sharp, analytical, energetic",
+   "persona": "startup lessons, fundraising, product thinking, founder interviews",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:curs.foto.online": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "clear, teacherly",
+   "persona": "structured lessons, breaks down exposure, composition, light, and editing",
+   "subject": "He",
+   "age": "40s"
+  },
+  "youtube:doi.in.fiecare.zi": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "warm, conversational, lively",
+   "persona": "couple vlogs, renovations, small trips, playful challenges",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:doi.labradori.si.eu": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "warm, relaxed, cheerful",
+   "persona": "outdoor dog vlog, shares lake trips, feeding routines and hikes",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:explorator.de.cuib": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "confident, vivid, smooth",
+   "persona": "cinematic adventure narrator, mixes travel stories with science and filming tips",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:fabrica.de.idei": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "calm, inquisitive, steady",
+   "persona": "long interviews with founders, failure stories, business growth",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:familia.dobrin": {
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "delivery": "steady, chatty, practical",
+   "persona": "busy family narrator, covers home moves, homeschooling, and big shopping",
+   "subject": "She",
+   "age": "40s"
+  },
+  "youtube:fara.machiaj.cu.irina": {
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "delivery": "calm, soft, measured",
+   "persona": "minimal makeup, calm routines, simple products, talks about aging well",
+   "subject": "She",
+   "age": "40s"
+  },
+  "youtube:fizica.in.bucatarie": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "energetic, clear",
+   "persona": "hands-on experimenter, explains science with kitchen objects",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:fonduri.ue.explicate": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "professional, clear, methodical",
+   "persona": "grant consultant, explains applications, project writing, common mistakes",
+   "subject": "He",
+   "age": "40s"
+  },
+  "youtube:fotbal.analiza.romania": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "measured, analytical, clear",
+   "persona": "tactical football analyst, uses stats, drawings, sharp comparisons",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:foto.de.calatorie.ro": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "bright, organized",
+   "persona": "city travel guides, packing light, editing for social posts",
+   "subject": "She",
+   "age": "30s"
+  },
+  "youtube:gratar.cu.nea.gigi": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "deep, steady, direct",
+   "persona": "gruff, practical, talks grills, smoke times, weekend meat techniques",
+   "subject": "He",
+   "age": "40s"
+  },
+  "youtube:gym.fara.mofturi": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "plain, firm",
+   "persona": "no-nonsense gym advice for office men, simple full body plans",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:hrana.pt.caini.review": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "matter-of-fact, precise, steady",
+   "persona": "label-reading pet food reviewer, breaks down ingredients, prices and value",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:ilustratie.digitala.ro": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "friendly, explanatory",
+   "persona": "clear tutorials, patient pace, compares tablets and beginner tools",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:improvizatie.ro": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "energetic, playful, spontaneous",
+   "persona": "improv troupe energy, audience games, spontaneous scenes, backstage nerves",
+   "subject": "She",
+   "age": "30s"
+  },
+  "youtube:inginerie.explicata": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "clear, analytical, calm",
+   "persona": "visual engineering explanations, bridges, planes, batteries, mechanisms",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:investitii.de.inceput": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "calm, clear, measured",
+   "persona": "patient, explanatory, covers beginner investing and common mistakes",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:laptop.la.facultate": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "clear, analytical, brisk",
+   "persona": "student laptop tester, compares battery, screen and value for money",
+   "subject": "He",
+   "age": "20s"
+  },
+  "youtube:live.de.seara.cu.vlad": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "loud, playful, loose",
+   "persona": "chatty, sarcastic, riffs on co-op chaos and bad jokes",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:lorena.axiom": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "calm, precise, sleek",
+   "persona": "technical dj producer, breaks down live sets and synths",
+   "subject": "She",
+   "age": "30s"
+  },
+  "youtube:mario.sclipici": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "cheerful, loud, playful",
+   "persona": "party singer, upbeat stories about weddings, baptisms, celebrations",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:moda.dupa.50": {
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "delivery": "warm, steady, confident",
+   "persona": "comfortable elegant outfits, rejects age rules, talks travel and occasion wear",
+   "subject": "She",
+   "age": "50s"
+  },
+  "youtube:offroad.in.carpati": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "calm, rugged, steady",
+   "persona": "practical offroad guide, talks trails, recoveries and gear checks",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:paduri.in.pericol": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "serious, direct, urgent",
+   "persona": "forest loss, illegal logging, field reporting, maps and evidence",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:panouri.solare.acasa": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "practical, calm, confident",
+   "persona": "solar panels, costs, payback, financing, real installer advice",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:pe.biciclete.prin.delta": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "steady, energetic, practical",
+   "persona": "long-distance cycling nerd, details routes, gear and delta adventures",
+   "subject": "He",
+   "age": "40s"
+  },
+  "youtube:pfa.fara.stres": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "calm, clear, reassuring",
+   "persona": "patient, no-jargon, explains freelancer taxes with examples",
+   "subject": "She",
+   "age": "30s"
+  },
+  "youtube:pictura.de.inceput": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "clear, patient, encouraging",
+   "persona": "beginner painting teacher, gives step-by-step acrylic tutorials",
+   "subject": "She",
+   "age": "30s"
+  },
+  "youtube:renovam.casa.de.la.sat": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "casual, weary, practical",
+   "persona": "renovation couple vlog, talks budgets, builders and village surprises",
+   "subject": "He",
+   "age": "40s"
+  },
+  "youtube:reporter.de.teren": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "calm, direct, grounded",
+   "persona": "field reporting, coastal issues, local business and practical context",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:retete.cu.mihaela.p": {
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "delivery": "warm, steady, maternal",
+   "persona": "homely, patient, shares preserves, traditional dishes, and family baking",
+   "subject": "She",
+   "age": "50s"
+  },
+  "youtube:romanca.in.londra": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "calm, honest, steady",
+   "persona": "reflective, practical, talks moving abroad, rent, work, and homesickness",
+   "subject": "She",
+   "age": "30s"
+  },
+  "youtube:sanatate.pe.inteles": {
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "delivery": "clear, steady",
+   "persona": "plain-language health host, interviews experts and simplifies medical topics",
+   "subject": "She",
+   "age": "30s"
+  },
+  "youtube:scheci.de.familie": {
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "delivery": "warm, lively, ensemble",
+   "persona": "family sketches, phone chaos, holidays, shopping, multigenerational squabbles",
+   "subject": "She",
+   "age": "40s"
+  },
+  "youtube:simracing.romania": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "energetic, technical, clear",
+   "persona": "technical, enthusiastic, talks about wheels, rigs and race setups",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:skincare.pe.romaneste": {
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "delivery": "clear, analytical, calm",
+   "persona": "ingredient-led skincare, debunks marketing, explains actives like a chemist",
+   "subject": "She",
+   "age": "30s"
+  },
+  "youtube:stilist.de.cartier": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "friendly, direct, upbeat",
+   "persona": "neighbourhood makeovers, practical style changes, everyday people on a budget",
+   "subject": "He",
+   "age": "40s"
+  },
+  "youtube:supliment.sau.nu": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "analytical, blunt",
+   "persona": "reads supplement labels, breaks down ingredients, calls out hype",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:tati.de.fete": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "warm, humorous, lively",
+   "persona": "wry, hands-on, jokes about girls, hair, money, and family life",
+   "subject": "He",
+   "age": "40s"
+  },
+  "youtube:tehno.cu.sorin": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "direct, dry, steady",
+   "persona": "no-nonsense tech tester, compares prices and reviews appliances without fluff",
+   "subject": "He",
+   "age": "40s"
+  },
+  "youtube:tehnologie.pt.oricine": {
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "delivery": "calm, patient, clear",
+   "persona": "patient tech explainer, teaches basics and online safety for older users",
+   "subject": "He",
+   "age": "40s"
+  },
+  "youtube:teste.auto.pe.bune": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "clear, direct, analytical",
+   "persona": "numbers-first car reviewer, compares real fuel use and test drives",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:unboxing.global.ro": {
+   "voice": "iP95p4xoKVk53GoZ742B",
+   "delivery": "energetic, polished, confident",
+   "persona": "high-end unboxing host, reviews consoles, phones and custom builds with enthusiasm",
+   "subject": "He",
+   "age": "30s"
+  },
+  "youtube:univers.in.romana": {
+   "voice": "bIHbv24MWmeRgasZH58o",
+   "delivery": "clear, serious, expansive",
+   "persona": "space documentaries, researcher interviews, visual explanations, big astronomy topics",
+   "subject": "He",
+   "age": "30s"
+  }
+ }
+}

@@ -17,6 +17,7 @@ import { TemplateCards, type TemplateLang } from './TemplateCards';
 const MAX_LEN = 2000;
 const MIN_LEN = 5;
 const CANCEL_ID = 'brief-cancel';
+const HINT_ID = 'brief-hint';
 
 // A short window: the stage at 125% zoom is 1024 x 576. The composer gives up one line of the field there,
 // so the button, the chips and the Field all stay above the fold.
@@ -131,10 +132,14 @@ export function ComposerPage() {
     }, 0);
   };
 
-  const pickTemplate = (value: string) => {
+  // A tile fills its saved sample, a whole brief that can be sent as it is; where the sample marks a
+  // product phrase, that phrase is selected, ready to be typed over. A tile with no sample fills its
+  // template and selects the first bracket.
+  const pickTemplate = (template: { text: string }, sample: { text: string; blank?: { start: number; end: number } } | null) => {
+    const value = sample?.text ?? template.text;
     setText(value);
     setFailure(null);
-    selectIn(findBracket(value));
+    selectIn(sample ? (sample.blank ?? null) : findBracket(value));
   };
 
   // On arrival the caret is in the brief. A brief from the URL is treated like a clicked template.
@@ -252,13 +257,7 @@ export function ComposerPage() {
                 >
                   {text.length} / {MAX_LEN}
                 </span>
-                {hint ? (
-                  <span key={hint} className="rise flex min-w-0 items-center gap-3 text-label text-fg-3">
-                    <span aria-hidden="true" className="h-3 w-px shrink-0 bg-rule-2" />
-                    <span className="truncate">{hint}</span>
-                  </span>
-                ) : null}
-                <span className="ml-auto flex shrink-0 items-center gap-2.5">
+                <span className="ml-auto flex min-w-0 items-center gap-2.5">
                   <Segmented
                     label={copy.templateLang}
                     value={lang}
@@ -268,7 +267,21 @@ export function ComposerPage() {
                       { value: 'en', label: 'EN' },
                     ]}
                   />
-                  <Button size="lg" shape="pill" onClick={() => void submit()} disabled={!canSubmit} iconRight={<ArrowRight aria-hidden="true" />}>
+                  {/* Why the button cannot be pressed yet, beside it and never cut: the page says what it waits for. */}
+                  {hint ? (
+                    <span key={hint} id={HINT_ID} role="status" className={cn('rise min-w-0 text-right text-label', unfilled ? 'text-fg-1' : 'text-fg-2')}>
+                      {hint}
+                    </span>
+                  ) : null}
+                  <Button
+                    size="lg"
+                    shape="pill"
+                    onClick={() => void submit()}
+                    disabled={!canSubmit}
+                    aria-describedby={hint ? HINT_ID : undefined}
+                    className="shrink-0"
+                    iconRight={<ArrowRight aria-hidden="true" />}
+                  >
                     {copy.submit}
                   </Button>
                 </span>
@@ -280,7 +293,7 @@ export function ComposerPage() {
             ) : meta.data ? (
               // A step lower than the column's own gap: the templates are a second thing, after the brief.
               <div className="mt-5">
-                <TemplateCards templates={meta.data.briefTemplates} lang={lang} text={text} onPick={(t) => pickTemplate(t.text)} />
+                <TemplateCards templates={meta.data.briefTemplates} samples={meta.data.sampleBriefs} lang={lang} text={text} onPick={pickTemplate} />
               </div>
             ) : (
               <div aria-hidden="true" className="mt-5 flex flex-col gap-3">

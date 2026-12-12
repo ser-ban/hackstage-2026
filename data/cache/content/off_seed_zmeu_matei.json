@@ -1,0 +1,81 @@
+{
+  "key": "off_seed_zmeu_matei",
+  "promptVersion": "2026-12-12.c6",
+  "inputHash": "9a9bf7b9483de390d66df966dffc3f0d",
+  "savedAt": "2026-12-12T17:41:10.391Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "get_ready",
+      "title": "Înainte de primul schimb",
+      "hook": "Matei Costache își prinde ecusonul și caută cheile.",
+      "beats": [
+        "Matei Costache își verifică ecusonul în oglindă",
+        "Își pune cheile în buzunar și ia doza din geantă",
+        "Deschide doza înainte să iasă pe ușă"
+      ],
+      "onScreenText": [
+        "prima zi, aceeași panică",
+        "măcar am planul meu"
+      ],
+      "caption": "Încă învăț să par că știu ce fac la primul job. #ZMEUEnergy #ad",
+      "sound": "pop lejer, tempo mediu, cu sunetul dozei în prim-plan",
+      "whyItFits": "Bio-ul lui Matei Costache menționează joburile de vară, iar o postare surprinde prima zi la primul job.",
+      "voiceover": [
+        "Am emoții de parcă dau examen.",
+        "Mi-am luat ZMEU Energy fără zahăr pentru drumul spre primul schimb.",
+        "Dacă mă întreabă ceva, zâmbesc și improvizez."
+      ],
+      "previewable": false
+    },
+    {
+      "id": "k2",
+      "format": "pov",
+      "title": "Prezentarea și apelul",
+      "hook": "Matei Costache își ține notițele cu o mână și respinge apelul cu cealaltă.",
+      "beats": [
+        "Degetul lui Matei Costache derulează notițele de prezentare",
+        "Își deschide geanta și scoate doza",
+        "Ridică notițele și continuă să repete în șoaptă"
+      ],
+      "onScreenText": [
+        "pov: începe prezentarea",
+        "mama are timing perfect"
+      ],
+      "caption": "Îmi iubesc mama, dar apelurile ei au un simț al momentului aparte. #ZMEUEnergy #ad",
+      "sound": "beat lo-fi, tempo lent, cu vibrația telefonului",
+      "whyItFits": "O postare a lui Matei Costache e despre apelul mamei în mijlocul prezentării, exact momentul din clip.",
+      "voiceover": [
+        "Fix acum sună mama, evident.",
+        "Am pus ZMEU Energy fără zahăr lângă notițe, să-mi țin ritmul.",
+        "Spune-mi că și la tine se întâmplă."
+      ],
+      "previewable": true
+    },
+    {
+      "id": "k3",
+      "format": "day_in_life",
+      "title": "CV-ul și prima impresie",
+      "hook": "Matei Costache își îndreaptă cămașa înainte să intre la interviu.",
+      "beats": [
+        "Matei Costache își netezește cămașa în oglindă",
+        "Închide laptopul după ce recitește CV-ul",
+        "Ia o gură din doză înainte să plece"
+      ],
+      "onScreenText": [
+        "CV: totul sub control",
+        "eu: vedem noi"
+      ],
+      "caption": "Încerc să-mi păstrez fața de om pregătit până la prima întrebare. #ZMEUEnergy #ad",
+      "sound": "indie pop, tempo mediu, cu ambianță discretă de cameră",
+      "whyItFits": "O postare a lui Matei Costache compară imaginea din CV cu viața reală, iar clipul duce gluma la interviu.",
+      "voiceover": [
+        "În CV par mult mai organizat.",
+        "Când am nevoie de o pauză, aleg ZMEU Energy fără zahăr.",
+        "Ține-mi pumnii să nu spun «ăăă»."
+      ],
+      "previewable": false
+    }
+  ]
+}

@@ -55,6 +55,33 @@ export interface TalkAdapter {
   download(job: VideoJob, signal: AbortSignal): Promise<Buffer>;
 }
 
+/**
+ * One more try for a call that failed in a way that usually passes: the provider answered 408,
+ * 429 or 5xx, or the connection failed before an answer came. The second try waits first (longer
+ * after a 429, which is mostly a limit on calls at the same moment). A request the caller gave up
+ * on (its signal) is never tried again. Used for the still, the voice and the submit of a video
+ * job; a job the provider accepted has answered 2xx and is not sent twice.
+ */
+export const RETRY_WAIT_MS = { busy: 2_500, other: 1_200 };
+export async function fetchWithRetry(send: () => Promise<Response>, signal: AbortSignal, wait: { busy: number; other: number } = RETRY_WAIT_MS): Promise<Response> {
+  const pause = (ms: number) =>
+    new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(resolve, ms);
+      signal.addEventListener("abort", () => (clearTimeout(timer), reject(new Error("The call was given up on."))), { once: true });
+    });
+  let first: Response;
+  try {
+    first = await send();
+  } catch (error) {
+    if (signal.aborted) throw error;
+    await pause(wait.other);
+    return send();
+  }
+  if (first.status !== 408 && first.status !== 429 && first.status < 500) return first;
+  await pause(first.status === 429 ? wait.busy : wait.other);
+  return send();
+}
+
 const STILL_SIZE = "1152x2048";
 /**
  * The still of a talking clip is made at 720 x 1280, the size of every still that was tested.
@@ -79,27 +106,28 @@ async function readJson(res: Response, what: string): Promise<Record<string, unk
   return body as Record<string, unknown>;
 }
 
-export function createOpenAiImageAdapter(options: { apiKey: string; model: string; baseURL?: string }): ImageAdapter {
+export function createOpenAiImageAdapter(options: { apiKey: string; model: string; baseURL?: string; retryWaitMs?: { busy: number; other: number } }): ImageAdapter {
   const base = (options.baseURL ?? "https://api.openai.com/v1").replace(/\/+$/, "");
   return {
     async generate({ prompt, reference, references, size, signal }) {
       const refs: ImageReference[] = references ?? (reference ? [{ image: reference, type: "image/jpeg", name: "product.jpg" }] : []);
       const settings = { model: options.model, prompt, size: size ?? STILL_SIZE, quality: "medium", output_format: "jpeg", output_compression: "85", n: "1" };
-      let res: Response;
-      if (refs.length > 0) {
-        // The edit call of the Image API takes the reference photos as `image[]` (multipart), in order.
-        const form = new FormData();
-        for (const [name, value] of Object.entries(settings)) form.append(name, value);
-        for (const ref of refs) form.append("image[]", new Blob([new Uint8Array(ref.image)], { type: ref.type }), ref.name);
-        res = await fetch(`${base}/images/edits`, { method: "POST", signal, headers: { authorization: `Bearer ${options.apiKey}` }, body: form });
-      } else {
-        res = await fetch(`${base}/images/generations`, {
+      const send = (): Promise<Response> => {
+        if (refs.length > 0) {
+          // The edit call of the Image API takes the reference photos as `image[]` (multipart), in order.
+          const form = new FormData();
+          for (const [name, value] of Object.entries(settings)) form.append(name, value);
+          for (const ref of refs) form.append("image[]", new Blob([new Uint8Array(ref.image)], { type: ref.type }), ref.name);
+          return fetch(`${base}/images/edits`, { method: "POST", signal, headers: { authorization: `Bearer ${options.apiKey}` }, body: form });
+        }
+        return fetch(`${base}/images/generations`, {
           method: "POST",
           signal,
           headers: { authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
           body: JSON.stringify({ ...settings, output_compression: 85, n: 1 }),
         });
-      }
+      };
+      const res = await fetchWithRetry(send, signal, options.retryWaitMs);
       const body = await readJson(res, "The image provider");
       const first = Array.isArray(body.data) ? (body.data[0] as { b64_json?: unknown } | undefined) : undefined;
       if (typeof first?.b64_json !== "string" || first.b64_json.length === 0) throw new Error("The image provider returned no image.");
@@ -109,17 +137,23 @@ export function createOpenAiImageAdapter(options: { apiKey: string; model: strin
 }
 
 /** The queue calls every fal model shares: submit a body, read the status, download the clip. */
-export function falQueue(options: { apiKey: string; endpoint: string; baseURL?: string }) {
+export function falQueue(options: { apiKey: string; endpoint: string; baseURL?: string; retryWaitMs?: { busy: number; other: number } }) {
   const base = (options.baseURL ?? "https://queue.fal.run").replace(/\/+$/, "");
   const auth = { authorization: `Key ${options.apiKey}` };
   return {
     async submit(input: Record<string, unknown>, signal: AbortSignal): Promise<VideoJob> {
-      const res = await fetch(`${base}/${options.endpoint.replace(/^\/+/, "")}`, {
-        method: "POST",
+      // A submit that was refused (429, 5xx) or never answered is sent once more; an accepted job never is.
+      const res = await fetchWithRetry(
+        () =>
+          fetch(`${base}/${options.endpoint.replace(/^\/+/, "")}`, {
+            method: "POST",
+            signal,
+            headers: { ...auth, "content-type": "application/json" },
+            body: JSON.stringify(input),
+          }),
         signal,
-        headers: { ...auth, "content-type": "application/json" },
-        body: JSON.stringify(input),
-      });
+        options.retryWaitMs,
+      );
       const body = await readJson(res, "The video provider");
       if (typeof body.request_id !== "string" || typeof body.status_url !== "string" || typeof body.response_url !== "string") {
         throw new Error("The video provider did not accept the job.");

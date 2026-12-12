@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -19,27 +19,45 @@ const facts: LikenessFacts = {
 const store = (options: { persistDir?: string; now?: () => number } = {}) => new LikenessStore(dataset, seed, { now: () => AT, facts, ...options });
 
 describe("the seed, data/likeness.json", () => {
-  it("has one record for each of the 23 creators of the label's roster and for nobody else", () => {
-    const label = dataset.roster.filter((profile) => profile.row.managerId === "mgr_label").map((profile) => profile.card.id);
-    expect(label).toHaveLength(23);
-    expect(seed.roster.map((row) => row.creatorId)).toEqual(label);
+  it("has one record for each creator a manager signed: the label's 23 first, then the agency's 8", () => {
+    const of = (managerId: string) => dataset.roster.filter((profile) => profile.row.managerId === managerId).map((profile) => profile.card.id);
+    expect(of("mgr_label")).toHaveLength(23);
+    expect(of("mgr_agency")).toHaveLength(8);
+    expect(seed.roster.map((row) => row.creatorId)).toEqual([...of("mgr_label"), ...of("mgr_agency")]);
   });
 
-  it("keeps the independent creators in a list of their own: the one with a face reference holds her own record, at preview", () => {
-    expect(seed.independent).toEqual([{ creatorId: "tiktok:ada.solc", consent: "preview", excluded: [], until: null, updatedAt: "2026-12-12T14:10:00.000Z" }]);
+  it("keeps the independent creators in a list of their own: every one of the roster holds their own record", () => {
+    const independent = dataset.roster.filter((profile) => profile.row.managerId === null).map((profile) => profile.card.id);
+    expect(seed.independent.map((row) => row.creatorId)).toEqual(independent);
+    expect(seed.independent).toHaveLength(271);
+    expect(seed.independent.find((row) => row.creatorId === "tiktok:ada.solc")).toEqual({ creatorId: "tiktok:ada.solc", consent: "preview", excluded: [], until: null, updatedAt: "2026-12-12T14:10:00.000Z" });
     expect(dataset.byId.get("tiktok:ada.solc")?.row.managerId).toBeNull();
   });
 
-  it("the creator with a face reference starts at preview, two at licensed until a day in 2027 with one category ruled out, the rest at none", () => {
-    const by = (consent: string) => seed.roster.filter((row) => row.consent === consent);
-    expect(by("preview").map((row) => row.creatorId)).toEqual(["tiktok:tavo"]);
+  it("the roster starts at preview, two at licensed until a day in 2027 with one category ruled out, and exactly three at none: one per kind of manager, none of them in a saved shortlist", () => {
+    const all = [...seed.roster, ...seed.independent];
+    const by = (consent: string) => all.filter((row) => row.consent === consent);
+    expect(all).toHaveLength(302);
+    expect(by("preview")).toHaveLength(297);
+    expect(by("preview")[0].creatorId).toBe("tiktok:tavo");
     expect(by("licensed").map((row) => row.creatorId)).toEqual(["instagram:kosmetika.diana.blu", "tiktok:ramasul.bun"]);
     for (const row of by("licensed")) {
       expect(row.until).toMatch(/^2027-\d\d-\d\d$/);
       expect(row.excluded).toHaveLength(1);
     }
-    expect(by("none")).toHaveLength(20);
+    expect(by("none").map((row) => row.creatorId)).toEqual(["instagram:veda.lorin", "instagram:controller.si.cafea", "instagram:anamaria.yoga.sibiu"]);
+    expect(by("none").map((row) => dataset.byId.get(row.creatorId)?.row.managerId)).toEqual(["mgr_label", "mgr_agency", null]);
     for (const row of by("none")) expect(row).toMatchObject({ excluded: [], until: null });
+    // The gate can be shown on purpose, and never by accident on a creator of a sample shortlist.
+    const cacheDir = path.join(DEFAULT_DATA_DIR, "cache");
+    const shortlisted = readdirSync(cacheDir)
+      .filter((name) => /^s\d+\.json$/.test(name))
+      .flatMap((name) => {
+        const shortlist = (JSON.parse(readFileSync(path.join(cacheDir, name), "utf8")) as { shortlist: { roster: { creator: { id: string } }[]; index: { creator: { id: string } }[] } }).shortlist;
+        return [...shortlist.roster, ...shortlist.index].map((item) => item.creator.id);
+      });
+    expect(shortlisted.length).toBeGreaterThan(40);
+    for (const row of by("none")) expect(shortlisted).not.toContain(row.creatorId);
   });
 
   it("a row in the wrong list, or for nobody, stops the boot", () => {
@@ -78,8 +96,8 @@ describe("LikenessStore", () => {
     expect(list.filter((item) => item.voiceOnFile)).toHaveLength(1);
   });
 
-  it("anyone without a record reads as none: the other manager's roster, an independent creator with none, an unknown id", () => {
-    const s = store();
+  it("anyone without a record reads as none: with an empty seed, a manager's roster, an independent creator, an unknown id", () => {
+    const s = new LikenessStore(dataset, { roster: [], independent: [] }, { now: () => AT, facts });
     const agency = s.roster("mgr_agency");
     expect(agency).toHaveLength(8);
     for (const item of agency) expect(item).toMatchObject({ consent: "none", excluded: [], until: null, updatedAt: null, faceOnFile: false, voiceOnFile: false });
@@ -121,9 +139,10 @@ describe("LikenessStore", () => {
     expect(s.patch("mgr_label", "tiktok:nobody", { consent: "preview" })).toBeNull();
     expect(s.patch("mgr_label", "tiktok:ada.solc", { consent: "preview" })).toBeNull();
     const agencyId = s.roster("mgr_agency")[0].creatorId;
-    expect(s.patch("mgr_label", agencyId, { consent: "preview" })).toBeNull();
-    expect(s.get(agencyId).consent).toBe("none");
-    expect(s.patch("mgr_agency", agencyId, { consent: "preview" })).toMatchObject({ creatorId: agencyId, consent: "preview" });
+    const before = s.get(agencyId).consent;
+    expect(s.patch("mgr_label", agencyId, { consent: "licensed" })).toBeNull();
+    expect(s.get(agencyId).consent).toBe(before);
+    expect(s.patch("mgr_agency", agencyId, { consent: "licensed" })).toMatchObject({ creatorId: agencyId, consent: "licensed" });
     expect(s.patch("mgr_agency", "tiktok:tavo", { consent: "none" })).toBeNull();
     expect(s.get("tiktok:tavo").consent).toBe("preview");
   });
@@ -145,16 +164,16 @@ describe("LikenessStore", () => {
     s.patch("mgr_label", "tiktok:tavo", { consent: "none", excluded: ["politics"] });
     s.patch("mgr_agency", s.roster("mgr_agency")[0].creatorId, { consent: "licensed" });
     s.reset();
-    expect(s.size).toBe(24);
+    expect(s.size).toBe(302);
     expect(s.get("tiktok:tavo")).toMatchObject({ consent: "preview", excluded: [], updatedAt: "2026-12-12T12:40:00.000Z" });
-    for (const item of s.roster("mgr_agency")) expect(item.consent).toBe("none");
+    expect(s.roster("mgr_agency").map((item) => item.consent).sort()).toEqual(["none", ...Array<string>(7).fill("preview")]);
   });
 
   it("with a folder to write to, a change survives a restart and a reset writes the seed back", () => {
     const dir = tmp();
     const first = store({ persistDir: dir });
     first.patch("mgr_label", "tiktok:tavo", { consent: "licensed", until: "2027-01-31" });
-    expect(JSON.parse(readFileSync(path.join(dir, "likeness.json"), "utf8"))).toHaveLength(24);
+    expect(JSON.parse(readFileSync(path.join(dir, "likeness.json"), "utf8"))).toHaveLength(302);
 
     const second = store({ persistDir: dir });
     expect(second.get("tiktok:tavo")).toMatchObject({ consent: "licensed", until: "2027-01-31", updatedAt: "2026-12-12T13:00:00.000Z" });
@@ -170,7 +189,7 @@ describe("LikenessStore", () => {
     const s = store({ persistDir: dir });
     expect(s.get("tiktok:tavo")).toMatchObject({ consent: "none", updatedAt: "2026-12-12T13:30:00.000Z" });
     expect(s.inForce("tiktok:ada.solc")).toBe("preview");
-    expect(s.size).toBe(24);
+    expect(s.size).toBe(302);
   });
 
   it("a stored file that cannot be read is ignored: the records start from the seed", () => {

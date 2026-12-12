@@ -49,7 +49,9 @@ function canonical(value: unknown): string {
 
 /** Changes when anything the prompt is built from changes. */
 export function inputHash(input: ConceptInput): string {
-  return createHash("sha256").update(canonical(input)).digest("hex").slice(0, 32);
+  // The persona note is a hint that came later; a run saved without it still answers.
+  const { persona: _persona, ...hashed } = input as ConceptInput & { persona?: string };
+  return createHash("sha256").update(canonical(hashed)).digest("hex").slice(0, 32);
 }
 
 export class SavedRuns {
@@ -77,6 +79,11 @@ export class SavedRuns {
 
   get size(): number {
     return this.runs.size;
+  }
+
+  /** The concepts of a saved run by its key, whatever the input: what a saved clip of that key was made from. */
+  concepts(key: string): Concept[] | null {
+    return this.runs.get(key)?.concepts ?? null;
   }
 
   /** The saved concepts for exactly this input, or null. They still pass through the guards. */

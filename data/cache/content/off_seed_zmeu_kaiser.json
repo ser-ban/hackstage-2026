@@ -1,0 +1,81 @@
+{
+  "key": "off_seed_zmeu_kaiser",
+  "promptVersion": "2026-12-12.c6",
+  "inputHash": "0a508b751f65bf78b247f5d10ca5fee8",
+  "savedAt": "2026-12-12T17:41:04.107Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "pov",
+      "title": "Bit nou, pauză scurtă",
+      "hook": "Kaiser Nord apasă play pe bitul deschis în apartament.",
+      "beats": [
+        "Degetul lui Kaiser Nord mută un control pe ecran",
+        "Mâna lui deschide doza lângă laptop",
+        "Kaiser Nord bate ritmul pe masă, apoi apasă play"
+      ],
+      "onScreenText": [
+        "pov: bitul cere încă o tură",
+        "pauză, apoi play"
+      ],
+      "caption": "Uneori îmi trebuie o pauză ca să aud ce lipsește. #ZMEUEnergy #ad",
+      "sound": "trap lent, beat rar și atmosferă de apartament",
+      "whyItFits": "Kaiser Nord face bit-uri în apartament și a postat cum a făcut instrumentalul pentru EP.",
+      "voiceover": [
+        "Fix aici mă blocam.",
+        "Am luat ZMEU Energy, fără zahăr, și-am mai încercat.",
+        "Acum las bitul să respire."
+      ],
+      "previewable": true
+    },
+    {
+      "id": "k2",
+      "format": "get_ready",
+      "title": "Înainte de freestyle",
+      "hook": "Kaiser Nord își potrivește căștile și intră în cadru.",
+      "beats": [
+        "Kaiser Nord își verifică versurile pe telefon",
+        "Ridică doza și ia o gură înainte să pornească bitul",
+        "Se apleacă spre telefon și începe freestyle-ul"
+      ],
+      "onScreenText": [
+        "o singură dublă, sigur",
+        "mai încerc una"
+      ],
+      "caption": "Mă păcălesc singur cu „încă o dublă” de fiecare dată. #ZMEUEnergy #ad",
+      "sound": "trap mediu, beat sec și energie jucăușă",
+      "whyItFits": "Kaiser Nord a postat un freestyle de 30 de secunde pe un bit nou.",
+      "voiceover": [
+        "Am zis că trag o singură dublă.",
+        "Cu ZMEU Energy lângă mine, mai încerc una.",
+        "Dacă iese, o păstrez!"
+      ],
+      "previewable": false
+    },
+    {
+      "id": "k3",
+      "format": "day_in_life",
+      "title": "Drumul spre backstage",
+      "hook": "Kaiser Nord își pune doza în geantă înainte să plece.",
+      "beats": [
+        "Kaiser Nord își strânge hanoracul și închide geanta",
+        "În backstage, deschide doza și ia o gură",
+        "Își verifică notițele înainte să intre pe scenă"
+      ],
+      "onScreenText": [
+        "ritualul meu dinainte",
+        "capul la set"
+      ],
+      "caption": "Înainte de concert, îmi place să-mi fac loc în cap pentru set. #ZMEUEnergy #ad",
+      "sound": "trap domol, bas cald și ambianță discretă",
+      "whyItFits": "Kaiser Nord a postat din backstage-ul unui concert, iar bio-ul îl descrie ca artist trap din București.",
+      "voiceover": [
+        "Înainte să urc, îmi place să-mi țin capul limpede.",
+        "ZMEU Energy fără zahăr merge cu rutina mea.",
+        "După, vreau doar să-mi aud setul în minte."
+      ],
+      "previewable": false
+    }
+  ]
+}
