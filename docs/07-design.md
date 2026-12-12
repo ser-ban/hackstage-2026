@@ -530,8 +530,8 @@ the feature's own files.
 Since QA round 4 (Sat 12 Dec, night; the label's seed grew to six offers and a seventh arrives on
 stage): in a window under 900 px high the top and bottom padding is 28 px and the gap 20 px, so
 seven rows fit 1512 x 860; under 800 px high the padding is 20 px, the gap 16 px, a row is 60 px
-and its avatar is shown at 36 px, so seven rows fit 1280 x 720 and five and a half show at
-1024 x 576. A taller window keeps the 76 px row. This is a fit to the data, not a choice of look:
+and its avatar is shown at 36 px, so seven rows fit 1280 x 720; under 640 px high the padding and the gap are 12 px, a row is
+48 px and its avatar is shown at 32 px, so seven rows fit 1024 x 576, the stage at 125%. A taller window keeps the 76 px row. This is a fit to the data, not a choice of look:
 Miriam may set other values.
 
 1. **Header row**, wraps, centred on its line. Left: the title "Inbox" (40 px, weight 700,
