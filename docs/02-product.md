@@ -194,7 +194,7 @@ Done when:
 | Header of a manager view | MUST | "{manager}. {r} on the roster. Example." Name and `rosterCount` from `useMeta().managers` |
 | Independents view | MUST | No header, only the note: "Demo view: every profile without a manager, together. In the product each creator has their own inbox." |
 | Offer groups | MUST | "New" (sent, viewed) / "Waiting on brand" (countered) / "Accepted" / "Declined". A group with no offers is not rendered. Inside a group: the server's order |
-| Row | MUST | `Avatar` and name of the profile, brand name, deliverable, `currentPriceCents` in plain ink, `StatusPill` (viewer: manager), `relativeTime(createdAt)`, unread dot while `sent`. No gold in rows. The one-line reason (truncated, with `AiMark` when `fit.reasonSource` is `ai`) only at 860 px and wider |
+| Row | MUST | `Avatar` and name of the profile, brand name, deliverable, `currentPriceCents` in plain ink, `StatusPill` (viewer: manager), unread dot while `sent`. `relativeTime(createdAt)` shows in the row only below 900 px wide; from 900 px the list is a narrow pane and the time is the row's `title`. No gold in rows. The one-line reason (truncated, with `AiMark` when `fit.reasonSource` is `ai`) only at 860 px and wider |
 | Arrival | MUST | From `useNewOfferIds(offers, view)`; do not write your own detection. The row rises in (`dur-move`) and its `StatusPill` gets `live` (the violet dot and the word "Live") for 10 s. No toast |
 | Seeded offers | MUST | Every status appears in at least one view (seed table in `06-data.md`) |
 | Count on tabs (`Tabs` `count`) | SHOULD | |

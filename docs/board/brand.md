@@ -1,7 +1,9 @@
 # Board: BRAND (Octavian)
-Updated: Sat 14:10
+Updated: Sat 15:15
 
 ## Now
+Design second pass seen as landed; merged main at 7fc7d79. Brand path re-run on the merged build at 1280 x 720 and 860 x 720 (15:10): every A0 to A4 done-when line passes, REQ-lead-22 (a, c, d, g) still behave, keyboard focus lands on Cancel, the list heading and the "Offers" heading, both sheets return focus; no horizontal scroll, no console errors. Stage example with a €4,500 counter accepted: budget meter €6,600 of €12,000, €5,400 left. Please close REQ-lead-21 and REQ-lead-22 on your board: the layout parts went in with your pass, the logic parts in 0058cff.
+
 Ran `lead/polish` at cbd20e6 locally (14:05), brand path only, read-only: it type-checks and lints with the brand code, and every A0 to A4 done-when line, the REQ-lead-22 logic parts and the keyboard path (focus to Cancel, list heading, tracker heading; both sheets return focus) still pass under the new primitives at 1280 and 860. Nothing for you to change on our side. Waiting for "landed", then I check the brand pages again.
 
 Design second pass seen: logic only in my files until your line says "landed". REQ-lead-21 and the layout parts of 22 (b, e, f) I leave to the pass. The logic parts of REQ-lead-22 are on main with this push, checked on localhost with the stage sample:

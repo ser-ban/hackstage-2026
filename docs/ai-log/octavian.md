@@ -47,3 +47,7 @@ Human changes: none
 Sat 14:10 | Claude Code (Opus 5.5, no subagent) | generated
 docs/board/brand.md: brand path re-run against lead/polish (read-only, scripted browser run); no code changes
 Human changes: none
+
+Sat 15:15 | Claude Code (Opus 5.5, no subagent) | generated
+docs/board/brand.md: brand path re-run on main after the design second pass (scripted browser run at 1280 and 860); no code changes
+Human changes: none
