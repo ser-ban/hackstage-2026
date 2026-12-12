@@ -37,12 +37,13 @@ export function OfferDetail() {
   const { offerId = '' } = useParams();
   const offer = useOffer(offerId);
 
-  if (offer.data === undefined) {
+  // A 404 also replaces an offer that was on screen: after a reset of the demo data it no longer exists.
+  const missing = offer.isError && offer.error.status === 404;
+  if (offer.data === undefined || missing) {
     if (offer.isError) {
-      const missing = offer.error.status === 404;
       return (
         <div className="flex flex-col gap-2">
-          <BackLink view={DEFAULT_VIEW} always />
+          <BackLink view={offer.data ? viewOfOffer(offer.data) : DEFAULT_VIEW} always />
           <ErrorState title={missing ? copy.notFound : undefined} onRetry={missing ? undefined : () => void offer.refetch()} />
         </div>
       );
