@@ -24,7 +24,8 @@ const switchTo = {
   inbox: { to: '/brand', label: 'Open the brand side' },
   neutral: null,
 } as const;
-const widths = { narrow: 'max-w-narrow', default: 'max-w-content', wide: 'max-w-none' } as const;
+// Content 720 or 1216 px wide inside the 32 px outer margins; `wide` is full bleed.
+const widths = { narrow: 'w-col-narrow', default: 'w-col-content', wide: 'w-full' } as const;
 
 const FOOTER = 'Demo. Example roster of fictional profiles. No offer reaches a real person.';
 
@@ -63,7 +64,7 @@ export function PageShell({ area, identity, actions, width = 'default', children
           ) : null}
         </div>
       </header>
-      <main className={cn('mx-auto w-full flex-1 px-4 py-8 md:px-8', widths[width], className)}>{children}</main>
+      <main className={cn('mx-auto flex-1 px-4 py-8 md:px-8', widths[width], className)}>{children}</main>
       <footer className="shrink-0 px-4 pb-6 pt-2 text-label text-fg-3 md:px-8">{FOOTER}</footer>
       <ToastHost />
       <ScrollRestoration />
