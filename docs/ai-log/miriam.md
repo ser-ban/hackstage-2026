@@ -13,3 +13,7 @@ Human changes: none yet
 Sat 11:00 | Claude Code (Fable 5.2) | generated
 web/src/features/deal/ (routes.tsx, copy.ts, DealPage.tsx, InvoiceBlock.tsx, ContractingRows.tsx, CountersRow.tsx, ContractPreview.tsx, copy.test.ts): the booking summary with the contract preview, built from docs/02-product.md A5 and docs/04-contracts.md section 7. Copy checked against the no-ai-slop skill and docs/16-copy-rules.md
 Human changes: none yet
+
+Sat 11:31 | Claude Code (Fable 5.2) | generated
+web/src/features/inbox/OfferDetail.tsx: an open offer that no longer exists shows the missing state; docs/board/inbox.md: the meet test with the brand flow, run in a browser by the agent, and the Stepper request
+Human changes: none yet
