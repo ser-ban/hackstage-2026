@@ -2,7 +2,7 @@
 // The names are those of the table. The Data and Fit level guards live in Matcher.assemble, which
 // re-reads every displayed field from the loaded data and sets `fitLevel` by code.
 import type { Evidence, ParsedBrief } from "../../shared/contracts";
-import { compactFollowers } from "../../shared/format";
+import { compactFollowers, normalizeText } from "../../shared/format";
 import { applyMix, type Pick, type Verdict } from "../match/matcher";
 import type { EvidenceRef, ModelPick, RerankOutput } from "./schemas";
 import { ALIASES } from "./schemas";
@@ -11,9 +11,28 @@ const MONEY = /€|\b(?:eur|euro|euros|euroi|lei|leu|ron)\b/i;
 const LINK_OR_HANDLE = /https?:\/\/|www\.|@/i;
 const REASON_MAX = 180;
 const CAVEAT_MAX = 120;
-/** Fewer valid roster picks than this: the list is filled from the naive order. */
-const ROSTER_MIN = 3;
-const ROSTER_FILL_TO = 4;
+/** The roster list holds at least this many whenever the candidates allow it: a shorter answer is filled from the matcher's order. */
+export const ROSTER_MIN = 6;
+
+// Copy rules (docs/16-copy-rules.md, checklist items 2 and 10): hype words and claims never reach
+// the screen. Matched on the normalised text, so case and diacritics do not matter. The Romanian
+// forms are the same words as a Romanian reason would write them.
+export const BANNED_COPY_WORDS = [
+  "seamless", "effortless", "powerful", "unlock", "elevate", "supercharge", "revolutionary", "game-changing",
+  "cutting-edge", "next-level", "magic", "trending", "guaranteed", "best", "official",
+] as const;
+const BANNED_COPY = [
+  /\bseamless/, /\beffortless/, /\bpowerful/, /\bunlock/, /\belevat(?:e|es|ed|ing)\b/, /\bsupercharg/, /\brevolutionar/,
+  /\bgame[\s-]?chang/, /\bcutting[\s-]?edge/, /\bnext[\s-]?level/, /\bmagic/, /\btrending\b/, /\bguarantee/, /\bbest\b/, /\bofficial/,
+  // Romanian forms.
+  /\bfara efort\b/, /\bgarantat/, /\bgaranteaz/, /\boficial/, /\bce[al] mai bun/, /\bcei mai buni\b/, /\bcele mai bune\b/,
+];
+
+/** Copy guard, part of Length: true when the text holds a banned hype word or claim. */
+export function hasBannedCopy(text: string): boolean {
+  const plain = normalizeText(text);
+  return BANNED_COPY.some((pattern) => pattern.test(plain));
+}
 
 export interface GuardInput {
   output: RerankOutput;
@@ -72,14 +91,14 @@ export function renderEvidence(refs: EvidenceRef[], v: Verdict): Evidence[] {
   return chips.slice(0, 3);
 }
 
-/** Number, Money and Length guards for one pick. Null means: use the template instead. */
+/** Number, Money and Length guards (with the banned copy words) for one pick. Null means: use the template instead. */
 export function guardWords(pick: ModelPick, line: string, briefText: string): { reason: string; caveat: string | null } | null {
   const reason = cutAtWord(pick.reason, REASON_MAX);
   if (!reason) return null;
   const rawCaveat = pick.caveat && pick.caveat.trim() !== "" ? cutAtWord(pick.caveat, CAVEAT_MAX) : null;
   if (pick.caveat && pick.caveat.trim() !== "" && rawCaveat === null) return null;
   const both = `${reason} ${rawCaveat ?? ""}`;
-  if (mentionsMoney(both) || LINK_OR_HANDLE.test(both) || !numbersAreKnown(both, line, briefText)) return null;
+  if (mentionsMoney(both) || LINK_OR_HANDLE.test(both) || hasBannedCopy(both) || !numbersAreKnown(both, line, briefText)) return null;
   return { reason, caveat: rawCaveat };
 }
 
@@ -113,11 +132,10 @@ export function applyGuards(input: GuardInput): { roster: Pick[]; index: Pick[];
   // Count guard.
   let rosterList = roster.slice(0, sizes.roster);
   const rosterSent = sent.filter((v) => v.entry.profile.card.lane === "roster");
-  if (rosterList.length < ROSTER_MIN) {
-    for (const v of rosterSent) {
-      if (rosterList.length >= Math.min(ROSTER_FILL_TO, sizes.roster)) break;
-      if (!rosterList.some((pick) => pick.v === v)) rosterList.push({ v });
-    }
+  // A short answer is filled from the matcher's order with template reasons, up to ROSTER_MIN.
+  for (const v of rosterSent) {
+    if (rosterList.length >= Math.min(ROSTER_MIN, sizes.roster)) break;
+    if (!rosterList.some((pick) => pick.v === v)) rosterList.push({ v });
   }
 
   // Mix guard: one managed and one independent when the candidates include them.

@@ -1,0 +1,56 @@
+import type { Offer } from '@shared/contracts';
+
+/** The three inbox views; the value is also the `?view=` value and the `inbox` filter of the offers endpoint. */
+export const INBOX_VIEWS = ['mgr_label', 'mgr_agency', 'independent'] as const;
+export type InboxView = (typeof INBOX_VIEWS)[number];
+
+export const DEFAULT_VIEW: InboxView = 'mgr_label';
+
+/** The `?view=` value, or the default when it is missing or unknown. */
+export function parseView(value: string | null | undefined): InboxView {
+  return (INBOX_VIEWS as readonly string[]).includes(value ?? '') ? (value as InboxView) : DEFAULT_VIEW;
+}
+
+/** The view an offer belongs to: its manager's, or the independents. */
+export function viewOfOffer(offer: Pick<Offer, 'managerId'>): InboxView {
+  return offer.managerId ?? 'independent';
+}
+
+export function inboxPath(view: InboxView): string {
+  return `/inbox?view=${view}`;
+}
+
+export function offerPath(offerId: string): string {
+  return `/inbox/o/${encodeURIComponent(offerId)}`;
+}
+
+export const GROUP_ORDER = ['new', 'waiting', 'accepted', 'declined'] as const;
+export type GroupKey = (typeof GROUP_ORDER)[number];
+
+const GROUP_OF_STATUS: Record<Offer['status'], GroupKey> = {
+  sent: 'new',
+  viewed: 'new',
+  countered: 'waiting',
+  accepted: 'accepted',
+  declined: 'declined',
+};
+
+export interface OfferGroup {
+  key: GroupKey;
+  offers: Offer[];
+}
+
+/** New / Waiting on brand / Accepted / Declined. Empty groups are left out; inside a group the server's order is kept. */
+export function groupOffers(offers: readonly Offer[]): OfferGroup[] {
+  const byKey = new Map<GroupKey, Offer[]>();
+  for (const offer of offers) {
+    const key = GROUP_OF_STATUS[offer.status];
+    const list = byKey.get(key);
+    if (list) list.push(offer);
+    else byKey.set(key, [offer]);
+  }
+  return GROUP_ORDER.flatMap((key) => {
+    const list = byKey.get(key);
+    return list ? [{ key, offers: list }] : [];
+  });
+}

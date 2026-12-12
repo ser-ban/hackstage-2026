@@ -22,7 +22,8 @@ const BOOT = Date.parse("2026-12-12T16:12:30.000Z");
 let app: FastifyInstance;
 
 beforeAll(async () => {
-  app = await buildApp({ holdResults: false, now: () => BOOT, webDist: "/nonexistent" });
+  // The committed cache is off here: these tests are about the plain-code tier.
+  app = await buildApp({ holdResults: false, now: () => BOOT, webDist: "/nonexistent", committedCache: false });
 });
 afterAll(async () => {
   await app.close();
@@ -359,6 +360,37 @@ describe("admin", () => {
       expect((await guarded.inject({ method: "GET", url: "/api/health" })).statusCode).toBe(200);
     } finally {
       await guarded.close();
+    }
+  });
+});
+
+describe("committed cache", () => {
+  it("with no key, the warmed stage brief is served from data/cache: source ai, cached, the same every time", async () => {
+    const cached = await buildApp({ holdResults: false, webDist: "/nonexistent" });
+    try {
+      const text = (MetaSchema.parse((await cached.inject({ method: "GET", url: "/api/meta" })).json()).sampleBriefs.find((b) => b.id === "s01"))!.text;
+      const runs: string[] = [];
+      for (let i = 0; i < 2; i += 1) {
+        const parse = ParseResponseSchema.parse((await cached.inject({ method: "POST", url: "/api/briefs/parse", payload: { text } })).json());
+        expect(parse).toMatchObject({ source: "ai", cached: true });
+        const list = ShortlistSchema.parse(
+          (await cached.inject({ method: "POST", url: "/api/shortlists", payload: { brief: parse.brief, candidateIds: parse.candidates.map((c) => c.id) } })).json(),
+        );
+        expect(list).toMatchObject({ source: "ai", cached: true });
+        expect(list.roster.length).toBeGreaterThanOrEqual(6);
+        const ids = list.roster.map((item) => item.creator.id);
+        expect(ids).toContain("tiktok:tavo");
+        expect(ids).toContain("tiktok:ada.solc");
+        runs.push(JSON.stringify([{ ...parse, tookMs: 0 }, { ...list, tookMs: 0 }]));
+      }
+      expect(runs[0]).toBe(runs[1]);
+      const stats = AdminStatsSchema.parse((await cached.inject({ method: "GET", url: "/api/admin/stats" })).json());
+      expect(stats).toMatchObject({ cacheHits: 4, modelCalls: 0 });
+      // Another brief is not in the cache: the matcher answers.
+      const other = ParseResponseSchema.parse((await cached.inject({ method: "POST", url: "/api/briefs/parse", payload: { text: "Căutăm creatori de food din Iași." } })).json());
+      expect(other).toMatchObject({ source: "fallback", cached: false });
+    } finally {
+      await cached.close();
     }
   });
 });
