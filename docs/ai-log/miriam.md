@@ -77,3 +77,7 @@ Human changes: none yet
 Sat 15:57 | Claude Code (Fable 5.2) | generated
 Branch frontend-reference only: docs/19-frontend-reference.md, web/src/styles/tokens.css, tailwind.config.ts, web/src/ui/ (Button, Segmented, StatusPill, PageShell), web/src/app/RoleEntry.tsx, web/src/features/inbox/MoneyBreakdown.tsx: a preview restyle with the About page of globalrecords.com as the visual reference, at Miriam's request. The page was looked at in a browser; no code, font, image, logo or text was taken from it
 Human changes: none yet
+
+Sat 16:14 | Claude Code (Fable 5.2) | generated
+Branch frontend-reference only: web/src/app/RoleEntry.tsx, docs/19-frontend-reference.md: the entry page as one laptop screen, a temporary video placeholder at the top and the headline, actions and the three ways in under it, as Miriam asked
+Human changes: none yet

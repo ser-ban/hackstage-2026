@@ -22,7 +22,7 @@ class names and the props of every primitive are unchanged.
 | Square corners; no cards, fills or shadows | Every radius token is 0. A panel is a 1 px line. Only sheets and dialogs keep a shadow |
 | One accent (a muted gold) on lines, links and the one filled button | The accent is the app's violet: `#7C6AF7` on lines, `#A99FFF` as the fill of the primary button (dark text on it) and as link and focus colour |
 | Blocks framed by two tapering corner strokes in the accent | `.frame-taper`: a top-left and a bottom-right stroke that thin out. Violet on the three blocks of `/`, gold on the money panel of the offer detail |
-| A dark picture fills the first screen, the headline sits at its bottom left | On `/` the match visual is that picture (one dot per profile in the data); no photograph, because no real person is shown (`CLAUDE.md` rule 9) |
+| A dark picture fills the first screen, the headline sits at its bottom left | On `/` a film fills the top of the screen (Miriam's decision, 12 Dec). Until it is delivered a marked placeholder stands there (`HeroFilm` in `RoleEntry.tsx`). Everything else sits in the band under it, so the page is one laptop screen with no scrolling: measured at 1024 x 576, 1280 x 720 and 1440 x 900 |
 
 Gold still means money and nothing else. It moved to the reference's muted tone, `#B7A985`.
 
