@@ -431,7 +431,8 @@ export function CreatorPage() {
         </header>
 
         {/* The deals on the left, with the money of the one chosen; who the creator is and what they allow on the right. */}
-        <div className="grid items-start gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        {/* One column that cannot grow past the window under 980 px: a panel with a long line used to widen it. */}
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <section aria-labelledby="creator-offers" className="flex flex-col gap-3" data-section="offers">
             <SectionHead id="creator-offers" title={copy.offers} />
             <Offers key={creator.id} offers={mine} manager={manager} />
