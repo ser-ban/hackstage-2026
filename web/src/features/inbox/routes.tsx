@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router-dom';
 import { InboxLayout } from './InboxLayout';
+import { OfferDetail } from './OfferDetail';
 
 // One layout route: the list and its poll stay mounted when an offer is opened.
 export const inboxRoutes: RouteObject[] = [
@@ -8,7 +9,7 @@ export const inboxRoutes: RouteObject[] = [
     element: <InboxLayout />,
     children: [
       { index: true, element: null },
-      { path: 'o/:offerId', element: null },
+      { path: 'o/:offerId', element: <OfferDetail /> },
     ],
   },
 ];

@@ -1,9 +1,9 @@
 import { useRef } from 'react';
-import { Outlet, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Outlet, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { cn, useMeta, useNewOfferIds, useOffer, useOffers } from '@/lib';
 import { PageShell } from '@/ui';
 import { InboxList } from './InboxList';
-import { DEFAULT_VIEW, inboxPath, parseView, viewOfOffer, type InboxView } from './view';
+import { DEFAULT_VIEW, inboxPath, offerPath, parseView, viewOfOffer, type InboxView } from './view';
 
 /**
  * The frame of both inbox routes. The list and its poll stay mounted when an offer is opened:
@@ -52,6 +52,11 @@ export function InboxLayout() {
             freshIds={freshIds}
             selectedId={offerId}
             compact={detailOpen}
+            wrapRow={(id, row) => (
+              <Link to={offerPath(id)} className="block rounded-md text-inherit no-underline">
+                {row}
+              </Link>
+            )}
           />
         </div>
         <Outlet />

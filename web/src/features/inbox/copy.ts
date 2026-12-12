@@ -1,10 +1,11 @@
 // Copy for the inbox. Strings come verbatim from docs/02-product.md (B0, B1).
+// Marks such as {diff} are filled with `Money` components by `fill()`.
+import { APP_NAME } from '@shared/constants';
 import { formatCount } from '@shared/format';
 import type { GroupKey } from './view';
 
 export const copy = {
-  /** Page title for assistive technology; the top bar already shows the word. */
-  title: 'Inbox',
+  // B0, the list
   tabIndependents: 'Independents',
   managerHeader: (manager: string, rosterCount: number) =>
     `${manager}. ${formatCount(rosterCount)} on the roster. Example.`,
@@ -18,4 +19,54 @@ export const copy = {
   } satisfies Record<GroupKey, string>,
   empty: 'No offers yet. They appear here the moment a brand sends one.',
   unread: 'Unread',
+
+  // B1, the offer detail
+  back: 'Back to the inbox',
+  exampleTag: 'Example. Fictional profile.',
+  briefHeading: (brand: string) => `The brief, as ${brand} wrote it`,
+  termsHeading: 'Terms',
+  termsDeliverable: 'Deliverable',
+  termsDue: 'Due date',
+  fitHeading: (name: string) => `Why ${name} fits`,
+  breakdownHeading: 'The money',
+  breakdown: {
+    brand_offers: 'Brand offers',
+    brand_offered: 'Brand offered',
+    your_counter: 'Your counter',
+    agreed: 'Agreed',
+    commission: (pct: number) => `Your commission ${pct}% (set by you)`,
+    tax: (pct: number) => `Income tax withheld at source (${pct}%)`,
+    receives: (name: string) => `${name} receives`,
+    noteCompany: 'Invoiced through your company. No withholding.',
+    noteIndividual: 'Copyright-assignment contract (template). Example for an individual with no company.',
+  },
+  priceCheck: {
+    below: {
+      rate_card: '{diff} under the rate card (from {anchor}). Suggested counter: {suggested}.',
+      estimate: '{diff} under the estimate. Suggested counter: {suggested}.',
+    },
+    meets: { rate_card: 'Meets the rate card.', estimate: 'Within the estimate.' },
+    above: { rate_card: 'Above the rate card.', estimate: 'Above the estimate.' },
+  },
+  actions: {
+    accept: 'Accept',
+    counter: 'Counter',
+    decline: 'Decline',
+    counterLabel: 'Your counter',
+    sendCounter: 'Send counter',
+    cancelCounter: 'Cancel',
+  },
+  declineDialog: {
+    title: 'Decline this offer?',
+    body: 'The brand sees it at once. This cannot be undone.',
+    confirm: 'Decline',
+    keep: 'Keep it',
+  },
+  statusLine: {
+    countered: 'Countered. Waiting on the brand.',
+    accepted: `Accepted. ${APP_NAME} prepares the paperwork (template in this demo).`,
+    declined: 'Declined.',
+  },
+  notFound: 'This offer does not exist.',
+  actionFailed: 'Could not reach the server. Check the connection and try again.',
 } as const;
