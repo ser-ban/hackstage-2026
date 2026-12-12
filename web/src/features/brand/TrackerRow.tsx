@@ -3,7 +3,7 @@ import type { Offer } from '@shared/contracts';
 import { allowedActions } from '@shared/offer-machine';
 import { deliverableLabel, formatDate, relativeTime } from '@shared/format';
 import { ContentEntry } from '@/app';
-import { navHeight } from '@/lib';
+import { pageTop } from '@/lib';
 import { Avatar, Button, Money, SignTick, StatusPill } from '@/ui';
 import { copy } from './copy';
 
@@ -48,7 +48,7 @@ export function TrackerRow({ offer, pending, onAction, arrived = false }: Tracke
     const el = row.current;
     if (changes === 0 || !el) return;
     const rect = el.getBoundingClientRect();
-    if (rect.top >= navHeight() && rect.bottom <= window.innerHeight - 8) return;
+    if (rect.top >= pageTop() && rect.bottom <= window.innerHeight - 8) return;
     const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
   }, [changes]);

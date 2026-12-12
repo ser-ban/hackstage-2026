@@ -39,6 +39,11 @@ export interface PreviewPanelProps {
    * is a placeholder and the page holds nothing of the clip (the server has not sent it).
    */
   waitingFor?: string;
+  /**
+   * The brand's view of the stage: the creator's name. The panel is then titled "Try before you buy"
+   * with one line under it. The manager's view passes none and keeps the concept's own header first.
+   */
+  tryFor?: string;
   /** The clip starts on its own only while no other clip of the page runs (the studio, under its wall). */
   yields?: boolean;
 }
@@ -91,7 +96,7 @@ function Fact({ icon: Icon, children, ...rest }: { icon: LucideIcon; children: R
  * clip carries its own voice: the sound control turns it on and the clip keeps looping. A line
  * says what the person on camera was made from.
  */
-export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false, size = 'card', header, children, captionStyle = STUDIO_CAPTIONS, onSoundChange, consent, waitingFor, yields = false }: PreviewPanelProps) {
+export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false, size = 'card', header, children, captionStyle = STUDIO_CAPTIONS, onSoundChange, consent, waitingFor, tryFor, yields = false }: PreviewPanelProps) {
   const stage = size === 'stage';
   const cues = preview.captions ?? [];
   // One retry after a failure; a second failure leaves the message without a button.
@@ -244,6 +249,12 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
     <div data-preview={waiting ? preview.status : withheld ? 'withheld' : 'ready'} className="grid lg:grid-cols-[auto_minmax(0,1fr)]">
       <div className="stage-well flex justify-center rounded-t-lg border-b border-rule-1 p-5 lg:rounded-l-lg lg:rounded-tr-none lg:border-b-0 lg:border-r lg:p-6">{player}</div>
       <div className="flex min-w-0 flex-col gap-4 p-5">
+        {tryFor ? (
+          <div className="flex flex-col gap-1 border-b border-rule-1 pb-4" data-try="">
+            <h2 className="m-0 text-h2 text-fg-1">{copy.tryTitle}</h2>
+            <p className="m-0 text-label text-fg-2">{copy.tryLine(tryFor)}</p>
+          </div>
+        ) : null}
         {header}
         {children}
         {facts ? <div className="mt-auto border-t border-rule-1 pt-4">{facts}</div> : null}

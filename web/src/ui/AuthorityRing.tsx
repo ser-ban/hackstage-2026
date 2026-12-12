@@ -9,6 +9,8 @@ export interface AuthorityRingProps {
   size?: 'sm' | 'md' | 'lg';
   /** The word "Authority" beside the ring (`side`) or under it (`under`), for a place with room. */
   caption?: 'side' | 'under';
+  /** One line that says what the score means, shown as the ring's tooltip. Absent: the tooltip is the ring's name. */
+  hint?: string;
   className?: string;
 }
 
@@ -25,7 +27,7 @@ const sizes = {
  * carries those, so the score is white. The arc fills once when the ring appears, in `dur-long`
  * (the ceiling of section 8), and stands still under reduced motion.
  */
-export function AuthorityRing({ value, size = 'sm', caption, className }: AuthorityRingProps) {
+export function AuthorityRing({ value, size = 'sm', caption, hint, className }: AuthorityRingProps) {
   const { px, stroke, text } = sizes[size];
   const shown = Math.round(Math.min(100, Math.max(0, value)));
   const reduced = useReducedMotion();
@@ -41,7 +43,7 @@ export function AuthorityRing({ value, size = 'sm', caption, className }: Author
     <span
       role="img"
       aria-label={label}
-      title={label}
+      title={hint ?? label}
       data-authority={shown}
       className={cn('inline-flex shrink-0 items-center', caption === 'under' ? 'flex-col gap-0.5' : 'gap-2', className)}
     >

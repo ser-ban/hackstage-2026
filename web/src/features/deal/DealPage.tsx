@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, FileText } from 'lucide-react';
-import { EXAMPLE_BRAND } from '@/app';
+import { BrandRail, EXAMPLE_BRAND } from '@/app';
 import { useDeal } from '@/lib';
 import { Banner, Button, Chip, EmptyState, ErrorState, PageShell, Skeleton, Stagger, Surface } from '@/ui';
 import { ContractingRows } from './ContractingRows';
@@ -69,7 +69,7 @@ export function DealPage() {
         {deal.state === 'partial' ? <Banner tone="info">{copy.partial(deal.openOffers)}</Banner> : null}
         {/* The documents in the main column; the counted numbers and the budget beside them. */}
         <div className={PAGE}>
-          <Stagger className="flex min-w-0 flex-col gap-6 [@media(max-height:640px)]:gap-4">
+          <Stagger className="flex min-w-0 flex-col gap-6 [@media(max-height:800px)]:gap-4">
             <InvoiceBlock deal={deal} onPreview={() => setInvoiceOpen(true)} />
             <ContractingRows deal={deal} onPreview={setPreviewId} />
           </Stagger>
@@ -88,8 +88,15 @@ export function DealPage() {
   }
 
   return (
-    <PageShell area="brand" identity={{ name: brand.name, detail: brand.contact }} className="[@media(max-height:640px)]:pt-4">
-      <div className="flex flex-col gap-5 [@media(max-height:640px)]:gap-4">
+    <PageShell
+      area="brand"
+      identity={{ name: brand.name, detail: brand.contact }}
+      // The deal's lines are the accepted offers, in order: the first one is where Preview leads.
+      rail={<BrandRail page="booked" campaignId={campaignId} offers={deal?.lines.map((line) => ({ id: line.offerId, status: 'accepted' as const, createdAt: '' }))} />}
+      // Up to 800 px high the rail's 24 px come out of the page's own top padding and gaps, so the rows keep their place.
+      className="[@media(min-height:641px)_and_(max-height:800px)]:pt-4 [@media(max-height:640px)]:pt-3"
+    >
+      <div className="flex flex-col gap-5 [@media(max-height:800px)]:gap-4">
         {/* In a short window the way back sits at the right end of the title's line instead of above it. */}
         <header className="flex flex-col gap-2 [@media(max-height:640px)]:flex-row-reverse [@media(max-height:640px)]:flex-wrap [@media(max-height:640px)]:items-center [@media(max-height:640px)]:justify-between">
           {deal !== undefined && deal.state !== 'empty' ? (

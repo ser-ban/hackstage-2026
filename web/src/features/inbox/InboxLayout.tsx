@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { ManagerRail } from '@/app';
 import { useMeta, useNewOfferIds, useOffer, useOffers } from '@/lib';
 import { ErrorState, PageShell, Skeleton, Surface } from '@/ui';
 import { InboxIndex, InboxIndexLoading } from './InboxIndex';
@@ -73,7 +74,7 @@ export function InboxLayout() {
 
   if (!detailOpen) {
     return (
-      <PageShell area="inbox" identity={identity} width="wide" className="!p-0">
+      <PageShell area="inbox" identity={identity} width="wide" rail={<ManagerRail page="inbox" />} className="!p-0">
         {managers === undefined ? (
           meta.isError ? (
             <div className="inbox-page">
@@ -99,7 +100,12 @@ export function InboxLayout() {
   }
 
   return (
-    <PageShell area="inbox" identity={identity} className="pb-4 pt-4 [@media(max-height:640px)]:pb-2.5 [@media(max-height:640px)]:pt-2.5">
+    <PageShell
+      area="inbox"
+      identity={identity}
+      rail={<ManagerRail page="decide" offer={openOffer.data} />}
+      className="pb-4 pt-4 [@media(max-height:640px)]:pb-2.5 [@media(max-height:640px)]:pt-2.5"
+    >
       {managers === undefined ? (
         meta.isError ? (
           <div className={frame}>

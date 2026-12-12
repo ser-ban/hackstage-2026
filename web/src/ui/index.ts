@@ -38,3 +38,4 @@ export { PhoneFrame, type PhoneFrameProps } from './PhoneFrame';
 export { Segmented, type SegmentedProps } from './Segmented';
 export { SignTick, type SignTickProps } from './SignTick';
 export { AuthorityRing, type AuthorityRingProps } from './AuthorityRing';
+export { StepRail, type StepRailProps, type StepRailStep } from './StepRail';
