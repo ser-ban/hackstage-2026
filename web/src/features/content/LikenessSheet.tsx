@@ -14,13 +14,17 @@ const changedOn = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { d
 
 /**
  * The quiet tag of a consent level: an icon and the level in words. Real text. The level shown is
- * the one that holds today; when it changes the tag pops.
+ * the one that holds today.
  */
 export function ConsentTag({ item, className }: { item: Pick<LikenessRosterItem, 'consent' | 'until'>; className?: string }) {
   const level = levelInForce(item);
   const Icon = LEVEL_ICON[level];
+  // A level that changes while the tag is on screen pops in; the first one is simply there (as StatusPill does).
+  const first = useRef(level);
+  const changed = useRef(false);
+  if (level !== first.current) changed.current = true;
   return (
-    <span key={level} data-consent={level} className={cn('pop inline-flex items-center gap-1.5 text-label', level === 'none' ? 'text-fg-3' : 'text-fg-1', className)}>
+    <span key={level} data-consent={level} className={cn('inline-flex items-center gap-1.5 text-label', changed.current && 'pop', level === 'none' ? 'text-fg-3' : 'text-fg-1', className)}>
       <Icon aria-hidden="true" size={13} strokeWidth={1.8} className={level === 'none' ? 'text-fg-4' : 'text-fg-2'} />
       {copy.level[level]}
     </span>
