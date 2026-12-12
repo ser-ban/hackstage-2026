@@ -12,7 +12,7 @@
 // their length; ffmpeg's silencedetect finds where the speech starts and ends. Both timings are
 // printed side by side so the fallback can be judged.
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { CaptionCue } from "../../shared/contracts";
 import { DEFAULT_DATA_DIR } from "../store/dataset";
@@ -63,7 +63,10 @@ async function main(): Promise<void> {
 
   // The consented clip belongs to no saved run: its lines are in its own section of the manifest.
   const consented = ConsentedSectionSchema.optional().parse(raw.consented);
-  const audioFiles = [...new Set([...manifest.clips.map((clip) => clip.audio), ...manifest.staged, consented?.audio].filter((name): name is string => Boolean(name?.endsWith(".mp3"))))].sort();
+  // A clip with a sound bed plays the mix, but its captions are timed to the voice alone, which
+  // stays on disk under the clip's own name (`<key>-<conceptId>.mp3`): that file is aligned too.
+  const voiceTracks = manifest.clips.filter((clip) => clip.voice !== null).map((clip) => `${clip.key}-${clip.conceptId}.mp3`).filter((name) => existsSync(path.join(mediaDir, name)));
+  const audioFiles = [...new Set([...manifest.clips.map((clip) => clip.audio), ...voiceTracks, ...manifest.staged, consented?.audio].filter((name): name is string => Boolean(name?.endsWith(".mp3"))))].sort();
   const only = process.argv.slice(2).filter((arg) => arg.endsWith(".mp3"));
   for (const audio of audioFiles.filter((name) => only.length === 0 || only.includes(name))) {
     // `<key>-<conceptId>.mp3`: the saved run and the concept whose lines the file speaks.

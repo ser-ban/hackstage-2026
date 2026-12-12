@@ -12,7 +12,7 @@ import type { ModelRequest } from "../ai/types";
 import { type Scene, type SceneContext } from "./preview-scene";
 import { HOME_TERMS } from "./world";
 
-export const TALK_PROMPT_VERSION = "2026-12-12.t3";
+export const TALK_PROMPT_VERSION = "2026-12-12.t4";
 const TALK_TIMEOUT_MS = 8_000;
 
 export const TALK_SCHEMA_NAME = "preview_talk_scene";
@@ -61,7 +61,7 @@ export function talkRequest(concept: Concept, context: SceneContext): ModelReque
 
 // Written by code, whatever the model wrote.
 const PERSON =
-  "The person is exactly the one in the first reference image: the same face, the same hair, the same age. They are seen from the chest up, looking straight into the camera as if filming themselves with their phone at arm's length, the mouth closed in a relaxed neutral expression, the whole face visible and evenly lit.";
+  "The person is exactly the one in the first reference image: the same face, the same hair, the same age. They are seen from the chest up, looking straight into the camera as if filming themselves with their phone at arm's length, with a relaxed, friendly resting expression: a slight smile with the lips together, the eyes open and bright. The whole face is visible and evenly lit.";
 const HOLDS_PRODUCT =
   "They hold the product from the second reference image upright at chest height in one hand, beside the chest, not covering the face or the mouth, with the label facing the camera. The hand is natural, with five fingers wrapped around the lower part of the product, so the lettering and the ring stay visible. The product is exactly the one in the second reference image: the same shape, colour, lettering and ring, the right way up, the lettering spelled as in that image.";
 const HOLDS_NOTHING = "Their hands are out of the frame and hold nothing.";

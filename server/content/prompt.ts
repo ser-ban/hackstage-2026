@@ -283,12 +283,17 @@ export function voiceCopyRequest(
   recorded: boolean,
   /** The own words of the plan's other concepts: this one repeats none of them. */
   others: string[] = [],
+  /** A tighter budget for the spoken lines, when they have to fit a clip that exists. */
+  maxWords?: number,
 ): ModelRequest {
   const song = isSongInput(input);
   const user = [
     song ? songUser(input) : dealUser(input),
     block("concept", [`format: ${concept.format}`, `title: ${concept.title}`, `hook: ${concept.hook}`, ...concept.beats.map((beat, i) => `beat ${i + 1}: ${beat}`)]),
     recorded ? block("Spoken lines, recorded", concept.voiceover) : "",
+    !recorded && maxWords
+      ? `The spoken lines have to fit a clip that is already filmed, so they are shorter than usual: exactly 3 lines, each of at most ${Math.floor(maxWords / 3)} words, ${maxWords} words at most together. Short lines land better. Count the words of each line before you answer.`
+      : "",
     others.length > 0 ? `${block("other_concepts", others)}\nThe other concepts of this plan say the lines above. Take another angle: repeat none of their sentences, turns of phrase or closing questions.` : "",
     song ? `In this task the creator films with the song playing; never a lyric, never a quoted line, never the artist or the label.` : `In this task the brand name is said at most once in the voiceover.`,
   ]

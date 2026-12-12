@@ -16,16 +16,16 @@
         "Coboară doza înapoi lângă amplificator, cu setlistul în spate"
       ],
       "onScreenText": [
-        "pov: încă o tură prin set",
-        "repetițiile au ritmul lor"
+        "pov: repetiția nu se mai termină",
+        "regula mea: pauza e sfântă"
       ],
-      "caption": "Îmi place să-mi intru în ritm înainte de zilele pline de muzică. #ZMEUEnergy #ad",
+      "caption": "pentru repetițiile care nu se mai termină am o singură regulă: pauza e sfântă. #ZMEUEnergy #ad",
       "sound": "trap instrumental lent, cu foșnetul paginilor",
       "whyItFits": "TAVO scrie că repetă pentru sezonul de festivaluri, iar formatul filmează pregătirea setului.",
       "voiceover": [
-        "Mai trec o dată prin set înainte de repetiție!",
-        "ZMEU Energy, fără zahăr.",
-        "Îmi iau doza asta când repet piesele."
+        "Repetițiile lungi au regula lor.",
+        "Pauză doar cu ZMEU Energy, fără zahăr.",
+        "Apoi o luăm de la capăt!"
       ],
       "previewable": true
     },
@@ -40,16 +40,16 @@
         "TAVO bea din doză, apoi își strânge geanta"
       ],
       "onScreenText": [
-        "când încă ești cu gândul la set",
-        "pauza mea de după scenă"
+        "pov: tocmai ai coborât de pe scenă",
+        "al doilea lucru? data viitoare"
       ],
-      "caption": "după un set, îmi place să-mi iau un moment doar pentru mine. #ZMEUEnergy #ad",
+      "caption": "încă îmi țiuie urechile și n-aș schimba nimic. voi ce faceți primul lucru după un concert? #ZMEUEnergy #ad",
       "sound": "beat trap rar, cu ambianță discretă de culise",
       "whyItFits": "TAVO a postat despre backstage la concertul din Cluj, deci pauza de după set se potrivește profilului.",
       "voiceover": [
-        "Am ieșit de pe scenă și deschid un ZMEU Energy.",
-        "Încă aud setul în cap.",
-        "N-are zahăr, de-asta îl beau după concert."
+        "Încă îmi țiuie urechile de la ultimul refren.",
+        "Primul lucru după concert e un ZMEU Energy, fără zahăr.",
+        "Al doilea, vă zic data viitoare!"
       ],
       "previewable": false
     },
@@ -78,5 +78,5 @@
       "previewable": false
     }
   ],
-  "note": "Written again with prompt 2026-12-12.c6. Kept as they were, because a saved clip was made from them: the format, hook and beats of k1 and k2, and their spoken lines where a voice is recorded. Their caption and on-screen texts are new. The other concepts are new."
+  "note": "Written again with prompt 2026-12-12.c6. Kept as they were, because a saved clip was made from them: the format, hook and beats of k1 and k2, and their spoken lines where a voice is recorded. Their caption and on-screen texts are new. The other concepts are new. On 12 Dec, later: the spoken lines, on-screen texts and captions of the concepts with a recorded voice were written again by hand, by the creator-voice rules and inside a word budget that fits the clip (the model did not keep to the budget and dropped the brand); their voice was recorded again."
 }
