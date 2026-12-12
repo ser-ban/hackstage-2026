@@ -53,6 +53,17 @@ export interface TalkAdapter {
   download(job: VideoJob, signal: AbortSignal): Promise<Buffer>;
 }
 
+/**
+ * An optional second step of a talking job: a pass over the finished clip, such as a lip-sync
+ * refinement. The runner calls it when one is configured and keeps the unrefined clip when it
+ * fails. No adapter is built yet: FAL_LIPSYNC_ENDPOINT is the variable reserved for it, and
+ * `previewAdaptersFromEnv` returns none until the comparison test has chosen a model.
+ */
+export interface ClipRefiner {
+  /** `clipUrl` and `audioUrl` are public addresses of this app's media route; `clip` is the same clip as bytes. */
+  refine(input: { clip: Buffer; clipUrl: string; audioUrl: string; signal: AbortSignal }): Promise<Buffer>;
+}
+
 const STILL_SIZE = "1152x2048";
 const CLIP_SECONDS = 5;
 const MAX_CLIP_BYTES = 40 * 1024 * 1024;
@@ -196,7 +207,7 @@ function clipSeconds(value: string | undefined): number {
 }
 
 /** The adapters this environment can build. Either may be null: then no live preview is made. */
-export function previewAdaptersFromEnv(env: Record<string, string | undefined>): { image: ImageAdapter | null; video: VideoAdapter | null; talk: TalkAdapter | null } {
+export function previewAdaptersFromEnv(env: Record<string, string | undefined>): { image: ImageAdapter | null; video: VideoAdapter | null; talk: TalkAdapter | null; refine: ClipRefiner | null } {
   const image =
     env.OPENAI_API_KEY && env.AI_IMAGE_MODEL
       ? createOpenAiImageAdapter({ apiKey: env.OPENAI_API_KEY, model: env.AI_IMAGE_MODEL, baseURL: env.OPENAI_BASE_URL || undefined })
@@ -207,5 +218,6 @@ export function previewAdaptersFromEnv(env: Record<string, string | undefined>):
       : null;
   // The talking-video model is its own variable; with it missing only faceless previews are made.
   const talk = env.FAL_KEY && env.FAL_TALK_ENDPOINT ? createFalTalkAdapter({ apiKey: env.FAL_KEY, endpoint: env.FAL_TALK_ENDPOINT, baseURL: env.FAL_QUEUE_URL || undefined }) : null;
-  return { image, video, talk };
+  // The refinement step of a talking clip (FAL_LIPSYNC_ENDPOINT) has no adapter yet: always skipped.
+  return { image, video, talk, refine: null };
 }

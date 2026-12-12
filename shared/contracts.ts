@@ -596,10 +596,35 @@ export const FACE_REFERENCE_KINDS = ["fictional", "consented"] as const;
 export const FaceReferenceKindSchema = z.enum(FACE_REFERENCE_KINDS);
 export type FaceReferenceKind = z.infer<typeof FaceReferenceKindSchema>;
 
-/** The kind of generated preview a concept can have, or null: faceless by format, talking only with a face reference. */
+/**
+ * The routing table of generated previews: the concept's format selects the pipeline that makes
+ * its clip. Two pipelines exist: `faceless` (a still of the action, then image-to-video) and
+ * `talking` (a still of the person, the voice, then a talking-video model). A new pipeline is a
+ * new value of `PreviewClipKind`, its rows here, its needs in `PREVIEW_PIPELINES` and one entry in
+ * the job runner's table (server/content/preview-runner.ts).
+ */
+export const PREVIEW_PIPELINE_BY_FORMAT: Record<ConceptFormat, PreviewClipKind> = {
+  pov: "faceless",
+  product_in_hand: "faceless",
+  before_after: "faceless",
+  text_overlay: "faceless",
+  talk_to_camera: "talking",
+  get_ready: "talking",
+  day_in_life: "talking",
+  dance: "talking",
+  transition: "talking",
+};
+/** What a pipeline needs from the creator before it may run at all. */
+export const PREVIEW_PIPELINES: Record<PreviewClipKind, { needsFaceReference: boolean }> = {
+  faceless: { needsFaceReference: false },
+  talking: { needsFaceReference: true },
+};
+
+/** The pipeline that can make this concept's preview, or null: a talking clip only with a face reference. */
 export function conceptPreviewKind(concept: { format: string }, hasFaceReference: boolean): PreviewClipKind | null {
-  if (isPreviewableFormat(concept.format)) return "faceless";
-  return hasFaceReference && isTalkingFormat(concept.format) ? "talking" : null;
+  const kind = (PREVIEW_PIPELINE_BY_FORMAT as Record<string, PreviewClipKind | undefined>)[concept.format];
+  if (kind === undefined) return null;
+  return PREVIEW_PIPELINES[kind].needsFaceReference && !hasFaceReference ? null : kind;
 }
 
 export const ConceptSchema = z

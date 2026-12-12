@@ -601,7 +601,7 @@ describe("saved clips", () => {
 
 describe("the committed clips of the stage examples", () => {
   const manifest = JSON.parse(readFileSync(path.join(DEFAULT_DATA_DIR, "media", "manifest.json"), "utf8")) as {
-    clips: Array<{ key: string; conceptId: string; file: string; audio: string | null; voice: string | null }>;
+    clips: Array<{ key: string; conceptId: string; file: string; audio: string | null; voice: string | null; kind?: "faceless" | "talking"; faceKind?: string }>;
   };
 
   it("with no key at all, every clip of the manifest answers ready for its concept, under 5 MB", async () => {
@@ -612,6 +612,8 @@ describe("the committed clips of the stage examples", () => {
       for (const clip of manifest.clips) {
         let preview: ContentPreview | undefined;
         if (clip.key.startsWith("off_")) {
+          // One concept is approved per plan: each clip of an offer is asked for on a fresh plan.
+          await post("/api/admin/reset");
           const url = `/api/offers/${clip.key}/content-plan`;
           await post(`${url}/actions`, { actor: "manager", type: "set_media_policy", mediaPolicy: "preview_allowed" });
           await post(`${url}/actions`, { actor: "manager", type: "approve", conceptId: clip.conceptId });
@@ -633,7 +635,12 @@ describe("the committed clips of the stage examples", () => {
         expect(served.headers["content-type"]).toBe("video/mp4");
         expect(served.rawPayload.length).toBeLessThan(5 * 1024 * 1024);
         expect((await get(preview!.posterUrl!)).headers["content-type"]).toBe("image/jpeg");
-        if (clip.audio) {
+        expect(preview?.clipKind, clip.file).toBe(clip.kind ?? "faceless");
+        if (clip.kind === "talking") {
+          // The voice is inside a talking clip: no separate track, and the face is labelled by its kind.
+          expect(preview).toMatchObject({ audioUrl: null, voice: clip.voice, face: clip.faceKind });
+          expect(clip.key.startsWith("off_")).toBe(true);
+        } else if (clip.audio) {
           expect(preview).toMatchObject({ audioUrl: `/api/media/preview/${clip.audio}`, voice: clip.voice });
           expect((await get(preview!.audioUrl!)).headers["content-type"]).toBe("audio/mpeg");
         } else {
@@ -649,9 +656,9 @@ describe("the committed clips of the stage examples", () => {
 
 describe("previewAdaptersFromEnv", () => {
   it("builds an adapter only when its key and its model variable are both set", () => {
-    expect(previewAdaptersFromEnv({})).toEqual({ image: null, video: null, talk: null });
-    expect(previewAdaptersFromEnv({ OPENAI_API_KEY: "k", FAL_KEY: "k" })).toEqual({ image: null, video: null, talk: null });
-    expect(previewAdaptersFromEnv({ AI_IMAGE_MODEL: "m", FAL_VIDEO_ENDPOINT: "e", FAL_TALK_ENDPOINT: "t" })).toEqual({ image: null, video: null, talk: null });
+    expect(previewAdaptersFromEnv({})).toEqual({ image: null, video: null, talk: null, refine: null });
+    expect(previewAdaptersFromEnv({ OPENAI_API_KEY: "k", FAL_KEY: "k" })).toEqual({ image: null, video: null, talk: null, refine: null });
+    expect(previewAdaptersFromEnv({ AI_IMAGE_MODEL: "m", FAL_VIDEO_ENDPOINT: "e", FAL_TALK_ENDPOINT: "t" })).toEqual({ image: null, video: null, talk: null, refine: null });
     const both = previewAdaptersFromEnv({ OPENAI_API_KEY: "k", AI_IMAGE_MODEL: "m", FAL_KEY: "k", FAL_VIDEO_ENDPOINT: "owner/model" });
     expect(both.image).not.toBeNull();
     expect(both.video).not.toBeNull();

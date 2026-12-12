@@ -29,7 +29,7 @@ Input: the place, a concept (format, hook, beats in order, in Romanian or Englis
 
 Output two descriptions in plain English:
 - setting: 2 sentences about what is behind and around the person. It is the given place: name three or four of that place's objects and its light. You may add one thing from the beats that the person wears or carries on the shoulder (a towel, headphones around the neck, a jacket). Never move the scene somewhere else, and never into a home unless the place given is a home.
-- manner: 1 sentence about how the person speaks in this moment, taken from the beats: the mood and the small movements of the head and shoulders. No walking, no turning away, no drinking.
+- manner: 1 sentence about how the person speaks in this moment, taken from the beats: the mood, and at most one small movement of the head or the shoulders. Calm and natural: no big gestures, no walking, no turning away, no looking off camera, no drinking.
 
 Never describe the person's face, hair, age, skin or body: a reference photo decides them. Never describe the product, its colour or its lettering: a reference photo decides it. Never mention a second person, a mirror, a screen with text, writing of any kind, a logo, or the name of a brand, a person, a band, a song or a place of business.
 
@@ -67,7 +67,10 @@ const HOLDS_PRODUCT =
 const HOLDS_NOTHING = "Their hands are out of the frame and hold nothing.";
 const STILL_LOOK =
   "Vertical 9:16 phone selfie-video frame, candid, handheld, slight grain, the light of that place only. No other people. No other text, letters, numbers or logos anywhere in the frame; equipment and clothes are plain and unbranded.";
-const TALKS = "The person films themselves with their phone and talks to the camera in a casual way, with small natural head movements. The lips follow the speech.";
+// The lead's review of the first test clip: the lip movement barely passed and the face moved a
+// little unnaturally, so the prompt asks for small, natural head movement and a steady gaze.
+const TALKS =
+  "The person films themselves with their phone and talks to the camera in a casual way. The head moves only a little and naturally, the gaze stays steady on the lens, the eyes blink normally, the face stays the same person from start to finish. The lips follow the speech.";
 const HAND_STILL =
   "The hand holding the product stays still at chest height for the whole clip. The product does not move, turn or change: it keeps its shape, its lettering and its ring exactly as in the first frame. The fingers keep their number and their shape.";
 const MOTION_RULES = "The phone is held in one place: no pan, no zoom, no cut. The background stays the same from start to finish. No second person, no new objects, no text, no captions and no logos appear.";

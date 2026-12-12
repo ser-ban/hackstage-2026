@@ -26,7 +26,7 @@ import { conceptGenerator } from "../content/generate";
 import { contentInputFor, type ContentInput, type SongInput } from "../content/input";
 import { ContentPlanStore } from "../content/plans";
 import { FaceReferences } from "../content/face-refs";
-import { previewAdaptersFromEnv, publicBaseUrl, type ImageAdapter, type TalkAdapter, type VideoAdapter } from "../content/preview-adapters";
+import { previewAdaptersFromEnv, publicBaseUrl, type ClipRefiner, type ImageAdapter, type TalkAdapter, type VideoAdapter } from "../content/preview-adapters";
 import { MEDIA_ROUTE, NO_PREVIEW, PreviewRunner, type StartResult } from "../content/preview-runner";
 import type { SceneContext } from "../content/preview-scene";
 import { isMediaFileName, SavedClips } from "../content/saved-clips";
@@ -60,6 +60,7 @@ export interface ContentRouteOptions {
     video?: VideoAdapter | null;
     voice?: VoiceAdapter | null;
     talk?: TalkAdapter | null;
+    refine?: ClipRefiner | null;
     publicBaseUrl?: string | null;
     /** False: no creator has a face reference, whatever data/media/people/ holds. */
     faces?: boolean;
@@ -80,7 +81,7 @@ const UNAVAILABLE: Record<Extract<StartResult, { ok: false }>["reason"], string>
 };
 
 /** What the footage is for, where it happens, and the names that must not reach the image and video models. */
-function dealScene(input: ContentInput, concept: Concept, product: ProductReference | null): SceneContext {
+export function dealScene(input: ContentInput, concept: Concept, product: ProductReference | null): SceneContext {
   return {
     subject: `a short creator clip in which the product is used. The brief: "${input.brief.title}".`,
     never: [input.brandName, input.profile.name],
@@ -146,6 +147,8 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     // The talking-video model, and the public address it fetches the voice track from.
     talk: options.preview?.talk !== undefined ? options.preview.talk : fromEnv.talk,
     publicBaseUrl: options.preview?.publicBaseUrl !== undefined ? options.preview.publicBaseUrl : publicBaseUrl(options.env ?? {}),
+    // The optional refinement of a finished talking clip: skipped until an adapter exists.
+    refine: options.preview?.refine !== undefined ? options.preview.refine : fromEnv.refine,
     runtimeDir,
     pollMs: options.preview?.pollMs,
     capMs: options.preview?.capMs,

@@ -18,7 +18,7 @@ import { nanoid } from "nanoid";
 import { conceptPreviewKind, type Concept, type ContentPreview, type PreviewClipKind } from "../../shared/contracts";
 import type { AiRuntime } from "../ai/runtime";
 import type { FaceReference } from "./face-refs";
-import type { ImageAdapter, ImageReference, TalkAdapter, VideoAdapter, VideoJob } from "./preview-adapters";
+import type { ClipRefiner, ImageAdapter, ImageReference, TalkAdapter, VideoAdapter, VideoJob } from "./preview-adapters";
 import { describeScene, type SceneContext } from "./preview-scene";
 import type { SavedClips } from "./saved-clips";
 import { describeTalk } from "./talk-scene";
@@ -31,6 +31,8 @@ const STILL_TIMEOUT_MS = 60_000;
 // A still from two reference images (the face and the product) takes longer than one from one.
 const TALK_STILL_TIMEOUT_MS = 90_000;
 const TALK_VOICE_TIMEOUT_MS = 30_000;
+// The optional refinement of a finished talking clip has its own time; the clip never waits longer.
+const REFINE_TIMEOUT_MS = 120_000;
 
 export const MEDIA_ROUTE = "/api/media/preview";
 
@@ -48,6 +50,9 @@ export interface PreviewRunnerOptions {
   talk?: TalkAdapter | null;
   /** Where this app is reachable from outside (https, no trailing slash). Null: no live talking preview. */
   publicBaseUrl?: string | null;
+  /** An optional pass over a finished talking clip (lip-sync refinement). Null or absent: skipped. */
+  refine?: ClipRefiner | null;
+  refineTimeoutMs?: number;
   /** Where live clips are written. */
   runtimeDir: string;
   pollMs?: number;
@@ -83,6 +88,15 @@ export class PreviewRunner {
   private readonly pollMs: number;
   private readonly capMs: number;
   private readonly ceiling: number;
+
+  /**
+   * The generator of each pipeline. The concept's format selects the pipeline
+   * (PREVIEW_PIPELINE_BY_FORMAT in shared/contracts.ts); a new pipeline is one more entry here.
+   */
+  private readonly pipelines: Record<PreviewClipKind, (target: PreviewTarget) => Promise<void>> = {
+    faceless: (target) => this.run(target),
+    talking: (target) => this.runTalk(target, target.face as FaceReference),
+  };
 
   constructor(private readonly options: PreviewRunnerOptions) {
     this.pollMs = options.pollMs ?? PREVIEW_POLL_MS;
@@ -163,7 +177,7 @@ export class PreviewRunner {
     this.liveJobs += 1;
     this.running.add(target.planKey);
     target.update(queued);
-    void (kind === "talking" && face ? this.runTalk(target, face) : this.run(target)).finally(() => this.running.delete(target.planKey));
+    void this.pipelines[kind](target).finally(() => this.running.delete(target.planKey));
     return { ok: true, preview: queued };
   }
 
@@ -257,6 +271,29 @@ export class PreviewRunner {
     }
   }
   /**
+   * The optional second step of a talking job. With no refiner configured the clip is returned
+   * as it is. A refiner that fails or runs out of time costs nothing: the unrefined clip is kept.
+   */
+  private async refined(clip: Buffer, job: { name: string; audioUrl: string; label: string }): Promise<Buffer> {
+    const refiner = this.options.refine ?? null;
+    if (!refiner) return clip;
+    // The refiner fetches the clip like the voice: from this app's public media route.
+    const raw = `${job.name}-raw.mp4`;
+    writeFileSync(path.join(this.options.runtimeDir, raw), clip);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.options.refineTimeoutMs ?? REFINE_TIMEOUT_MS);
+    try {
+      const better = await refiner.refine({ clip, clipUrl: `${this.options.publicBaseUrl}${MEDIA_ROUTE}/${raw}`, audioUrl: job.audioUrl, signal: controller.signal });
+      return better.length > 0 ? better : clip;
+    } catch (error) {
+      console.warn(`[content] talking preview ${job.label}: not refined, the first clip is kept: ${error instanceof Error ? error.message.slice(0, 200) : "the step failed"}`);
+      return clip;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /**
    * A talking preview: the still of the person holding the product, the spoken lines, then the
    * talking-video model. Without the voice there is no clip, so a failed voice fails the job.
    */
@@ -323,7 +360,9 @@ export class PreviewRunner {
         if (now === "completed") break;
       }
 
-      const clip = await talk.download(job, controller.signal);
+      let clip = await talk.download(job, controller.signal);
+      clearTimeout(cap);
+      clip = await this.refined(clip, { name, audioUrl, label: `${target.planKey} ${target.concept.id}` });
       writeFileSync(path.join(runtimeDir, `${name}.mp4`), clip);
       // The voice is inside the clip: no separate audio is offered.
       target.update({ ...state, status: "ready", url: `${MEDIA_ROUTE}/${name}.mp4`, posterUrl, voice: voice.kind });

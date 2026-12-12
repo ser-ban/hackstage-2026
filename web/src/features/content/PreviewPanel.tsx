@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { ContentPreview } from '@shared/contracts';
 import { Button, Skeleton } from '@/ui';
 import { previewCopy as copy } from './copy';
-import { voiceLabel } from './preview';
+import { faceLabel, voiceLabel } from './preview';
 
 export interface PreviewPanelProps {
   preview: ContentPreview;
@@ -22,7 +22,9 @@ function Frame({ children }: { children: React.ReactNode }) {
 /**
  * Layer 2: the generated preview of one concept. The button exists only when a preview is
  * available; then the rendering state, then the player. The clip is muted, loops, and has no
- * controls, so there is no download control. The fixed label sits beside the player.
+ * controls, so there is no download control. The fixed label sits beside the player. A talking
+ * clip carries its own voice: "Sound on" plays it once with sound, and under the fixed label a
+ * line says what the person on camera was made from.
  */
 export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false }: PreviewPanelProps) {
   // One retry after a failure; a second failure leaves the message without a button.
@@ -31,6 +33,27 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
   const [soundOn, setSoundOn] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  // A talking clip has the voice in it: the sound control unmutes the clip itself.
+  const talking = preview.clipKind === 'talking';
+  const quiet = (video: HTMLVideoElement) => {
+    video.muted = true;
+    video.loop = true;
+    setSoundOn(false);
+    void video.play().catch(() => undefined);
+  };
+  const toggleTalk = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (soundOn) return quiet(video);
+    // The lines once from the start, with sound; afterwards the clip loops muted again.
+    video.currentTime = 0;
+    video.muted = false;
+    video.loop = false;
+    void video.play().then(
+      () => setSoundOn(true),
+      () => quiet(video),
+    );
+  };
   const toggleSound = () => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -101,8 +124,9 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
             ref={videoRef}
             src={preview.url}
             poster={preview.posterUrl ?? undefined}
-            muted
-            loop
+            muted={!talking || !soundOn}
+            loop={!talking || !soundOn}
+            onEnded={talking ? (event) => quiet(event.currentTarget) : undefined}
             autoPlay
             playsInline
             disablePictureInPicture
@@ -122,8 +146,21 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
       </Frame>
       <div className="flex min-w-0 flex-col gap-1">
         <p className="m-0 text-body text-fg-1">{copy.label}</p>
+        {talking && faceLabel(preview) ? (
+          <p className="m-0 text-body text-fg-1" data-face={preview.face ?? undefined}>
+            {faceLabel(preview)}
+          </p>
+        ) : null}
         {preview.saved ? <p className="m-0 text-body text-fg-3">{copy.saved}</p> : null}
-        {preview.audioUrl && preview.voice ? (
+        {talking ? (
+          <div className="mt-2 flex flex-col items-start gap-2" data-voice={preview.voice ?? undefined}>
+            {/* No separate audio element: the voice is the clip's own sound, off until asked for. */}
+            <Button variant="ghost" onClick={toggleTalk} aria-pressed={soundOn}>
+              {soundOn ? copy.soundOff : copy.soundOn}
+            </Button>
+            {voiceLabel(preview) ? <p className="m-0 text-body text-fg-3">{voiceLabel(preview)}</p> : null}
+          </div>
+        ) : preview.audioUrl && preview.voice ? (
           <div className="mt-2 flex flex-col items-start gap-2" data-voice={preview.voice}>
             {/* The video stays muted; the lines are a separate track that the viewer switches on. */}
             <audio ref={audioRef} src={preview.audioUrl} preload="none" onEnded={() => setSoundOn(false)} />

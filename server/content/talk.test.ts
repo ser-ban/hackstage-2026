@@ -3,13 +3,25 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { conceptPreviewKind, ContentPlanSchema, StudioPlanSchema, type Concept, type ContentPlan, type ContentPreview } from "../../shared/contracts";
+import {
+  CONCEPT_FORMATS,
+  conceptPreviewKind,
+  ContentPlanSchema,
+  isPreviewableFormat,
+  isTalkingFormat,
+  PREVIEW_PIPELINE_BY_FORMAT,
+  PREVIEW_PIPELINES,
+  StudioPlanSchema,
+  type Concept,
+  type ContentPlan,
+  type ContentPreview,
+} from "../../shared/contracts";
 import { AiRuntime } from "../ai/runtime";
 import { FAKE_ENV, fakeAdapter, type FakeStep } from "../ai/testing";
 import { buildApp } from "../app";
 import { DEFAULT_DATA_DIR } from "../store/dataset";
 import { FaceReferences, type FaceReference } from "./face-refs";
-import { createFalTalkAdapter, previewAdaptersFromEnv, publicBaseUrl, type ImageAdapter, type ImageReference, type TalkAdapter, type VideoAdapter, type VideoState } from "./preview-adapters";
+import { createFalTalkAdapter, previewAdaptersFromEnv, publicBaseUrl, type ClipRefiner, type ImageAdapter, type ImageReference, type TalkAdapter, type VideoAdapter, type VideoState } from "./preview-adapters";
 import { PreviewRunner } from "./preview-runner";
 import type { SceneContext } from "./preview-scene";
 import { CONTENT_PROMPT_VERSION } from "./prompt";
@@ -76,7 +88,7 @@ function fakes(states: VideoState[] = ["queued", "rendering", "completed"], voic
   return { image, voice, talk, video, calls };
 }
 
-async function appWith(options: { faces?: boolean; publicBaseUrl?: string | null; talk?: boolean; voiceFails?: boolean; text?: FakeStep[] } = {}) {
+async function appWith(options: { faces?: boolean; publicBaseUrl?: string | null; talk?: boolean; voiceFails?: boolean; text?: FakeStep[]; refine?: ClipRefiner } = {}) {
   const f = fakes(undefined, options.voiceFails);
   const app = await buildApp({
     webDist: "/nonexistent",
@@ -89,6 +101,7 @@ async function appWith(options: { faces?: boolean; publicBaseUrl?: string | null
       video: f.video,
       voice: f.voice,
       talk: options.talk === false ? null : f.talk,
+      refine: options.refine,
       publicBaseUrl: options.publicBaseUrl === undefined ? BASE : options.publicBaseUrl,
       faces: options.faces,
       pollMs: 10,
@@ -352,6 +365,35 @@ describe("POST /api/offers/:id/content-plan/preview for a concept with the creat
     }
   });
 
+  it("the optional refinement step: called once with public addresses of the clip and the voice; when it fails the first clip is kept", async () => {
+    const BETTER = Buffer.from("refined-clip-bytes");
+    for (const fails of [false, true]) {
+      const seen: Array<{ clipUrl: string; audioUrl: string; clip: Buffer }> = [];
+      const refine: ClipRefiner = {
+        async refine({ clip, clipUrl, audioUrl }) {
+          seen.push({ clip, clipUrl, audioUrl });
+          if (fails) throw new Error("The refinement provider answered 500.");
+          return BETTER;
+        },
+      };
+      const t = await appWith({ refine });
+      try {
+        await t.prepare("off_demo_tavo");
+        await t.preview("off_demo_tavo");
+        const done = await t.until("off_demo_tavo", (preview) => preview.status === "ready" || preview.status === "failed");
+        expect(done.preview).toMatchObject({ status: "ready", clipKind: "talking" });
+        expect(seen).toHaveLength(1);
+        expect(seen[0].clip.equals(MP4)).toBe(true);
+        expect(seen[0].audioUrl).toBe(t.calls.talk[0].audioUrl);
+        expect(seen[0].clipUrl).toMatch(/^https:\/\/app\.example\/api\/media\/preview\/off_demo_tavo-k\d-[A-Za-z0-9]+-raw\.mp4$/);
+        expect((await t.get(seen[0].clipUrl.slice(BASE.length))).rawPayload.equals(MP4)).toBe(true);
+        expect((await t.get(done.preview.url!)).rawPayload.equals(fails ? MP4 : BETTER)).toBe(true);
+      } finally {
+        await t.app.close();
+      }
+    }
+  });
+
   it("the studio gets no talking clip: its creators have no face reference", async () => {
     const t = await appWith();
     try {
@@ -462,6 +504,22 @@ describe("the talking adapter and its environment", () => {
     } finally {
       globalThis.fetch = original;
     }
+  });
+
+  it("no refinement adapter is built yet, whatever the environment says", () => {
+    expect(previewAdaptersFromEnv({ FAL_KEY: "k", FAL_TALK_ENDPOINT: "owner/talk-model", FAL_LIPSYNC_ENDPOINT: "owner/lipsync-model" }).refine).toBeNull();
+  });
+
+  it("the routing table: every format has one pipeline, and the kinds follow it", () => {
+    expect(Object.keys(PREVIEW_PIPELINE_BY_FORMAT).sort()).toEqual([...CONCEPT_FORMATS].sort());
+    for (const format of CONCEPT_FORMATS) {
+      const kind = PREVIEW_PIPELINE_BY_FORMAT[format];
+      expect(isPreviewableFormat(format)).toBe(kind === "faceless");
+      expect(isTalkingFormat(format)).toBe(kind === "talking");
+      expect(conceptPreviewKind({ format }, true)).toBe(kind);
+      expect(conceptPreviewKind({ format }, false)).toBe(PREVIEW_PIPELINES[kind].needsFaceReference ? null : kind);
+    }
+    expect(conceptPreviewKind({ format: "unknown" }, true)).toBeNull();
   });
 
   it("the adapter exists only with FAL_KEY and FAL_TALK_ENDPOINT", () => {

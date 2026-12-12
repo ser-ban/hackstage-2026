@@ -87,4 +87,8 @@ export const previewCopy = {
   soundOff: 'Sound off',
   voiceCloned: 'Voice cloned from a sample given with consent.',
   voicePlaceholder: 'AI voice placeholder. The creator records the real one.',
+  // A talking clip: what the person on camera was made from.
+  faceFictional: 'Fictional person. Generated face.',
+  faceConsented: 'Face and voice from samples given with consent.',
+  faceConsentedOnly: 'Face from a photo given with consent.',
 } as const;
