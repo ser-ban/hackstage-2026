@@ -18,7 +18,7 @@ import { nanoid } from "nanoid";
 import { conceptPreviewKind, type Concept, type ContentPreview, type PreviewClipKind } from "../../shared/contracts";
 import type { AiRuntime } from "../ai/runtime";
 import type { FaceReference } from "./face-refs";
-import type { ClipRefiner, ImageAdapter, ImageReference, TalkAdapter, VideoAdapter, VideoJob } from "./preview-adapters";
+import { TALK_STILL_SIZE, type ClipRefiner, type ImageAdapter, type ImageReference, type TalkAdapter, type VideoAdapter, type VideoJob } from "./preview-adapters";
 import { describeScene, type SceneContext } from "./preview-scene";
 import type { SavedClips } from "./saved-clips";
 import { describeTalk } from "./talk-scene";
@@ -328,7 +328,7 @@ export class PreviewRunner {
       // 2. The still: the face reference first, the product photo second, as the prompt names them.
       const references: ImageReference[] = [{ image: face.image, type: face.type, name: `person.${face.file.split(".").pop()}` }];
       if (target.productReference) references.push({ image: target.productReference, type: "image/jpeg", name: "product.jpg" });
-      const still = await within(TALK_STILL_TIMEOUT_MS, () => image.generate({ prompt: scene.still, references, signal: controller.signal }));
+      const still = await within(TALK_STILL_TIMEOUT_MS, () => image.generate({ prompt: scene.still, references, size: TALK_STILL_SIZE, signal: controller.signal }));
       mkdirSync(runtimeDir, { recursive: true });
       writeFileSync(path.join(runtimeDir, `${name}.jpg`), still);
       const posterUrl = `${MEDIA_ROUTE}/${name}.jpg`;

@@ -12,7 +12,8 @@
       "voice": "cloned",
       "savedAt": "2026-12-12T10:15:40.387Z",
       "madeWith": "A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds. The spoken lines from the ElevenLabs speech API.",
-      "note": "The concept was edited by hand to describe what this clip shows (see the note in the saved run). Seven seconds, so the voice ends before the clip."
+      "note": "The concept was edited by hand to describe what this clip shows (see the note in the saved run). Seven seconds, so the voice ends before the clip.",
+      "kind": "faceless"
     },
     {
       "key": "off_demo_ada",
@@ -27,7 +28,8 @@
       "voiceId": "FGY2WhTYpPnrIDTdsKH5",
       "savedAt": "2026-12-12T10:17:56.574Z",
       "madeWith": "A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds. The spoken lines from the ElevenLabs speech API.",
-      "note": "Eight seconds, so the voice ends before the clip. Stock placeholder voice."
+      "note": "Eight seconds, so the voice ends before the clip. Stock placeholder voice.",
+      "kind": "faceless"
     },
     {
       "key": "studio_en_morenito",
@@ -42,10 +44,27 @@
       "voiceId": "cgSgspJ2msm6clMCkdW9",
       "savedAt": "2026-12-12T10:15:45.574Z",
       "madeWith": "A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds. The spoken lines from the ElevenLabs speech API.",
-      "note": "The video was made with scene prompt 2026-12-12.p2 and accepted on 12 Dec; filed again unchanged. Stock placeholder voice."
+      "note": "The video was made with scene prompt 2026-12-12.p2 and accepted on 12 Dec; filed again unchanged. Stock placeholder voice.",
+      "kind": "faceless"
+    },
+    {
+      "key": "off_demo_tavo",
+      "conceptId": "k2",
+      "conceptHash": "6b96a683b3488f04ae3df45d1600dc10",
+      "contentPromptVersion": "2026-12-12.c5",
+      "scenePromptVersion": "2026-12-12.p3",
+      "talkPromptVersion": "2026-12-12.t1",
+      "kind": "talking",
+      "face": "tavo.jpg",
+      "faceKind": "fictional",
+      "file": "off_demo_tavo-k2.mp4",
+      "poster": "off_demo_tavo-k2.jpg",
+      "audio": "off_demo_tavo-k2.mp3",
+      "voice": "cloned",
+      "savedAt": "2026-12-12T10:42:38.936Z",
+      "madeWith": "A still from the OpenAI image API (the face reference and the product photo), the spoken lines from the ElevenLabs speech API, then a talking-video model on fal. The voice is in the clip.",
+      "note": "Attempt 1 of 2, kept after a review of six frames. Made from a 1152 x 2048 still, which took 421 s at the provider; attempt 2 from the same still at 720 x 1280 took 227 s and was rejected because the hand and the can drift down and the background changes. The audio has 0.5 s of silence added at its end, so the voice ends 0.6 s before the clip."
     }
   ],
-  "staged": [
-    "off_demo_tavo-k2.mp3"
-  ]
+  "staged": []
 }

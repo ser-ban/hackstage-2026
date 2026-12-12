@@ -28,7 +28,7 @@ import { DEFAULT_DATA_DIR, loadDataset } from "../store/dataset";
 import { loadSeedRows, OfferStore } from "../store/offers";
 import { FaceReferences } from "./face-refs";
 import { contentInputFor } from "./input";
-import { previewAdaptersFromEnv, type ImageReference } from "./preview-adapters";
+import { previewAdaptersFromEnv, TALK_STILL_SIZE, type ImageReference } from "./preview-adapters";
 import { SCENE_PROMPT_VERSION } from "./preview-scene";
 import { ProductReferences } from "./product-refs";
 import { CONTENT_PROMPT_VERSION } from "./prompt";
@@ -108,7 +108,7 @@ async function main(): Promise<void> {
     const sceneMs = Date.now() - started;
     const references: ImageReference[] = [{ image: face.image, type: face.type, name: `person.${face.file.split(".").pop()}` }];
     if (product) references.push({ image: product.image, type: "image/jpeg", name: "product.jpg" });
-    writeFileSync(out, await image.generate({ prompt: scene.still, references, signal: new AbortController().signal }));
+    writeFileSync(out, await image.generate({ prompt: scene.still, references, size: TALK_STILL_SIZE, signal: new AbortController().signal }));
     writeFileSync(`${out}.json`, `${JSON.stringify({ key, conceptId, face: face.file, faceKind: face.kind, ...scene }, null, 2)}\n`);
     console.log(`${out}: scene in ${sceneMs} ms, still in ${Date.now() - started - sceneMs} ms.\nstill: ${scene.still}\nmotion: ${scene.motion}`);
     return;

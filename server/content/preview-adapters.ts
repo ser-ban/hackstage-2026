@@ -15,7 +15,7 @@ export interface ImageAdapter {
    * One vertical still for the prompt, as JPEG bytes. With `reference` (the brand's product
    * photo, JPEG) the still is made from it, so the product in the frame is that product.
    */
-  generate(input: { prompt: string; reference?: Buffer | null; references?: ImageReference[]; signal: AbortSignal }): Promise<Buffer>;
+  generate(input: { prompt: string; reference?: Buffer | null; references?: ImageReference[]; size?: string; signal: AbortSignal }): Promise<Buffer>;
 }
 
 /** One reference image of a still, in the order the prompt names them ("the first reference image"). */
@@ -65,6 +65,12 @@ export interface ClipRefiner {
 }
 
 const STILL_SIZE = "1152x2048";
+/**
+ * The still of a talking clip is made at the size the talking-video model works at. Measured on
+ * 12 Dec: with a 720 x 1280 still a clip took about 150 s; with a 1152 x 2048 still the same job
+ * was still running after 300 s, past the cap.
+ */
+export const TALK_STILL_SIZE = "720x1280";
 const CLIP_SECONDS = 5;
 const MAX_CLIP_BYTES = 40 * 1024 * 1024;
 
@@ -85,9 +91,9 @@ async function readJson(res: Response, what: string): Promise<Record<string, unk
 export function createOpenAiImageAdapter(options: { apiKey: string; model: string; baseURL?: string }): ImageAdapter {
   const base = (options.baseURL ?? "https://api.openai.com/v1").replace(/\/+$/, "");
   return {
-    async generate({ prompt, reference, references, signal }) {
+    async generate({ prompt, reference, references, size, signal }) {
       const refs: ImageReference[] = references ?? (reference ? [{ image: reference, type: "image/jpeg", name: "product.jpg" }] : []);
-      const settings = { model: options.model, prompt, size: STILL_SIZE, quality: "medium", output_format: "jpeg", output_compression: "85", n: "1" };
+      const settings = { model: options.model, prompt, size: size ?? STILL_SIZE, quality: "medium", output_format: "jpeg", output_compression: "85", n: "1" };
       let res: Response;
       if (refs.length > 0) {
         // The edit call of the Image API takes the reference photos as `image[]` (multipart), in order.

@@ -41,10 +41,11 @@ const BASE = "https://app.example";
 const tmp = () => mkdtempSync(path.join(os.tmpdir(), "talk-test-"));
 
 function fakes(states: VideoState[] = ["queued", "rendering", "completed"], voiceFails = false) {
-  const calls = { image: [] as string[], references: [] as ImageReference[][], talk: [] as Array<{ prompt: string; audioUrl: string; still: Buffer }>, video: 0, voice: [] as string[] };
+  const calls = { image: [] as string[], sizes: [] as Array<string | undefined>, references: [] as ImageReference[][], talk: [] as Array<{ prompt: string; audioUrl: string; still: Buffer }>, video: 0, voice: [] as string[] };
   const image: ImageAdapter = {
-    async generate({ prompt, references }) {
+    async generate({ prompt, references, size }) {
       calls.image.push(prompt);
+      calls.sizes.push(size);
       calls.references.push(references ?? []);
       return JPEG;
     },
@@ -233,6 +234,8 @@ describe("POST /api/offers/:id/content-plan/preview for a concept with the creat
       expect(t.calls.references[0].map((ref) => ref.name)).toEqual(["person.jpg", "product.jpg"]);
       expect(t.calls.references[0][0].image.equals(readFileSync(path.join(DEFAULT_DATA_DIR, "media", "people", "tavo.jpg")))).toBe(true);
       expect(t.calls.image[0]).toContain("first reference image");
+      // The size the talking-video model works at: a larger still ran past the cap.
+      expect(t.calls.sizes).toEqual(["720x1280"]);
       expect(`${t.calls.image[0]} ${t.calls.talk[0].prompt}`).not.toMatch(/zmeu|tavo/i);
 
       // The talking model: the still, the prompt that keeps the hand still, and the voice at a public URL of this app.
