@@ -181,7 +181,10 @@ The file is an array of rows in script form; the loader builds the full `Offer` 
   (`POST /api/admin/reset` with `{ "includeDemoCampaign": false }`) leaves those two out, so the
   live demo sends the first TAVO offer into a label inbox that has none yet.
 
-The 9 seed offers (prices in EUR; the file stores cents; every deliverable has `qty: 1`):
+The first 9 seed offers (prices in EUR; the file stores cents; every deliverable has `qty: 1`).
+Fourteen more follow them in the file since 12 Dec, 19:40: the accepted deals of the gallery
+clips, listed in `15-content-addon.md` section 18. They are `accepted`, outside `cmp_demo`, and
+two to six days old, so they sort under the nine everywhere.
 
 | # | id | campaignId | Inbox | creatorId | Brand | Deliverable | Anchor | Script: type (price) | Final status (awaiting) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -216,7 +219,13 @@ creator the label has signed (#3); `GET /api/campaigns/cmp_demo/deal` returns ex
 5 500 / 550 / 6 050 / 90 withheld / 1 copyright contract + 1 services agreement / 5 950 left of
 12 000. No seed offer other than #1 and #2 uses TAVO or Ada Solc. The brand names Brumela, Corvitta
 and Zalmo are invented and have not yet been searched; DATA-QA checks them like handles and the
-lead renames any that collide.
+lead renames any that collide. The same holds for Fuguța, Larma Fest and Miau Bun, the brands of
+the sample briefs that the fourteen later deals use.
+
+`data/seed/content-plans.json` names, for each of those fourteen deals, the concept its saved clip
+shows: the deal starts with that concept approved and its preview shared. `data/voices.json` holds
+a stock voice, a delivery note and a persona note for each of the 302 roster profiles
+(`15-content-addon.md` section 19).
 
 ### 5.2 `data/seed/briefs.json`
 

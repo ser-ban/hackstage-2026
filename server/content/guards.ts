@@ -180,6 +180,9 @@ export function foreignName(texts: string[], input: ConceptInput): string | null
 }
 
 /** Why a concept cannot be shown, or null when it can. */
+/** A line that ends by counting itself: "Count: 20 words.", "(18 words)", "Cuvinte: 20". */
+const WORD_COUNT_NOTE = /(?:\b(?:word )?count\s*:\s*\d+|\(\s*\d+\s+(?:words|cuvinte)\s*\)|\bcuvinte\s*:\s*\d+)/i;
+
 export function conceptProblem(candidate: unknown, input: ConceptInput): string | null {
   const parsed = ConceptSchema.safeParse(candidate);
   if (!parsed.success) {
@@ -203,6 +206,9 @@ export function conceptProblem(candidate: unknown, input: ConceptInput): string 
   if (loud) return `exclamation mark, question mark or emoji in "${loud}"`;
   const contrast = planning.find((text) => BINARY_CONTRAST.test(text));
   if (contrast) return `binary contrast in "${contrast}"`;
+  // The model counting its own words inside a line ("Count: 20 words."): seen in a saved run on 12 Dec.
+  const counted = voice.find((text) => WORD_COUNT_NOTE.test(text));
+  if (counted) return `a note about the word count in "${counted}"`;
   const voiceBan = voice.find(hasVoiceBan);
   if (voiceBan) return `a superlative, fake urgency, the sales line or a promise in "${voiceBan}"`;
   // An emoji is never spoken and never overlaid; a caption may carry one, when this creator uses them.

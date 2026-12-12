@@ -73,11 +73,11 @@ describe("write-through persistence (DATA_DIR)", () => {
       writeFileSync(path.join(dir, "offers.json"), "{not json");
       const app = await buildApp({ holdResults: false, webDist: "/nonexistent", persistDir: dir, committedCache: false });
       const before = (await app.inject({ method: "GET", url: "/api/offers" })).json();
-      expect(before.offers).toHaveLength(9);
+      expect(before.offers).toHaveLength(23);
       await app.inject({ method: "POST", url: "/api/offers/off_seed_diana/actions", payload: { actor: "manager", type: "view" } });
       await app.close();
       const written = JSON.parse(readFileSync(path.join(dir, "offers.json"), "utf8"));
-      expect(written).toHaveLength(9);
+      expect(written).toHaveLength(23);
       expect(written.find((offer: { id: string }) => offer.id === "off_seed_diana").status).toBe("viewed");
       expect(existsSync(path.join(dir, "offers.json.tmp"))).toBe(false);
     } finally {
@@ -119,7 +119,7 @@ describe("write-through persistence (DATA_DIR)", () => {
       const after = (await second.inject({ method: "GET", url: "/api/offers" })).json();
       await second.close();
       expect(after.offers).toEqual(before.offers);
-      expect(after.offers).toHaveLength(7);
+      expect(after.offers).toHaveLength(21);
       expect(after.bootId).not.toBe(before.bootId);
     } finally {
       rmSync(dir, { recursive: true, force: true });

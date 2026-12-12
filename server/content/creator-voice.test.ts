@@ -174,7 +174,10 @@ describe("the strings that ship without a model", () => {
       studio_ro_morenito: song("ro"),
     };
     const files = readdirSync(dir).filter((name) => name.endsWith(".json"));
+    // The deals of the gallery clips: every other saved run belongs to an accepted offer of the seed.
+    for (const name of files.filter((file) => file.startsWith("off_seed_"))) inputs[name.replace(/\.json$/, "")] = contentInputFor(offers.get(name.replace(/\.json$/, ""))!, dataset);
     expect(files.sort()).toEqual(Object.keys(inputs).map((key) => `${key}.json`).sort());
+    expect(files.length).toBe(18);
     for (const name of files) {
       const run = SavedRunSchema.parse(JSON.parse(readFileSync(path.join(dir, name), "utf8")));
       const input = inputs[run.key]!;
@@ -197,7 +200,15 @@ describe("the strings that ship without a model", () => {
       captions: Record<string, { cues: Array<{ text: string }> }>;
     };
     const recorded = manifest.clips.filter((clip) => clip.voice !== null);
-    expect(recorded.map((clip) => `${clip.key} ${clip.conceptId}`).sort()).toEqual(["off_demo_ada k1", "off_demo_tavo k1", "off_demo_tavo k2"]);
+    expect(recorded.map((clip) => `${clip.key} ${clip.conceptId}`).sort()).toEqual([
+      "off_demo_ada k1",
+      "off_demo_tavo k1",
+      "off_demo_tavo k2",
+      "off_seed_fuguta_cristina k3",
+      "off_seed_fuguta_maria k3",
+      "off_seed_zmeu_kaiser k2",
+      "off_seed_zmeu_matei k1",
+    ]);
     for (const clip of recorded) {
       const run = SavedRunSchema.parse(JSON.parse(readFileSync(path.join(DEFAULT_DATA_DIR, "cache", "content", `${clip.key}.json`), "utf8")));
       const concept = run.concepts.find((item) => item.id === clip.conceptId)!;
@@ -207,7 +218,7 @@ describe("the strings that ship without a model", () => {
       // The lines were written by the creator-voice rules: two or three, the brand once, and for the talking clip a full stop first.
       const input = clip.key === "off_demo_tavo" ? tavo : contentInputFor(offers.get(clip.key)!, dataset);
       expect(voiceProblem(concept, input), `${clip.key} ${clip.conceptId}`).toBeNull();
-      expect(concept.voiceover.join(" ").split("ZMEU Energy").length - 1).toBe(1);
+      expect(concept.voiceover.join(" ").split(input.brandName).length - 1, `${clip.key} ${clip.conceptId}`).toBe(1);
       if (clip.kind === "talking") expect(concept.voiceover[0]!.endsWith(".")).toBe(true);
     }
   });

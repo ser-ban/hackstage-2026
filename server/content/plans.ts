@@ -84,6 +84,17 @@ export class ContentPlanStore {
     return { ...base, source: "fallback", concepts: fallbackConcepts(input) };
   }
 
+  /**
+   * A plan of the seed (seed-plans.ts): stored as it is, unless the offer already has one. The
+   * deals of the saved gallery clips start approved, with their preview shared.
+   */
+  seed(plan: ContentPlan): boolean {
+    if (this.plans.has(plan.offerId) || this.pending.has(plan.offerId)) return false;
+    this.plans.set(plan.offerId, plan);
+    this.changed();
+    return true;
+  }
+
   /** Sets the approved concept once. A second approve is an invalid transition. */
   approve(offerId: string, conceptId: ConceptId): ApproveResult | null {
     const plan = this.plans.get(offerId);
