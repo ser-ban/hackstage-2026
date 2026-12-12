@@ -15,6 +15,8 @@
 
 /** The voice ends this long before the clip does: a breath, so the loop does not cut the last word. */
 export const CLIP_TAIL_SECONDS = 0.4;
+/** The silence at the end of a talking clip's voice, after its own trailing silence is cut. */
+export const TALK_PAD_SECONDS = 0.5;
 /** What the image-to-video model offers, in whole seconds. */
 export const CLIP_MIN_SECONDS = 5;
 export const CLIP_MAX_SECONDS = 10;

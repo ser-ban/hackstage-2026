@@ -81,10 +81,13 @@ describe.skipIf(!ffmpegAvailable())("with ffmpeg on this machine", () => {
 
   it("a voice gets silence at its end, so a clip made from it does not stop on its last word; junk comes back as it was", async () => {
     const voice = readFileSync(path.join(DEFAULT_DATA_DIR, "media", "off_demo_tavo-k1.mp3"));
-    const padded = await clipTranscoder()!.padVoice(voice, 0.4);
-    expect(seconds(padded, "padded.mp3") - seconds(voice, "voice.mp3")).toBeCloseTo(0.4, 1);
+    // Its own trailing silence is cut first, so the tail is the silence that was asked for and no more.
+    const once = await clipTranscoder()!.padVoice(voice, 0.5);
+    const twice = await clipTranscoder()!.padVoice(once, 0.5);
+    expect(seconds(once, "once.mp3")).toBeGreaterThan(seconds(voice, "voice.mp3") - 0.3);
+    expect(Math.abs(seconds(twice, "twice.mp3") - seconds(once, "once.mp3"))).toBeLessThan(0.08);
     const junk = Buffer.from("not-a-voice");
-    expect((await clipTranscoder()!.padVoice(junk, 0.4)).equals(junk)).toBe(true);
+    expect((await clipTranscoder()!.padVoice(junk, 0.5)).equals(junk)).toBe(true);
   });
 
   it("a clip comes back lighter, playable from its first bytes, the same size on screen, with its sound", async () => {

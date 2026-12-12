@@ -12,7 +12,7 @@ import type { ModelRequest } from "../ai/types";
 import { type Scene, type SceneContext } from "./preview-scene";
 import { HOME_TERMS } from "./world";
 
-export const TALK_PROMPT_VERSION = "2026-12-12.t4";
+export const TALK_PROMPT_VERSION = "2026-12-12.t5";
 const TALK_TIMEOUT_MS = 8_000;
 
 export const TALK_SCHEMA_NAME = "preview_talk_scene";
@@ -24,12 +24,12 @@ export const TALK_JSON_SCHEMA: Record<string, unknown> = {
 };
 export const TalkOutputSchema = z.object({ setting: z.string().min(20).max(500) });
 
-export const TALK_SYSTEM = `You describe a selfie video for an image model and a video model. A creator films themselves with their own phone, chest up, and says a few lines to the camera. The frame must pass as one they shot themselves, in the place where their content happens.
+export const TALK_SYSTEM = `You describe a phone video for an image model and a video model. A creator stands at middle distance, seen from the knees up, and says a few lines to a phone that a friend holds or that stands on a tripod. The frame must pass as one from their own posts, in the place where their content happens.
 
 Input: the place, a concept (format, hook, beats in order, in Romanian or English) and one line about what the clip is for.
 
 Output one description in plain English:
-- setting: 2 sentences about what is behind and around the person. It is the given place: name three or four of that place's objects and its light. You may add one thing from the beats that the person wears or carries on the shoulder (a towel, headphones around the neck, a jacket). Never move the scene somewhere else, and never into a home unless the place given is a home.
+- setting: 2 sentences about what is behind and around the person. It is the given place: name three or four of that place's objects and its light. You may add one thing from the beats that the person wears (headphones around the neck, a jacket). Never anything in the hands: one hand holds the product and the other is free. Never move the scene somewhere else, and never into a home unless the place given is a home.
 
 Never describe the person's face, hair, age, skin or body: a reference photo decides them. Never describe the product, its colour or its lettering: a reference photo decides it. Never mention a second person, a mirror, a screen with text, writing of any kind, a logo, or the name of a brand, a person, a band, a song or a place of business.
 
@@ -60,28 +60,107 @@ export function talkRequest(concept: Concept, context: SceneContext): ModelReque
 }
 
 // Written by code, whatever the model wrote.
+// The still shows what should move (section 21): the body from the knees up and both hands, so
+// the talking model has a free hand and a stance to work with and invents neither.
 const PERSON =
-  "The person is exactly the one in the first reference image: the same face, the same hair, the same age. They are seen from the chest up, looking straight into the camera as if filming themselves with their phone at arm's length, with a relaxed, friendly resting expression: a slight smile with the lips together, the eyes open and bright. The whole face is visible and evenly lit.";
+  "The person is exactly the one in the first reference image: the same face, the same hair, the same age. They stand facing the camera at middle distance and are seen from the knees up: the knees are at the bottom edge of the frame and the head is about one tenth of the frame's height. They stand relaxed, the weight on one leg, the shoulders loose, looking straight into the camera with a relaxed, friendly resting expression: a slight smile with the lips together, the eyes open and bright. The whole face is visible and evenly lit.";
 const HOLDS_PRODUCT =
-  "They hold the product from the second reference image upright at chest height in one hand, beside the chest, not covering the face or the mouth, with the label facing the camera. The hand is natural, with five fingers wrapped around the lower part of the product, so the lettering and the ring stay visible. The product is exactly the one in the second reference image: the same shape, colour, lettering and ring, the right way up, the lettering spelled as in that image.";
-const HOLDS_NOTHING = "Their hands are out of the frame and hold nothing.";
+  "They hold the product from the second reference image upright in one hand at the height of the lower chest, the elbow bent and resting against the side, the label facing the camera, five fingers around its lower part. The other arm hangs loose at the side with the hand open and relaxed. Both hands are in the frame. The product is exactly the one in the second reference image: the same shape, colour and markings, the right way up, any lettering spelled as in that image.";
+const HOLDS_NOTHING = "Both arms hang loose at the sides with the hands open and relaxed, in the frame; they hold nothing.";
 const STILL_LOOK =
-  "Vertical 9:16 phone selfie-video frame, candid, handheld, slight grain, the light of that place only. No other people. No other text, letters, numbers or logos anywhere in the frame; equipment and clothes are plain and unbranded.";
+  "Vertical 9:16 frame of a phone video filmed by someone standing a few steps away, candid, slight grain, the light of that place only. No other people. No other text, letters, numbers or logos anywhere in the frame; equipment and clothes are plain and unbranded.";
 
 /** What the product is called in the motion prompt: the noun of its description, else "product". */
 export function productNoun(description: string | null): string {
   return description ? (/\b(can|bottle|box|jar|tube|bag|pack|cup|carton)\b/i.exec(description)?.[1].toLowerCase() ?? "product") : "product";
 }
 
+const WORDS: Record<string, { they: string; their: string; keeps: string }> = {
+  He: { they: "he", their: "his", keeps: "s" },
+  She: { they: "she", their: "her", keeps: "s" },
+  "The person": { they: "they", their: "their", keeps: "" },
+};
+/** Under this length a clip has room for one gesture and one shift of weight, not more. */
+export const SHORT_TALK_SECONDS = 6;
+
 /**
- * The motion prompt of a talking clip, in the wording the lead approved: energy, a friendly
- * smile, small head movement, lively eyes, and a hand that stays still. `subject` is the word for
- * this creator ("He", "She"); the energy itself has to come from the voice, because a calm voice
- * makes the model raise the eyebrows instead.
+ * How the body moves in a talking clip. `gestures` is the study's recommended default: at rest,
+ * the product raised once, one open-palm gesture of the free hand in a clip of six seconds or
+ * more. `raise` and `palm` are the exact wordings of the two candidates the lead was shown (the
+ * product raised once; the product hand still and one open-palm gesture). `still` is the wording
+ * before the study. To change the default, change this one line, or set FAL_TALK_MOTION.
  */
-export function talkMotion(product: string | null, subject = "The person"): string {
-  const lively = `${subject} talks to the camera with energy and a natural, friendly smile, small natural head movement, lively eyes.`;
-  return product === null ? lively : `${lively} The hand holding the ${productNoun(product)} stays still.`;
+export const TALK_MOTION_STYLES = ["gestures", "raise", "palm", "still"] as const;
+export type TalkMotionStyle = (typeof TALK_MOTION_STYLES)[number];
+export const DEFAULT_TALK_MOTION: TalkMotionStyle = "gestures";
+export function talkMotionStyle(setting: string | undefined): TalkMotionStyle {
+  const value = setting?.trim().toLowerCase();
+  return (TALK_MOTION_STYLES as readonly string[]).includes(value ?? "") ? (value as TalkMotionStyle) : DEFAULT_TALK_MOTION;
+}
+
+/**
+ * The motion prompt of a talking clip (section 21). The talking model does what this says, so a
+ * prompt that asked for a still hand gave a stiff body and a hand that beat time with the voice.
+ * This one asks for a body mostly at rest with one or two real gestures: the product raised once
+ * when it is named, one open-palm gesture of the free hand, the weight shifted, a small nod, and
+ * nothing repeated. Never a turn: a head asked to turn a little turned away from the camera.
+ * `subject` is the word for this creator ("He", "She"); `seconds` is the length of the voice (a
+ * clip under six seconds drops the second gesture); `place` is where they stand.
+ */
+export function talkMotion(product: string | null, subject = "The person", options: { seconds?: number; place?: string; style?: TalkMotionStyle } = {}): string {
+  const style = options.style ?? DEFAULT_TALK_MOTION;
+  if (style === "still") {
+    const lively = `${subject} talks to the camera with energy and a natural, friendly smile, small natural head movement, lively eyes.`;
+    return product === null ? lively : `${lively} The hand holding the ${productNoun(product)} stays still.`;
+  }
+  const w = WORDS[subject] ?? WORDS["The person"];
+  // The subject is one person ("He talks", "The person talks"); only the pronoun "they" takes the plain verb.
+  const s = w.keeps;
+  const S = "s";
+  const short = options.seconds !== undefined && options.seconds < SHORT_TALK_SECONDS;
+  const placeName = options.place ? options.place.split(":")[0].trim() : "";
+  const where = placeName !== "" && !/^the place the beats name/i.test(placeName) ? ` The place: ${placeName}.` : "";
+  const noun = product === null ? null : productNoun(product);
+  const named = noun === "can" || noun === "bottle" || noun === "cup" || noun === "carton" ? "drink" : "product";
+  const opening = `${subject} talk${S} to the camera with energy and a friendly smile, standing relaxed like a person chatting with a friend.${where}`;
+  const Their = `${w.their.charAt(0).toUpperCase()}${w.their.slice(1)}`;
+  if (style === "raise" && noun !== null) {
+    // Candidate 1: hands at rest, the product raised once, one shift of weight.
+    return [
+      opening,
+      `Most of the time both arms are at rest: the hand with the ${noun} stays against ${w.their} body at the height of ${w.their} lower chest and does not bounce, and the other hand hangs at ${w.their} side.`,
+      `Once, when ${w.they} name${s} the ${named}, ${w.they} raise${s} the ${noun} a little toward the camera and bring${s} it back down.`,
+      `${subject} shift${S} ${w.their} weight from one leg to the other once, in the middle of the clip.`,
+      `${Their} head moves a little as ${w.they} talk${s}, with one small nod and one short glance to the side; it does not sway from side to side.`,
+      "No repeated or rhythmic movements.",
+    ].join(" ");
+  }
+  if (style === "palm" && noun !== null) {
+    // Candidate 2: the product hand still, one open-palm gesture, the weight shifted twice.
+    return [
+      opening,
+      `${subject} keep${S} facing the camera and looking into it for the whole clip.`,
+      `The hand with the ${noun} rests against ${w.their} lower chest and does not bounce.`,
+      `With ${w.their} free hand ${w.they} make${s} one small open-palm gesture near the middle of the clip and then let${s} it hang at ${w.their} side again.`,
+      `${subject} shift${S} ${w.their} weight from one leg to the other twice, so ${w.their} shoulders move a little from side to side, and ${w.they} lean${s} slightly toward the camera once.`,
+      `${Their} head makes only small natural movements: a slight tilt, one small nod near the end.`,
+      "No repeated or rhythmic movements, no turning away.",
+    ].join(" ");
+  }
+  return [
+    opening,
+    `${subject} keep${S} facing the camera and looking into it for the whole clip.`,
+    noun === null
+      ? `Most of the time both arms are at rest and the hands hang at ${w.their} sides.`
+      : `Most of the time both arms are at rest: the hand with the ${noun} stays against ${w.their} lower chest and does not bounce, and the other hand hangs at ${w.their} side.`,
+    noun === null ? "" : `Once, when ${w.they} name${s} the ${named}, ${w.they} raise${s} the ${noun} a little toward the camera and bring${s} it back down.`,
+    short ? "" : `${noun === null ? "Once" : "Later"} ${w.they} make${s} one small open-palm gesture with ${noun === null ? "one hand" : `${w.their} free hand`} and let${s} it hang again.`,
+    `${subject} shift${S} ${w.their} weight from one leg to the other ${short ? "once" : "two or three times"} over the clip, so ${w.their} shoulders move a little from side to side, and ${w.they} lean${s} slightly toward the camera once.`,
+    `${Their} head makes only small natural movements: a slight tilt, a small nod near the end.`,
+    "No repeated or rhythmic movements, no turning away.",
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

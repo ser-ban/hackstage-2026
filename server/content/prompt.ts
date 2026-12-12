@@ -13,7 +13,7 @@ import type { ModelRequest } from "../ai/types";
 import { captionTag, emojiAllowed } from "./creator-voice";
 import { isSongInput, type ConceptInput, type ContentInput, type SongInput } from "./input";
 
-export const CONTENT_PROMPT_VERSION = "2026-12-12.c7";
+export const CONTENT_PROMPT_VERSION = "2026-12-12.c8";
 export const CONTENT_TIMEOUT_MS = 8_000;
 const MAX_OUTPUT_TOKENS = 1_500;
 
@@ -58,7 +58,7 @@ const PLAN_FIELDS = `- title: at most 45 characters. A label for the idea, no fu
 - sound: at most 60 characters.
 - whyItFits: one sentence, at most 140 characters.`;
 
-const VOICE_FIELDS = `- voiceover: 2 or 3 lines the creator says out loud. Each line is at most 10 words and all of them together at most 26 words. Count the words. On a faceless concept the lines are said off camera and have to fit a short clip: at most 9 words a line and 20 words together, about seven seconds when spoken. They never tell of a sip, a taste, a smile or a look into the camera, which the clip cannot show.
+const VOICE_FIELDS = `- voiceover: 2 or 3 lines the creator says out loud. Each line is at most 10 words and all of them together at most 26 words. Count the words. On a faceless concept the lines are said off camera and have to fit a short clip: at most 9 words a line and 20 words together, about seven seconds when spoken. They never tell of a sip, a taste, a smile or a look into the camera, which the clip cannot show. With the creator on camera the lines are spoken in the clip in one take, and a voice reads short fragments as hard stops. So there they are two or three full sentences that flow: the opening sentence is one clause with no comma, 4 to 8 words; no sentence is shorter than 4 words, and none is longer than about 10 words; a sentence has at most one comma, and never one that leaves two or three stray words at its start or its end ("Mai trag un set, ultimul!" is wrong). Carry the brand inside a flowing sentence with a connective ("și", "cu", "care", "iar"; "and", "with", "which") in preference to three short statements; the only short sentence allowed is the brand with one fact, such as "Zmeu Energy, fără zahăr!".
 - onScreenText: 2 short texts the creator overlays on the clip, each at most 30 characters.
 - caption: what the creator posts under the clip, at most 120 characters, then the two tags described below.`;
 
