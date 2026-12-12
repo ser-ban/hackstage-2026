@@ -18,3 +18,7 @@ Human changes: none yet
 Sat 10:34 | Claude Code | generated
 shared/contracts.ts (content plan additions) and shared/content-plan.test.ts, server/content/ (templates in Romanian and English, guards, the generateConcepts seam, plan store, tests), server/routes/content.ts and its test, web/src/lib/content-hooks.ts, web/src/features/content/, web/src/app/ContentEntry.tsx and its test, docs/15-content-addon.md section 9: layer 1 of the content plan add-on, built from docs/15-content-addon.md. The Romanian and English template wording is generated text
 Human changes: none yet
+
+Sat 12:08 | Claude Code | generated
+web/src/ui/ (Button, Chip, Tabs, PageShell: 44 px hit areas, 16 px small buttons), web/src/styles/tokens.css, web/src/app/RoleEntry.tsx (entry page and its copy), web/src/app/page-title.ts and its test, web/src/app/router.tsx, web/index.html (icon), docs/07-design.md (AiMark, shortlist and composer layout, key numbers, hit targets)
+Human changes: none yet
