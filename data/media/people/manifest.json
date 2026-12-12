@@ -15,6 +15,34 @@
       "subject": "She"
     },
     {
+      "creatorId": "tiktok:kaiser.nord",
+      "file": "kaiser-nord.jpg",
+      "kind": "fictional",
+      "note": "Fictional person. Portrait generated with the OpenAI image API for the example roster, with the profile's small avatar as a loose reference.",
+      "subject": "He"
+    },
+    {
+      "creatorId": "tiktok:gen.z.in.romania",
+      "file": "matei-costache.jpg",
+      "kind": "fictional",
+      "note": "Fictional person. Portrait generated with the OpenAI image API for the example roster, with the profile's small avatar as a loose reference.",
+      "subject": "He"
+    },
+    {
+      "creatorId": "instagram:mancare.de.camin",
+      "file": "maria-spiridon.jpg",
+      "kind": "fictional",
+      "note": "Fictional person. Portrait generated with the OpenAI image API for the example roster, with the profile's small avatar as a loose reference.",
+      "subject": "She"
+    },
+    {
+      "creatorId": "tiktok:par.ondulat.timis",
+      "file": "cristina-mocanu.jpg",
+      "kind": "fictional",
+      "note": "Fictional person. Portrait generated with the OpenAI image API for the example roster, with the profile's small avatar as a loose reference.",
+      "subject": "She"
+    },
+    {
       "creatorId": "team:serban",
       "file": "serban.jpg",
       "kind": "consented",

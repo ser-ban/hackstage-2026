@@ -13,6 +13,7 @@ import {
   ContentPlanSchema,
   ContentPlanViewerSchema,
   ContentPreviewRequestSchema,
+  GalleryResponseSchema,
   StudioPlanRequestSchema,
   StudioPlanSchema,
   StudioPreviewAvailabilitySchema,
@@ -22,6 +23,7 @@ import {
   type Actor,
   type Concept,
   type ContentPlan,
+  type GalleryItem,
   type Offer,
   type StudioPlan,
 } from "../../shared/contracts";
@@ -29,6 +31,9 @@ import { conceptGenerator } from "../content/generate";
 import { contentInputFor, type ContentInput, type SongInput } from "../content/input";
 import { ContentPlanStore } from "../content/plans";
 import { ConsentedClips } from "../content/consented";
+import { GALLERY_LABELS, galleryLabels, newestFirst } from "../content/gallery";
+import { loadSeedPlans, seededPlan } from "../content/seed-plans";
+import { loadSeedRows } from "../store/offers";
 import { FaceReferences } from "../content/face-refs";
 import { clipSeconds, previewAdaptersFromEnv, publicBaseUrl, type ImageAdapter, type TalkAdapter, type VideoAdapter } from "../content/preview-adapters";
 import { MEDIA_ROUTE, NO_PREVIEW, PreviewRunner, SONG_ROUTE, type StartResult } from "../content/preview-runner";
@@ -38,6 +43,8 @@ import { clipTranscoder, type ClipTranscoder } from "../content/transcode";
 import type { SceneContext } from "../content/preview-scene";
 import { isMediaFileName, SavedClips } from "../content/saved-clips";
 import { ProductReferences, type ProductReference } from "../content/product-refs";
+import { Personas } from "../content/personas";
+import { AvatarAtlas, isFictionalRosterProfile, makePortrait, PORTRAIT_NOTE } from "../content/portrait";
 import { savedRunKey, SavedRuns } from "../content/saved-runs";
 import { songInputFor, songSlug, studioPlan, studioPlanPersistence, StudioPlanStore } from "../content/studio";
 import { planPersistence } from "../store/plan-file";
@@ -65,6 +72,8 @@ export interface ContentRouteOptions {
   env?: Record<string, string | undefined>;
   /** Live clips are written to <persistDir>/preview-media, else to the OS temp folder. */
   persistDir?: string;
+  /** The app's face references, shared with the likeness records. Absent: the ones of `dataDir`. */
+  faces?: FaceReferences;
   /** Layer 2 overrides, for tests: scripted adapters and short timings. */
   preview?: {
     image?: ImageAdapter | null;
@@ -78,6 +87,8 @@ export interface ContentRouteOptions {
     publicBaseUrl?: string | null;
     /** False: no creator has a face reference, whatever data/media/people/ holds. */
     faces?: boolean;
+    /** The avatar atlas a made portrait takes its loose reference from. Tests run without one unless they give it. */
+    atlas?: AvatarAtlas | null;
     pollMs?: number;
     capMs?: number;
     ceiling?: number;
@@ -148,8 +159,34 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   // The one saved talking clip of a real person who agreed to it, when the manifest has one.
   const consented = new ConsentedClips(useSaved ? (options.dataDir as string) : null, MEDIA_ROUTE);
   // Talking preview: the creators who have a face reference (data/media/people/).
-  const faces = new FaceReferences(options.preview?.faces === false ? null : (options.dataDir ?? null));
+  const faces = options.faces ?? new FaceReferences(options.preview?.faces === false ? null : (options.dataDir ?? null), options.persistDir ? path.join(options.persistDir, "people") : null);
+  // A voice and a persona note for every fictional creator of the roster (data/voices.json).
+  const personas = new Personas(options.dataDir ?? null);
   const fromEnv = previewAdaptersFromEnv(options.env ?? {});
+  const imageAdapter = options.preview?.image !== undefined ? options.preview.image : fromEnv.image;
+  // The avatars of the web app, when this checkout has them: a made portrait is of the person on the card.
+  // AVATAR_ATLAS_DIR names another folder with faces.jpeg and map.ts (a checkout without the web app's own).
+  const atlas = options.preview ? (options.preview.atlas ?? null) : AvatarAtlas.load(options.env?.AVATAR_ATLAS_DIR || undefined);
+  if (!options.preview) console.log(`[content] ${personas.size} creators have a voice and a persona note; the avatar atlas ${atlas ? `has ${atlas.size} faces` : "is not in this checkout"}.`);
+
+  /**
+   * Likeness on demand: a fictional creator of the example roster who has no face reference can
+   * be given one when a talking preview is asked for. Never a real account, never the team.
+   */
+  const canMakeFace = (creatorId: string): boolean =>
+    options.preview?.faces !== false && imageAdapter !== null && faces.find(creatorId) === null && isFictionalRosterProfile(ctx.dataset.byId.get(creatorId));
+  const faceMaker = (creatorId: string) => async (signal: AbortSignal) => {
+    const existing = faces.find(creatorId);
+    if (existing) return existing;
+    const profile = ctx.dataset.byId.get(creatorId);
+    if (!imageAdapter || !profile || !isFictionalRosterProfile(profile)) throw new Error("No portrait is made for this profile.");
+    const persona = personas.find(creatorId);
+    const made = await makePortrait(imageAdapter, profile.row, persona, atlas, signal);
+    const note = `${PORTRAIT_NOTE} Made when a preview was first asked for, from the profile${made.fromAvatar ? " and its avatar as a loose reference" : ""}.`;
+    return faces.keep({ creatorId, note, ...(persona ? { subject: persona.subject } : {}) }, made.jpeg);
+  };
+  /** What a plan is written from: the offer, the profile, and the creator's persona note when there is one. */
+  const inputFor = (offer: Offer): ContentInput => contentInputFor(offer, ctx.dataset, personas.find(offer.creator.id)?.persona);
   const runtimeDir = options.preview?.runtimeDir ?? path.join(options.persistDir ?? os.tmpdir(), "preview-media");
   // Studio plans survive a restart like the content plans. A finished clip counts only while its
   // file is still there: a saved clip under data/media, a live one in the runtime folder.
@@ -163,7 +200,7 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   const musicDir = options.persistDir ? path.join(options.persistDir, SONGS_FOLDER) : null;
   const runner = new PreviewRunner({
     ai: ctx.ai,
-    image: options.preview?.image !== undefined ? options.preview.image : fromEnv.image,
+    image: imageAdapter,
     video: options.preview?.video !== undefined ? options.preview.video : fromEnv.video,
     saved: savedClips,
     // The spoken lines as audio: off unless the three voice variables are set.
@@ -222,14 +259,21 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     const face = faces.find(offer?.creator.id ?? "");
     // Likeness and consent: a talking clip uses the creator's face and voice, so it needs a level above `none`.
     const likenessConsent = ctx.likeness.inForce(offer?.creator.id ?? "");
-    const consented = approved === undefined || conceptPreviewKind(approved, face !== null) !== "talking" || likenessConsent !== "none";
-    const available = plan.mediaPolicy === "preview_allowed" && idle && approved !== undefined && consented && runner.available(plan.offerId, approved, face);
+    // A fictional creator with no face yet can still have a talking preview: the portrait is made first.
+    const makeable = canMakeFace(offer?.creator.id ?? "");
+    const consented = approved === undefined || conceptPreviewKind(approved, face !== null || makeable) !== "talking" || likenessConsent !== "none";
+    const available = plan.mediaPolicy === "preview_allowed" && idle && approved !== undefined && consented && runner.available(plan.offerId, approved, face, makeable);
     const product = products.find(offer?.brand.name ?? "");
     return {
       ...plan,
       preview: captionSource.attach({ ...plan.preview, available }, approved),
       productPhotoUrl: product ? `${PRODUCT_ROUTE}/${product.file}` : null,
-      faceReference: face ? { url: `${PERSON_ROUTE}/${face.file}`, kind: face.kind } : null,
+      // A fictional creator with no portrait yet: the face they will have, made at the first talking preview.
+      faceReference: face
+        ? { url: `${PERSON_ROUTE}/${face.file}`, kind: face.kind }
+        : makeable
+          ? { url: `${PERSON_ROUTE}/${FaceReferences.fileFor(offer?.creator.id ?? "")}`, kind: "fictional" as const, onDemand: true }
+          : null,
       likenessConsent,
       // The caption style matched to the creator's own bio and captions, worked out on every read.
       captionStyle: captionStyleFor(ctx.dataset.byId.get(offer?.creator.id ?? "")?.row.bio ?? "", ctx.dataset.byId.get(offer?.creator.id ?? "")?.row.recentCaptions ?? []),
@@ -266,20 +310,111 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     return { ...plan, ...captioned, previewAvailableFor };
   };
 
+  // The plans the seed starts with: the deals of the saved gallery clips, approved and shared.
+  // Put in place at boot and again after every reset; a plan the offer already has is kept.
+  const seedPlans = useSaved ? loadSeedPlans(options.dataDir as string) : [];
+  const seedThePlans = (): void => {
+    for (const row of seedPlans) {
+      const offer = ctx.store.get(row.offerId);
+      const plan = seededPlan(row, offer, saved?.concepts(row.offerId) ?? null, (concept) => runner.savedPreview(row.offerId, concept, faces.find(offer?.creator.id ?? "")));
+      if (plan) plans.seed(plan);
+    }
+  };
+  seedThePlans();
+
   // Reset clears the plans with the offers. The plans live in this file's stores, so the reset
   // is observed here rather than in the admin route.
   app.addHook("onResponse", async (request, reply) => {
     if (request.method === "POST" && request.url.split("?")[0] === RESET_PATH && reply.statusCode === 200) {
       plans.clear();
       studioPlans.clear();
+      seedThePlans();
     }
+  });
+
+  // The gallery (docs/15-content-addon.md, "The gallery"). Whose deal a saved clip belongs to is
+  // read from the seed, so a clip is described the same way whether or not its offer exists now.
+  const seedDeals = new Map((options.dataDir ? loadSeedRows(options.dataDir) : []).map((row) => [row.id, row]));
+  const galleryItems = (viewer: Actor): GalleryItem[] => {
+    const items: GalleryItem[] = [];
+    for (const clip of savedClips.all()) {
+      const concept = saved?.concepts(clip.key)?.find((item) => item.id === clip.conceptId);
+      if (!concept) continue;
+      const deal = seedDeals.get(clip.key);
+      const profile = deal ? ctx.dataset.byId.get(deal.creatorId) : undefined;
+      // A clip of a deal needs its creator; a clip with no deal is a studio clip.
+      if (deal ? !profile : !clip.key.startsWith("studio_")) continue;
+      const preview = runner.savedPreview(clip.key, concept, profile ? faces.find(profile.card.id) : null);
+      if (!preview || !preview.url) continue;
+      const offer = deal ? ctx.store.get(clip.key) : undefined;
+      if (deal && viewer !== "manager") {
+        // The brand sees a deal's clip only when the manager has shared exactly this preview.
+        const plan = plans.get(clip.key);
+        if (!plan || plan.preview.status !== "ready" || plan.preview.released !== true || plan.preview.url !== preview.url) continue;
+      }
+      items.push({
+        id: `${clip.key}-${clip.conceptId}`,
+        url: preview.url,
+        posterUrl: clip.thumb ? `${MEDIA_ROUTE}/${clip.thumb}` : preview.posterUrl,
+        audioUrl: preview.audioUrl,
+        bedUrl: preview.bedUrl,
+        clipKind: clip.kind,
+        voice: preview.voice,
+        bed: preview.bed,
+        music: preview.music,
+        creator: profile ? { id: profile.card.id, name: profile.card.name, handle: profile.card.handle, platform: profile.card.platform, tier: profile.card.tier, authority: profile.card.authority } : null,
+        displayName: null,
+        brand: deal?.brand.name ?? null,
+        format: concept.format,
+        title: concept.title,
+        caption: concept.caption,
+        labels: galleryLabels(preview),
+        offerId: offer?.status === "accepted" ? offer.id : null,
+        durationS: clip.durationS ?? 5,
+        savedAt: clip.savedAt,
+        cues: captionSource.attach(preview, concept).captions ?? [],
+      });
+    }
+    // The consented clip: a real person who agreed to it, on no roster and in no deal.
+    const person = consented.describe();
+    const clip = consented.get();
+    if (person && clip.url) {
+      items.push({
+        id: "consented",
+        url: clip.url,
+        posterUrl: person.thumb ? `${MEDIA_ROUTE}/${person.thumb}` : null,
+        audioUrl: null,
+        bedUrl: null,
+        clipKind: "talking",
+        voice: "cloned",
+        bed: false,
+        music: false,
+        creator: null,
+        displayName: person.displayName,
+        brand: null,
+        format: "talk_to_camera",
+        title: person.displayName,
+        caption: null,
+        labels: [GALLERY_LABELS.consented, person.note],
+        offerId: null,
+        durationS: person.durationS ?? 6,
+        savedAt: person.savedAt ?? "2026-12-12T00:00:00.000Z",
+        cues: clip.cues,
+      });
+    }
+    return newestFirst(items);
+  };
+
+  app.get("/api/content/gallery", async (request) => {
+    const { viewer } = parseBody(ContentPlanViewerSchema, request.query);
+    return checked(ctx, GalleryResponseSchema, { viewer, items: galleryItems(viewer) }, "GET /api/content/gallery", true);
   });
 
   app.get("/api/offers/:id/content-plan", async (request) => {
     const { id } = request.params as { id: string };
     const { viewer } = parseBody(ContentPlanViewerSchema, request.query);
     const offer = acceptedOffer(id);
-    const plan = await plans.getOrCreate(contentInputFor(offer, ctx.dataset));
+    const plan = await plans.getOrCreate(inputFor(offer));
     return checked(ctx, ContentPlanSchema, shown(plan, viewer), "GET /api/offers/:id/content-plan", true);
   });
 
@@ -287,7 +422,7 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     const { id } = request.params as { id: string };
     const body = parseBody(ContentPlanActionRequestSchema, request.body);
     const offer = acceptedOffer(id);
-    const current = await plans.getOrCreate(contentInputFor(offer, ctx.dataset));
+    const current = await plans.getOrCreate(inputFor(offer));
     // The brand never acts on the plan, before or after the manager has.
     if (body.actor !== "manager") {
       const message =
@@ -321,7 +456,7 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     const { id } = request.params as { id: string };
     const body = parseBody(ContentPreviewRequestSchema, request.body);
     const offer = acceptedOffer(id);
-    const input = contentInputFor(offer, ctx.dataset);
+    const input = inputFor(offer);
     const plan = await plans.getOrCreate(input);
     // Only the manager starts a preview: it is their creator's likeness. The brand sees the result.
     if (body.actor !== "manager") {
@@ -335,7 +470,8 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     }
     const approved = plan.concepts.find((concept) => concept.id === plan.approvedConceptId) as Concept;
     const face = faces.find(offer.creator.id);
-    const kind = conceptPreviewKind(approved, face !== null);
+    const makeable = canMakeFace(offer.creator.id);
+    const kind = conceptPreviewKind(approved, face !== null || makeable);
     if (kind === null) {
       throw new HttpError(409, "not_previewable", "The approved concept puts the creator on camera and this creator has no face reference.", { plan: shown(plan, "manager") });
     }
@@ -353,8 +489,10 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
         concept: approved,
         context: dealScene(input, approved, products.find(input.brandName)),
         productReference: products.find(input.brandName)?.image ?? null,
-        speak: { lang: input.lang },
+        // The creator's own stock voice (data/voices.json); without a row the voice of the environment speaks.
+        speak: { lang: input.lang, voice: personas.stockVoice(offer.creator.id) },
         face,
+        makeFace: !face && makeable ? faceMaker(offer.creator.id) : null,
         update: (preview) => plans.setPreview(id, plan.createdAt, preview),
       });
       if (!started.ok) throw new HttpError(409, "preview_unavailable", UNAVAILABLE[started.reason], { plan: shown(plan, "manager") });
@@ -440,7 +578,16 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   // The face reference of a creator (the inputs row of the page, for a talking preview).
   app.get(`${PERSON_ROUTE}/:file`, async (request, reply) => {
     const { file } = request.params as { file: string };
-    if (!faces.has(file)) throw new HttpError(404, "not_found", "No such face reference.");
+    const person = faces.byFile(file);
+    if (!person) {
+      // A portrait that is not made yet: the profile's avatar stands in, when this server has the atlas.
+      const pending = ctx.dataset.roster.find((profile) => FaceReferences.fileFor(profile.card.id) === file);
+      const avatar = pending && canMakeFace(pending.card.id) ? (atlas?.crop(pending.card.id) ?? null) : null;
+      if (!avatar) throw new HttpError(404, "not_found", "No such face reference.");
+      return reply.header("content-type", "image/png").header("cache-control", "no-store").send(avatar);
+    }
+    // A portrait made on demand is served from memory: it may have no file (no DATA_DIR).
+    if (person.runtime) return reply.header("content-type", person.type).header("cache-control", "public, max-age=3600").send(person.image);
     return sendMedia(reply, path.join(faces.dir, file), request.headers.range);
   });
 

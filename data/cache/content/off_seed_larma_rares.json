@@ -1,0 +1,82 @@
+{
+  "key": "off_seed_larma_rares",
+  "promptVersion": "2026-12-12.c6",
+  "inputHash": "9d7182f4274357b5b090f74c27155749",
+  "savedAt": "2026-12-12T18:20:09.434Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "pov",
+      "title": "Festival food notes",
+      "hook": "Rareș Zotescu opens his notebook on the dashboard at a petrol stop.",
+      "beats": [
+        "His notebook lies open on the dashboard, with the road to Constanța ahead",
+        "He writes one more line of his food list",
+        "He slips the festival wristband onto his wrist"
+      ],
+      "onScreenText": [
+        "pov: my food critic has plans",
+        "weekend notes, no star ratings yet"
+      ],
+      "caption": "I’m letting curiosity lead my festival food picks this August. #LarmaFest #ad",
+      "sound": "light indie pop, mid-tempo, relaxed",
+      "whyItFits": "Rareș Zotescu reviews restaurants and prices, so his honest food notes suit a festival weekend.",
+      "voiceover": [
+        "I came for the food, then remembered I’m meant to review it.",
+        "Larma Fest gives my inner food critic a weekend out.",
+        "What would you order first?"
+      ],
+      "previewable": true
+    },
+    {
+      "id": "k2",
+      "format": "day_in_life",
+      "title": "A day of festival bites",
+      "hook": "Rareș Zotescu tastes a bite, then gives the camera a thoughtful look.",
+      "beats": [
+        "Rareș Zotescu walks through the crowd with a paper tray",
+        "He tastes a bite and pauses before reacting",
+        "He points to his next pick on the menu"
+      ],
+      "onScreenText": [
+        "the first bite decides",
+        "my honest verdict soon"
+      ],
+      "caption": "I’m taking my restaurant-review habit into a festival weekend. #LarmaFest #ad",
+      "sound": "warm funk, mid-tempo, easygoing",
+      "whyItFits": "Rareș Zotescu covers food and honest reviews, and his captions ask whether a meal is worth its price.",
+      "voiceover": [
+        "I can never choose just one thing.",
+        "Larma Fest gives me three days to find my order.",
+        "I’ll report back with the honest verdict."
+      ],
+      "previewable": false
+    },
+    {
+      "id": "k3",
+      "format": "get_ready",
+      "title": "Packing for three festival days",
+      "hook": "Rareș Zotescu folds a shirt into an open weekend bag.",
+      "beats": [
+        "Rareș Zotescu tucks a notebook into the bag",
+        "He checks his list and adds a pen",
+        "He zips the bag and lifts it from the floor"
+      ],
+      "onScreenText": [
+        "three days, one food list",
+        "send me your must-try"
+      ],
+      "caption": "I’m packing my notebook for three days of food finds in Constanța. #LarmaFest #ad",
+      "sound": "soft electronic, mid-tempo, upbeat",
+      "whyItFits": "Rareș Zotescu’s bio focuses on restaurant reviews and new openings, so a food-review packing list fits.",
+      "voiceover": [
+        "Packing light is where I always fail.",
+        "Larma Fest means three days of food to review.",
+        "Send me your must-try order."
+      ],
+      "previewable": false
+    }
+  ],
+  "note": "The hook, beats of k1 were edited by hand to describe what the saved clip shows. Its spoken lines, on-screen texts and caption are the model's."
+}

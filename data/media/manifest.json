@@ -153,6 +153,180 @@
           "endMs": 6120
         }
       ]
+    },
+    "off_seed_zmeu_kaiser-k2.mp3": {
+      "source": "forced_alignment",
+      "madeAt": "2026-12-12T18:14:29.775Z",
+      "cues": [
+        {
+          "text": "Am zis că trag",
+          "startMs": 80,
+          "endMs": 840
+        },
+        {
+          "text": "o singură dublă.",
+          "startMs": 840,
+          "endMs": 2020
+        },
+        {
+          "text": "Cu ZMEU Energy",
+          "startMs": 2220,
+          "endMs": 3140
+        },
+        {
+          "text": "lângă mine,",
+          "startMs": 3140,
+          "endMs": 3800
+        },
+        {
+          "text": "mai încerc una.",
+          "startMs": 3800,
+          "endMs": 4740
+        },
+        {
+          "text": "Dacă iese,",
+          "startMs": 4740,
+          "endMs": 5580
+        },
+        {
+          "text": "o păstrez!",
+          "startMs": 5580,
+          "endMs": 6380
+        }
+      ]
+    },
+    "off_seed_zmeu_matei-k1.mp3": {
+      "source": "forced_alignment",
+      "madeAt": "2026-12-12T18:14:30.375Z",
+      "cues": [
+        {
+          "text": "Am emoții de",
+          "startMs": 120,
+          "endMs": 740
+        },
+        {
+          "text": "parcă dau examen.",
+          "startMs": 740,
+          "endMs": 1920
+        },
+        {
+          "text": "Mi-am luat ZMEU Energy",
+          "startMs": 2040,
+          "endMs": 3180
+        },
+        {
+          "text": "fără zahăr pentru drumul",
+          "startMs": 3180,
+          "endMs": 4440
+        },
+        {
+          "text": "spre primul schimb.",
+          "startMs": 4440,
+          "endMs": 5680
+        },
+        {
+          "text": "Dacă mă întreabă ceva,",
+          "startMs": 6040,
+          "endMs": 7360
+        },
+        {
+          "text": "zâmbesc și improvizez.",
+          "startMs": 7380,
+          "endMs": 9140
+        }
+      ]
+    },
+    "off_seed_fuguta_maria-k3.mp3": {
+      "source": "forced_alignment",
+      "madeAt": "2026-12-12T18:14:31.013Z",
+      "cues": [
+        {
+          "text": "Dacă învăț pe",
+          "startMs": 80,
+          "endMs": 780
+        },
+        {
+          "text": "stomacul gol,",
+          "startMs": 780,
+          "endMs": 1860
+        },
+        {
+          "text": "mă distrag imediat.",
+          "startMs": 1900,
+          "endMs": 3260
+        },
+        {
+          "text": "Mi-am comandat prin Fuguța",
+          "startMs": 3260,
+          "endMs": 4620
+        },
+        {
+          "text": "înainte să mă apuc.",
+          "startMs": 4620,
+          "endMs": 5840
+        },
+        {
+          "text": "Așa, pot să-mi țin",
+          "startMs": 5880,
+          "endMs": 6700
+        },
+        {
+          "text": "mintea la ce",
+          "startMs": 6700,
+          "endMs": 7260
+        },
+        {
+          "text": "am de citit.",
+          "startMs": 7260,
+          "endMs": 8140
+        }
+      ]
+    },
+    "off_seed_fuguta_cristina-k3.mp3": {
+      "source": "forced_alignment",
+      "madeAt": "2026-12-12T18:14:31.603Z",
+      "cues": [
+        {
+          "text": "Recunosc, uneori uit",
+          "startMs": 100,
+          "endMs": 1160
+        },
+        {
+          "text": "să-mi iau pauză.",
+          "startMs": 1160,
+          "endMs": 2240
+        },
+        {
+          "text": "Cu Fuguța,",
+          "startMs": 2280,
+          "endMs": 2800
+        },
+        {
+          "text": "prânzul ajunge cât",
+          "startMs": 2800,
+          "endMs": 3560
+        },
+        {
+          "text": "îmi las buclele",
+          "startMs": 3560,
+          "endMs": 4320
+        },
+        {
+          "text": "să se usuce.",
+          "startMs": 4320,
+          "endMs": 5260
+        },
+        {
+          "text": "Tu ce mănânci",
+          "startMs": 5680,
+          "endMs": 6220
+        },
+        {
+          "text": "într-o zi plină?",
+          "startMs": 6220,
+          "endMs": 7180
+        }
+      ]
     }
   },
   "clips": [
@@ -171,7 +345,9 @@
       "note": "The concept was edited by hand to describe what this clip shows (see the note in the saved run). Seven seconds, so the voice ends before the clip.",
       "kind": "faceless",
       "voiceSeed": 7,
-      "bed": "off_demo_tavo-k1-bed.mp3"
+      "bed": "off_demo_tavo-k1-bed.mp3",
+      "thumb": "off_demo_tavo-k1-thumb.jpg",
+      "durationS": 7
     },
     {
       "key": "off_demo_ada",
@@ -189,7 +365,9 @@
       "note": "Eight seconds, so the voice ends before the clip. Stock placeholder voice.",
       "kind": "faceless",
       "voiceSeed": 47,
-      "bed": "off_demo_ada-k1-bed.mp3"
+      "bed": "off_demo_ada-k1-bed.mp3",
+      "thumb": "off_demo_ada-k1-thumb.jpg",
+      "durationS": 8
     },
     {
       "key": "studio_en_morenito",
@@ -206,7 +384,9 @@
       "note": "The video was made with scene prompt 2026-12-12.p2 and accepted on 12 Dec. No voice: the clip plays with its sound bed until an excerpt of the song named in `music` is uploaded from /ops.",
       "kind": "faceless",
       "bed": "studio_en_morenito-k3-bed.mp3",
-      "music": "morenito.mp3"
+      "music": "morenito.mp3",
+      "thumb": "studio_en_morenito-k3-thumb.jpg",
+      "durationS": 5
     },
     {
       "key": "off_demo_tavo",
@@ -214,18 +394,278 @@
       "conceptHash": "6b96a683b3488f04ae3df45d1600dc10",
       "contentPromptVersion": "2026-12-12.c6",
       "scenePromptVersion": "2026-12-12.p3",
-      "talkPromptVersion": "2026-12-12.t4",
-      "voiceSeed": 47,
-      "drift": true,
-      "kind": "talking",
-      "face": "tavo.jpg",
-      "faceKind": "fictional",
       "file": "off_demo_tavo-k2.mp4",
       "poster": "off_demo_tavo-k2.jpg",
       "audio": "off_demo_tavo-k2.mp3",
       "voice": "cloned",
       "savedAt": "2026-12-12T13:18:54.435Z",
-      "madeWith": "A still from the OpenAI image API (the face reference and the product photo), the spoken lines from the ElevenLabs speech API, then a talking-video model on fal, then a light camera drift with ffmpeg. The voice is in the clip."
+      "madeWith": "A still from the OpenAI image API (the face reference and the product photo), the spoken lines from the ElevenLabs speech API, then a talking-video model on fal, then a light camera drift with ffmpeg. The voice is in the clip.",
+      "kind": "talking",
+      "face": "tavo.jpg",
+      "faceKind": "fictional",
+      "talkPromptVersion": "2026-12-12.t4",
+      "voiceSeed": 47,
+      "drift": true,
+      "thumb": "off_demo_tavo-k2-thumb.jpg",
+      "durationS": 8
+    },
+    {
+      "key": "off_seed_zmeu_kaiser",
+      "conceptId": "k2",
+      "conceptHash": "6b119e980aee6aed178d77f9649ad460",
+      "contentPromptVersion": "2026-12-12.c6",
+      "scenePromptVersion": "2026-12-12.p3",
+      "file": "off_seed_zmeu_kaiser-k2.mp4",
+      "poster": "off_seed_zmeu_kaiser-k2.jpg",
+      "audio": "off_seed_zmeu_kaiser-k2.mp3",
+      "voice": "placeholder",
+      "voiceId": "nPczCjzI2devNBz1zQrb",
+      "savedAt": "2026-12-12T18:02:33.427Z",
+      "madeWith": "A portrait from the OpenAI image API with the profile's avatar as a loose reference, a still from it and the product photo, the spoken lines from the ElevenLabs speech API in a stock voice, then a talking-video model on fal, then a light camera drift with ffmpeg. The voice is in the clip.",
+      "kind": "talking",
+      "face": "kaiser-nord.jpg",
+      "faceKind": "fictional",
+      "talkPromptVersion": "2026-12-12.t4",
+      "voiceSeed": 47,
+      "drift": true,
+      "thumb": "off_seed_zmeu_kaiser-k2-thumb.jpg",
+      "durationS": 6.6
+    },
+    {
+      "key": "off_seed_zmeu_matei",
+      "conceptId": "k1",
+      "conceptHash": "f8f54eaf6d5ab5184bd08fc969c7fee4",
+      "contentPromptVersion": "2026-12-12.c6",
+      "scenePromptVersion": "2026-12-12.p3",
+      "file": "off_seed_zmeu_matei-k1.mp4",
+      "poster": "off_seed_zmeu_matei-k1.jpg",
+      "audio": "off_seed_zmeu_matei-k1.mp3",
+      "voice": "placeholder",
+      "voiceId": "bIHbv24MWmeRgasZH58o",
+      "savedAt": "2026-12-12T18:02:39.190Z",
+      "madeWith": "A portrait from the OpenAI image API with the profile's avatar as a loose reference, a still from it and the product photo, the spoken lines from the ElevenLabs speech API in a stock voice, then a talking-video model on fal, then a light camera drift with ffmpeg. The voice is in the clip.",
+      "kind": "talking",
+      "face": "matei-costache.jpg",
+      "faceKind": "fictional",
+      "talkPromptVersion": "2026-12-12.t4",
+      "voiceSeed": 7,
+      "drift": true,
+      "thumb": "off_seed_zmeu_matei-k1-thumb.jpg",
+      "durationS": 9.3
+    },
+    {
+      "key": "off_seed_fuguta_maria",
+      "conceptId": "k3",
+      "conceptHash": "e6b5015cb5a50e73dd0892dfcb7322bf",
+      "contentPromptVersion": "2026-12-12.c6",
+      "scenePromptVersion": "2026-12-12.p3",
+      "file": "off_seed_fuguta_maria-k3.mp4",
+      "poster": "off_seed_fuguta_maria-k3.jpg",
+      "audio": "off_seed_fuguta_maria-k3.mp3",
+      "voice": "placeholder",
+      "voiceId": "EXAVITQu4vr4xnSDxMaL",
+      "savedAt": "2026-12-12T18:02:46.662Z",
+      "madeWith": "A portrait from the OpenAI image API with the profile's avatar as a loose reference, a still from it and the product photo, the spoken lines from the ElevenLabs speech API in a stock voice, then a talking-video model on fal, then a light camera drift with ffmpeg. The voice is in the clip.",
+      "kind": "talking",
+      "face": "maria-spiridon.jpg",
+      "faceKind": "fictional",
+      "talkPromptVersion": "2026-12-12.t4",
+      "voiceSeed": 11,
+      "drift": true,
+      "thumb": "off_seed_fuguta_maria-k3-thumb.jpg",
+      "durationS": 8.3
+    },
+    {
+      "key": "off_seed_fuguta_cristina",
+      "conceptId": "k3",
+      "conceptHash": "080c3126a9b91c4e84c01696467f71df",
+      "contentPromptVersion": "2026-12-12.c6",
+      "scenePromptVersion": "2026-12-12.p3",
+      "file": "off_seed_fuguta_cristina-k3.mp4",
+      "poster": "off_seed_fuguta_cristina-k3.jpg",
+      "audio": "off_seed_fuguta_cristina-k3.mp3",
+      "voice": "placeholder",
+      "voiceId": "cgSgspJ2msm6clMCkdW9",
+      "savedAt": "2026-12-12T18:02:53.680Z",
+      "madeWith": "A portrait from the OpenAI image API with the profile's avatar as a loose reference, a still from it and the product photo, the spoken lines from the ElevenLabs speech API in a stock voice, then a talking-video model on fal, then a light camera drift with ffmpeg. The voice is in the clip.",
+      "kind": "talking",
+      "face": "cristina-mocanu.jpg",
+      "faceKind": "fictional",
+      "talkPromptVersion": "2026-12-12.t4",
+      "voiceSeed": 7,
+      "drift": true,
+      "thumb": "off_seed_fuguta_cristina-k3-thumb.jpg",
+      "durationS": 7.4
+    },
+    {
+      "key": "off_seed_zmeu_stefan",
+      "conceptId": "k3",
+      "conceptHash": "380b63297206405eecf6b9dbfde18edc",
+      "contentPromptVersion": "2026-12-12.c6",
+      "scenePromptVersion": "2026-12-12.p3",
+      "file": "off_seed_zmeu_stefan-k3.mp4",
+      "poster": "off_seed_zmeu_stefan-k3.jpg",
+      "audio": "off_seed_zmeu_stefan-k3-bed.mp3",
+      "voice": null,
+      "savedAt": "2026-12-12T18:07:20.871Z",
+      "madeWith": "A still from the OpenAI image API made from the product photo, then image-to-video on fal: faceless, six seconds. The sound bed from a video-to-audio model on fal. No voice.",
+      "kind": "faceless",
+      "bed": "off_seed_zmeu_stefan-k3-bed.mp3",
+      "thumb": "off_seed_zmeu_stefan-k3-thumb.jpg",
+      "durationS": 6
+    },
+    {
+      "key": "off_seed_zmeu_radu",
+      "conceptId": "k1",
+      "conceptHash": "d6fc37c951f9a723f24e82f9f4188cc1",
+      "contentPromptVersion": "2026-12-12.c6",
+      "scenePromptVersion": "2026-12-12.p3",
+      "file": "off_seed_zmeu_radu-k1.mp4",
+      "poster": "off_seed_zmeu_radu-k1.jpg",
+      "audio": "off_seed_zmeu_radu-k1-bed.mp3",
+      "voice": null,
+      "savedAt": "2026-12-12T18:07:26.228Z",
+      "madeWith": "A still from the OpenAI image API made from the product photo, then image-to-video on fal: faceless, six seconds. The sound bed from a video-to-audio model on fal. No voice.",
+      "kind": "faceless",
+      "bed": "off_seed_zmeu_radu-k1-bed.mp3",
+      "thumb": "off_seed_zmeu_radu-k1-thumb.jpg",
+      "durationS": 6
+    },
+    {
+      "key": "off_seed_brumela_maria",
+      "conceptId": "k2",
+      "conceptHash": "6e576955d64f4469f8a6c66e4863390d",
+      "contentPromptVersion": "2026-12-12.c6",
+      "scenePromptVersion": "2026-12-12.p3",
+      "file": "off_seed_brumela_maria-k2.mp4",
+      "poster": "off_seed_brumela_maria-k2.jpg",
+      "audio": "off_seed_brumela_maria-k2-bed.mp3",
+      "voice": null,
+      "savedAt": "2026-12-12T18:07:30.975Z",
+      "madeWith": "A still from the OpenAI image API made from the product photo, then image-to-video on fal: faceless, six seconds. The sound bed from a video-to-audio model on fal. No voice.",
+      "kind": "faceless",
+      "bed": "off_seed_brumela_maria-k2-bed.mp3",
+      "thumb": "off_seed_brumela_maria-k2-thumb.jpg",
+      "durationS": 6
+    },
+    {
+      "key": "off_seed_brumela_stefania",
+      "conceptId": "k2",
+      "conceptHash": "af6e7c5d2cbe03655e17ee98a5d374c4",
+      "contentPromptVersion": "2026-12-12.c6",
+      "scenePromptVersion": "2026-12-12.p3",
+      "file": "off_seed_brumela_stefania-k2.mp4",
+      "poster": "off_seed_brumela_stefania-k2.jpg",
+      "audio": "off_seed_brumela_stefania-k2-bed.mp3",
+      "voice": null,
+      "savedAt": "2026-12-12T18:07:35.624Z",
+      "madeWith": "A still from the OpenAI image API made from the product photo, then image-to-video on fal: faceless, six seconds. The sound bed from a video-to-audio model on fal. No voice.",
+      "kind": "faceless",
+      "bed": "off_seed_brumela_stefania-k2-bed.mp3",
+      "thumb": "off_seed_brumela_stefania-k2-thumb.jpg",
+      "durationS": 6
+    },
+    {
+      "key": "off_seed_brumela_lucian",
+      "conceptId": "k2",
+      "conceptHash": "788f99e497ca13a309802402766bad72",
+      "contentPromptVersion": "2026-12-12.c6",
+      "scenePromptVersion": "2026-12-12.p3",
+      "file": "off_seed_brumela_lucian-k2.mp4",
+      "poster": "off_seed_brumela_lucian-k2.jpg",
+      "audio": "off_seed_brumela_lucian-k2-bed.mp3",
+      "voice": null,
+      "savedAt": "2026-12-12T18:07:39.837Z",
+      "madeWith": "A still from the OpenAI image API made from the product photo, then image-to-video on fal: faceless, six seconds. The sound bed from a video-to-audio model on fal. No voice.",
+      "kind": "faceless",
+      "bed": "off_seed_brumela_lucian-k2-bed.mp3",
+      "thumb": "off_seed_brumela_lucian-k2-thumb.jpg",
+      "durationS": 6
+    },
+    {
+      "key": "off_seed_miau_gabriel",
+      "conceptId": "k2",
+      "conceptHash": "bd61528dc09ff95a750725fcefda8736",
+      "contentPromptVersion": "2026-12-12.c6",
+      "scenePromptVersion": "2026-12-12.p3",
+      "file": "off_seed_miau_gabriel-k2.mp4",
+      "poster": "off_seed_miau_gabriel-k2.jpg",
+      "audio": "off_seed_miau_gabriel-k2-bed.mp3",
+      "voice": null,
+      "savedAt": "2026-12-12T18:07:44.069Z",
+      "madeWith": "A still from the OpenAI image API made from the product photo, then image-to-video on fal: faceless, six seconds. The sound bed from a video-to-audio model on fal. No voice.",
+      "kind": "faceless",
+      "bed": "off_seed_miau_gabriel-k2-bed.mp3",
+      "thumb": "off_seed_miau_gabriel-k2-thumb.jpg",
+      "durationS": 6
+    },
+    {
+      "key": "off_seed_fuguta_radu",
+      "conceptId": "k1",
+      "conceptHash": "f96a0ba6aebebf592e496d7c6b605d8a",
+      "contentPromptVersion": "2026-12-12.c6",
+      "scenePromptVersion": "2026-12-12.p3",
+      "file": "off_seed_fuguta_radu-k1.mp4",
+      "poster": "off_seed_fuguta_radu-k1.jpg",
+      "audio": "off_seed_fuguta_radu-k1-bed.mp3",
+      "voice": null,
+      "savedAt": "2026-12-12T18:08:12.955Z",
+      "madeWith": "A still from the OpenAI image API made from the product photo, then image-to-video on fal: faceless, six seconds. The sound bed from a video-to-audio model on fal. No voice.",
+      "kind": "faceless",
+      "bed": "off_seed_fuguta_radu-k1-bed.mp3",
+      "durationS": 6,
+      "thumb": "off_seed_fuguta_radu-k1-thumb.jpg"
+    },
+    {
+      "key": "off_seed_fuguta_mirabela",
+      "conceptId": "k1",
+      "conceptHash": "7133d999fa464eb89b7b7ad9142570b9",
+      "contentPromptVersion": "2026-12-12.c6",
+      "scenePromptVersion": "2026-12-12.p3",
+      "file": "off_seed_fuguta_mirabela-k1.mp4",
+      "poster": "off_seed_fuguta_mirabela-k1.jpg",
+      "audio": "off_seed_fuguta_mirabela-k1-bed.mp3",
+      "voice": null,
+      "savedAt": "2026-12-12T18:08:16.868Z",
+      "madeWith": "A still from the OpenAI image API made from the product photo, then image-to-video on fal: faceless, six seconds. The sound bed from a video-to-audio model on fal. No voice.",
+      "kind": "faceless",
+      "bed": "off_seed_fuguta_mirabela-k1-bed.mp3",
+      "durationS": 6,
+      "thumb": "off_seed_fuguta_mirabela-k1-thumb.jpg"
+    },
+    {
+      "key": "off_seed_larma_vlad",
+      "conceptId": "k1",
+      "conceptHash": "1ea30d206e6cd8e71ff0ac92747196ab",
+      "contentPromptVersion": "2026-12-12.c6",
+      "scenePromptVersion": "2026-12-12.p3",
+      "file": "off_seed_larma_vlad-k1.mp4",
+      "poster": "off_seed_larma_vlad-k1.jpg",
+      "audio": "off_seed_larma_vlad-k1-bed.mp3",
+      "voice": null,
+      "savedAt": "2026-12-12T18:08:20.602Z",
+      "madeWith": "A still from the OpenAI image API made from the product photo, then image-to-video on fal: faceless, six seconds. The sound bed from a video-to-audio model on fal. No voice.",
+      "kind": "faceless",
+      "bed": "off_seed_larma_vlad-k1-bed.mp3",
+      "durationS": 6,
+      "thumb": "off_seed_larma_vlad-k1-thumb.jpg"
+    },
+    {
+      "key": "off_seed_larma_rares",
+      "conceptId": "k1",
+      "conceptHash": "488a0c8921c38d5d7d384876435e26f2",
+      "contentPromptVersion": "2026-12-12.c6",
+      "scenePromptVersion": "2026-12-12.p3",
+      "file": "off_seed_larma_rares-k1.mp4",
+      "poster": "off_seed_larma_rares-k1.jpg",
+      "audio": "off_seed_larma_rares-k1-bed.mp3",
+      "voice": null,
+      "savedAt": "2026-12-12T18:08:24.072Z",
+      "madeWith": "A still from the OpenAI image API made from the product photo, then image-to-video on fal: faceless, six seconds. The sound bed from a video-to-audio model on fal. No voice.",
+      "kind": "faceless",
+      "bed": "off_seed_larma_rares-k1-bed.mp3",
+      "durationS": 6,
+      "thumb": "off_seed_larma_rares-k1-thumb.jpg"
     }
   ],
   "staged": [],
@@ -242,6 +682,8 @@
     "note": "Face and voice from samples given with consent.",
     "voiceSeed": 47,
     "savedAt": "2026-12-12T11:20:00.000Z",
-    "madeWith": "A still from the OpenAI image API made from his own photos, his cloned voice from the ElevenLabs speech API with the talking settings, a talking-video model on fal, then a light camera drift with ffmpeg. Filed as it was approved, not processed again."
+    "madeWith": "A still from the OpenAI image API made from his own photos, his cloned voice from the ElevenLabs speech API with the talking settings, a talking-video model on fal, then a light camera drift with ffmpeg. Filed as it was approved, not processed again.",
+    "durationS": 5.9,
+    "thumb": "consented-serban-thumb.jpg"
   }
 }

@@ -1,0 +1,82 @@
+{
+  "key": "off_seed_brumela_maria",
+  "promptVersion": "2026-12-12.c6",
+  "inputHash": "f1d217605a15897c3218c8eeefeddf86",
+  "savedAt": "2026-12-12T17:41:15.667Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "get_ready",
+      "title": "Getting ready for a launch",
+      "hook": "Maria Vlădoiu smooths serum onto her cheek before getting dressed.",
+      "beats": [
+        "Maria Vlădoiu applies the serum beside her mirror",
+        "She chooses an outfit from her wardrobe",
+        "She checks her look in the phone camera"
+      ],
+      "onScreenText": [
+        "outfit: still undecided",
+        "skin prep: done"
+      ],
+      "caption": "I can spend ages picking an outfit, so I keep my skincare simple. #Brumela #ad",
+      "sound": "soft pop, mid-tempo, bright",
+      "whyItFits": "Maria Vlădoiu posts GRWM clips for launch events and beauty routines.",
+      "voiceover": [
+        "I always overthink the outfit.",
+        "Brumela fits into my getting-ready routine.",
+        "At least my skin prep is decided."
+      ],
+      "previewable": false
+    },
+    {
+      "id": "k2",
+      "format": "pov",
+      "title": "Sunday night reset",
+      "hook": "Maria Vlădoiu's hands take the serum from her bathroom shelf.",
+      "beats": [
+        "Her hands lift the serum from the bathroom shelf",
+        "She presses one drop onto the back of her hand",
+        "She sets the bottle back beside a folded towel"
+      ],
+      "onScreenText": [
+        "my sunday reset",
+        "small plans, softer landing"
+      ],
+      "caption": "I like ending Sunday with a little plan and a slower evening. #Brumela #ad",
+      "sound": "warm ambient, slow tempo, calm",
+      "whyItFits": "Maria Vlădoiu describes a Sunday routine with a mask, tea and planner.",
+      "voiceover": [
+        "Sunday nights make Monday feel less loud.",
+        "I added Brumela to my wind-down routine.",
+        "Tea, a plan, then I'm done for today."
+      ],
+      "previewable": true
+    },
+    {
+      "id": "k3",
+      "format": "day_in_life",
+      "title": "A skincare pause between plans",
+      "hook": "Maria Vlădoiu pauses her morning routine to apply serum.",
+      "beats": [
+        "Maria Vlădoiu applies serum at her bathroom mirror",
+        "She picks a perfume for the day",
+        "She slips on a jacket before heading out"
+      ],
+      "onScreenText": [
+        "taking my time today",
+        "one less rushed morning"
+      ],
+      "caption": "I’m trying to leave a little breathing room in my mornings. #Brumela #ad",
+      "sound": "light electronic, mid-tempo, easy",
+      "whyItFits": "Maria Vlădoiu shares beauty and lifestyle routines and posts about choosing seasonal perfume.",
+      "voiceover": [
+        "I used to rush through mornings.",
+        "Brumela gets a spot in my skincare routine.",
+        "A slower start suits me better."
+      ],
+      "previewable": false
+    }
+  ],
+  "note": "The hook, beats of k2 were edited by hand to describe what the saved clip shows. Its spoken lines, on-screen texts and caption are the model's."
+}

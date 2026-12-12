@@ -177,6 +177,13 @@ export class OfferStore {
     try {
       const offers = z.array(OfferSchema).parse(this.withCurrentCards(JSON.parse(readFileSync(file, "utf8"))));
       for (const offer of offers) this.offers.set(offer.id, offer);
+      // An offer the seed has gained since the file was written starts from the seed, so a new
+      // build brings its new example deals without a reset. Only outside the demo campaign: its
+      // offers are left out on purpose by the stage reset and are made again on stage.
+      const bootMs = this.nowMs();
+      for (const row of this.seedRows) {
+        if (!row.demoCampaign && !this.offers.has(row.id)) this.offers.set(row.id, offerFromSeed(row, this.dataset, bootMs));
+      }
       return true;
     } catch (error) {
       console.warn(`[store] could not read ${file}; starting from the seed.`, error);

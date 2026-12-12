@@ -5,6 +5,7 @@ import { cn } from '@/lib';
 import { PhoneFrame } from '@/ui';
 import { previewCopy as copy } from './copy';
 import { STUDIO_CAPTIONS, type PlayerCaptionStyle } from './captions/captions';
+import { joinClips, othersRunning, pauseOthers } from './one-clip';
 import { CaptionToggle, PlayerCaptions } from './captions/PlayerCaptions';
 import './content.css';
 
@@ -42,9 +43,6 @@ export interface ClipPlayerProps {
 
 /** The bed of a live preview plays about 18 dB under the voice. */
 const BED_VOLUME = 0.13;
-
-// One clip at a time: every player on the page is here, and a clip that starts pauses the others.
-const clips = new Set<HTMLVideoElement>();
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
@@ -116,13 +114,11 @@ export function ClipPlayer({
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return undefined;
-    clips.add(video);
+    const leave = joinClips(video);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const busy = yields && [...clips].some((other) => other !== video && !other.paused);
+    const busy = yields && othersRunning(video);
     if (!still && !busy) void video.play().catch(() => undefined);
-    return () => {
-      clips.delete(video);
-    };
+    return leave;
   }, [url, yields]);
 
   // The separate tracks of a faceless clip: the spoken lines or the song, and the bed.
@@ -253,7 +249,7 @@ export function ClipPlayer({
                 setPlaying(true);
                 follow(event.currentTarget);
                 // Never two clips at once: the one that starts stops the others.
-                for (const other of clips) if (other !== event.currentTarget && !other.paused) other.pause();
+                pauseOthers(event.currentTarget);
               }}
               onPause={() => {
                 setPlaying(false);
