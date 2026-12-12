@@ -1,0 +1,54 @@
+import type { DealDocuments } from '@shared/contracts';
+import { deliverableLabel } from '@shared/format';
+import { Money, Surface } from '@/ui';
+import { copy } from './copy';
+
+/** One invoice for the whole campaign: a line per accepted offer, subtotal, platform fee, total. No VAT figure. */
+export function InvoiceBlock({ deal }: { deal: DealDocuments }) {
+  const { totals } = deal;
+  return (
+    <Surface as="section" level={2} aria-labelledby="deal-invoice" className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="deal-invoice" className="m-0 text-h2 text-fg-1">
+          {copy.invoiceHeading}
+        </h2>
+        <p className="m-0 text-label text-fg-3">
+          {copy.issuer}
+          {deal.invoice ? ` · ${deal.invoice.number}` : null}
+        </p>
+      </div>
+      <dl className="m-0 flex flex-col gap-2">
+        {deal.lines.map((line) => (
+          <div key={line.offerId} className="flex items-baseline justify-between gap-4">
+            <dt className="min-w-0 text-body text-fg-1">
+              {line.creator.name}
+              <span className="text-fg-3"> · {deliverableLabel(line.deliverable.type, line.deliverable.qty)}</span>
+            </dt>
+            <dd className="m-0 text-right">
+              <Money cents={line.feeCents} size="md" />
+            </dd>
+          </div>
+        ))}
+        <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-rule-2 pt-3">
+          <dt className="text-body text-fg-2">{copy.subtotal}</dt>
+          <dd className="m-0 text-right">
+            <Money cents={totals.subtotalCents} size="lg" />
+          </dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-4">
+          <dt className="text-body text-fg-2">{copy.fee(totals.platformFeeBps / 100)}</dt>
+          <dd className="m-0 text-right">
+            <Money cents={totals.platformFeeCents} size="lg" />
+          </dd>
+        </div>
+        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 border-t-2 border-money-rule pt-3">
+          <dt className="text-h3 text-fg-1">{copy.total}</dt>
+          <dd className="m-0 flex flex-wrap items-baseline justify-end gap-x-3 text-right">
+            <Money cents={totals.totalCents} size="xl" tone="gold" />
+            <span className="text-body text-fg-2">{deal.vatNote}</span>
+          </dd>
+        </div>
+      </dl>
+    </Surface>
+  );
+}
