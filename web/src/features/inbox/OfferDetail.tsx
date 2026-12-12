@@ -7,7 +7,7 @@ import { allowedActions } from '@shared/offer-machine';
 import { priceVerdict } from '@shared/pricing';
 import { cn, useOffer, useOfferAction } from '@/lib';
 import { AiMark, Avatar, Button, ErrorState, EvidenceChips, FitTag, PlatformIcon, Quote, Skeleton, StatusPill } from '@/ui';
-import { breakdownModel } from './breakdown';
+import { breakdownModel, wasCountered } from './breakdown';
 import { copy } from './copy';
 import { MoneyBreakdown } from './MoneyBreakdown';
 import { OfferActions } from './OfferActions';
@@ -77,10 +77,12 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
   const message = offer.message?.trim();
   const check = priceVerdict(offer.currentPriceCents, offer.anchorCents);
   const model = breakdownModel(offer, draftCents);
-  // "Suggested counter" is only said while the manager can still answer.
   const allowed = allowedActions(offer, 'manager');
   const canAct = allowed.length > 0;
-  const showPriceCheck = check.verdict !== 'below' || allowed.includes('counter');
+  // "Suggested counter" is only said while the manager can still answer. After the brand declines a
+  // counter the number on the table is the manager's own, so there is nothing to check it against.
+  const declinedCounter = offer.status === 'declined' && wasCountered(offer);
+  const showPriceCheck = !declinedCounter && (check.verdict !== 'below' || allowed.includes('counter'));
 
   return (
     <article className="flex min-w-0 flex-col gap-6">
