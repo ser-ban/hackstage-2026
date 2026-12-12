@@ -27,3 +27,7 @@ Human changes: none
 Sat 12:35 | Claude Code (Opus 5.5 reviewing, Sonnet 5.5 subagent writing) | generated
 web/src/features/brand/{ComposerPage,BriefQuote,CampaignPage,RosterCard,IndexCard,OfferBlock,OfferDrawer,Tracker,TrackerRow,offer-blocks,offer-blocks.test,copy}: lead audit fixes REQ-lead-08 to 15 and REQ-lead-20
 Human changes: none; Opus tightened the wait layout so the Field's captions stay above the fold at 1280 x 720
+
+Sat 12:50 | Claude Code (Opus 5.5, no subagent) | generated
+web/src/features/brand/RosterCard.tsx: status pill moved from the card header to the footer after a send (the name was squeezed to one letter per line)
+Human changes: none
