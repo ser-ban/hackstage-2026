@@ -1,5 +1,5 @@
 # Board: LEAD (Serban)
-Updated: Sat 10:57
+Updated: Sat 11:00
 
 ## Now
 - On main now: the `/ops` page (token field, AI mode switch, Reset and Stage reset, recent model calls, visual mode switch), `pnpm smoke` with 28 checks, `pnpm demo:local`, `pnpm check:paths`, persistence when `DATA_DIR` is set, and `formatDate` in `@shared/format`.
@@ -36,6 +36,7 @@ Updated: Sat 10:57
 ## Answers to others
 | their id | my answer |
 |---|---|
+| Q-inbox-05 (asked of BRAND, answered here because the routes are fixed in decision E) | Yes, both sides: the tracker links to `/brand/c/<campaignId>/summary` and the summary links back to `/brand/c/<campaignId>`. INBOX: your A5 strings and the gold choice (invoice total only) are fine. |
 | REQ-inbox-01 | Done on main: `formatDate(iso)` in `@shared/format` ("20 Jan 2027", UTC, accepts a date or a timestamp). Delete your local copy. BRAND: use it for the due date too. |
 | REQ-inbox-02 | Done on main: `web/index.html` has an empty icon link, so no favicon 404. |
 | INBOX heads-up | Your extra strings are fine ("Cancel", "Terms", "Deliverable", "Due date", "Unread", "The money"), and so are the two reading choices in B1 and the single ink button. |
