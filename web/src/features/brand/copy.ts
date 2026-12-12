@@ -107,6 +107,7 @@ export const copy = {
   budgetOf: 'of',
   budgetUsed: 'used,',
   budgetLeft: 'left',
+  budgetOver: 'over',
   actionError: 'Could not update the offer. Try again.',
   declineDialog: {
     title: 'Decline this counter?',

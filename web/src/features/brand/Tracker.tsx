@@ -221,8 +221,18 @@ export function BudgetPanel({ campaignId, briefBudgetCents = null }: BudgetPanel
             <span>{copy.budgetUsed.replace(/,$/, '')}</span>
           </span>
           <span className="inline-flex items-baseline gap-x-1.5 whitespace-nowrap">
-            <Money cents={used.budgetLeftCents} size="md" countUp countFrom={used.budgetCents} />
-            <span>{copy.budgetLeft}</span>
+            {/* Over the budget: by how much, in the error colour, not a negative amount left. */}
+            {used.budgetLeftCents < 0 ? (
+              <>
+                <Money cents={-used.budgetLeftCents} size="md" className="text-state-no" />
+                <span className="text-state-no">{copy.budgetOver}</span>
+              </>
+            ) : (
+              <>
+                <Money cents={used.budgetLeftCents} size="md" countUp countFrom={used.budgetCents} />
+                <span>{copy.budgetLeft}</span>
+              </>
+            )}
           </span>
         </p>
         <Meter
@@ -231,7 +241,7 @@ export function BudgetPanel({ campaignId, briefBudgetCents = null }: BudgetPanel
           max={used.budgetCents}
           tone="money"
           size="md"
-          valueText={`${formatEur(used.budgetUsedCents)} ${copy.budgetOf} ${formatEur(used.budgetCents)} ${copy.budgetUsed} ${formatEur(used.budgetLeftCents)} ${copy.budgetLeft}`}
+          valueText={`${formatEur(used.budgetUsedCents)} ${copy.budgetOf} ${formatEur(used.budgetCents)} ${copy.budgetUsed} ${formatEur(Math.abs(used.budgetLeftCents))} ${used.budgetLeftCents < 0 ? copy.budgetOver : copy.budgetLeft}`}
         />
       </>
     );

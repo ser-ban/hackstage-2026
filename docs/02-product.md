@@ -174,9 +174,9 @@ The tracker sits above the list as soon as `useOffers({campaignId})` returns one
 | Element | Level | Copy and behaviour |
 |---|---|---|
 | One row per offer: name, deliverable, amount, `StatusPill` (viewer: brand) | MUST | Pill words in 07 |
-| Countered row: new amount, old amount struck through, two buttons | MUST | "{manager} countered: {amount}", or with no manager "{name} countered: {amount}"; "Accept {amount}"; "Decline" |
+| Countered row: new amount, old amount struck through, two buttons | MUST | "{manager} countered: {amount}", or with no manager "{name} countered: {amount}"; "Accept {amount}"; "Decline". After the brand declines the counter the line stays, without the buttons, so the row's amount still reads as the counter beside the brand's own offer |
 | Link to the summary from the first acceptance | MUST | "See booking summary" |
-| Budget line | MUST | "{used} of {budget} used, {left} left". Reads `useDeal(campaignId).totals` (`budgetUsedCents`, `budgetCents`, `budgetLeftCents`). Hidden while the deal state is `empty` and when there is no budget |
+| Budget line | MUST | "{used} of {budget} used, {left} left". Reads `useDeal(campaignId).totals` (`budgetUsedCents`, `budgetCents`, `budgetLeftCents`). Hidden while the deal state is `empty` and when there is no budget. Over the budget (`budgetLeftCents` below zero) the second half reads "{over} over" in the error colour, `{over}` = `-budgetLeftCents`; a negative amount is never shown as left |
 | Timestamps on rows | SHOULD | |
 | Chat, a second counter, reminders, email | CUT | |
 

@@ -29,6 +29,9 @@ export function TrackerRow({ offer, pending, onAction, arrived = false }: Tracke
   const actions = allowedActions(offer, 'brand');
   const note = latestNote(offer);
   const who = offer.creator.manager?.name ?? offer.creator.name;
+  // A counter the brand then declined keeps its line, without the buttons: the amount in the row is
+  // the counter, and the line says so beside the brand's own offer.
+  const counterLine = offer.status === 'countered' || (offer.status === 'declined' && offer.proposedPriceCents !== offer.currentPriceCents);
 
   // What happened while the row was on screen: each status change replays the wash, and the
   // change to accepted is signed (a gold band once, a tick that draws itself).
@@ -81,7 +84,7 @@ export function TrackerRow({ offer, pending, onAction, arrived = false }: Tracke
           <span className="whitespace-nowrap text-[12px] font-[420] leading-4 text-fg-3">{relativeTime(offer.updatedAt)}</span>
         </span>
       </div>
-      {offer.status === 'countered' ? (
+      {counterLine ? (
         <div className="rise relative mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-2 pl-11 text-label text-fg-2">
           <span>{copy.countered(who)}</span>
           <Money cents={offer.currentPriceCents} size="md" />
