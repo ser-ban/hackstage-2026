@@ -34,6 +34,8 @@ const RowSchema = z.object({
   niches: z.array(z.enum(NICHES)).min(1).max(3),
   followers: z.number().int().nonnegative(),
   engagementPct: z.number().nonnegative(),
+  // Supplied with the data file. Read and passed on as it is; never derived here.
+  authority: z.number().int().min(0).max(100),
   city: z.string().nullable(),
   bio: z.string().max(220),
   recentCaptions: z.array(z.string().max(140)).max(3),
@@ -87,6 +89,7 @@ function buildProfile(row: DataRow, lane: Lane, managers: Map<string, Manager>):
     niches: row.niches,
     city: row.city,
     engagementPct: row.engagementPct,
+    authority: row.authority,
     manager: manager ? { id: manager.id, name: manager.name, type: manager.type } : null,
   });
   if (lane === "index") return { row, card, unit: null };

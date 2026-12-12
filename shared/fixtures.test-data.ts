@@ -12,6 +12,7 @@ export const tavoCard = {
   niches: ["music"],
   city: "București",
   engagementPct: 3.5,
+  authority: 88,
   manager: { id: "mgr_label", name: "Velar Music", type: "label" },
 } as const;
 
@@ -27,6 +28,7 @@ export const adaCard = {
   niches: ["fitness", "lifestyle"],
   city: "Cluj",
   engagementPct: 4.1,
+  authority: 84,
   manager: null,
 } as const;
 

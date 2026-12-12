@@ -42,7 +42,7 @@ const record = {
   until: "2027-06-30",
   updatedAt: "2026-12-12T12:40:00.000Z",
 };
-const item = { creatorId: "tiktok:tavo", name: "TAVO", handle: "tavo", tier: "macro", platform: "tiktok", ...record };
+const item = { creatorId: "tiktok:tavo", name: "TAVO", handle: "tavo", tier: "macro", platform: "tiktok", authority: 88, ...record };
 
 describe("likeness and consent: the shapes", () => {
   it("three levels and five categories, in this order", () => {

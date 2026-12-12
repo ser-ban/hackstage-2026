@@ -995,7 +995,7 @@ and the record that says which one a creator agreed to.
 
   | Endpoint | Request | Response | Behaviour |
   |---|---|---|---|
-  | `GET /api/likeness?managerId=mgr_label` | | `{ managerId, creators }`, each creator the record with `creatorId`, `name`, `handle`, `tier`, `platform` | the whole roster of that manager, in roster order. `managerId` defaults to `mgr_label`; an unknown one answers 400 `invalid_request`. No money field |
+  | `GET /api/likeness?managerId=mgr_label` | | `{ managerId, creators }`, each creator the record with `creatorId`, `name`, `handle`, `tier`, `platform`, `authority` | the whole roster of that manager, in roster order. `managerId` defaults to `mgr_label`; an unknown one answers 400 `invalid_request`. No money field |
   | `PATCH /api/likeness/:creatorId?managerId=mgr_label` | `{ consent?, excluded?, until? }`, at least one | the creator's item, as in the list | sets the named fields and stamps `updatedAt`. Any other field, an unknown level or category, a repeated category or a day that does not exist: 400 `invalid_request`. An unknown creator, or a creator who is not on that manager's roster: 404 `not_found`. `managerId=independent` is the creator with no manager setting their own record; a signed creator under it answers 404. The list has no such value: it answers for a manager's roster only |
 
 - **The gate.** `POST /api/offers/:id/content-plan/preview` answers 409 `consent_required` when
