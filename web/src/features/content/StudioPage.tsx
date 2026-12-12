@@ -1,0 +1,127 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { STUDIO_LIMITS, STUDIO_PRESET, type BriefTemplate } from '@shared/contracts';
+import { briefPrefillPath } from '@/app/brief-prefill';
+import { useMeta, useStudioPlan } from '@/lib';
+import { Banner, Button, Chip, ErrorState, PageShell, Skeleton, Surface, TextArea } from '@/ui';
+import { ConceptCard } from './ConceptCard';
+import { studioCopy as copy } from './copy';
+
+type Lang = 'ro' | 'en';
+
+const oneLine = (text: string) => text.replace(/\s*\n+\s*/g, ' ');
+
+/** The song-release brief template with the artist and the song filled in; the rest stays in brackets. */
+export function songBrief(templates: BriefTemplate[] | undefined, lang: Lang, artist: string, song: string): string | null {
+  const template = templates?.find((item) => item.id === `t_song_${lang}`);
+  if (!template || song.trim() === '') return null;
+  return template.text.replace('[artist]', artist).replace(lang === 'ro' ? '[piesă]' : '[song]', song.trim());
+}
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-label text-fg-3">{label}</span>
+      <span className="text-h3 text-fg-1">{value}</span>
+    </div>
+  );
+}
+
+/** `/studio`: the label's side. A song goes in, three concepts for creators come out. No deal, no price. */
+export function StudioPage() {
+  const [song, setSong] = useState<string>(STUDIO_PRESET.song);
+  const [mood, setMood] = useState<string>(STUDIO_PRESET.mood);
+  const [lang, setLang] = useState<Lang>('en');
+  const meta = useMeta();
+  const plan = useStudioPlan();
+
+  const ready = song.trim() !== '' && mood.trim() !== '';
+  const submit = () => {
+    if (ready && !plan.isPending) plan.mutate({ song: song.trim(), mood: mood.trim(), lang });
+  };
+  const brief = songBrief(meta.data?.briefTemplates, lang, STUDIO_PRESET.artist, song);
+
+  return (
+    <PageShell area="neutral">
+      <header className="flex flex-col gap-3">
+        <h1 className="m-0 text-h1 text-fg-1">{copy.title}</h1>
+        <p className="m-0 text-body-lg text-fg-2">{copy.lead}</p>
+        <Banner tone="warn">{copy.notice}</Banner>
+      </header>
+
+      <Surface level={1} className="mt-5 flex flex-col gap-5">
+        <div className="grid gap-5 md:grid-cols-[auto_auto_1fr_1fr]">
+          <Fact label={copy.artist} value={STUDIO_PRESET.artist} />
+          <Fact label={copy.label} value={STUDIO_PRESET.label} />
+          <TextArea label={copy.song} value={song} onChange={(value) => setSong(oneLine(value))} maxLength={STUDIO_LIMITS.song} rows={1} onSubmit={submit} />
+          <TextArea label={copy.mood} value={mood} onChange={(value) => setMood(oneLine(value))} maxLength={STUDIO_LIMITS.mood} rows={1} onSubmit={submit} />
+        </div>
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <div className="flex flex-wrap gap-8">
+            <div className="flex flex-col gap-2">
+              <span className="text-label text-fg-3">{copy.language}</span>
+              <div className="flex gap-2">
+                <Chip size="lg" selected={lang === 'ro'} onClick={() => setLang('ro')}>
+                  RO
+                </Chip>
+                <Chip size="lg" selected={lang === 'en'} onClick={() => setLang('en')}>
+                  EN
+                </Chip>
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <span className="text-label text-fg-3">{copy.output}</span>
+              {/* The second option, with a generated preview, is rendered only when a preview is available. */}
+              <Chip size="lg" tone="match">
+                {copy.strategyOnly}
+              </Chip>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            {brief ? (
+              <Button asChild variant="ghost" size="lg">
+                <Link to={briefPrefillPath(brief)}>{copy.findCreators}</Link>
+              </Button>
+            ) : null}
+            <Button size="lg" onClick={submit} loading={plan.isPending} disabled={!ready}>
+              {copy.submit}
+            </Button>
+          </div>
+        </div>
+      </Surface>
+
+      <section className="mt-6" aria-live="polite">
+        {plan.isPending ? (
+          <div aria-busy="true">
+            <p className="m-0 text-body text-fg-2">{copy.loading}</p>
+            <div className="mt-4 grid gap-5 lg:grid-cols-3">
+              {[0, 1, 2].map((i) => (
+                <Surface key={i} level={1} className="flex flex-col gap-4">
+                  <Skeleton width={120} height={28} />
+                  <Skeleton width="70%" height={26} />
+                  <Skeleton lines={2} />
+                  <Skeleton lines={4} />
+                </Surface>
+              ))}
+            </div>
+          </div>
+        ) : plan.isError ? (
+          <ErrorState title={copy.error} onRetry={submit} />
+        ) : plan.data ? (
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <h2 className="m-0 text-h2 text-fg-1">{copy.resultTitle(plan.data.song)}</h2>
+              <p className="m-0 text-body text-fg-3">{copy.resultNote}</p>
+            </div>
+            {plan.data.source === 'fallback' ? <Banner tone="info">{copy.fallbackBanner}</Banner> : null}
+            <div className="grid items-start gap-5 lg:grid-cols-3">
+              {plan.data.concepts.map((concept) => (
+                <ConceptCard key={concept.id} concept={concept} source={plan.data.source} state="open" approvedBy="" />
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </section>
+    </PageShell>
+  );
+}

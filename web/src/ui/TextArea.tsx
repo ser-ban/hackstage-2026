@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useId, useImperativeHandle, useLayoutEffect, useRef, type TextareaHTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 
 export interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | 'onChange' | 'onSubmit'> {
@@ -15,10 +15,15 @@ export interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaE
   onSubmit?: () => void;
 }
 
-export function TextArea({ value, onChange, maxLength, label, placeholder, rows = 4, onSubmit, className, id, ...rest }: TextAreaProps) {
+/** The forwarded ref is the textarea element (for focus and selection ranges). */
+export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
+  { value, onChange, maxLength, label, placeholder, rows = 4, onSubmit, className, id, ...rest },
+  forwarded,
+) {
   const auto = useId();
   const fieldId = id ?? auto;
   const ref = useRef<HTMLTextAreaElement>(null);
+  useImperativeHandle(forwarded, () => ref.current as HTMLTextAreaElement, []);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -61,4 +66,4 @@ export function TextArea({ value, onChange, maxLength, label, placeholder, rows 
       ) : null}
     </div>
   );
-}
+});

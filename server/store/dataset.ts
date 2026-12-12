@@ -10,7 +10,9 @@ import {
   CreatorProfileSchema,
   ManagerSchema,
   SampleBriefSchema,
+  BriefTemplateSchema,
   type AnchorKind,
+  type BriefTemplate,
   type CreatorCard,
   type CreatorProfile,
   type Estimate,
@@ -43,7 +45,11 @@ export type DataRow = z.infer<typeof RowSchema>;
 
 const DataFileSchema = z.object({ version: z.string().min(1), rows: z.array(RowSchema) });
 const ManagersFileSchema = z.array(ManagerSchema.omit({ rosterCount: true })).length(2);
-const BriefsFileSchema = z.object({ samples: z.array(SampleBriefSchema), testSet: z.array(z.unknown()).optional() });
+const BriefsFileSchema = z.object({
+  samples: z.array(SampleBriefSchema),
+  templates: z.array(BriefTemplateSchema).optional(),
+  testSet: z.array(z.unknown()).optional(),
+});
 
 export interface LoadedProfile {
   row: DataRow;
@@ -59,6 +65,7 @@ export interface Dataset {
   index: LoadedProfile[];
   managers: Manager[];
   sampleBriefs: SampleBrief[];
+  briefTemplates: BriefTemplate[];
 }
 
 function readJson(file: string): unknown {
@@ -117,7 +124,9 @@ export function loadDataset(dataDir: string = DEFAULT_DATA_DIR): Dataset {
   const index = indexFile ? indexFile.rows.map((row) => add(row, "index")) : [];
 
   const briefsPath = path.join(dataDir, "seed", "briefs.json");
-  const sampleBriefs = existsSync(briefsPath) ? BriefsFileSchema.parse(readJson(briefsPath)).samples : [];
+  const briefsFile = existsSync(briefsPath) ? BriefsFileSchema.parse(readJson(briefsPath)) : null;
+  const sampleBriefs = briefsFile?.samples ?? [];
+  const briefTemplates = briefsFile?.templates ?? [];
 
   return {
     dataVersion: indexFile ? `${rosterFile.version}+${indexFile.version}` : rosterFile.version,
@@ -126,6 +135,7 @@ export function loadDataset(dataDir: string = DEFAULT_DATA_DIR): Dataset {
     index,
     managers: [...managers.values()],
     sampleBriefs,
+    briefTemplates,
   };
 }
 
