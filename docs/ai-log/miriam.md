@@ -120,3 +120,7 @@ Human changes: none yet
 Sat 19:09 | Claude Code (Fable 5.2) | generated
 Branch preview/field-globe only, asked by Miriam: web/src/features/brand/ComposerPage.tsx (the heading at about twice the size); web/src/features/inbox/OfferDetail.tsx, copy.ts (three strings of the opened offer); web/src/features/content/StudioPage.tsx, copy.ts, content.css, web/src/app/page-title.ts and its test (the page named AI studio, no empty concept columns, the strategy bar as a raised panel, the roster note removed); docs/19-frontend-reference.md section 8
 Human changes: none yet
+
+Sat 19:22 | Claude Code (Fable 5.2) | generated
+Branch preview/field-globe only, asked by Miriam: web/src/features/content/ConceptCard.tsx, ConceptCard.test.tsx, StudioPage.tsx, content.css, copy.ts (concept cards that open, labels of the strategy bar); web/src/features/brand/ComposerPage.tsx (templates lower); web/src/ui/PageShell.tsx, web/index.html (the mark and the favicon, drawn from the logo file she supplied); web/src/app/entry.css (the part under the film one screen tall); web/src/viz/FieldCanvas.tsx, faces.ts (the slow-frame ladder ignores load-time hitches); docs/07-design.md, docs/19-frontend-reference.md section 8
+Human changes: the logo file is hers

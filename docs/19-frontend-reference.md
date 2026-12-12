@@ -192,4 +192,27 @@ Asked by Miriam on Sat 12 Dec, after the globe:
   top, and a footer bar with the concept language, the output and the one button. The line under
   the roster's title ("...example roster stands in for your signed creators. No prices on this
   screen.") is gone. The notice about the artist is still there.
+- **`/studio`, the concept cards.** After "Write the strategy" a card shows the format, the title,
+  the preview control if there is one and the hook; a bar at its foot, "Show details", opens the
+  rest (what is said, the shots, the on-screen text, the caption, the sound, why it fits) and
+  "Hide details" closes it. Closed cards share one height; once one is open each keeps its own.
+  A new strategy starts with every card closed. The card on the stage (a clip rendering or
+  playing) is whole, as before. `ConceptCard` takes this as an option (`details`); the content
+  plan of a deal does not use it.
+- **`/studio`, the strategy bar.** "Concept language" and "Output" are plain labels in sentence
+  case; their options sit together in a dark well, the chosen one on a raised thumb, so a
+  category and its options no longer look alike.
+- **`/brand`.** "Start from a template" sits 40 px under the brief box, not 20.
+- **The mark.** The top bar and the browser tab show the ring of twelve gold dots from the logo
+  Miriam supplied on 12 Dec (`lyren-logo-dots-gold-on-black.svg`, kept outside the repository);
+  it is drawn in `PageShell` from the same geometry, in the accent.
+- **`/`, under the film.** That part is one laptop screen by itself: as tall as the window under
+  the bar, the words and the globe in the middle, the role cards at its foot. The page now scrolls
+  from the film to it; `02` and the lead's 1024 x 576 rule had the whole first page on one screen.
+- **The Field's slow-frame ladder.** On a 60 Hz screen two dropped frames in half a second were
+  enough to step down, and four such half seconds, which a loading page can produce, left the
+  canvas for the plain grid until a reload. Frames in the first three seconds after the loop
+  starts are no longer judged, and one long frame counts as 50 ms at most
+  (`web/src/viz/FieldCanvas.tsx`). The rule of `08` section 7 is otherwise the same. Seen twice
+  on `/brand` while this was built; not reproduced on demand, so the cause is likely, not proved.
 

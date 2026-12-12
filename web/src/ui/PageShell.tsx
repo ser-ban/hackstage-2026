@@ -40,12 +40,20 @@ const widths = { narrow: 'w-col-narrow', default: 'w-col-content', wide: 'w-full
 const SHORT_NAME = APP_NAME.split(' ')[0];
 const BAR = { cta: 'Write a brief', menu: 'Menu', live: 'Live', reconnecting: 'Reconnecting.' } as const;
 
-/** The mark: a lyre whose strings are data bars. The frame is white, the strings carry the accent. */
+// The mark: twelve dots on a ring, from faint at the top to full after one turn clockwise. Drawn
+// from the logo Miriam supplied on 12 Dec (lyren-logo-dots-gold-on-black.svg): the same ring, the
+// same dot size and the same steps of opacity, in the accent; the bar is its black ground.
+const MARK_DOTS = Array.from({ length: 12 }, (_, i) => {
+  const angle = (i * Math.PI) / 6 - Math.PI / 2;
+  return { cx: 20 + 9.5 * Math.cos(angle), cy: 20 + 9.5 * Math.sin(angle), opacity: 0.35 + (0.65 * i) / 11 };
+});
+
 function Mark() {
   return (
-    <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" className="shrink-0">
-      <path d="M4 3v22h20V3" stroke="var(--nav-fg-strong)" strokeWidth="3" strokeLinecap="square" />
-      <path d="M10 13v8M14 7v14M18 10v11" stroke="var(--accent)" strokeWidth="3" strokeLinecap="square" />
+    <svg aria-hidden="true" width="32" height="32" viewBox="6 6 28 28" className="shrink-0">
+      {MARK_DOTS.map((dot, i) => (
+        <circle key={i} cx={dot.cx.toFixed(2)} cy={dot.cy.toFixed(2)} r="1.75" fill="var(--accent)" fillOpacity={dot.opacity.toFixed(2)} />
+      ))}
     </svg>
   );
 }

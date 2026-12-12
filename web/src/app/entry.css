@@ -1,17 +1,26 @@
-/* `/`, under the film (EntryDoors.tsx): what the product does and the search on the left, the match
-   visual at rest on the right (no frame: its edges fade into the page), then the three ways in. No
-   boxes, no dividing lines: the role cards have no fill until the pointer or keyboard focus is on
-   them. Their hover, press and focus come from the shared classes (hover-edge, press, nudge). */
+/* `/`, under the film (EntryDoors.tsx): what the product does on the left, the globe at rest on the
+   right (no frame), then the three ways in. No boxes, no dividing lines: the role cards have no
+   fill until the pointer or keyboard focus is on them. Their hover, press and focus come from the
+   shared classes (hover-edge, press, nudge).
+
+   This part is one laptop screen by itself: as tall as the window under the bar, the words and the
+   globe in the middle of the room that leaves, the role cards at its foot. */
 
 .entry {
   --entry-pad: clamp(16px, 3.34vw, 48px);
   --card-pad: clamp(16px, 2vw, 28px);
+  box-sizing: border-box;
+  display: flex;
+  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100dvh - var(--nav-h));
+  flex-direction: column;
   padding: clamp(28px, 6vh, 60px) var(--entry-pad) clamp(28px, 5vh, 56px);
 }
 
 /* The words and the search; from 1000 px the match visual beside them. */
 .entry-head {
   display: grid;
+  flex: 1 1 auto;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 24px clamp(24px, 3vw, 56px);
@@ -19,7 +28,7 @@
 .entry-field {
   position: relative;
   display: none;
-  height: clamp(240px, 30vh, 290px);
+  height: clamp(220px, 38vh, 380px);
   overflow: hidden;
   pointer-events: none;
 }
@@ -55,10 +64,10 @@
   font-weight: 400;
 }
 
-/* The search: one line and its action. The brief goes to the composer. */
 /* The three role cards. Their text lines up with the headline: the row reaches out by the cards' own padding. */
 .entry-roles {
   display: grid;
+  flex: none;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin: clamp(24px, 5vh, 52px) calc(var(--card-pad) * -1) 0;
