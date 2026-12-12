@@ -126,68 +126,78 @@ export function PayoutPaper({ deal }: { deal: DealDocuments }) {
       }
     >
       <p className="m-0 text-fg-3">{copy.statement.lead}</p>
-      <table className="mt-6 w-full border-collapse text-left" data-statement="">
-        <thead>
-          <tr className="bg-surface-3">
-            <th scope="col" className={TH}>
-              {copy.statement.creator}
-            </th>
-            <th scope="col" className={TH}>
-              {copy.statement.contracted}
-            </th>
-            <th scope="col" className={`${TH} text-right`}>
-              {copy.statement.fee}
-            </th>
-            <th scope="col" className={`${TH} text-right`}>
-              {copy.statement.withheld(pct)}
-            </th>
-            <th scope="col" className={`${TH} text-right`}>
-              {copy.statement.toPayee}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {deal.lines.map((line) => (
-            <tr key={line.offerId} className="border-b border-rule-1 align-top" data-line={line.offerId}>
-              <td className="px-3 py-2.5">
-                {line.creator.name}
-                <span className="block text-label text-fg-3">
-                  {deliverableLabel(line.deliverable.type, line.deliverable.qty)}. {copy.statement.due(formatDate(line.dueDate))}
-                </span>
+      {/* Fixed column shares, so names and payees keep one line; on a sheet too narrow for five columns the table scrolls sideways. */}
+      <div className="mt-6 overflow-x-auto">
+        <table className="w-full min-w-[560px] table-fixed border-collapse text-left" data-statement="">
+          <colgroup>
+            <col className="w-[23%]" />
+            <col className="w-[27%]" />
+            <col className="w-[13%]" />
+            <col className="w-[16%]" />
+            <col className="w-[21%]" />
+          </colgroup>
+          <thead>
+            <tr className="bg-surface-3">
+              <th scope="col" className={TH}>
+                {copy.statement.creator}
+              </th>
+              <th scope="col" className={TH}>
+                {copy.statement.contracted}
+              </th>
+              <th scope="col" className={`${TH} text-right`}>
+                {copy.statement.fee}
+              </th>
+              <th scope="col" className={`${TH} text-right`}>
+                {copy.statement.withheld(pct)}
+              </th>
+              <th scope="col" className={`${TH} text-right`}>
+                {copy.statement.toPayee}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {deal.lines.map((line) => (
+              <tr key={line.offerId} className="border-b border-rule-1 align-top" data-line={line.offerId}>
+                <td className="px-3 py-2.5">
+                  {line.creator.name}
+                  <span className="block text-label text-fg-3">
+                    {deliverableLabel(line.deliverable.type, line.deliverable.qty)}. {copy.statement.due(formatDate(line.dueDate))}
+                  </span>
+                </td>
+                <td className="px-3 py-2.5 text-label">
+                  {line.payee === 'company' && line.viaManager !== null ? copy.statement.viaCompany(line.viaManager) : copy.statement.individual}
+                </td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-right">
+                  <Money cents={line.feeCents} size="sm" />
+                </td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-right">
+                  {line.withheldCents > 0 ? <Money cents={line.withheldCents} size="sm" negative /> : <span className="text-label text-fg-3">{copy.statement.none}</span>}
+                </td>
+                <td className="px-3 py-2.5 text-right">
+                  <Money cents={line.netToPayeeCents} size="sm" />
+                  <span className="block text-label text-fg-3">{copy.statement.payee(line.viaManager ?? line.creator.name)}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className="border-t-2 border-money-rule">
+              <td colSpan={2} className="px-3 py-3 text-h3">
+                {copy.subtotal}
               </td>
-              <td className="px-3 py-2.5 text-label">
-                {line.payee === 'company' && line.viaManager !== null ? copy.statement.viaCompany(line.viaManager) : copy.statement.individual}
+              <td className="whitespace-nowrap px-3 py-3 text-right">
+                <Money cents={totals.subtotalCents} size="md" />
               </td>
-              <td className="whitespace-nowrap px-3 py-2.5 text-right">
-                <Money cents={line.feeCents} size="sm" />
+              <td className="whitespace-nowrap px-3 py-3 text-right">
+                {totals.withheldTotalCents > 0 ? <Money cents={totals.withheldTotalCents} size="md" negative /> : <span className="text-label text-fg-3">{copy.statement.none}</span>}
               </td>
-              <td className="whitespace-nowrap px-3 py-2.5 text-right">
-                {line.withheldCents > 0 ? <Money cents={line.withheldCents} size="sm" negative /> : <span className="text-label text-fg-3">{copy.statement.none}</span>}
-              </td>
-              <td className="px-3 py-2.5 text-right">
-                <Money cents={line.netToPayeeCents} size="sm" />
-                <span className="block text-label text-fg-3">{copy.statement.payee(line.viaManager ?? line.creator.name)}</span>
+              <td className="whitespace-nowrap px-3 py-3 text-right">
+                <Money cents={totals.netToPayeesCents} size="md" />
               </td>
             </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr className="border-t-2 border-money-rule">
-            <td colSpan={2} className="px-3 py-3 text-h3">
-              {copy.subtotal}
-            </td>
-            <td className="whitespace-nowrap px-3 py-3 text-right">
-              <Money cents={totals.subtotalCents} size="md" />
-            </td>
-            <td className="whitespace-nowrap px-3 py-3 text-right">
-              {totals.withheldTotalCents > 0 ? <Money cents={totals.withheldTotalCents} size="md" negative /> : <span className="text-label text-fg-3">{copy.statement.none}</span>}
-            </td>
-            <td className="whitespace-nowrap px-3 py-3 text-right">
-              <Money cents={totals.netToPayeesCents} size="md" />
-            </td>
-          </tr>
-        </tfoot>
-      </table>
+          </tfoot>
+        </table>
+      </div>
       {totals.withheldTotalCents > 0 ? <p className="m-0 mt-5 text-label text-fg-3">{copy.statement.note}</p> : null}
     </Paper>
   );
