@@ -632,6 +632,10 @@ button:hover > .nudge {
 .settle[data-solid] > * {
   animation-name: ui-settle-solid;
 }
+/* A settle inside a settling child starts its own order at zero instead of inheriting the outer place. */
+.settle > :first-child {
+  --i: 0;
+}
 .settle > :nth-child(2) {
   --i: 1;
 }

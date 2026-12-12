@@ -40,7 +40,7 @@ export function PlayerCaptions({ media, cues, style }: PlayerCaptionsProps) {
 
 /** The "Captions" toggle of a player: a switch button named "Captions". The choice is the viewer's and is not stored. */
 export function CaptionToggle({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
-  return <Switch checked={on} onChange={onChange} label={copy.toggle} className="text-body" />;
+  return <Switch checked={on} onChange={onChange} label={copy.toggle} />;
 }
 
 /** The line under the player that says which style the captions use and what it was matched to. */

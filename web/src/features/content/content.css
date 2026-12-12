@@ -1,0 +1,248 @@
+/*
+ * The content plan and the song studio: the pieces that are not in @/ui. Transform and opacity
+ * only for motion; everything rests under reduced motion (docs/17-design-v2.md section 5).
+ */
+
+/* The floor a player stands on: a darker well with a dot grid and one soft light behind the phone. */
+.stage-well {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--surface-0);
+  background-image: radial-gradient(120% 70% at 50% 0%, rgba(124, 106, 247, 0.13), transparent 62%);
+}
+.stage-well::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(circle, var(--rule-2) 1px, transparent 1.2px);
+  background-size: 20px 20px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 20%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 20%, transparent 100%);
+  opacity: 0.7;
+}
+
+/* The player on the stage: as large as the window's height allows, so the whole frame and its bar
+   of controls stay above the fold (340 px wide at 1440 x 900, 240 px at 1150 x 720). */
+.stage-frame {
+  width: min(100%, 300px);
+}
+@media (min-width: 1150px) {
+  .stage-frame {
+    width: clamp(232px, calc((100vh - 296px) * 0.5625), 340px);
+  }
+}
+
+/* The consented clip's player: a little smaller than the stage, it is one block among others. */
+.consented-frame {
+  width: 260px;
+  max-width: 100%;
+}
+/* Its note is a sentence, not a label: sentence case, and it may wrap. */
+.consented-frame .clip-tag {
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 15px;
+}
+
+/* A quiet tag on the frame of a player. White on the clip, like its captions: content inside the frame. */
+.clip-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 18px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 10px;
+  font-weight: 560;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The clip's progress: a hairline along the foot of the frame. The player sets the transform. */
+.clip-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+.clip-progress > span {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.92);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* The bar of controls under a player. It hides the clock when the player is narrow. */
+.clip-bar {
+  container-type: inline-size;
+}
+@container (max-width: 268px) {
+  .clip-time {
+    display: none;
+  }
+}
+
+/* A still that waits for its clip: a slow band of light crosses it. */
+.clip-wait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+  animation: ui-shimmer 2.8s linear infinite;
+}
+
+/* The gold ring is the approved card's own: the panels inside it keep their rings. */
+[data-concept] > * {
+  --lift-ring: initial;
+}
+
+/* The approved concept: a gold hairline along the top edge, on top of the gold ring. */
+.concept-gold {
+  position: absolute;
+  top: -1px;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--money) 18%, var(--money) 82%, transparent);
+}
+
+/* Beats as a timeline: numbered nodes on one line that runs down the list. */
+.beat {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+.beat:last-child {
+  padding-bottom: 0;
+}
+.beat::before {
+  content: '';
+  position: absolute;
+  left: 9.5px;
+  top: 22px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--rule-2);
+}
+.beat:last-child::before {
+  display: none;
+}
+.beat-node {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--tint-2);
+  box-shadow: inset 0 0 0 1px var(--rule-2);
+  color: var(--fg-2);
+  font-size: 11px;
+  font-weight: 580;
+  line-height: 1;
+  font-stretch: 87%;
+}
+
+/* An empty concept column, before the strategy is written. */
+.concept-slot {
+  border-radius: var(--radius-md);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 80px);
+  box-shadow: inset 0 0 0 1px var(--rule-1);
+  outline: 1px dashed var(--rule-2);
+  outline-offset: -1px;
+}
+
+/* The equaliser of the song panel. It rests until the song excerpt plays. */
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 40px;
+}
+.eq > span {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--rule-3);
+  transform: scaleY(var(--rest, 0.2));
+  transform-origin: center bottom;
+  transition:
+    transform 320ms var(--ease-stage),
+    background-color 320ms var(--ease-stage);
+}
+.eq[data-playing='true'] > span {
+  background: var(--match);
+  animation: studio-eq var(--d, 900ms) ease-in-out var(--o, 0ms) infinite alternate;
+}
+@keyframes studio-eq {
+  0% {
+    transform: scaleY(0.14);
+  }
+  35% {
+    transform: scaleY(var(--peak, 0.9));
+  }
+  70% {
+    transform: scaleY(0.32);
+  }
+  100% {
+    transform: scaleY(calc(var(--peak, 0.9) * 0.72));
+  }
+}
+
+/* The record of the song panel: rings drawn with gradients. It turns only while the excerpt plays. */
+.disc {
+  position: relative;
+  flex: none;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle, var(--surface-0) 0 7%, transparent 7.5%),
+    radial-gradient(circle, rgba(124, 106, 247, 0.9) 0 19%, transparent 19.5%),
+    repeating-radial-gradient(circle, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 4px), #0d0d10;
+  box-shadow:
+    0 0 0 1px var(--rule-2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 14px 30px -14px rgba(0, 0, 0, 0.95);
+}
+.disc::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(from 20deg, transparent 0 8%, rgba(255, 255, 255, 0.16) 14%, transparent 22% 58%, rgba(255, 255, 255, 0.1) 64%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 21%, #000 22%);
+  mask-image: radial-gradient(circle, transparent 0 21%, #000 22%);
+}
+.disc[data-playing='true'] {
+  animation: studio-spin 3.6s linear infinite;
+}
+@keyframes studio-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clip-wait::after,
+  .disc[data-playing='true'],
+  .eq[data-playing='true'] > span {
+    animation: none;
+  }
+  .eq > span {
+    transition: none;
+  }
+}

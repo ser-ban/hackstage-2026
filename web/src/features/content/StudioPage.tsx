@@ -1,13 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { ArrowRight, TriangleAlert } from 'lucide-react';
+import { useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { STUDIO_LIMITS, STUDIO_PRESET, type BriefTemplate, type MediaPolicy } from '@shared/contracts';
+import { STUDIO_LIMITS, STUDIO_PRESET, type BriefTemplate, type ConceptId, type ContentPreview, type MediaPolicy } from '@shared/contracts';
 import { compactFollowers } from '@shared/format';
 import { briefPrefillPath } from '@/app/brief-prefill';
 import { useMeta, useStudioPlan, useStudioPlanById, useStudioPreview, useStudioPreviewAvailable, useStudioRosterFits } from '@/lib';
-import { Avatar, Banner, Button, Chip, EmptyState, ErrorState, PageShell, PlatformIcon, Skeleton, Surface, TextArea, toast } from '@/ui';
+import { Avatar, Banner, Button, Chip, EmptyState, ErrorState, LightCard, Overline, PageShell, PlatformIcon, Segmented, Sheen, Skeleton, Stagger, Surface, TextArea, toast } from '@/ui';
 import { ConceptCard } from './ConceptCard';
+import { ConsentedClip } from './ConsentedClip';
 import { previewCopy, studioCopy as copy } from './copy';
 import { PreviewPanel } from './PreviewPanel';
+import './content.css';
 
 type Lang = 'ro' | 'en';
 
@@ -20,11 +24,113 @@ export function songBrief(templates: BriefTemplate[] | undefined, lang: Lang, ar
   return template.text.replace('[artist]', artist).replace(lang === 'ro' ? '[piesă]' : '[song]', song.trim());
 }
 
+const LANG_ITEMS: { value: Lang; label: string }[] = [
+  { value: 'ro', label: 'RO' },
+  { value: 'en', label: 'EN' },
+];
+const OUTPUT_ITEMS: { value: MediaPolicy; label: string }[] = [
+  { value: 'strategy_only', label: copy.strategyOnly },
+  { value: 'preview_allowed', label: copy.strategyAndPreview },
+];
+
+// A preview that has not been asked for yet: the card shows the control that starts it.
+const NOT_STARTED: ContentPreview = { status: 'none', kind: null, url: null, posterUrl: null, saved: false, available: true, audioUrl: null, voice: null, clipKind: null, face: null, bed: false, bedUrl: null, music: false };
+
+// A list that settles inside a section that settles: its own order starts at zero, not at the section's place.
+const FIRST = { '--i': 0 } as CSSProperties;
+
+/** A value that follows its source after a pause, so typing does not ask the server on every key. */
+function useSettled<T>(value: T, ms: number): T {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(value), ms);
+    return () => window.clearTimeout(timer);
+  }, [value, ms]);
+  return settled;
+}
+
+// The bars of the equaliser: where each rests, how high it goes, how fast, and when it starts.
+const EQ_BARS = [0.22, 0.4, 0.3, 0.55, 0.36, 0.7, 0.46, 0.28, 0.6, 0.38, 0.5, 0.24, 0.44, 0.32, 0.2, 0.34].map(
+  (rest, i) => ({ '--rest': rest, '--peak': Math.min(1, rest + 0.42), '--d': `${620 + ((i * 137) % 460)}ms`, '--o': `${-((i * 211) % 900)}ms` }) as CSSProperties,
+);
+
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-1">
-      <span className="text-body text-fg-3">{label}</span>
-      <span className="text-h3 text-fg-1">{value}</span>
+    <div className="flex min-w-0 flex-col gap-1 px-5 py-3">
+      <Overline as="dt">{label}</Overline>
+      <dd className="m-0 min-h-5 truncate text-h3 text-fg-1" title={value}>
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+/**
+ * The artist and the song as a "now playing" panel. The record and the equaliser move only while
+ * the song excerpt plays on the song clip; with no excerpt on the server they rest.
+ */
+function NowPlaying({ song, mood, playing }: { song: string; mood: string; playing: boolean }) {
+  return (
+    <Surface level={2} padding="none" className="relative overflow-hidden rounded-lg" data-now-playing={playing ? 'playing' : 'rest'}>
+      <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 h-48 w-48 rounded-full bg-match opacity-20 blur-3xl" />
+      <div className="relative flex items-center gap-4 p-5">
+        <span aria-hidden="true" className="disc h-[68px] w-[68px]" data-playing={playing} />
+        <dl className="m-0 flex min-w-0 flex-1 flex-col gap-0.5">
+          <Overline as="dt">{copy.artist}</Overline>
+          <dd className="m-0 truncate text-[30px] font-[640] leading-9 tracking-[-0.03em] text-fg-1 [font-stretch:108%]">{STUDIO_PRESET.artist}</dd>
+        </dl>
+        <span aria-hidden="true" className="eq" data-playing={playing}>
+          {EQ_BARS.map((style, i) => (
+            <span key={i} style={style} />
+          ))}
+        </span>
+      </div>
+      <dl className="relative m-0 grid divide-y divide-rule-1 border-t border-rule-1 sm:grid-cols-[auto_minmax(0,0.75fr)_minmax(0,1.25fr)] sm:divide-x sm:divide-y-0">
+        <Fact label={copy.label} value={STUDIO_PRESET.label} />
+        <Fact label={copy.song} value={song.trim()} />
+        <Fact label={copy.mood} value={mood.trim()} />
+      </dl>
+    </Surface>
+  );
+}
+
+/** The three concept columns before the strategy is written, and while it is being written. */
+function ConceptSlots({ pending }: { pending: boolean }) {
+  return (
+    <div aria-busy={pending || undefined} className="flex flex-col gap-3">
+      {pending ? (
+        <p className="m-0 flex">
+          <Sheen className="text-label">{copy.loading}</Sheen>
+        </p>
+      ) : null}
+      <div className="grid gap-3 md:grid-cols-3" aria-hidden={pending ? undefined : true}>
+        {[1, 2, 3].map((n) =>
+          pending ? (
+            <Surface key={n} level={1} className="flex min-h-[120px] flex-col gap-4 md:min-h-[208px]">
+              <Skeleton width={96} height={24} />
+              <Skeleton width="62%" height={20} />
+              <Skeleton lines={2} />
+              <Skeleton lines={3} />
+            </Surface>
+          ) : (
+            <div key={n} className="concept-slot flex min-h-[120px] flex-col gap-4 p-4 md:min-h-[208px]">
+              <div className="flex items-center justify-between">
+                <span className="h-6 w-24 rounded-sm bg-tint-1" />
+                <span className="text-figure-sm text-fg-4">0{n}</span>
+              </div>
+              <span className="h-4 w-3/5 rounded-[4px] bg-tint-2" />
+              <span className="flex flex-col gap-2">
+                <span className="h-2.5 w-full rounded-[4px] bg-tint-1" />
+                <span className="h-2.5 w-4/5 rounded-[4px] bg-tint-1" />
+              </span>
+              <span className="mt-auto flex flex-col gap-2">
+                <span className="h-2.5 w-full rounded-[4px] bg-tint-1" />
+                <span className="h-2.5 w-2/5 rounded-[4px] bg-tint-1" />
+              </span>
+            </div>
+          ),
+        )}
+      </div>
     </div>
   );
 }
@@ -33,47 +139,61 @@ const TIER_LABEL = { nano: 'Nano', micro: 'Micro', mid: 'Mid', macro: 'Macro' } 
 
 /**
  * The label's own creators that fit the song's mood: a card and a reason each, no money. The tier
- * is on every row, because a label signs creators of every size.
+ * is on every card, because a label signs creators of every size. The list comes best fit first,
+ * with no score: the meter draws that order and is read as a place in the list.
  */
-function RosterFits({ mood, manager }: { mood: string; manager: string | undefined }) {
+function RosterFits({ mood, manager, action }: { mood: string; manager: string | undefined; action?: ReactNode }) {
   const fits = useStudioRosterFits(mood);
   const list = fits.data?.fits;
   return (
-    <section className="mt-8 flex flex-col gap-3" data-roster-fits="">
-      <div className="flex flex-col gap-1">
-        <h2 className="m-0 text-h2 text-fg-1">{copy.rosterTitle}</h2>
-        {manager ? <p className="m-0 text-body text-fg-3">{copy.rosterNote(manager)}</p> : null}
+    <section className="flex flex-col gap-3" data-roster-fits="">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h2 className="m-0 text-h2 text-fg-1">{copy.rosterTitle}</h2>
+          {manager ? <p className="m-0 text-label text-fg-3">{copy.rosterNote(manager)}</p> : null}
+        </div>
+        {action}
       </div>
       {list === undefined ? (
         fits.isError ? (
           <ErrorState title={copy.rosterError} onRetry={() => void fits.refetch()} />
         ) : (
-          <div className="flex flex-col gap-2" aria-busy="true">
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3" aria-busy="true">
             {[0, 1, 2].map((i) => (
-              <Skeleton key={i} shape="block" height={64} />
+              <Skeleton key={i} shape="block" height={132} />
             ))}
           </div>
         )
       ) : list.length === 0 ? (
         <EmptyState title={copy.rosterEmpty} />
       ) : (
-        <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {list.map(({ creator, reason }) => (
-            <Surface as="li" key={creator.id} level={1} padding="sm" className="flex flex-wrap items-center gap-x-4 gap-y-2 lg:flex-nowrap">
-              <Avatar id={creator.id} name={creator.name} ring="example" />
-              <div className="flex min-w-0 flex-col lg:w-56 lg:shrink-0">
-                <span className="truncate text-h3 text-fg-1">{creator.name}</span>
-                <span className="truncate text-body text-fg-3">@{creator.handle}</span>
+        <Stagger as="ul" solid style={FIRST} className="m-0 grid list-none gap-3 p-0 md:grid-cols-2 lg:grid-cols-3">
+          {list.map(({ creator, reason }, i) => (
+            <LightCard as="li" key={creator.id} interactive={false} padding="none" className="flex flex-col gap-3 p-4">
+              <div className="flex items-center gap-3">
+                <Avatar id={creator.id} name={creator.name} ring="example" />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-h3 text-fg-1">{creator.name}</span>
+                  <span className="truncate text-label text-fg-3">@{creator.handle}</span>
+                </div>
+                <Chip>{TIER_LABEL[creator.tier]}</Chip>
               </div>
-              <div className="flex shrink-0 items-center gap-3 whitespace-nowrap text-body text-fg-2 lg:w-80">
-                <PlatformIcon platform={creator.platform} withLabel />
-                <span className="tabular-nums">{copy.followers(compactFollowers(creator.followers))}</span>
-                <Chip size="lg">{TIER_LABEL[creator.tier]}</Chip>
+              <div className="flex items-center gap-3">
+                <Overline as="span">{copy.fit}</Overline>
+                {/* The endpoint returns an order, not a score, so the card shows the place and draws no bar. */}
+                <span className="figure flex-1 text-label text-fg-1">{copy.fitPlace(i + 1, list.length)}</span>
+                <span className="flex shrink-0 items-center gap-2 whitespace-nowrap text-label text-fg-2">
+                  <PlatformIcon platform={creator.platform} size={16} withLabel />
+                  <span aria-hidden="true" className="text-fg-4">
+                    ·
+                  </span>
+                  <span className="figure">{copy.followers(compactFollowers(creator.followers))}</span>
+                </span>
               </div>
-              <p className="m-0 min-w-0 basis-full text-body text-fg-2 lg:basis-auto lg:flex-1">{reason}</p>
-            </Surface>
+              <p className="m-0 text-label text-fg-2">{reason}</p>
+            </LightCard>
           ))}
-        </ul>
+        </Stagger>
       )}
     </section>
   );
@@ -87,6 +207,8 @@ export function StudioPage() {
   // The label's opt-in. The second option exists only while a preview is available.
   const [output, setOutput] = useState<MediaPolicy>('strategy_only');
   const [planId, setPlanId] = useState<string | null>(null);
+  // The sound of the song clip, as its player reports it.
+  const [soundOn, setSoundOn] = useState(false);
   const meta = useMeta();
   const previewAvailable = useStudioPreviewAvailable().data?.available === true;
   const plan = useStudioPlan();
@@ -94,6 +216,7 @@ export function StudioPage() {
   const kept = useStudioPlanById(planId).data;
   const result = kept ?? plan.data;
   const previewAction = useStudioPreview();
+  const reduced = useReducedMotion();
 
   const ready = song.trim() !== '' && mood.trim() !== '';
   const submit = () => {
@@ -103,143 +226,140 @@ export function StudioPage() {
       { onSuccess: (made) => setPlanId(made.planId ?? null) },
     );
   };
-  const startPreview = (conceptId: 'k1' | 'k2' | 'k3') => {
+  const startPreview = (conceptId: ConceptId) => {
     if (!result?.planId) return;
     previewAction.mutate({ planId: result.planId, conceptId }, { onError: () => toast({ title: previewCopy.startError, tone: 'error' }) });
   };
   const brief = songBrief(meta.data?.briefTemplates, lang, STUDIO_PRESET.artist, song);
 
+  // The roster is on the page from the start: for the mood as typed, then for the mood of the strategy.
+  const typedMood = useSettled(mood, 400);
+  const rosterMood = result ? result.mood : typedMood;
+
+  // While the song clip renders or plays it is the main thing of the result: its concept goes on the stage.
+  const preview = result?.preview;
+  const staged = result && preview && ['queued', 'rendering', 'ready'].includes(preview.status) ? result.concepts.find((concept) => concept.id === result.previewConceptId) : undefined;
+  const stageRef = useRef<HTMLDivElement>(null);
+  const stagedId = staged?.id;
+  useEffect(() => {
+    if (stagedId) stageRef.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+  }, [stagedId, reduced]);
+  // The equaliser moves only for the song itself, never for the sound bed.
+  const musicPlaying = soundOn && staged !== undefined && preview?.music === true;
+
+  const card = (concept: NonNullable<typeof result>['concepts'][number]) => {
+    if (!result) return null;
+    const chosen = result.previewConceptId === concept.id && preview !== undefined && preview.status !== 'none';
+    const canStart = result.previewAvailableFor?.includes(concept.id) === true;
+    const onStage = staged?.id === concept.id;
+    const panel = (extra: { size?: 'stage'; header?: ReactNode; children?: ReactNode } = {}) =>
+      chosen && preview ? (
+        <PreviewPanel
+          preview={preview}
+          onScreenText={concept.onScreenText}
+          canStart={canStart}
+          onStart={() => startPreview(concept.id)}
+          starting={previewAction.isPending}
+          onSoundChange={setSoundOn}
+          {...extra}
+        />
+      ) : canStart ? (
+        <PreviewPanel
+          preview={NOT_STARTED}
+          onScreenText={concept.onScreenText}
+          canStart
+          onStart={() => startPreview(concept.id)}
+          starting={previewAction.isPending && previewAction.variables?.conceptId === concept.id}
+        />
+      ) : undefined;
+    return (
+      <ConceptCard
+        key={concept.id}
+        concept={concept}
+        source={result.source}
+        state="open"
+        approvedBy=""
+        preview={onStage ? undefined : panel()}
+        stage={onStage ? ({ header, text }) => panel({ size: 'stage', header, children: text }) : undefined}
+      />
+    );
+  };
+
+  const findCreators = brief ? (
+    <Button asChild variant="ghost" iconRight={<ArrowRight aria-hidden="true" />}>
+      <Link to={briefPrefillPath(brief)}>{copy.findCreators}</Link>
+    </Button>
+  ) : null;
+
+  // One label style for the whole form row: the field's own label and counter, drawn as an overline with the count at its end.
+  const field = 'relative [&>label]:text-micro [&>label]:text-fg-3 [&>span]:absolute [&>span]:right-0 [&>span]:top-0 [&>span]:!leading-[14px] [&>textarea]:!py-2';
+
   return (
-    <PageShell area="neutral">
-      <header className="flex flex-col gap-3">
-        <h1 className="m-0 text-h1 text-fg-1">{copy.title}</h1>
-        <p className="m-0 text-body-lg text-fg-2">{copy.lead}</p>
-        <Banner tone="warn">{copy.notice}</Banner>
-      </header>
+    <PageShell area="neutral" register="stage">
+      <Stagger className="flex flex-col gap-6">
+        <header className="grid items-end gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)]">
+          <div className="flex min-w-0 flex-col gap-4">
+            <h1 className="m-0 text-display text-fg-1">{copy.title}</h1>
+            <p className="m-0 text-body-lg text-fg-2">{copy.lead}</p>
+            <p role="status" className="m-0 flex max-w-[64ch] items-start gap-2 text-label text-fg-2">
+              <TriangleAlert aria-hidden="true" size={14} className="mt-0.5 shrink-0 text-fg-3" />
+              {copy.notice}
+            </p>
+          </div>
+          <NowPlaying song={song} mood={mood} playing={musicPlaying} />
+        </header>
 
-      <Surface level={1} className="mt-5 flex flex-col gap-5">
-        <div className="grid gap-5 md:grid-cols-[auto_auto_1fr_1fr]">
-          <Fact label={copy.artist} value={STUDIO_PRESET.artist} />
-          <Fact label={copy.label} value={STUDIO_PRESET.label} />
-          <TextArea label={copy.song} value={song} onChange={(value) => setSong(oneLine(value))} maxLength={STUDIO_LIMITS.song} rows={1} onSubmit={submit} />
-          <TextArea label={copy.mood} value={mood} onChange={(value) => setMood(oneLine(value))} maxLength={STUDIO_LIMITS.mood} rows={1} onSubmit={submit} />
-        </div>
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <div className="flex flex-wrap gap-8">
-            <div className="flex flex-col gap-2">
-              <span className="text-body text-fg-3">{copy.language}</span>
-              <div className="flex gap-2">
-                <Chip size="lg" selected={lang === 'ro'} onClick={() => setLang('ro')}>
-                  RO
-                </Chip>
-                <Chip size="lg" selected={lang === 'en'} onClick={() => setLang('en')}>
-                  EN
-                </Chip>
-              </div>
+        <Surface level={2} padding="none" className="flex flex-wrap items-end gap-x-3 gap-y-3 p-3">
+          <TextArea label={copy.song} value={song} onChange={(value) => setSong(oneLine(value))} maxLength={STUDIO_LIMITS.song} rows={1} onSubmit={submit} className={`${field} w-full sm:w-[180px]`} />
+          <TextArea label={copy.mood} value={mood} onChange={(value) => setMood(oneLine(value))} maxLength={STUDIO_LIMITS.mood} rows={1} onSubmit={submit} className={`${field} min-w-[160px] flex-1`} />
+          <div className="flex flex-col gap-1.5">
+            <Overline as="span">{copy.language}</Overline>
+            <div className="flex h-[38px] items-center">
+              <Segmented label={copy.language} size="md" value={lang} onChange={setLang} items={LANG_ITEMS} />
             </div>
-            <div className="flex flex-col gap-2">
-              <span className="text-body text-fg-3">{copy.output}</span>
+          </div>
+          <div className="flex max-w-full flex-col gap-1.5">
+            <Overline as="span">{copy.output}</Overline>
+            <div className="flex h-[38px] max-w-full items-center overflow-x-auto">
               {/* The second option, with a generated preview, is rendered only when a preview is available. */}
-              {previewAvailable ? (
-                <div className="flex flex-wrap gap-2">
-                  <Chip size="lg" selected={output === 'strategy_only'} onClick={() => setOutput('strategy_only')}>
-                    {copy.strategyOnly}
-                  </Chip>
-                  <Chip size="lg" selected={output === 'preview_allowed'} onClick={() => setOutput('preview_allowed')}>
-                    {copy.strategyAndPreview}
-                  </Chip>
-                </div>
-              ) : (
-                <Chip size="lg" tone="match">
-                  {copy.strategyOnly}
-                </Chip>
-              )}
+              {previewAvailable ? <Segmented label={copy.output} size="md" value={output} onChange={setOutput} items={OUTPUT_ITEMS} /> : <Chip tone="match">{copy.strategyOnly}</Chip>}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            {brief && !result ? (
-              <Button asChild variant="ghost" size="lg">
-                <Link to={briefPrefillPath(brief)}>{copy.findCreators}</Link>
-              </Button>
-            ) : null}
-            <Button size="lg" onClick={submit} loading={plan.isPending} disabled={!ready}>
-              {copy.submit}
-            </Button>
-          </div>
-        </div>
-      </Surface>
-
-      <section className="mt-6" aria-live="polite">
-        {plan.isPending ? (
-          <div aria-busy="true">
-            <p className="m-0 text-body text-fg-2">{copy.loading}</p>
-            <div className="mt-4 grid gap-5 lg:grid-cols-3">
-              {[0, 1, 2].map((i) => (
-                <Surface key={i} level={1} className="flex flex-col gap-4">
-                  <Skeleton width={120} height={28} />
-                  <Skeleton width="70%" height={26} />
-                  <Skeleton lines={2} />
-                  <Skeleton lines={4} />
-                </Surface>
-              ))}
-            </div>
-          </div>
-        ) : plan.isError ? (
-          <ErrorState title={copy.error} onRetry={submit} />
-        ) : result ? (
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <h2 className="m-0 text-h2 text-fg-1">{copy.resultTitle(result.song)}</h2>
-              <p className="m-0 text-body text-fg-3">{copy.resultNote}</p>
-            </div>
-            {result.source === 'fallback' ? <Banner tone="info">{copy.fallbackBanner}</Banner> : null}
-            <div className="grid items-start gap-5 lg:grid-cols-3">
-              {result.concepts.map((concept) => {
-                const chosen = result.previewConceptId === concept.id && result.preview && result.preview.status !== 'none';
-                const canStart = result.previewAvailableFor?.includes(concept.id) === true;
-                return (
-                  <ConceptCard
-                    key={concept.id}
-                    concept={concept}
-                    source={result.source}
-                    state="open"
-                    approvedBy=""
-                    preview={
-                      chosen && result.preview ? (
-                        <PreviewPanel
-                          preview={result.preview}
-                          onScreenText={concept.onScreenText}
-                          canStart={canStart}
-                          onStart={() => startPreview(concept.id)}
-                          starting={previewAction.isPending}
-                        />
-                      ) : canStart ? (
-                        <PreviewPanel
-                          preview={{ status: 'none', kind: null, url: null, posterUrl: null, saved: false, available: true, audioUrl: null, voice: null, clipKind: null, face: null, bed: false, bedUrl: null, music: false }}
-                          onScreenText={concept.onScreenText}
-                          canStart
-                          onStart={() => startPreview(concept.id)}
-                          starting={previewAction.isPending && previewAction.variables?.conceptId === concept.id}
-                        />
-                      ) : undefined
-                    }
-                  />
-                );
-              })}
-            </div>
-          </div>
-        ) : null}
-      </section>
-
-      {result ? <RosterFits mood={result.mood} manager={meta.data?.managers.find((manager) => manager.id === 'mgr_label')?.name} /> : null}
-
-      {result && brief ? (
-        <div className="mt-4">
-          <Button asChild variant="ghost" size="lg">
-            <Link to={briefPrefillPath(brief)}>{copy.findCreators}</Link>
+          <Button size="lg" onClick={submit} loading={plan.isPending} disabled={!ready} className="ml-auto">
+            {copy.submit}
           </Button>
-        </div>
-      ) : null}
+        </Surface>
+
+        <section aria-live="polite">
+          {plan.isPending ? (
+            <ConceptSlots pending />
+          ) : plan.isError ? (
+            <ErrorState title={copy.error} onRetry={submit} />
+          ) : result ? (
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-0.5">
+                <h2 className="m-0 text-h2 text-fg-1">{copy.resultTitle(result.song)}</h2>
+                <p className="m-0 text-label text-fg-3">{copy.resultNote}</p>
+              </div>
+              {result.source === 'fallback' ? <Banner tone="info">{copy.fallbackBanner}</Banner> : null}
+              {staged ? (
+                <div ref={stageRef} className="rise scroll-mt-16">
+                  {card(staged)}
+                </div>
+              ) : null}
+              <Stagger solid style={FIRST} className={staged ? 'grid items-stretch gap-3 lg:grid-cols-2' : 'grid items-stretch gap-3 lg:grid-cols-3'}>
+                {result.concepts.filter((concept) => concept.id !== staged?.id).map(card)}
+              </Stagger>
+            </div>
+          ) : (
+            <ConceptSlots pending={false} />
+          )}
+        </section>
+
+        <RosterFits mood={rosterMood} manager={meta.data?.managers.find((manager) => manager.id === 'mgr_label')?.name} action={findCreators} />
+
+        <ConsentedClip />
+      </Stagger>
     </PageShell>
   );
 }
