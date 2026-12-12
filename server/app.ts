@@ -20,6 +20,7 @@ import { registerCampaignRoutes } from "./routes/campaigns";
 import { registerContentRoutes, type ContentRouteOptions } from "./routes/content";
 import { registerCreatorRoutes } from "./routes/creators";
 import { registerOfferRoutes } from "./routes/offers";
+import { registerSongRoutes } from "./routes/songs";
 import { registerStudioRosterRoutes } from "./routes/studio-roster";
 import { registerSystemRoutes } from "./routes/system";
 import { DEFAULT_DATA_DIR, loadDataset } from "./store/dataset";
@@ -128,6 +129,7 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   registerOfferRoutes(app, ctx);
   registerContentRoutes(app, ctx, { dataDir, savedRuns: options.committedCache, env, persistDir: options.persistDir, preview: options.preview });
   registerStudioRosterRoutes(app, ctx);
+  registerSongRoutes(app, ctx, { persistDir: options.persistDir });
   registerCampaignRoutes(app, ctx);
   registerAdminRoutes(app, ctx);
 

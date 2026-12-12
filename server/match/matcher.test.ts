@@ -218,6 +218,12 @@ describe("fit level and the shortlist", () => {
     expect(fitLevelOf("good", 0, "Something does not fit.")).toBe("partial");
     expect(fitLevelOf("thin", 1, null)).toBe("partial");
     expect(fitLevelOf("thin", 2, null)).toBe("loose");
+    // Thin coverage: an item is at most partial, even a strict match with no caveat.
+    expect(fitLevelOf("thin", 0, null)).toBe("partial");
+    expect(fitLevelOf("thin", 0, "Something does not fit.")).toBe("partial");
+    expect(fitLevelOf("good", 1, null)).toBe("partial");
+    expect(fitLevelOf("good", 2, null)).toBe("loose");
+    expect(fitLevelOf("none", 1, "x")).toBe("loose");
     expect(fitLevelOf("none", 0, null)).toBe("loose");
   });
 
@@ -229,7 +235,8 @@ describe("fit level and the shortlist", () => {
     expect(list.roster).toHaveLength(8);
     for (const item of list.roster) {
       if (item.creator.platform === "youtube") {
-        expect(item).toMatchObject({ fitLevel: "strong", caveat: null });
+        // A strict match, but the coverage is thin: partial, never strong, and no invented caveat.
+        expect(item).toMatchObject({ fitLevel: "partial", caveat: null });
       } else {
         expect(item.fitLevel).toBe("partial");
         expect(item.caveat).toMatch(/not YouTube/);
@@ -240,6 +247,7 @@ describe("fit level and the shortlist", () => {
       expect(item.evidence.length).toBeLessThanOrEqual(3);
     }
     expect(list.roster.filter((item) => item.creator.platform === "youtube").length).toBe(coverage.strictMatches);
+    expect(list.roster.some((item) => item.fitLevel === "strong")).toBe(false);
   });
 
   it("template reason and evidence are built from the data, in the brief's language", () => {
