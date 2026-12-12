@@ -610,6 +610,71 @@ This applies to every format; for a song clip only the title line is styled.
 **Timing.** For saved runs the voice provider's word timestamps place each caption chunk. Without
 timestamps, chunks are spread over the audio in proportion to their length.
 
+**As built (12 Dec).**
+
+*Style profile and preset rules* (`server/content/style.ts`, plain code, one test per branch).
+The profile is `{ emoji, casing, avgWords, exclamations, hashtags }`:
+
+| Field | How it is read |
+|---|---|
+| `emoji` | from the bio and the captions together: `none` when no line has one, `often` when at least half of the lines have one, else `some` |
+| `casing` | from the captions (from the bio when there are none): a line is `capitals` when at least 70% of its letters are capitals, `lowercase` when it has no capital at all; the profile takes the kind that more than half of the lines have, else `sentence`. Hashtags are left out |
+| `avgWords` | words per caption on average, one decimal; hashtags and emoji are not words |
+| `exclamations` | an exclamation mark in at least a third of the lines |
+| `hashtags` | a hashtag in any line |
+
+The preset, first match wins:
+
+1. captions in capitals, or exclamation marks: `bold`;
+2. lowercase captions of at most 8 words on average: `minimal`;
+3. emoji `some` or `often`: `label`;
+4. anything else: `clean`.
+
+The summary names the emoji use, the casing and the length (short up to 8 words, long above 14),
+then exclamation marks and hashtags when present: "no emoji, sentence case, short lines". The
+plan carries `captionStyle: { preset, emoji, summary }`, worked out on every read from the
+roster row, so saved runs need no re-warm. All 302 creators of the example roster write sentence
+case without emoji or exclamation marks, so every deal on stage gets `clean`; the other three
+presets and the emoji path are covered by tests and were checked in the browser with a forced
+style. The studio has no creator: `clean`, no emoji, and the line "Caption style: clean."
+
+*Emoji.* Only when the profile says `some` or `often`: one emoji from a fixed list by niche
+(music, fitness, sports, food, nutrition, travel, fashion, beauty, gaming, pets, tech, else a
+default), drawn in grey. `some`: after the last chunk of the clip. `often`: after every chunk
+that ends a sentence. A title line never carries one.
+
+*Chunks* (`server/content/captions.ts`). Each spoken line is cut into chunks of two to four
+words: first at commas and full stops, a single word joins its neighbour, and a phrase of more
+than four words is cut into even groups (five words are 3 + 2, nine are 3 + 3 + 3). A chunk
+never crosses from one line into the next. On the player a trailing full stop or comma is not
+drawn; an exclamation or question mark is.
+
+*Where the cues come from.* `preview.captions` is `{ text, startMs, endMs }[]`, attached when
+the plan is read:
+
+| Clip | Timing |
+|---|---|
+| Saved clip with a voice | the `captions` section of `data/media/manifest.json`, keyed by the audio file. `tsx server/content/align.ts` fills it: the saved mp3 and its text go to the voice provider's forced-alignment endpoint (`POST /v1/forced-alignment`), which returns a start and an end per word. The mp3 is read and never changed. A cue starts with its first word and ends when the next starts, or 300 ms after its last word |
+| Saved clip whose spoken lines changed since | the proportional timing below, because the saved cues no longer match the text |
+| Live preview with a voice | proportional: the chunks one after another over the length of the mp3 beside the clip, each for a share in proportion to its characters. The length is read from the mp3's frame headers; the deployed server has no audio tool |
+| No voice (the song clip made live), or no audio | one cue for the whole clip: the concept's first `onScreenText` line |
+
+`align.ts` also prints the proportional timing (over the speech found with ffmpeg's
+`silencedetect`) beside the aligned one. On the four saved mp3s the proportional chunk starts are
+off by 130 to 220 ms on average and by up to 480 ms, mostly after the pause between two
+sentences. A talking clip has the voice inside the mp4; its cues are filed under the mp3 the clip
+was made from (the word starts in the two differ by at most 20 ms). After a saved mp3 is replaced,
+run `align.ts <file.mp3>` again: cues answer only while their text matches the spoken lines, but
+they cannot tell that the audio changed.
+
+*The player* (`web/src/features/content/captions/`). `CaptionOverlay` takes the cues, the
+preset, the emoji policy and the clip's current time and draws the active chunk; the four presets
+are in `captions.css`, sized in shares of the player's width (16 to 21 px in the 200 px player).
+`bold` emphasises one word at a time, the words sharing the chunk's time by length. The clip's
+own clock times the captions, because "Sound on" starts the voice and the clip together. The
+"Captions" switch is on by default and not stored; with captions on, the on-screen chips leave
+the frame.
+
 **Not built now.** Edit effects (zooms, cuts, whoosh sounds) and caption animation beyond a fade.
 The sound bed under faceless clips is the one added effect.
 
