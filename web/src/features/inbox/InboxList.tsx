@@ -142,7 +142,7 @@ function Groups({ list, freshIds, changes, selectedId }: { list: Offer[] } & Pic
 
   let place = 0;
   return (
-    <motion.div layoutScroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+    <motion.div layoutScroll className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
       <LayoutGroup id="inbox-list">
         {groupOffers(list).map((group, index) => (
           <motion.section key={group.key} layout={reduced ? false : 'position'} transition={GLIDE} aria-labelledby={`inbox-group-${group.key}`}>
