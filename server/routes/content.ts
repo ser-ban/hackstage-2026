@@ -42,9 +42,15 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, pla
     const body = parseBody(ContentPlanActionRequestSchema, request.body);
     const offer = acceptedOffer(id);
     const current = await plans.getOrCreate(contentInputFor(offer, ctx.dataset));
-    // The brand never approves, before or after the manager has.
+    // The brand never acts on the plan, before or after the manager has.
     if (body.actor !== "manager") {
-      throw new HttpError(409, "not_your_turn", "Only the manager approves a concept.", { plan: current });
+      const message = body.type === "approve" ? "Only the manager approves a concept." : "Only the manager allows a generated preview.";
+      throw new HttpError(409, "not_your_turn", message, { plan: current });
+    }
+    if (body.type === "set_media_policy") {
+      const plan = plans.setMediaPolicy(id, body.mediaPolicy);
+      if (plan === null) throw new HttpError(409, "invalid_transition", "The content plan was reset. Open it again.");
+      return checked(ctx, ContentPlanSchema, plan, "POST /api/offers/:id/content-plan/actions", true);
     }
     const result = plans.approve(id, body.conceptId);
     if (result === null) throw new HttpError(409, "invalid_transition", "The content plan was reset. Open it again.");
@@ -52,11 +58,20 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, pla
     return checked(ctx, ContentPlanSchema, result.plan, "POST /api/offers/:id/content-plan/actions", true);
   });
 
-  // Layer 2 is not built: no provider, no saved clip. The web renders no button for it.
+  // Layer 2. Generation is opt-in: the endpoint refuses until the manager has allowed a preview.
+  // After that it needs an approved concept, and then a provider or a saved clip, which do not
+  // exist yet, so the last answer is always "unavailable" and the web renders no button.
   app.post("/api/offers/:id/content-plan/preview", async (request) => {
     const { id } = request.params as { id: string };
     parseBody(ContentPreviewRequestSchema, request.body);
-    acceptedOffer(id);
-    throw new HttpError(409, "preview_unavailable", "No preview is available for this content plan.");
+    const offer = acceptedOffer(id);
+    const plan = await plans.getOrCreate(contentInputFor(offer, ctx.dataset));
+    if (plan.mediaPolicy !== "preview_allowed") {
+      throw new HttpError(409, "preview_not_allowed", "The manager has not allowed generated media for this deal.", { plan });
+    }
+    if (plan.approvedConceptId === null) {
+      throw new HttpError(409, "not_approved", "A preview needs an approved concept.", { plan });
+    }
+    throw new HttpError(409, "preview_unavailable", "No preview is available for this content plan.", { plan });
   });
 }

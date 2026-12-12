@@ -29,6 +29,7 @@ describe("GET /api/offers/:id/content-plan", () => {
       lang: "ro",
       approvedConceptId: null,
       approvedAt: null,
+      mediaPolicy: "strategy_only",
       preview: { status: "none", kind: null, url: null, posterUrl: null, saved: false },
     });
     expect(plan.concepts.map((concept) => concept.id)).toEqual(["k1", "k2", "k3"]);
@@ -109,12 +110,55 @@ describe("POST /api/offers/:id/content-plan/actions", () => {
   });
 });
 
-describe("POST /api/offers/:id/content-plan/preview (layer 2, not built)", () => {
-  it("answers 409 preview_unavailable and leaves the preview at none", async () => {
-    const res = await post(`${planUrl("off_demo_tavo")}/preview`, { actor: "manager" });
+describe("media policy and the preview endpoint", () => {
+  const setPolicy = (id: string, actor: string, mediaPolicy: string) =>
+    post(`${planUrl(id)}/actions`, { actor, type: "set_media_policy", mediaPolicy });
+  const preview = (id: string, actor = "manager") => post(`${planUrl(id)}/preview`, { actor });
+  const policyOf = async (id: string) => ContentPlanSchema.parse((await get(planUrl(id))).json()).mediaPolicy;
+
+  it("a plan is strategy only by default and the preview endpoint refuses", async () => {
+    expect(await policyOf("off_demo_tavo")).toBe("strategy_only");
+    for (const actor of ["manager", "brand"]) {
+      const res = await preview("off_demo_tavo", actor);
+      expect(res.statusCode).toBe(409);
+      expect(res.json().error.code).toBe("preview_not_allowed");
+    }
+  });
+
+  it("the brand cannot change the policy: 409 not_your_turn", async () => {
+    const res = await setPolicy("off_demo_tavo", "brand", "preview_allowed");
+    expect(res.statusCode).toBe(409);
+    expect(res.json().error.code).toBe("not_your_turn");
+    expect(await policyOf("off_demo_tavo")).toBe("strategy_only");
+  });
+
+  it("the manager switches it on; the preview is then unavailable, not refused", async () => {
+    const on = await setPolicy("off_demo_tavo", "manager", "preview_allowed");
+    expect(on.statusCode).toBe(200);
+    expect(ContentPlanSchema.parse(on.json()).mediaPolicy).toBe("preview_allowed");
+    // off_demo_tavo has an approved concept from the tests above.
+    const res = await preview("off_demo_tavo");
     expect(res.statusCode).toBe(409);
     expect(res.json().error.code).toBe("preview_unavailable");
-    expect(ContentPlanSchema.parse((await get(planUrl("off_demo_tavo"))).json()).preview.status).toBe("none");
+    const plan = ContentPlanSchema.parse((await get(planUrl("off_demo_tavo"))).json());
+    expect(plan.preview.status).toBe("none");
+    expect(plan.approvedConceptId).toBe("k2");
+  });
+
+  it("allowed but nothing approved: 409 not_approved", async () => {
+    expect((await setPolicy("off_demo_ada", "manager", "preview_allowed")).statusCode).toBe(200);
+    const res = await preview("off_demo_ada");
+    expect(res.statusCode).toBe(409);
+    expect(res.json().error.code).toBe("not_approved");
+  });
+
+  it("the manager switches it off again and the endpoint refuses again", async () => {
+    const off = await setPolicy("off_demo_tavo", "manager", "strategy_only");
+    expect(off.statusCode).toBe(200);
+    expect(ContentPlanSchema.parse(off.json()).mediaPolicy).toBe("strategy_only");
+    expect((await preview("off_demo_tavo")).json().error.code).toBe("preview_not_allowed");
+    expect((await setPolicy("off_demo_tavo", "manager", "maybe")).statusCode).toBe(400);
+    expect((await setPolicy("off_seed_veda", "manager", "preview_allowed")).json().error.code).toBe("not_accepted");
   });
 });
 
@@ -122,9 +166,12 @@ describe("reset", () => {
   it("POST /api/admin/reset clears the plans with the offers", async () => {
     expect(ContentPlanSchema.parse((await get(planUrl("off_demo_tavo"))).json()).approvedConceptId).toBe("k2");
     expect((await post("/api/admin/reset")).statusCode).toBe(200);
+    expect((await post(`${planUrl("off_demo_tavo")}/actions`, { actor: "manager", type: "set_media_policy", mediaPolicy: "preview_allowed" })).statusCode).toBe(200);
+    expect((await post("/api/admin/reset")).statusCode).toBe(200);
     const plan = ContentPlanSchema.parse((await get(planUrl("off_demo_tavo"))).json());
     expect(plan.approvedConceptId).toBeNull();
     expect(plan.approvedAt).toBeNull();
+    expect(plan.mediaPolicy).toBe("strategy_only");
     expect((await approve("off_demo_tavo", "manager", "k3")).statusCode).toBe(200);
   });
 

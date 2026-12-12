@@ -573,6 +573,10 @@ export const ContentPreviewSchema = z.object({
 });
 export type ContentPreview = z.infer<typeof ContentPreviewSchema>;
 
+export const MEDIA_POLICIES = ["strategy_only", "preview_allowed"] as const;
+export const MediaPolicySchema = z.enum(MEDIA_POLICIES);
+export type MediaPolicy = z.infer<typeof MediaPolicySchema>;
+
 export const ContentPlanSchema = z
   .object({
     offerId: offerId,
@@ -581,6 +585,8 @@ export const ContentPlanSchema = z
     concepts: z.array(ConceptSchema).length(3),
     approvedConceptId: ConceptIdSchema.nullable(),
     approvedAt: isoDateTime.nullable(),
+    // Generation is opt-in per deal: strategy only until the manager allows a preview.
+    mediaPolicy: MediaPolicySchema.default("strategy_only"),
     preview: ContentPreviewSchema,
     createdAt: isoDateTime,
   })
@@ -594,12 +600,14 @@ export const ContentPlanSchema = z
   });
 export type ContentPlan = z.infer<typeof ContentPlanSchema>;
 
-/** `POST /api/offers/:id/content-plan/actions`. Only the manager approves; the brand answers 409. */
-export const ContentPlanActionRequestSchema = z.object({
-  actor: ActorSchema,
-  type: z.literal("approve"),
-  conceptId: ConceptIdSchema,
-});
+/**
+ * `POST /api/offers/:id/content-plan/actions`. Only the manager acts; the brand answers 409.
+ * `approve` sets the approved concept once; `set_media_policy` is the opt-in switch for a preview.
+ */
+export const ContentPlanActionRequestSchema = z.discriminatedUnion("type", [
+  z.object({ actor: ActorSchema, type: z.literal("approve"), conceptId: ConceptIdSchema }),
+  z.object({ actor: ActorSchema, type: z.literal("set_media_policy"), mediaPolicy: MediaPolicySchema }),
+]);
 export type ContentPlanActionRequest = z.infer<typeof ContentPlanActionRequestSchema>;
 
 /** `POST /api/offers/:id/content-plan/preview` (layer 2). */
