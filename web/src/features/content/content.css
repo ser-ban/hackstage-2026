@@ -246,3 +246,41 @@
     transition: none;
   }
 }
+
+/* The position line is also the scrubber: a taller hit area over it, and the line thickens under the pointer. */
+.clip-seek {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18px;
+  z-index: 2;
+  cursor: pointer;
+  touch-action: none;
+}
+.clip-seek .clip-progress {
+  transition: height 150ms var(--ease-stage);
+}
+.clip-seek:hover .clip-progress,
+.clip-seek:focus-visible .clip-progress {
+  height: 5px;
+}
+.clip-seek:focus-visible {
+  outline: none;
+}
+.clip-seek:focus-visible .clip-progress {
+  box-shadow: 0 0 0 1px var(--focus);
+}
+
+/* Full screen: the frame grows to the height of the screen, the bar stays under it. */
+[data-player]:fullscreen {
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100vh;
+  justify-content: center;
+  padding: 20px;
+  background: #000;
+}
+[data-player]:fullscreen .clip-inner {
+  width: min(92vw, calc((100vh - 120px) * 9 / 16));
+}
