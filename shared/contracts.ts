@@ -814,3 +814,12 @@ export const StudioRosterFitsSchema = z
   })
   .strict();
 export type StudioRosterFits = z.infer<typeof StudioRosterFitsSchema>;
+
+/** Response of PUT /api/admin/media/songs/:name: where the uploaded excerpt is served from. */
+export const SongUploadResponseSchema = z.object({
+  ok: z.literal(true),
+  name: z.string().regex(/^[a-z0-9-]{1,40}\.(mp3|m4a|mp4)$/),
+  bytes: z.number().int().positive(),
+  url: z.string().min(1),
+});
+export type SongUploadResponse = z.infer<typeof SongUploadResponseSchema>;

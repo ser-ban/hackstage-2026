@@ -74,6 +74,7 @@ export const copy = {
     countered: 'Countered. Waiting on the brand.',
     accepted: `Accepted. ${APP_NAME} prepares the paperwork (template in this demo).`,
     declined: 'Declined.',
+    declinedByBrand: 'Declined by the brand.',
   },
   notFound: 'This offer does not exist.',
   actionFailed: 'Could not reach the server. Check the connection and try again.',

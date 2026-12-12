@@ -1,4 +1,4 @@
-import type { Offer, Payee } from '@shared/contracts';
+import type { Actor, Offer, OfferEvent, Payee } from '@shared/contracts';
 import { offerBreakdown } from '@shared/money';
 
 /** The amount lines above the deduction, in the order of docs/02-product.md B1 ("First line and basis by status"). */
@@ -24,7 +24,22 @@ export interface BreakdownModel {
   muted: boolean;
 }
 
-type BreakdownOffer = Pick<Offer, 'status' | 'payee' | 'proposedPriceCents' | 'currentPriceCents' | 'agreedPriceCents'>;
+type OfferEvents = { events: readonly Pick<OfferEvent, 'type' | 'actor'>[] };
+
+type BreakdownOffer = Pick<Offer, 'status' | 'payee' | 'proposedPriceCents' | 'currentPriceCents' | 'agreedPriceCents'> & OfferEvents;
+
+/** True once the manager has countered: the number on the table is then the manager's, not the brand's. */
+export function wasCountered(offer: OfferEvents): boolean {
+  return offer.events.some((event) => event.type === 'countered');
+}
+
+/** Who closed a declined offer: the manager (a plain decline) or the brand (a declined counter). Null while it is not declined. */
+export function declinedBy(offer: OfferEvents): Actor | null {
+  for (let i = offer.events.length - 1; i >= 0; i -= 1) {
+    if (offer.events[i].type === 'declined') return offer.events[i].actor;
+  }
+  return null;
+}
 
 /**
  * The money breakdown the manager sees. `draftCents` is the counter being typed (only while the
@@ -57,7 +72,13 @@ export function breakdownModel(offer: BreakdownOffer, draftCents: number | null 
       amounts = [{ kind: 'agreed', cents: basisCents, strike: false }];
       break;
     case 'declined':
-      amounts = [{ kind: 'brand_offered', cents: offer.currentPriceCents, strike: false }];
+      // After a counter the current price is the manager's number; the brand's own offer was the first one.
+      amounts = wasCountered(offer)
+        ? [
+            { kind: 'brand_offered', cents: offer.proposedPriceCents, strike: true },
+            { kind: 'your_counter', cents: offer.currentPriceCents, strike: false },
+          ]
+        : [{ kind: 'brand_offered', cents: offer.currentPriceCents, strike: false }];
       basisCents = offer.currentPriceCents;
       break;
   }
