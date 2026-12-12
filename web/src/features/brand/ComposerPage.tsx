@@ -12,7 +12,7 @@ import { BriefQuote } from './BriefQuote';
 import { findBracket, hasBrackets } from './brackets';
 import { CandidatePanel } from './CandidatePanel';
 import { copy } from './copy';
-import { TemplateCards, type TemplateLang } from './TemplateCards';
+import { TemplateCards, TILES, type TemplateLang } from './TemplateCards';
 
 const MAX_LEN = 2000;
 const MIN_LEN = 5;
@@ -182,7 +182,7 @@ export function ComposerPage() {
       identity={{ name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact }}
       // A short window gives its room to the brief and the tiles: with the step rail above the page, the
       // spacing here is tighter, so the tiles (the saved samples) stay whole above the fold at 1024 x 576.
-      className="[@media(max-height:640px)]:pt-3"
+      className="[@media(max-height:640px)]:pb-2 [@media(max-height:640px)]:pt-3"
     >
       {/* Resting: the composer column and the globe, standing free, beside it from 980 px (one column below, globe last).
           Waiting: the Field takes the main column and the brief becomes the side column. */}
@@ -300,7 +300,7 @@ export function ComposerPage() {
             ) : (
               <div aria-hidden="true" className="mt-5 flex flex-col gap-3 [@media(max-height:640px)]:mt-0">
                 <Skeleton width={132} height={10} />
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-3">
+                <div className={TILES}>
                   {[0, 1, 2, 3, 4].map((i) => (
                     <Skeleton key={i} shape="block" height={112} className="rounded-[18px]" />
                   ))}
