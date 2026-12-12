@@ -1,8 +1,7 @@
 import { WITHHOLDING_BPS } from '@shared/constants';
 import type { DealDocuments, DealLine } from '@shared/contracts';
-import { deliverableLabel } from '@shared/format';
+import { deliverableLabel, formatDate } from '@shared/format';
 import { Dialog, Money, Paper } from '@/ui';
-import { formatDate } from '../inbox/_local/format-date';
 import { copy } from './copy';
 
 export interface ContractPreviewProps {
