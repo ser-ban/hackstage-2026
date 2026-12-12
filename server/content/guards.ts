@@ -24,6 +24,7 @@ import { fallbackFor, formatOrderFor, templateFor } from "./fallback";
 import { formatFitProblem, repairForFormat } from "./format-fit";
 import { isSongInput, type ConceptInput } from "./input";
 import { SONG_GROUPS } from "./song-templates";
+import { talkingLineProblems } from "./spoken-line";
 
 export { BANNED_WORDS, hasBannedWord } from "./banned";
 
@@ -303,6 +304,13 @@ export function inspectConcepts(candidates: unknown, input: ConceptInput): Guard
     const flat = voiceProblem(concept, input);
     if (flat) {
       problems.push(`${id}: ${flat}`);
+      return null;
+    }
+    // With the creator on camera the lines are spoken in one take: a sentence that is a fragment
+    // comes out as a hard stop (spoken-line.ts). Commas are repaired at the voice; this is the rest.
+    const fragment = !concept.previewable && !isSongInput(input) ? talkingLineProblems(concept.voiceover, input.lang)[0] : undefined;
+    if (fragment) {
+      problems.push(`${id}: ${fragment}`);
       return null;
     }
     // No two concepts of a plan share a spoken line: each words the product mention its own way.

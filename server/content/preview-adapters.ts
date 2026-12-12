@@ -84,11 +84,12 @@ export async function fetchWithRetry(send: () => Promise<Response>, signal: Abor
 
 const STILL_SIZE = "1152x2048";
 /**
- * The still of a talking clip is made at 720 x 1280, the size of every still that was tested.
- * Measured on 12 Dec with the model of the first test: 146 s and 227 s from a 720 x 1280 still,
- * 421 s from a 1152 x 2048 one, past the cap.
+ * The still of a talking clip. The person stands at middle distance (section 21), so the face is
+ * a small part of the frame and needs the pixels: 1152 x 2048, the size the study of 12 Dec made
+ * its stills at for the talking model in use. (The model of the first test took 421 s from a
+ * still of this size and 146 to 227 s from 720 x 1280; it is no longer the default.)
  */
-export const TALK_STILL_SIZE = "720x1280";
+export const TALK_STILL_SIZE = "1152x2048";
 const CLIP_SECONDS = 5;
 const MAX_CLIP_BYTES = 40 * 1024 * 1024;
 

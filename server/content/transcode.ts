@@ -16,7 +16,11 @@ import { driftFilter } from "./drift";
 export interface ClipTranscoder {
   /** The clip made lighter, and with the camera drift when `drift` is set. Never throws: on any failure the input comes back. */
   slim(clip: Buffer, options: { drift: boolean; holdTo?: number | null }): Promise<Buffer>;
-  /** The voice with silence added to its end, so a clip made from it does not stop on its last word. Never throws. */
+  /**
+   * The voice of a talking clip as the clip is made from it: its trailing silence cut, then
+   * `seconds` of silence added, so the clip does not stop on the last word and is no longer than
+   * it has to be. Never throws.
+   */
   padVoice(mp3: Buffer, seconds: number): Promise<Buffer>;
 }
 
@@ -120,7 +124,7 @@ export function clipTranscoder(timeoutMs = TRANSCODE_TIMEOUT_MS): ClipTranscoder
       const [input, output] = [path.join(dir, "in.mp3"), path.join(dir, "out.mp3")];
       try {
         writeFileSync(input, mp3);
-        const ok = await run(["-y", "-v", "error", "-i", input, "-af", `apad=pad_dur=${seconds.toFixed(2)}`, "-c:a", "libmp3lame", "-b:a", "128k", output], Math.min(timeoutMs, 20_000));
+        const ok = await run(["-y", "-v", "error", "-i", input, "-af", `areverse,silenceremove=start_periods=1:start_silence=0.1:start_threshold=-40dB,areverse,apad=pad_dur=${seconds.toFixed(2)}`, "-c:a", "libmp3lame", "-b:a", "128k", output], Math.min(timeoutMs, 20_000));
         const padded = ok ? readFileSync(output) : mp3;
         return padded.length > 0 ? padded : mp3;
       } catch {

@@ -17,7 +17,8 @@ import path from "node:path";
 import { nanoid } from "nanoid";
 import { conceptPreviewKind, type Concept, type ContentPreview, type PreviewClipKind } from "../../shared/contracts";
 import { mp3DurationMs } from "./captions";
-import { CLIP_MAX_SECONDS, CLIP_TAIL_SECONDS, clipSecondsFor, holdSecondsFor } from "./clip-timing";
+import { CLIP_MAX_SECONDS, clipSecondsFor, holdSecondsFor, TALK_PAD_SECONDS } from "./clip-timing";
+import { judgeTake, MORE_TAKE_SEEDS, pickTake, TAKE_SEEDS, type TakeMeasure, type TakeVerdict } from "./take-pick";
 import type { AiRuntime } from "../ai/runtime";
 import type { FaceReference } from "./face-refs";
 import { TALK_STILL_SIZE, type ImageAdapter, type ImageReference, type TalkAdapter, type VideoAdapter, type VideoJob } from "./preview-adapters";
@@ -25,7 +26,7 @@ import { describeScene, type SceneContext } from "./preview-scene";
 import type { SavedClips } from "./saved-clips";
 import { soundPrompt, type SoundAdapter } from "./sound";
 import type { ClipTranscoder } from "./transcode";
-import { describeTalk } from "./talk-scene";
+import { describeTalk, talkMotion, type TalkMotionStyle } from "./talk-scene";
 import { spokenText, talkSpokenText, type CreatorVoice, type Pronunciation, type VoiceAdapter } from "./voice";
 
 export const PREVIEW_POLL_MS = 3_000;
@@ -74,6 +75,15 @@ export interface PreviewRunnerOptions {
   maxClipSeconds?: number;
   /** Where uploaded song excerpts live (<DATA_DIR>/songs): files that are not in the repository. */
   musicDir?: string | null;
+  /**
+   * Measures a take of the talking voice (take-pick.ts, needs ffmpeg). With it the voice of a
+   * talking clip is made eight times and the best take is picked; null or absent: one take.
+   */
+  takes?: ((mp3: Buffer) => TakeMeasure | null) | null;
+  /** How many takes are made in a round, 1 to 16. Default 8; 1 is one take with no picking. */
+  takeCount?: number;
+  /** How the body moves in a talking clip (talk-scene.ts). Absent: the default style. */
+  talkMotion?: TalkMotionStyle;
   /** The talking-video model. Null: no live talking preview. */
   talk?: TalkAdapter | null;
   /** Where this app is reachable from outside (https, no trailing slash). Needed by a talking model that fetches the voice itself. */
@@ -98,7 +108,7 @@ export interface PreviewTarget {
    * Set for a deal: the lines are also made as audio. Never set for the studio. `voice` is the
    * creator's own stock voice (data/voices.json); without it the voice of the environment speaks.
    */
-  speak?: { lang: "ro" | "en"; voice?: CreatorVoice | null } | null;
+  speak?: { lang: "ro" | "en"; voice?: CreatorVoice | null; brand?: string } | null;
   /**
    * Set for a concept that puts the creator on camera, when the creator has a face reference: the
    * preview is a talking clip made from it. Needs `speak`. Never set for the studio.
@@ -366,6 +376,35 @@ export class PreviewRunner {
   }
 
   /**
+   * The voice of a talking clip, picked among eight takes (take-pick.ts): three at a time, each
+   * measured, the best of those that pass. When none passes, eight more are made once; then the
+   * lowest score is used and the log says so. Takes that fail to arrive are left out.
+   */
+  private async pickedTake(target: PreviewTarget, say: (seed: number) => Promise<Buffer>, text: string, measure: (mp3: Buffer) => TakeMeasure | null, count: number): Promise<Buffer> {
+    const made: Array<{ seed: number; audio: Buffer; verdict: TakeVerdict | null }> = [];
+    const all = [...TAKE_SEEDS, ...MORE_TAKE_SEEDS];
+    for (const seeds of [all.slice(0, count), all.slice(count, 2 * count)]) {
+      for (let i = 0; i < seeds.length; i += 3) {
+        const batch = await Promise.all(seeds.slice(i, i + 3).map((seed) => say(seed).then((audio) => ({ seed, audio }), () => null)));
+        for (const take of batch) {
+          if (!take) continue;
+          const measured = measure(take.audio);
+          made.push({ ...take, verdict: measured ? judgeTake(measured, text) : null });
+        }
+      }
+      if (made.some((take) => take.verdict?.passes)) break;
+    }
+    if (made.length === 0) throw new Error("No take of the voice arrived.");
+    const at = pickTake(made.map((take) => take.verdict));
+    const chosen = made[at >= 0 ? at : 0];
+    const passed = made.filter((take) => take.verdict?.passes).length;
+    console.log(
+      `[content] talking preview ${target.planKey} ${target.concept.id}: voice take of seed ${chosen.seed} picked among ${made.length} (${passed} passed)${chosen.verdict ? `: pauses ${Math.round(chosen.verdict.pauseShare * 100)}% of the line, ${chosen.verdict.rate} syllables a second${chosen.verdict.passes ? "" : `; none passed, this one has ${chosen.verdict.reasons.join(", ")}`}` : "; not measured"}`,
+    );
+    return chosen.audio;
+  }
+
+  /**
    * A talking preview: the still of the person holding the product, the spoken lines, then the
    * talking-video model. Without the voice there is no clip, so a failed voice fails the job.
    */
@@ -419,12 +458,24 @@ export class PreviewRunner {
 
       // 3. The spoken lines, stored where the media route serves them: a model of the `url` kind fetches them from there.
       at = Date.now();
+      const lang = target.speak?.lang ?? "en";
+      const text = talkSpokenText(target.concept.voiceover, this.options.pronunciation, { lang, brand: target.speak?.brand });
+      const say = (seed?: number) => voice.synthesize({ text, lang, signal: controller.signal, voice: target.speak?.voice ?? null, ...(seed === undefined ? {} : { seed }) });
+      const measure = this.options.takes ?? null;
+      const count = Math.max(1, Math.min(TAKE_SEEDS.length + MORE_TAKE_SEEDS.length, Math.round(this.options.takeCount ?? TAKE_SEEDS.length)));
+      // The picker never costs the preview: when it cannot give a take, one plain take is made, as before.
       const take = await within(TALK_VOICE_TIMEOUT_MS, () =>
-        voice.synthesize({ text: talkSpokenText(target.concept.voiceover, this.options.pronunciation), lang: target.speak?.lang ?? "en", signal: controller.signal, voice: target.speak?.voice ?? null }),
+        measure && count > 1
+          ? this.pickedTake(target, say, text, measure, count).catch((error: unknown) => {
+              console.warn(`[content] talking preview ${target.planKey} ${target.concept.id}: the take picker gave nothing (${error instanceof Error ? error.message.slice(0, 120) : "it failed"}); one take is made instead.`);
+              return say();
+            })
+          : say(),
       );
-      // The talking clip is as long as its audio: a short silence at the end keeps the loop from
-      // cutting the last word (the saved clips get the same in talk-clip.ts). Needs ffmpeg.
-      const audio = this.options.transcode ? await this.options.transcode.padVoice(take, CLIP_TAIL_SECONDS) : take;
+      // The talking clip is as long as its audio: the take's own trailing silence is cut and half
+      // a second is added, so the loop does not cut the last word (talk-clip.ts does the same for
+      // the saved clips). Needs ffmpeg; without it the take is sent as it came.
+      const audio = this.options.transcode ? await this.options.transcode.padVoice(take, TALK_PAD_SECONDS) : take;
       step("voice", at);
       writeFileSync(path.join(runtimeDir, `${name}.mp3`), audio);
       const audioUrl = this.options.publicBaseUrl ? `${this.options.publicBaseUrl}${MEDIA_ROUTE}/${name}.mp3` : null;
@@ -432,7 +483,11 @@ export class PreviewRunner {
       // 4. The talking clip: submitted, then polled. The cap counts from here.
       const submitted = Date.now();
       cap = setTimeout(() => controller.abort(), this.capMs);
-      const job: VideoJob = await talk.submit({ prompt: scene.motion, still, audio, audioUrl, signal: controller.signal });
+      // The motion is worded for the length of this voice: a short clip has room for one gesture, not two.
+      const voiceSeconds = (mp3DurationMs(audio) ?? 0) / 1000;
+      const motion = talkMotion(target.context.product, face.subject, { seconds: voiceSeconds > 0 ? voiceSeconds : undefined, place: target.context.world.place, style: this.options.talkMotion });
+      void scene.motion;
+      const job: VideoJob = await talk.submit({ prompt: motion, still, audio, audioUrl, signal: controller.signal });
       console.log(`[content] talking preview ${target.planKey} ${target.concept.id}: submitted as ${job.requestId} after ${Date.now() - started} ms`);
       let shown: "queued" | "rendering" = "queued";
       if (!target.update({ ...state, status: "queued", posterUrl })) return;

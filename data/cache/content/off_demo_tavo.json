@@ -1,6 +1,6 @@
 {
   "key": "off_demo_tavo",
-  "promptVersion": "2026-12-12.c7",
+  "promptVersion": "2026-12-12.c8",
   "inputHash": "c9949f61bc60bf0e6cbfc9c0dd69b10a",
   "savedAt": "2026-12-12T12:48:47.991Z",
   "source": "ai",
@@ -13,7 +13,7 @@
       "beats": [
         "TAVO ține doza ZMEU Energy lângă amplificator",
         "O deschide, filmat de la nivelul pieptului",
-        "Ține doza deschisă în cadru, cu setlistul în spate"
+        "Pune doza înapoi lângă amplificator, cu setlistul în spate"
       ],
       "onScreenText": [
         "pov: repetiția nu se mai termină",
