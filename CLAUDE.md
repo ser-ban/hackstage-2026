@@ -28,7 +28,10 @@ event's rules. `docs/00-decisions.md` is the source of truth when documents disa
    invent any. The index lane, when on, is its own tab with no money anywhere on screen.
 9. **People.** No photo, voice or likeness of a real person. Avatars are the `<Avatar>` monogram.
    One exception, decided by Serban on Sat 12 Dec: his own face and voice, from samples he gave, in the
-   one saved clip `data/media/consented-serban.mp4` (face reference row `kind: "consented"`). Nobody else.
+   one saved clip `data/media/consented-serban.mp4` (face reference row `kind: "consented"`). Nobody else in the product.
+   The hero film on the first page is the second exception, also decided by Serban on Sat 12 Dec: it shows artists and
+   creators of the organisers' groups from their official pages and channels, used for the event with the organisers'
+   permission as told to him (`docs/hero-film-sources.md`). No generated likeness of any of them.
    A trial on the branch `preview/field-globe`, asked by Miriam on Sat 12 Dec, seen by the lead and told to Serban at 19:30, on `main` since the merge of that branch:
    every profile of the example roster, the example brand and the two managers show a generated face
    of a person who does not exist in place of the monogram, in `<Avatar>` and in the match visual
