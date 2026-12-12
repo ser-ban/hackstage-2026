@@ -48,7 +48,7 @@ export function InboxLayout() {
 
   // The window minus the bar (48), the page's own padding (16 + 16) and the footer (49).
   // Under 900 px it is a least height: the list still runs to the foot of the window, and a long offer scrolls the page.
-  const frame = 'flex min-h-[calc(100dvh-129px)] flex-col gap-3 min-[900px]:h-[calc(100dvh-129px)] min-[900px]:min-h-[440px]';
+  const frame = 'flex min-h-[calc(100dvh_-_var(--nav-h)_-_81px)] flex-col gap-3 min-[900px]:h-[calc(100dvh_-_var(--nav-h)_-_81px)] min-[900px]:min-h-[440px]';
   const panes =
     'flex min-h-0 flex-1 flex-col gap-3 min-[900px]:grid min-[900px]:grid-cols-[320px_minmax(0,1fr)] min-[1184px]:grid-cols-[344px_minmax(0,1fr)]';
 

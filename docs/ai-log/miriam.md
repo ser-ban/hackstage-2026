@@ -81,3 +81,7 @@ Human changes: none yet
 Sat 16:14 | Claude Code (Fable 5.2) | generated
 Branch frontend-reference only: web/src/app/RoleEntry.tsx, docs/19-frontend-reference.md: the entry page as one laptop screen, a temporary video placeholder at the top and the headline, actions and the three ways in under it, as Miriam asked
 Human changes: none yet
+
+Sat 17:11 | Claude Code (Fable 5.2) | generated
+Branch frontend-reference only, at Miriam's request: one gold accent in place of every purple (web/src/styles/tokens.css, tailwind.config.ts, web/index.html, web/src/ui/, web/src/viz/, colour lines in brand, content and inbox); the top navigation as a grid bar (web/src/ui/PageShell.tsx); Instrument Sans in place of Mona Sans (web/src/styles/fonts/, fetched from Google Fonts; web/src/main.tsx); rounded raised panels with shadows and the motion rules (tokens.css, Button, Surface, Segmented, StatusPill, Tabs, Money, toast, Switch, RosterCard, OfferRow); the entry page under the film as three role cards (web/src/app/EntryDoors.tsx, entry.css, RoleEntry.tsx); docs/07-design.md, docs/19-frontend-reference.md, one line each in docs/03 and docs/17. developer.apple.com/design and a picture Miriam supplied were looked at for the look only; nothing was copied
+Human changes: none yet

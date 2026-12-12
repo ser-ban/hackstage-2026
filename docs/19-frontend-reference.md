@@ -1,54 +1,58 @@
-# 19. Frontend look after a reference: flat black, heavy capitals, one accent
+# 19. The look on branch `frontend-reference`: how it got here
 
-Branch `frontend-reference`, Sat 12 Dec. A preview, not on `main`. Miriam asked for the site to be
-reworked with the About page of globalrecords.com as the main reference, keeping dark mode and the
-violet accent.
+Branch `frontend-reference`, Sat 12 Dec. A preview on this laptop (port 5174), not on `main`.
+Miriam decides the look (lead board, Sat 20:45). The rules themselves are in `07-design.md`
+(section 1, 2.2, 2.6, 3, the Accent rule in section 5, section 7 Top navigation, section 8
+Motion). This file is the record of what was asked, in order, and what the branch does about it.
 
-**What was taken from the reference is its visual language, read from the public page in a
-browser. No code, stylesheet, font file, image, logo or sentence was copied.** The typeface stays
-Mona Sans (already bundled); no package was added.
+Nothing was copied from any site named here: each was looked at in a browser for its visual
+language only. No code, stylesheet, image, logo or sentence was taken.
 
-Where this file and `17-design-v2.md` disagree, this file wins on this branch only. Token names,
-class names and the props of every primitive are unchanged.
+## 1. What was asked, in order
 
-## 1. The language
+| # | Asked | What the branch does |
+|---|---|---|
+| 1 | Rework the site after the About page of globalrecords.com, keeping dark mode | Flat near black `#0F0F0F`, capital titles, light text. Its square corners and tapering frames were later replaced (6) |
+| 2 | The first page has a film at the top; put a temporary placeholder | `HeroFilm` in `web/src/app/RoleEntry.tsx`: a marked placeholder that fills its slot (46% of the window height). Replace its inside with the `<video>` |
+| 3 | Remove every purple; black and white with one accent, gold `#C9B37E` | One accent, written once (`07`, 2.2). No purple value, token or class is left in the code |
+| 4 | Rebuild the top navigation as a grid bar | `07`, section 7 |
+| 5 | Typeface: Instrument Sans in place of Mona Sans | `07`, section 3. Two woff2 files in `web/src/styles/fonts/` |
+| 6 | Adapt the site to developer.apple.com/design: shadows, more movement | Raised grey panels with rounded corners (8, 12, 18 px) and soft black shadows; pill buttons and status tags; a clickable panel takes a deeper shadow under the pointer |
+| 7 | Fluid motion on every interactive element | `07`, section 8: one curve, four durations, three states on every clickable thing, money never moves |
+| 8 | The part of the first page under the film, after a picture ("three doors"); then: too many boxes on the first page, nothing can be understood | No grid, no dividing lines, no cells. A headline, one sentence that says what the product does, three role cards with no fill until the pointer is on them. The line of counts and the demo note were taken off this page on request (`web/src/app/EntryDoors.tsx`, `entry.css`) |
 
-| The reference does | This branch does |
-|---|---|
-| A flat near-black page (`#0F0F0F`): no gradient, glow or texture | `surface-0` and `surface-1` are `#0F0F0F`. The grain, the two light sources and the dot grid are off |
-| Very large, very heavy capital headlines, tight leading, set at the left | `display` is 44 to 97 px, weight 800, capitals, leading 0.88. `h1` and `h2` are heavy capitals too |
-| A large, light sentence with open tracking under the headline | Lead text on `/` is 22 to 36 px at weight 300 with 0.04em tracking; `body-lg` is 18 px at weight 300 |
-| Light body text, dim grey for secondary lines | `body` is 15 px at weight 350; `fg-3` is `#8E8E8E` |
-| Square corners; no cards, fills or shadows | Every radius token is 0. A panel is a 1 px line. Only sheets and dialogs keep a shadow |
-| One accent (a muted gold) on lines, links and the one filled button | The accent is the app's violet: `#7C6AF7` on lines, `#A99FFF` as the fill of the primary button (dark text on it) and as link and focus colour |
-| Blocks framed by two tapering corner strokes in the accent | `.frame-taper`: a top-left and a bottom-right stroke that thin out. Violet on the three blocks of `/`, gold on the money panel of the offer detail |
-| A dark picture fills the first screen, the headline sits at its bottom left | On `/` a film fills the top of the screen (Miriam's decision, 12 Dec). Until it is delivered a marked placeholder stands there (`HeroFilm` in `RoleEntry.tsx`). Everything else sits in the band under it, so the page is one laptop screen with no scrolling: measured at 1024 x 576, 1280 x 720 and 1440 x 900 |
-
-Gold still means money and nothing else. It moved to the reference's muted tone, `#B7A985`.
-
-## 2. What the branch changed
+## 2. Files
 
 | Layer | Files |
 |---|---|
-| Tokens: colour, radius, depth, texture off, base type, buttons, fields, top bar, the frame | `web/src/styles/tokens.css` |
-| Type scale | `tailwind.config.ts` |
-| Button (square, a short heavy capital label), Segmented, StatusPill (a square tag: a line and a word) | `web/src/ui/` |
-| Top bar: capital name, capital area links, the active one on a 2 px violet line | `web/src/ui/PageShell.tsx` |
-| Entry page `/`, recomposed | `web/src/app/RoleEntry.tsx` |
-| The money panel's gold frame | `web/src/features/inbox/MoneyBreakdown.tsx` |
+| Tokens, type, depth, motion, the navigation's styles | `web/src/styles/tokens.css`, `tailwind.config.ts`, `web/src/styles/fonts/` |
+| Shell and navigation | `web/src/ui/PageShell.tsx` |
+| Primitives | `web/src/ui/`: Button, Surface, Segmented, StatusPill, Tabs, Money, Meter, Avatar, toast |
+| Entry page | `web/src/app/RoleEntry.tsx`, `EntryDoors.tsx`, `entry.css` |
+| Colour, bar height and motion in features | brand (composer focus, sticky offsets, the tick), content (switch, studio styles), inbox (row, money panel, layout height), `web/src/viz/` (the winners' colour, no coloured shadow) |
+| Page head | `web/index.html` (the tab icon), `web/src/main.tsx` (the old font import removed) |
 
-Every other page takes the look from the tokens and primitives and is not recomposed.
+## 3. Decisions the request left open
 
-## 3. Checked
+1. **The third role card.** The picture has "I am a creator: See my offers". There is no creator screen; the card opens the inbox's Independents view (`/inbox?view=independent`), which holds the offers of creators with no manager. The song studio stays in the navigation.
+2. **"Set your rate card once"** on that card is the picture's sentence. The demo has rate cards in its data and no screen to set one.
+3. **Brand and "Write a brief"** in the navigation open the same page, `/brand`, as specified.
+4. **Under 720 px** the navigation shows three cells, as specified; the connection square is then not on screen (it is still announced to assistive technology).
+5. **Gold kept rare.** The word "Live" on something that just arrived, the dot of a live toast and the studio's "strategy only" tag are white, not gold. The record label in the studio is grey.
+6. **No demo note on `/`.** `02-product.md` puts the one-line disclaimer under every page; the entry page no longer shows it. Profiles are still marked "Example. Fictional profile." where they appear.
+7. **Avatars.** Two of the ten monogram hues were magenta and pink (310 and 335); they are 75 and 350 now. Profiles that hashed to those two change colour.
 
-In a browser on localhost: `/` (both screens) and the offer detail. No console errors, no sideways
-scroll. Typecheck and lint pass. Not checked yet: the composer, the shortlist, the tracker, the
-booking summary, the content plan, the studio, narrow widths, the 1150 x 720 demo size.
+## 4. For the lead, before any of this reaches `main`
 
-## 4. Open points for the lead
+1. `CLAUDE.md` rule 12 still says "Violet only for matched, live or the active choice. Gold only for money". It needs the lead's edit.
+2. `package.json` and the lockfile still list `@fontsource-variable/mona-sans`; only the lead removes a package. The Instrument Sans files are in the repository instead of a package for the same reason; `web/src/styles/fonts/README.md` says what to do with them.
+3. `docs/08-match-field.md`, `docs/02-product.md` and the files under `prompts/` still describe violet.
+4. This branch started from `main` at `da407bb`. `main` has since changed the entry page, the inbox and the booking summary for the 1024 x 576 rule; merging it will conflict in those files, and every presenter page has to be checked at 1024 x 576 after the merge.
 
-1. The primary button is filled with the accent. `07` and `17` say no button is violet.
-2. Capitals come from CSS (`text-transform`), so no copy string changed. Long titles in capitals
-   (a creator's name as a page title, dialog titles) should be looked at one by one.
-3. The amounts keep the count-up of `17`; the reference has no moving numbers.
-4. The match visual keeps its own colours and its centre ring.
+## 5. The entry page
+
+`/` is the film's slot, then `EntryDoors`: the headline, the sentence and the three role cards.
+The line of counts and the demo note under the page are left out on `/` (Miriam, Sat 12 Dec);
+every other page keeps the note. A card is one link (`hover-edge press press-soft`): at rest it has
+no fill and no border; under the pointer or keyboard focus the gold edge wipes in along its top,
+it gets its fill and a shadow, and its arrow moves 6 px; pressed it gives to 0.99.

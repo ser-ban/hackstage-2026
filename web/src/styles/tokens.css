@@ -1,19 +1,47 @@
-/* Tokens and the shared look. Branch frontend-reference: flat near black, heavy capital titles, light
-   text, square corners, one accent on lines and on the primary button (docs/19-frontend-reference.md)
-   over docs/17-design-v2.md. Token and class names are unchanged. */
+/* Tokens and the shared look (docs/07-design.md; docs/19-frontend-reference.md for how it got here).
+   Black and white with one accent, gold. One typeface, Instrument Sans. Soft depth: raised fills,
+   rounded corners and neutral black shadows. One curve and four durations for everything that moves. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* The one typeface: Instrument Sans, weights 400 to 700, served from this folder
+   (fonts/README.md has the source and the licence). Two files, as Google Fonts cuts them. */
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/instrument-sans-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/instrument-sans-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
+  /* The only place the typeface is named. Components use this token (Tailwind's font-sans). */
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* The page, then three raised steps. */
   --surface-0: #0f0f0f;
-  --surface-1: #0f0f0f;
-  --surface-2: #161616;
-  --surface-3: #1f1f1f;
+  --surface-1: #161618;
+  --surface-2: #1c1c1f;
+  --surface-3: #26262a;
   --fg-1: #fdfdfd;
   --fg-2: #cfcfcf;
-  --fg-3: #8e8e8e;
-  --fg-4: #6b6b6b;
+  --fg-3: #9c9c9c;
+  --fg-4: #858585;
+  --rule-0: rgba(253, 253, 253, 0.06);
   --rule-1: rgba(253, 253, 253, 0.1);
   --rule-2: rgba(253, 253, 253, 0.16);
   --rule-3: rgba(253, 253, 253, 0.34);
@@ -21,17 +49,38 @@
   --tint-1: rgba(255, 255, 255, 0.04);
   --tint-2: rgba(255, 255, 255, 0.07);
   --tint-3: rgba(255, 255, 255, 0.11);
-  --focus: #a99fff;
   --scrim: rgba(0, 0, 0, 0.72);
 
-  --match: #7c6af7;
-  --match-fg: #a99fff;
-  --match-wash: rgba(124, 106, 247, 0.14);
-  --match-rule: rgba(124, 106, 247, 0.45);
+  /* The one accent: gold. The only place its values are written; components use these names.
+     It marks the primary action of a view, the active or selected state, a fit, a money amount
+     and keyboard focus. Text on it is always --on-accent, never white. */
+  --accent: #c9b37e;
+  --accent-hover: #d6c293;
+  --accent-pressed: #b39e6c;
+  --accent-soft: rgba(201, 179, 126, 0.14);
+  --on-accent: #0f0f0f;
+  --focus: var(--accent);
 
-  --money: #b7a985;
-  --money-wash: rgba(183, 169, 133, 0.1);
-  --money-rule: rgba(183, 169, 133, 0.55);
+  /* What the accent marks, by meaning: a fit or the active choice (match), an amount (money). */
+  --match: var(--accent);
+  --match-fg: var(--accent);
+  --match-wash: var(--accent-soft);
+  --match-rule: var(--accent);
+
+  --money: var(--accent);
+  --money-wash: var(--accent-soft);
+  --money-rule: var(--accent);
+
+  /* Top navigation (docs/07-design.md, "Top navigation"): a bar of full-height square cells. */
+  --nav-h: 64px;
+  --nav-bg: #0f0f0f;
+  --nav-hover: #161618;
+  --nav-active: #1c1c1f;
+  --nav-pressed: #121214;
+  --nav-rule: #272727;
+  --nav-fg: #c9c9d1;
+  --nav-fg-strong: #ffffff;
+  --nav-live: var(--state-ok);
 
   --state-ok: #4ccb8f;
   --state-ok-wash: rgba(76, 203, 143, 0.14);
@@ -45,26 +94,32 @@
   --doc-fg-2: #55545c;
   --doc-rule: rgba(22, 22, 26, 0.14);
   --doc-band: #eae8e1;
-  --doc-money: #8a6410;
+  --doc-money: var(--doc-fg);
 
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
   --radius-full: 999px;
   --radius-doc: 3px;
 
-  --lift-1-shadow: 0 0 0 1px var(--rule-1);
-  --lift-2-shadow: 0 0 0 1px var(--rule-2);
-  --lift-3-shadow: 0 0 0 1px var(--rule-2), 0 30px 80px -20px rgba(0, 0, 0, 0.9);
+  /* Depth: a faint lit top edge and a soft black shadow under a raised fill. Never tinted. */
+  --lift-1-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 32px -18px rgba(0, 0, 0, 0.9);
+  --lift-2-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 4px rgba(0, 0, 0, 0.5), 0 26px 52px -22px #000;
+  --lift-3-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 24px rgba(0, 0, 0, 0.55), 0 44px 110px -28px #000;
 
-  /* The two fixed light sources (17, section 4). Stage pages double them. */
-  --light-violet: transparent;
-  --light-gold: transparent;
 
-  --ease-stage: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-press: 150ms;
-  --dur-move: 320ms;
-  --dur-travel: 900ms;
+  /* Motion: one curve, four durations (docs/07-design.md, "Motion"). Fast start, soft landing.
+     dur-press: press down, focus ring, exits. dur-quick: hover, colour, small changes, menus.
+     dur-move: release after a press, selection, route content. dur-panel: panels, sheets, the
+     sliding marker. Nothing runs longer than dur-long, and that only for a bar filling once. */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-stage: var(--ease);
+  --dur-press: 120ms;
+  --dur-quick: 180ms;
+  --dur-move: 240ms;
+  --dur-panel: 320ms;
+  --dur-long: 480ms;
+  --dur-travel: var(--dur-long);
 
   --layer-sticky: 10;
   --layer-fly: 20;
@@ -87,10 +142,10 @@
     margin: 0;
     background: var(--surface-0);
     color: var(--fg-1);
-    font-family: 'Mona Sans Variable', system-ui, sans-serif;
+    font-family: var(--font-sans);
     font-size: 15px;
     line-height: 22px;
-    font-weight: 350;
+    font-weight: 400;
     font-variant-numeric: lining-nums;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -101,8 +156,8 @@
     outline-offset: 2px;
   }
   ::selection {
-    background: rgba(124, 106, 247, 0.4);
-    color: #fff;
+    background: var(--accent);
+    color: var(--on-accent);
   }
   /* Thin scrollbars that sit on black. */
   * {
@@ -112,37 +167,43 @@
 }
 
 @layer utilities {
-  /* Figures: condensed, proportional lining digits. No tabular-nums anywhere: the bundled tabular
-     zero is slashed and no feature removes it. Columns of amounts are right-aligned instead. */
-  .figure {
-    font-stretch: 100%;
-    font-variant-numeric: lining-nums;
-  }
-  /* Kept for the pages that use it: now proportional lining figures, like everything else. */
+  /* Figures: amounts, counts and stats are set in tabular lining digits, so a column lines up and a
+     changed value does not shift its neighbours. */
+  .figure,
   .tabular {
-    font-variant-numeric: lining-nums;
-  }
-  .display-wide {
-    font-stretch: 112%;
+    font-variant-numeric: tabular-nums lining-nums;
   }
 }
 
 /* Elevation as classes: the ring colour is a variable so Surface can raise or select it. A faint
    sheet of light falls from the top edge of every panel. */
 @layer components {
+  /* A raised panel: its fill, a hairline that is almost not there (the accent when selected), and
+     the level's shadow. */
   .lift-1 {
     background-color: var(--surface-1);
-    box-shadow: 0 0 0 1px var(--lift-ring, var(--rule-1));
+    box-shadow:
+      0 0 0 1px var(--lift-ring, var(--rule-0)),
+      var(--lift-drop, var(--lift-1-shadow));
   }
   .lift-2 {
     background-color: var(--surface-2);
-    box-shadow: 0 0 0 1px var(--lift-ring, var(--rule-2));
+    box-shadow:
+      0 0 0 1px var(--lift-ring, var(--rule-0)),
+      var(--lift-drop, var(--lift-2-shadow));
   }
   .lift-3 {
     background-color: var(--surface-2);
     box-shadow:
-      0 0 0 1px var(--lift-ring, var(--rule-2)),
-      0 30px 80px -20px rgba(0, 0, 0, 0.9);
+      0 0 0 1px var(--lift-ring, var(--rule-1)),
+      var(--lift-3-shadow);
+  }
+  /* A clickable panel comes one step towards you under the pointer: the next level's shadow. */
+  .lift-1.press:hover {
+    --lift-drop: var(--lift-2-shadow);
+  }
+  .lift-2.press:hover {
+    --lift-drop: var(--lift-3-shadow);
   }
 }
 
@@ -175,11 +236,14 @@
 @layer components {
   /* Button fills. Sizes and radius are set by the component. */
   .btn-ink {
-    color: #0f0f0f;
-    background-color: var(--match-fg);
+    color: var(--on-accent);
+    background-color: var(--accent);
   }
   .btn-ink:hover {
-    background-color: #c3bcff;
+    background-color: var(--accent-hover);
+  }
+  .btn-ink:active {
+    background-color: var(--accent-pressed);
   }
   .btn-ghost {
     color: var(--fg-1);
@@ -220,7 +284,7 @@
     box-shadow: none;
   }
 
-  /* A single-line input, select or the text area: fill surface-2, ring rule-2, violet ring and halo on focus. */
+  /* A single-line input, select or the text area: fill surface-2, ring rule-2, a 2 px accent ring on focus. */
   .field {
     height: 36px;
     padding: 0 12px;
@@ -251,8 +315,8 @@
   .field:focus-within {
     outline: none;
     box-shadow:
-      inset 0 0 0 1px var(--match-rule),
-      0 0 0 3px var(--match-wash);
+      inset 0 0 0 1px var(--accent),
+      0 0 0 1px var(--accent);
   }
   .field:disabled {
     color: var(--fg-4);
@@ -268,42 +332,276 @@
     padding: 10px 12px;
   }
 
-  /* The top bar: translucent black with blur, hairline below. */
-  .topbar {
-    background-color: var(--surface-0);
-    box-shadow: inset 0 -1px 0 var(--rule-1);
+  /* Top navigation: a grid bar. Solid (it sits above a film), 64 px, square cells divided by lines.
+     Greys only; the accent is on the strings of the mark, the top edge of the active cell, the
+     call to action and the focus ring. Rules in docs/07-design.md, "Top navigation". */
+  .nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: var(--layer-sticky);
+    display: flex;
+    align-items: stretch;
+    flex-shrink: 0;
+    height: var(--nav-h);
+    background-color: var(--nav-bg);
+    border-bottom: 1px solid var(--nav-rule);
+    border-radius: 0;
+    box-shadow: 0 14px 30px -20px #000;
+  }
+  .nav-cell,
+  .nav-cta {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    padding: 0 32px;
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    position: relative;
+    transition:
+      scale var(--dur-move) var(--ease),
+      background-color var(--dur-quick) var(--ease),
+      color var(--dur-quick) var(--ease),
+      outline-color var(--dur-press) var(--ease);
+  }
+  .nav-cell {
+    border-right: 1px solid var(--nav-rule);
+    background-color: transparent;
+    color: var(--nav-fg);
+  }
+  .nav-cell:hover {
+    background-color: var(--nav-hover);
+    color: var(--nav-fg-strong);
+  }
+  .nav-cell[aria-current='page'],
+  .nav-cell[aria-expanded='true'] {
+    background-color: var(--nav-active);
+    color: var(--nav-fg-strong);
+  }
+  /* The active cell's top edge: one element that slides from the old cell to the new one (PageShell). */
+  .nav-edge {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background-color: var(--accent);
+    pointer-events: none;
+  }
+  .nav-cell:active {
+    scale: 0.97;
+    background-color: var(--nav-pressed);
+    transition-duration: var(--dur-press);
+  }
+  .nav-cell,
+  .nav-cta {
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+  }
+  .nav-cell:focus-visible {
+    outline-color: var(--accent);
+  }
+  .nav-logo {
+    gap: 12px;
+    color: var(--nav-fg-strong);
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  /* The three areas: cells in the bar; under 720 px a list under it, opened by the menu cell. */
+  .nav-links {
+    display: flex;
+    align-items: stretch;
+  }
+  .nav-menu {
+    display: none;
+    width: var(--nav-h);
+    padding: 0;
+  }
+  /* What is left of the bar: who is acting, at the right. Not a control. */
+  .nav-fill {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .nav-identity {
+    display: flex;
+    min-width: 0;
+    height: 100%;
+    align-items: center;
+    gap: 10px;
+    padding: 0 20px;
+    border-left: 1px solid var(--nav-rule);
+    color: var(--nav-fg);
+  }
+  .nav-status {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    padding: 0 24px;
+    border-left: 1px solid var(--nav-rule);
+    color: var(--nav-fg);
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .nav-square {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    background-color: var(--nav-live);
+  }
+  .nav-status[data-connection='reconnecting'] .nav-square {
+    background-color: var(--fg-3);
+  }
+  .nav-cta {
+    background-color: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+  }
+  .nav-cta:hover {
+    background-color: var(--accent-hover);
+  }
+  .nav-cta:active {
+    scale: 0.97;
+    background-color: var(--accent-pressed);
+    transition-duration: var(--dur-press);
+  }
+  /* An accent ring would not show on the accent: here the ring is the dark of the label, set in. */
+  .nav-cta:focus-visible {
+    outline-color: var(--on-accent);
+    outline-offset: -5px;
+  }
+  /* From 720 to 899 px the cells tighten and the status keeps its square only. */
+  @media (max-width: 899px) {
+    .nav-cell,
+    .nav-cta {
+      padding: 0 20px;
+    }
+    .nav-status {
+      padding: 0 20px;
+    }
+    .nav-status-word {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .nav-identity {
+      padding: 0 16px;
+    }
+  }
+  /* Under 720 px: the mark, a square menu cell and the call to action. */
+  @media (max-width: 719px) {
+    .nav-cell,
+    .nav-cta {
+      padding: 0 16px;
+    }
+    .nav-menu {
+      display: inline-flex;
+      padding: 0;
+    }
+    /* The list under the bar: it comes down 6 px as it appears, and leaves faster than it came. */
+    .nav-links {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      flex-direction: column;
+      background-color: var(--nav-bg);
+      border-bottom: 1px solid var(--nav-rule);
+      box-shadow: 0 26px 52px -22px #000;
+      visibility: hidden;
+      opacity: 0;
+      translate: 0 -6px;
+      transform-origin: top;
+      transition:
+        opacity var(--dur-press) var(--ease),
+        translate var(--dur-press) var(--ease),
+        visibility 0s linear var(--dur-press);
+    }
+    .nav-links[data-open='true'] {
+      visibility: visible;
+      opacity: 1;
+      translate: 0 0;
+      transition:
+        opacity var(--dur-quick) var(--ease),
+        translate var(--dur-quick) var(--ease);
+    }
+    .nav-links .nav-cell {
+      justify-content: flex-start;
+      height: var(--nav-h);
+      padding: 0 24px;
+      border-right: 0;
+      border-top: 1px solid var(--nav-rule);
+    }
+    .nav-links .nav-cell:first-child {
+      border-top: 0;
+    }
+    .nav-identity,
+    .nav-status {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  @media (max-width: 379px) {
+    .nav-wordmark {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-cell,
+    .nav-cta {
+      transition-property: background-color, color, outline-color;
+    }
+    .nav-cell:active,
+    .nav-cta:active {
+      scale: none;
+    }
+    .nav-links,
+    .nav-links[data-open='true'] {
+      translate: none;
+    }
   }
 
-  /* A segmented control's track and its sliding thumb (Segmented, the top-bar navigation). */
+  /* A segmented control's track and its sliding thumb (Segmented). */
   .seg-track {
     background-color: transparent;
   }
   /* The active item: white text over a 2 px accent line. */
   .seg-thumb {
     background-color: transparent;
-    box-shadow: inset 0 -2px 0 var(--match);
+    box-shadow: inset 0 -2px 0 var(--accent);
   }
 
-  /* The frame: two tapering corner strokes, top left and bottom right. One or two per page, on the
-     thing the page is about. --frame sets the colour (the accent by default, gold on money). */
-  .frame-taper {
-    position: relative;
-  }
-  .frame-taper::before,
-  .frame-taper::after {
-    content: '';
-    position: absolute;
-    pointer-events: none;
-    background: var(--frame, var(--match));
-  }
-  .frame-taper::before {
-    inset: 0 26% 20% 0;
-    clip-path: polygon(0 0, 100% 0, 100% 1px, 5px 5px, 1px 100%, 0 100%);
-  }
-  .frame-taper::after {
-    inset: 20% 0 0 26%;
-    clip-path: polygon(100% 100%, 0 100%, 0 calc(100% - 1px), calc(100% - 5px) calc(100% - 5px), calc(100% - 1px) 0, 100% 0);
-  }
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -323,56 +621,6 @@
   background-size: 240px 240px;
 }
 
-/* Light: two fixed radial sources behind the content. Each is its own box so the stage drift is a
-   transform. Put one <div class="tex-light"> behind the page; data-register="stage" doubles it. */
-.tex-light {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-.tex-light::before,
-.tex-light::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-}
-.tex-light::before {
-  left: -700px;
-  top: -700px;
-  width: 1400px;
-  height: 1400px;
-  background: radial-gradient(closest-side, var(--light-violet), transparent);
-}
-.tex-light::after {
-  right: -600px;
-  top: -600px;
-  width: 1200px;
-  height: 1200px;
-  background: radial-gradient(closest-side, var(--light-gold), transparent);
-}
-.tex-light[data-register='stage'] {
-  --light-violet: rgba(124, 106, 247, 0.2);
-  --light-gold: rgba(232, 184, 76, 0.1);
-}
-.tex-light[data-register='stage']::before {
-  animation: ui-drift-a 40s ease-in-out infinite;
-}
-.tex-light[data-register='stage']::after {
-  animation: ui-drift-b 40s ease-in-out infinite;
-}
-@keyframes ui-drift-a {
-  50% {
-    transform: translate(90px, 50px) scale(1.08);
-  }
-}
-@keyframes ui-drift-b {
-  50% {
-    transform: translate(-80px, 60px) scale(1.1);
-  }
-}
 
 /* Dot grid for stage pages: 1 px dots on a 24 px pitch, fading out before the edges. */
 .tex-dots {
@@ -418,7 +666,7 @@
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 320ms var(--ease-stage);
+  transition: opacity var(--dur-quick) var(--ease);
   background: radial-gradient(260px circle at var(--px) var(--py), rgba(255, 255, 255, 0.55), transparent 72%);
   -webkit-mask:
     linear-gradient(rgba(0, 0, 0, 0.88) 0 0) content-box,
@@ -434,15 +682,45 @@
   opacity: 1;
 }
 
-/* An arrow or chevron that moves 2 px when its row, card or button is hovered. */
+/* An arrow or chevron that moves 6 px when its row, card or button is hovered. */
 .nudge {
-  transition: translate var(--dur-press) var(--ease-stage);
+  transition: translate var(--dur-quick) var(--ease);
 }
 .group:hover .nudge,
 .group:focus-visible .nudge,
 a:hover > .nudge,
 button:hover > .nudge {
-  translate: 2px 0;
+  translate: 6px 0;
+}
+
+/* hover-edge: a role card or a list row. Under the pointer or keyboard focus the accent wipes in
+   along its top edge from the left, and the fill goes one step up. Put it on the clickable element. */
+.hover-edge {
+  position: relative;
+  transition: background-color var(--dur-quick) var(--ease);
+}
+.hover-edge::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 1;
+  height: 2px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-move) var(--ease);
+  pointer-events: none;
+}
+.hover-edge:hover,
+.hover-edge:focus-visible {
+  background-color: var(--surface-1);
+}
+.hover-edge:hover::before,
+.hover-edge:focus-visible::before,
+.hover-edge:focus-within::before {
+  transform: scaleX(1);
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -506,15 +784,25 @@ button:hover > .nudge {
 @keyframes ui-dialog-in {
   from {
     opacity: 0;
-    translate: 0 10px;
-    scale: 0.98;
+    translate: 0 16px;
   }
 }
 @keyframes ui-dialog-out {
   to {
     opacity: 0;
-    translate: 0 6px;
-    scale: 0.98;
+    translate: 0 8px;
+  }
+}
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes ui-toast-out {
+  to {
+    opacity: 0;
+    translate: 0 8px;
   }
 }
 @keyframes ui-settle {
@@ -536,7 +824,7 @@ button:hover > .nudge {
 }
 @keyframes ui-route {
   from {
-    opacity: 0.6;
+    opacity: 0;
     translate: 0 8px;
   }
 }
@@ -597,7 +885,7 @@ button:hover > .nudge {
   animation: ui-pulse 1100ms ease-in-out infinite;
 }
 .anim-pulse-twice {
-  animation: ui-pulse 900ms ease-in-out 2;
+  animation: ui-pulse var(--dur-long) ease-in-out 1;
 }
 .anim-fade-in {
   animation: ui-fade-in var(--dur-press) var(--ease-stage);
@@ -606,17 +894,24 @@ button:hover > .nudge {
   animation: ui-fade-out var(--dur-press) var(--ease-stage) both;
 }
 .anim-rise-in {
-  animation: ui-rise-in 220ms var(--ease-stage) backwards;
+  animation: ui-rise-in var(--dur-move) var(--ease) backwards;
 }
 .anim-sink-out {
-  animation: ui-sink-out 220ms var(--ease-stage) both;
+  animation: ui-sink-out var(--dur-quick) var(--ease) both;
+}
+/* A toast comes up 12 px as it appears and leaves faster. */
+.toast-in {
+  animation: ui-toast-in var(--dur-move) var(--ease) backwards;
+}
+.toast-out {
+  animation: ui-toast-out var(--dur-quick) var(--ease) both;
 }
 
-/* settle: the children of a page or list ease into place in order (40 ms apart, 8 steps at most).
+/* settle: the children of a page or list ease into place in order (30 ms apart, 8 steps at most).
    Put the class on the parent. data-solid: transform only, for content that replaces a skeleton. */
 .settle > * {
-  animation: ui-settle 320ms var(--ease-stage) backwards;
-  animation-delay: calc(min(var(--i, 0), 7) * 40ms);
+  animation: ui-settle var(--dur-move) var(--ease) backwards;
+  animation-delay: calc(min(var(--i, 0), 7) * 30ms);
 }
 .settle[data-solid] > * {
   animation-name: ui-settle-solid;
@@ -648,24 +943,24 @@ button:hover > .nudge {
 }
 /* One settling element on its own; set its place with style="--i: 3". */
 .settle-item {
-  animation: ui-settle 320ms var(--ease-stage) backwards;
-  animation-delay: calc(min(var(--i, 0), 7) * 40ms);
+  animation: ui-settle var(--dur-move) var(--ease) backwards;
+  animation-delay: calc(min(var(--i, 0), 7) * 30ms);
 }
 
 /* rise: something new on a page that was already there. */
 .rise {
-  animation: ui-rise-in 220ms var(--ease-stage) backwards;
+  animation: ui-rise-in var(--dur-move) var(--ease) backwards;
 }
 /* pop: pills, badges, a tick. */
 .pop {
-  animation: ui-pop 180ms var(--ease-stage) backwards;
+  animation: ui-pop var(--dur-quick) var(--ease) backwards;
 }
 /* route: the incoming page. On <main>, set by PageShell. */
 .route-in {
-  animation: ui-route 220ms var(--ease-stage) backwards;
+  animation: ui-route var(--dur-move) var(--ease) backwards;
 }
 
-/* row-in: a row that arrived or changed while you watched. A violet wash held 500 ms, then gone in 900 ms. */
+/* row-in: a row that arrived or changed while you watched. An accent wash, held for a moment, then gone: 480 ms in all. */
 .row-in {
   position: relative;
 }
@@ -675,23 +970,41 @@ button:hover > .nudge {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: var(--match-wash);
-  animation: ui-row-in 1400ms cubic-bezier(0.4, 0, 0.6, 1) both;
+  background: var(--accent-soft);
+  animation: ui-row-in var(--dur-long) var(--ease) both;
 }
 
-/* press: every button and clickable card gives under the pointer. Also carries the hover transitions. */
+/* press: every clickable thing has three states. Hover: fill or colour, in dur-quick. Press: it
+   scales to 0.97 from pointer down, in dur-press, and comes back in dur-move (0.99 for a large
+   card or a row: press-soft). Keyboard focus: the 2 px accent ring, in dur-press. */
 .press {
   transition:
-    scale var(--dur-press) var(--ease-stage),
-    background-color var(--dur-press) var(--ease-stage),
-    border-color var(--dur-press) var(--ease-stage),
-    color var(--dur-press) var(--ease-stage),
-    box-shadow var(--dur-press) var(--ease-stage),
-    opacity var(--dur-press) var(--ease-stage);
+    scale var(--dur-move) var(--ease),
+    translate var(--dur-move) var(--ease),
+    background-color var(--dur-quick) var(--ease),
+    border-color var(--dur-quick) var(--ease),
+    color var(--dur-quick) var(--ease),
+    box-shadow var(--dur-quick) var(--ease),
+    opacity var(--dur-quick) var(--ease),
+    outline-color var(--dur-press) var(--ease);
 }
 .press:active {
   scale: 0.97;
-  transition-duration: 75ms;
+  transition-duration: var(--dur-press);
+}
+.press-soft:active {
+  scale: 0.99;
+}
+/* The ring is there all the time, clear, so it can fade in. Not in forced colours, where a clear
+   ring would be drawn. */
+@media (forced-colors: none) {
+  .press {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+  .press:focus-visible {
+    outline-color: var(--focus);
+  }
 }
 
 /* meter: a track and its fill. The Meter component sets --meter (0 to 1). */
@@ -708,8 +1021,9 @@ button:hover > .nudge {
   inset: 0;
   border-radius: inherit;
   transform: translateX(calc((var(--meter, 0) - 1) * 100%));
-  transition: transform 700ms var(--ease-stage);
-  animation: ui-meter 700ms var(--ease-stage) 120ms backwards;
+  transition: transform var(--dur-panel) var(--ease);
+  /* A score or a budget fills from zero once, when it appears. */
+  animation: ui-meter var(--dur-long) var(--ease) backwards;
 }
 
 /* shimmer: the skeleton fill. A low-contrast band crosses every 2.8 s. */
@@ -771,40 +1085,36 @@ button:hover > .nudge {
   bottom: 0;
   left: 0;
   width: 34%;
-  background: linear-gradient(90deg, transparent, rgba(232, 184, 76, 0.28) 50%, transparent);
-  animation: ui-sign 900ms cubic-bezier(0.4, 0, 0.2, 1) 80ms both;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 28%, transparent) 50%, transparent);
+  animation: ui-sign var(--dur-long) var(--ease) both;
 }
 /* The tick that draws itself: an svg path with pathLength="1". */
 .tick-draw {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: ui-draw 380ms var(--ease-stage) 160ms forwards;
+  animation: ui-draw var(--dur-move) var(--ease) forwards;
 }
 
 /* Scrim, Sheet and Dialog: Radix keeps the node mounted until the exit animation ends. */
-[data-ui='scrim'] {
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-}
 [data-ui='scrim'][data-state='open'] {
-  animation: ui-fade-in var(--dur-move) var(--ease-stage);
+  animation: ui-fade-in var(--dur-quick) var(--ease);
 }
 [data-ui='scrim'][data-state='closed'] {
-  animation: ui-fade-out 200ms var(--ease-stage) both;
+  animation: ui-fade-out var(--dur-quick) var(--ease) both;
 }
 /* Enter animations do not fill forwards: a filling transform would make the panel the containing
    block of fixed descendants (the printed Paper). */
 [data-ui='dialog'][data-state='open'] {
-  animation: ui-dialog-in 260ms var(--ease-stage);
+  animation: ui-dialog-in var(--dur-panel) var(--ease);
 }
 [data-ui='dialog'][data-state='closed'] {
-  animation: ui-dialog-out 180ms var(--ease-stage) both;
+  animation: ui-dialog-out var(--dur-quick) var(--ease) both;
 }
 [data-ui='sheet'][data-state='open'] {
-  animation: ui-from-bottom var(--dur-move) var(--ease-stage);
+  animation: ui-from-bottom var(--dur-panel) var(--ease);
 }
 [data-ui='sheet'][data-state='closed'] {
-  animation: ui-to-bottom 240ms var(--ease-stage) both;
+  animation: ui-to-bottom var(--dur-quick) var(--ease) both;
 }
 @media (min-width: 560px) {
   [data-ui='sheet'][data-side='right'][data-state='open'] {
@@ -908,9 +1218,7 @@ button:hover > .nudge {
   .route-in,
   .meter-fill,
   .shimmer::after,
-  .tick-draw,
-  .tex-light[data-register='stage']::before,
-  .tex-light[data-register='stage']::after {
+  .tick-draw {
     animation: none;
   }
   .tick-draw {
@@ -925,13 +1233,28 @@ button:hover > .nudge {
     color: var(--fg-2);
   }
   .meter-fill,
-  .press,
   .nudge,
+  .hover-edge::before,
   .light-card::after {
     transition: none;
   }
-  .press:active {
+  .press {
+    transition-property: background-color, border-color, color, box-shadow, opacity, outline-color;
+  }
+  .press:active,
+  .press-soft:active {
     scale: none;
+  }
+  .hover-edge:hover::before,
+  .hover-edge:focus-visible::before,
+  .hover-edge:focus-within::before {
+    transform: none;
+  }
+  .toast-in {
+    animation: ui-fade-in var(--dur-press) var(--ease);
+  }
+  .toast-out {
+    animation: ui-fade-out var(--dur-press) var(--ease) both;
   }
   [data-ui='scrim'][data-state='open'],
   [data-ui='dialog'][data-state='open'],

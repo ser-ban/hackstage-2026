@@ -31,7 +31,7 @@ export function MoneyBreakdown({ model, name, signed = false, className }: Money
       <h2 id="offer-money" className="m-0 text-micro text-fg-3">
         {copy.breakdownHeading}
       </h2>
-      <Surface level={1} padding="none" className="frame-taper [--frame:var(--money)]">
+      <Surface level={1} padding="none">
         <dl className="m-0">
           <div className="flex flex-col gap-2 px-4 pb-3.5 pt-3.5">
             {model.amounts.map((line) => (

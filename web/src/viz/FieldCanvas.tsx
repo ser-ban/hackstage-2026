@@ -80,9 +80,10 @@ export default function FieldCanvas({ run, field, level, reserve, onFail, chunkM
     try {
       const cs = getComputedStyle(wrap);
       renderer = new FieldRenderer(canvas, {
-        bright: cs.getPropertyValue('--fg-1').trim() || '#f4f3f7',
-        quiet: cs.getPropertyValue('--fg-3').trim() || '#9a98a6',
-        match: cs.getPropertyValue('--match').trim() || '#7c6af7',
+        bright: cs.getPropertyValue('--fg-1').trim() || '#fdfdfd',
+        quiet: cs.getPropertyValue('--fg-3').trim() || '#9c9c9c',
+        // The winners' colour is the accent, read from the token; white if the token is missing.
+        match: cs.getPropertyValue('--accent').trim() || '#ffffff',
         tagRadius: Number.parseFloat(cs.getPropertyValue('--radius-sm')) || 0,
       });
     } catch {
