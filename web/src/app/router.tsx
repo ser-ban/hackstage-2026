@@ -6,6 +6,7 @@ import { inboxRoutes } from '@/features/inbox/routes';
 import { LabMatchField } from '@/viz';
 import { LabUi } from './LabUi';
 import { NotFound } from './NotFound';
+import { pageTitle } from './page-title';
 import { OpsPage } from './ops';
 import { RoleEntry } from './RoleEntry';
 
@@ -21,3 +22,10 @@ export const router = createBrowserRouter([
   { path: '/lab/ui', element: <LabUi /> },
   { path: '*', element: <NotFound /> },
 ]);
+
+// The document title follows the route: the product name, then the screen name.
+const applyTitle = (pathname: string) => {
+  document.title = pageTitle(pathname);
+};
+applyTitle(router.state.location.pathname);
+router.subscribe((state) => applyTitle(state.location.pathname));

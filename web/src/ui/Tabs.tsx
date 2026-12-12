@@ -22,7 +22,8 @@ export function Tabs({ value, onChange, items, className }: TabsProps) {
     el?.focus();
   };
   return (
-    <div role="tablist" onKeyDown={onKeyDown} className={cn('flex flex-nowrap gap-6 overflow-x-auto shadow-[inset_0_-1px_0_var(--rule-1)]', className)}>
+    <div role="tablist" onKeyDown={onKeyDown} className={// The strip is at least 44 px tall and clips, so a tab drawn shorter keeps a 44 px hit area inside it.
+      cn('flex min-h-11 flex-nowrap items-end gap-6 overflow-x-auto shadow-[inset_0_-1px_0_var(--rule-1)]', className)}>
       {items.map((it) => {
         const active = it.value === value;
         return (
@@ -35,7 +36,7 @@ export function Tabs({ value, onChange, items, className }: TabsProps) {
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(it.value)}
             className={cn(
-              'inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap border-b-2 text-body font-[520] transition-colors duration-press ease-stage',
+              'hit-44 hit-up inline-flex h-11 min-w-11 shrink-0 cursor-pointer justify-center items-center gap-2 whitespace-nowrap border-b-2 text-body font-[520] transition-colors duration-press ease-stage',
               active ? 'border-match text-fg-1' : 'border-transparent text-fg-3 hover:text-fg-1',
             )}
           >

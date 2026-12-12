@@ -37,7 +37,7 @@ export function PageShell({ area, identity, actions, width = 'default', children
   return (
     <div data-area={area} className="flex min-h-screen flex-col bg-surface-0 text-fg-1">
       <header className="sticky top-0 z-sticky flex h-14 shrink-0 items-center gap-4 border-b border-rule-1 bg-surface-1 px-4 md:px-8">
-        <Link to="/" className="text-h3 text-fg-1 no-underline">
+        <Link to="/" className="hit-44 inline-flex h-11 items-center text-h3 text-fg-1 no-underline">
           {APP_NAME}
         </Link>
         {label ? <span className="text-label text-fg-3">{label}</span> : null}
@@ -57,7 +57,7 @@ export function PageShell({ area, identity, actions, width = 'default', children
           {other ? (
             <Link
               to={other.to}
-              className="inline-flex h-9 items-center whitespace-nowrap rounded-full border border-rule-3 px-4 text-label text-fg-1 no-underline hover:bg-surface-2"
+              className="hit-44 inline-flex h-9 items-center whitespace-nowrap rounded-full border border-rule-3 px-4 text-body text-fg-1 no-underline hover:bg-surface-2"
             >
               {other.label}
             </Link>

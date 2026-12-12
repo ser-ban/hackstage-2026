@@ -28,7 +28,8 @@ const loadingPad: Record<NonNullable<ButtonProps['size']>, string> = {
 };
 
 const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
-  sm: 'h-9 px-4 text-label',
+  // 36 px tall with a 44 px hit area; the label is 16 px, the least for an action read on stage.
+  sm: 'h-9 px-4 text-body',
   md: 'h-11 px-5 text-body',
   lg: 'h-[52px] px-7 text-body-lg',
 };
@@ -48,7 +49,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-variant={variant}
       onClick={loading ? (e) => e.preventDefault() : onClick}
       className={cn(
-        'inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-[560] no-underline',
+        'hit-44 inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-[560] no-underline',
         'transition-[background-color,border-color,color,transform] duration-press ease-stage active:scale-[0.98]',
         'disabled:pointer-events-none disabled:border-transparent disabled:bg-surface-3 disabled:text-fg-4',
         variants[variant],
