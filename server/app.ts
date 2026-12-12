@@ -21,6 +21,7 @@ import { registerContentRoutes, type ContentRouteOptions } from "./routes/conten
 import { registerCreatorRoutes } from "./routes/creators";
 import { registerLikenessRoutes } from "./routes/likeness";
 import { registerOfferRoutes } from "./routes/offers";
+import { registerPostingRoutes } from "./routes/posting";
 import { registerSongRoutes } from "./routes/songs";
 import { registerStudioRosterRoutes } from "./routes/studio-roster";
 import { registerSystemRoutes } from "./routes/system";
@@ -145,6 +146,7 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   registerCreatorRoutes(app, ctx);
   registerOfferRoutes(app, ctx);
   registerContentRoutes(app, ctx, { dataDir, savedRuns: options.committedCache, env, persistDir: options.persistDir, preview: options.preview, faces });
+  registerPostingRoutes(app, ctx, { dataDir, savedRuns: options.committedCache });
   registerStudioRosterRoutes(app, ctx);
   registerLikenessRoutes(app, ctx);
   registerSongRoutes(app, ctx, { persistDir: options.persistDir });

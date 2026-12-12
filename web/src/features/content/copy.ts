@@ -1,11 +1,13 @@
 // Copy for the content plan. Strings come verbatim from docs/15-content-addon.md section 5.
-import type { ConceptFormat, LikenessConsent, LikenessExclusion } from '@shared/contracts';
+import type { ConceptFormat, LikenessConsent, LikenessExclusion, PostingDay } from '@shared/contracts';
 
 export const copy = {
   title: (creator: string, brand: string) => `Content plan for ${creator} x ${brand}`,
   fallbackTitle: 'Content plan',
   due: (date: string) => `Due ${date}`,
   addOnNote: 'Content add-on. Concepts written by AI from the brief and this profile. Nothing is published.',
+  // The same note while the concepts are the plain templates: nothing on the page was written by a model.
+  addOnNoteTemplates: 'Content add-on. Nothing is published.',
   loading: 'Writing three concepts for this deal.',
   fallbackBanner: 'Showing standard concepts from the plain templates.',
   approve: 'Approve this concept',
@@ -20,6 +22,9 @@ export const copy = {
   voiceSample: 'Voice sample, given with consent.',
   notAccepted: 'The content plan opens when the offer is accepted.',
   notFound: 'This offer does not exist.',
+  // The way out of that page, by viewer.
+  toInbox: 'Open the inbox',
+  toBrief: 'Write a brief',
   loadError: 'The content plan could not be loaded.',
   approveError: 'The concept could not be approved.',
   refetchError: 'The content plan could not be refreshed.',
@@ -93,6 +98,8 @@ export const previewCopy = {
   label: 'AI-generated preview. Fictional example. Not published.',
   saved: 'Saved run.',
   failed: 'Preview failed.',
+  // In the place of the control, when the manager allows a preview and the server cannot make one now.
+  unavailable: 'A preview cannot be made right now.',
   retry: 'Try again',
   startError: 'The preview could not be started.',
   play: 'Play',
@@ -190,4 +197,16 @@ export const wallCopy = {
   for: (brand: string) => `for ${brand}`,
   openPlan: "Open the deal's content plan",
   clip: 'Clip',
+} as const;
+
+// Posting times (docs/15-content-addon.md section 18). Checked against docs/16-copy-rules.md. The
+// two notes say where a suggestion comes from; neither claims a measurement.
+export const postingCopy = {
+  title: 'When to post',
+  zone: 'Romanian time',
+  days: { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' } satisfies Record<PostingDay, string>,
+  range: (from: string, to: string) => `${from} to ${to}`,
+  noteAi: 'Suggested by AI from the profile and the brief. Not measured: this demo has no audience data.',
+  noteRule: (platform: string) => `A general rule of thumb for ${platform}, the same for every creator. Not measured: this demo has no audience data.`,
+  error: 'The posting times could not be loaded.',
 } as const;

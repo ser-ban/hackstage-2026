@@ -1,0 +1,27 @@
+{
+  "key": "off_seed_zmeu_radu",
+  "promptVersion": "2026-12-13.p1",
+  "inputHash": "5567816ed2c2d8debcb65a0b24df1d81",
+  "savedAt": "2026-12-12T20:38:02.844Z",
+  "source": "ai",
+  "windows": [
+    {
+      "day": "tue",
+      "from": "18:00",
+      "to": "20:00",
+      "why": "Studenții și începătorii au timp după cursuri, iar clipul cu energie se potrivește seara."
+    },
+    {
+      "day": "thu",
+      "from": "19:00",
+      "to": "21:00",
+      "why": "București, Cluj și Constanța ies din ritm de zi, iar un video TikTok merge după muncă."
+    },
+    {
+      "day": "sun",
+      "from": "10:00",
+      "to": "12:00",
+      "why": "Duminica are sesiune gratuită în Parcul Rozelor, deci clipul stă natural lângă antrenament."
+    }
+  ]
+}

@@ -62,3 +62,26 @@ export function clipLength(seconds: number): string {
   const whole = Math.round(seconds);
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
+
+export interface FormatCount {
+  format: ConceptFormat;
+  /** How many of the clips use this format. */
+  clips: number;
+  /** The first clip of this format in the list (the newest): an example to open. */
+  example: GalleryClip;
+}
+
+/**
+ * The formats of the clips, most used first; formats used equally keep the order they first
+ * appear in. A plain count of the studio's own clips: example data, not a view of any market.
+ */
+export function formatCounts(clips: readonly GalleryClip[]): FormatCount[] {
+  const counts: FormatCount[] = [];
+  for (const clip of clips) {
+    if (!clip.format) continue;
+    const known = counts.find((count) => count.format === clip.format);
+    if (known) known.clips += 1;
+    else counts.push({ format: clip.format, clips: 1, example: clip });
+  }
+  return counts.map((count, index) => ({ count, index })).sort((a, b) => b.count.clips - a.count.clips || a.index - b.index).map((entry) => entry.count);
+}

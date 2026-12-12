@@ -1,0 +1,88 @@
+// What a model's answer has to pass before a window reaches the screen. Each window is judged on
+// its own: a bad one is dropped. Fewer than two good windows and the whole answer is refused, and
+// the caller answers with the plain rule of thumb.
+import { PostingWindowSchema, type PostingWindow } from "../../shared/contracts";
+import { normalizeText } from "../../shared/format";
+import { hasBannedWord } from "../content/banned";
+
+export const MIN_WINDOWS = 2;
+export const MAX_WINDOWS = 3;
+const MIN_MINUTES = 60;
+const MAX_MINUTES = 180;
+export const WHY_MAX = 140;
+
+// A reason must not read as a measurement: the build has no audience data. Diacritics and case
+// are ignored (the text is normalised first), so the Romanian forms are written plain.
+const MEASUREMENT_PATTERNS = [
+  /%/,
+  /\bdata (show|shows|say|says|suggest|suggests)\b/,
+  /\bdatele\b/,
+  /\bstatistic[a-z]*\b/,
+  /\banalytics\b/,
+  /\banaliz[a-z]*\b/,
+  /\bstud(y|ies)\b/,
+  /\bstudi(i|ile|ul|u)\b/,
+  /\bresearch\b/,
+  /\bcercetar[a-z]*\b/,
+  /\balgorithm[a-z]*\b/,
+  /\balgoritm[a-z]*\b/,
+  /\bpeak\b/,
+  /\bvarf[a-z]*\b/,
+  /\bmost active\b/,
+  /\bcei mai activi\b/,
+  /\bcele mai active\b/,
+  /\bengagement\b/,
+  /\bmasurat[a-z]*\b/,
+  /\bmeasured\b/,
+];
+
+const minutes = (clock: string) => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5));
+
+/** Why one window cannot be shown, or null. */
+export function windowProblem(window: PostingWindow): string | null {
+  const length = minutes(window.to) - minutes(window.from);
+  if (length < MIN_MINUTES || length > MAX_MINUTES) return `the window is ${length} minutes long`;
+  const why = window.why.trim();
+  if (why.length < 12 || why.length > WHY_MAX) return `the reason is ${why.length} characters long`;
+  if (/[!?#]/.test(why) || /\p{Extended_Pictographic}/u.test(why)) return "the reason carries a mark that is not allowed";
+  if (hasBannedWord(why)) return "the reason carries a banned word";
+  const plain = normalizeText(why);
+  if (MEASUREMENT_PATTERNS.some((pattern) => pattern.test(plain))) return "the reason reads as a measurement";
+  return null;
+}
+
+export interface WindowsReport {
+  /** The windows that may be shown, in the order given, or null when there are too few. */
+  windows: PostingWindow[] | null;
+  problems: string[];
+}
+
+/** Judges a model's answer. Never throws. */
+export function inspectWindows(answer: unknown): WindowsReport {
+  const problems: string[] = [];
+  const good: PostingWindow[] = [];
+  const list = Array.isArray(answer) ? answer : [];
+  if (!Array.isArray(answer)) problems.push("the answer is not a list");
+  for (const [index, item] of list.entries()) {
+    const raw = item as { why?: unknown } | null;
+    const parsed = PostingWindowSchema.safeParse(raw && typeof raw.why === "string" ? { ...raw, why: raw.why.trim() } : raw);
+    if (!parsed.success) {
+      problems.push(`window ${index + 1}: ${parsed.error.issues[0]?.message ?? "not a window"}`);
+      continue;
+    }
+    const problem = windowProblem(parsed.data);
+    if (problem) {
+      problems.push(`window ${index + 1}: ${problem}`);
+      continue;
+    }
+    // The same slot or the same sentence twice says nothing new.
+    if (good.some((kept) => (kept.day === parsed.data.day && kept.from === parsed.data.from) || normalizeText(kept.why) === normalizeText(parsed.data.why))) {
+      problems.push(`window ${index + 1}: repeats another one`);
+      continue;
+    }
+    good.push(parsed.data);
+    if (good.length === MAX_WINDOWS) break;
+  }
+  if (good.length < MIN_WINDOWS) return { windows: null, problems: [...problems, `only ${good.length} window(s) left`] };
+  return { windows: good, problems };
+}

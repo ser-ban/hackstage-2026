@@ -2,11 +2,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToString } from 'react-dom/server';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import { OfferSchema, type Offer, type OffersResponse } from '@shared/contracts';
+import { OfferSchema, type Offer, type OffersResponse, type PostingTimes as PostingTimesData } from '@shared/contracts';
 import { tavoOffer as tavoFixture } from '@shared/fixtures.test-data';
 import { queryKeys } from '@/lib';
+import { postingTimesKey } from '@/lib/posting-hooks';
+import { postingCopy } from '../content/copy';
+import { PostingTimes } from '../content/PostingTimes';
 import { copy } from './copy';
-import { chosenCreator, creatorChoices, creatorPath, engagementText, inboxOfferPath, offersOf } from './creator';
+import { answerTimeMs, chosenCreator, creatorChoices, creatorPath, durationText, earnedFrom, engagementText, inboxOfferPath, offersOf } from './creator';
 import { CreatorPage } from './CreatorPage';
 
 const tavo = OfferSchema.parse(tavoFixture);
@@ -58,6 +61,92 @@ describe('who the creator page can be for', () => {
   });
 });
 
+describe('speed: how long an answer took', () => {
+  const at = (minutes: number) => new Date(Date.parse('2026-12-12T10:00:00.000Z') + minutes * 60_000).toISOString();
+  const event = (type: Offer['events'][number]['type'], actor: Offer['events'][number]['actor'], minutes: number) => ({ type, actor, at: at(minutes), priceCents: null, note: null });
+
+  it('counts from the offer being sent to the first counter, acceptance or decline of the talent side', () => {
+    // The fixture: sent 14:04:11, opened, countered 14:09:40.
+    expect(durationText(answerTimeMs(tavo)!)).toBe('5 min');
+    expect(answerTimeMs({ events: [event('sent', 'brand', 0), event('viewed', 'manager', 5), event('declined', 'manager', 45)] })).toBe(45 * 60_000);
+  });
+
+  it('opening an offer is not an answer, and nothing the brand does is one', () => {
+    expect(answerTimeMs({ events: [event('sent', 'brand', 0), event('viewed', 'manager', 5)] })).toBeNull();
+    expect(answerTimeMs({ events: [event('sent', 'brand', 0), event('declined', 'brand', 30)] })).toBeNull();
+  });
+
+  it('writes a length of time in the fewest words', () => {
+    expect(durationText(20_000)).toBe('under a minute');
+    expect(durationText(45 * 60_000)).toBe('45 min');
+    expect(durationText(3 * 3_600_000)).toBe('3 h');
+    expect(durationText(130 * 60_000)).toBe('2 h 10 min');
+    expect(durationText(4 * 86_400_000)).toBe('4 d');
+  });
+});
+
+describe('recurring revenue: what the accepted deals bring', () => {
+  const net = (item: Offer) => item.agreedPriceCents ?? 0;
+  it('sums accepted deals only, per brand, and counts the brands that came back', () => {
+    const second = offer('off_ada_2', 'tiktok:ada.solc', 'Ada Solc', { agreedPriceCents: 100000 });
+    const other = offer('off_ada_3', 'tiktok:ada.solc', 'Ada Solc', { brand: { ...ada.brand, name: 'Brumela' }, agreedPriceCents: 50000 });
+    const earned = earnedFrom([ada, adaOld, adaNew, second, other], net);
+    expect(earned.deals).toBe(3);
+    expect(earned.totalCents).toBe(400000 + 100000 + 50000);
+    expect(earned.brands).toEqual([
+      { name: ada.brand.name, deals: 2, cents: 500000 },
+      { name: 'Brumela', deals: 1, cents: 50000 },
+    ]);
+    expect(earned.repeatBrands).toBe(1);
+  });
+
+  it('no accepted deal: nothing earned, no brand', () => {
+    expect(earnedFrom([adaOld, adaNew], net)).toEqual({ totalCents: 0, deals: 0, brands: [], repeatBrands: 0 });
+  });
+});
+
+const windows: PostingTimesData['windows'] = [
+  { day: 'thu', from: '18:00', to: '20:00', why: 'Studentă la Cluj; joi seara prinde ieșirile de după cursuri.' },
+  { day: 'sat', from: '11:00', to: '13:00', why: 'Public 18-24; sâmbăta la prânz e liber.' },
+];
+function posting(data: PostingTimesData | null): string {
+  const client = new QueryClient();
+  if (data) client.setQueryData(postingTimesKey(data.offerId), data);
+  return renderToString(
+    <QueryClientProvider client={client}>
+      <PostingTimes offerId="off_ada" />
+    </QueryClientProvider>,
+  ).replace(/<!-- -->/g, '');
+}
+
+describe('when to post', () => {
+  it("a suggestion the model wrote: each window with its reason under the AI mark, and the note says it is not measured", () => {
+    const html = posting({ offerId: 'off_ada', source: 'ai', lang: 'ro', platform: 'tiktok', windows });
+    expect(html).toContain('data-posting-times="ai"');
+    expect(html).toContain(postingCopy.title);
+    expect(html).toContain('Thursday');
+    expect(html).toContain('18:00 to 20:00');
+    expect(html).toContain(windows[0].why);
+    expect(html).toContain(postingCopy.noteAi);
+    expect(postingCopy.noteAi).toContain('Not measured');
+    expect(html.match(/data-ai-mark|aria-label="Written by AI"|>AI</g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+  });
+
+  it('a rule of thumb carries no AI mark, and the note says it is the same for every creator', () => {
+    const html = posting({ offerId: 'off_ada', source: 'fallback', lang: 'en', platform: 'instagram', windows: [{ ...windows[0], why: 'Evenings before the weekend are a common time to scroll.' }] });
+    expect(html).toContain('data-posting-times="fallback"');
+    expect(html).toContain(postingCopy.noteRule('Instagram'));
+    expect(html).not.toContain(postingCopy.noteAi);
+    expect(html).not.toContain('>AI<');
+  });
+
+  it('before the answer arrives it holds its place and claims nothing', () => {
+    const html = posting(null);
+    expect(html).toContain('data-posting-times="loading"');
+    expect(html).not.toContain(postingCopy.noteAi);
+  });
+});
+
 function page(offers: Offer[], location = '/creator'): string {
   const client = new QueryClient();
   client.setQueryData(queryKeys.offers({}), { offers, version: 1, bootId: 'test' } satisfies OffersResponse);
@@ -85,12 +174,48 @@ describe('the creator page', () => {
     expect(html).not.toContain('TAVO receives');
   });
 
+  it("names what a creator gets in the product's own words, and explains at the point of need", () => {
+    const html = page([tavo, radu, ada]);
+    for (const word of [copy.dna.speed, copy.dna.education, copy.dna.recurring, copy.dna.control, copy.dna.ideas]) expect(html).toContain(`data-dna="${word}"`);
+    // Speed: the answer time of the accepted offer. Education: why the tax line is 6%, and what Authority is.
+    expect(html).toContain(copy.answeredIn('5 min'));
+    expect(html).toContain(copy.whyTax(6));
+    expect(html).toContain(copy.whyAuthority);
+    // Recurring revenue: the total of the accepted deals, the repeat count, and the note about the demo.
+    expect(html).toContain(copy.earned);
+    expect(html).toContain(copy.earnedDeals(1));
+    expect(html).toContain(copy.earnedRepeat(0));
+    expect(html).toContain(copy.earnedNote);
+  });
+
+  it('an offer with no answer says so, and a creator with no accepted deal has earned nothing yet', () => {
+    const waiting = { ...radu, events: radu.events.slice(0, 2) };
+    const html = page([waiting], '/creator?who=tiktok%3Aradu');
+    expect(html).toContain(copy.notAnswered);
+    expect(html).toContain(copy.earnedEmpty);
+  });
+
+  it('says "You receive" only of an accepted offer', () => {
+    const receiptOf = (html: string) => /data-receipt=""[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+    const declined = receiptOf(page([{ ...tavo, status: 'declined', awaiting: null, agreedPriceCents: null }], '/creator?who=tiktok%3Atavo'));
+    expect(declined).toContain(copy.youWouldHaveReceived);
+    const open = receiptOf(page([{ ...tavo, status: 'sent', awaiting: 'manager', agreedPriceCents: null }], '/creator?who=tiktok%3Atavo'));
+    expect(open).toContain(copy.youWouldReceive);
+    expect(open).not.toContain(copy.youWouldHaveReceived);
+    const accepted = receiptOf(page([tavo], '/creator?who=tiktok%3Atavo'));
+    expect(accepted).toContain(`>${copy.youReceive}<`);
+  });
+
   it('a creator with a manager reads the commission in their own words', () => {
     const html = page([tavo, ada], '/creator?who=tiktok%3Atavo');
     expect(html).toContain('>TAVO</h1>');
     expect(html).toContain('commission (20%)');
     expect(html).not.toContain('Your commission');
     expect(html).toContain('href="/inbox/o/off_demo_tavo?view=mgr_label"');
+    // No tax line for a managed creator, and the line under the receipt says why.
+    expect(html).toContain('data-why="company"');
+    expect(html).toContain('company invoices the brand');
+    expect(html).not.toContain(copy.whyTax(6));
   });
 
   it('a creator with no accepted offer has a designed empty line for ideas', () => {

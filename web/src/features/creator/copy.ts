@@ -9,6 +9,9 @@ export const copy = {
   offers: 'Your offers',
   offersEmpty: 'No offers yet.',
   youReceive: 'You receive',
+  // Under the receipt of an offer nobody has agreed to, or that was declined: the amount is not money on its way.
+  youWouldReceive: 'You would receive',
+  youWouldHaveReceived: 'You would have received',
   // The lines of the receipt, in the creator's own voice (the inbox's is the manager's).
   money: 'The money',
   amount: { brand_offers: 'Brand offers', brand_offered: 'Brand offered', your_counter: 'Counter', agreed: 'Agreed' },
@@ -31,6 +34,48 @@ export const copy = {
   openPlan: 'Open the content plan',
   clips: 'Your clips',
   clipsEmpty: 'No clips yet.',
+
+  // The six things docs/18-dna.md says a creator gets, in its own words: the tag at the end of
+  // the section that delivers each one.
+  dna: {
+    education: 'Education',
+    recurring: 'Recurring revenue',
+    speed: 'Speed',
+    control: 'Control',
+    revisions: 'Less revisions',
+    ideas: 'Ideas and templates',
+  },
+
+  // Speed: how long an offer waited for its answer.
+  answeredIn: (time: string) => `Answered in ${time}`,
+  notAnswered: 'Not answered yet',
+
+  // Education: a short explanation where the number is. The tax sentence follows decision B7.
+  whyTax: (pct: number) =>
+    `Why ${pct}%: on a copyright-assignment contract, income tax is 10% of 60% of the fee, withheld at source by the payer. Worked out from a template. Not legal or tax advice.`,
+  whyCompany: (manager: string | null) =>
+    manager
+      ? `Why no tax line: ${manager}'s company invoices the brand, so nothing is withheld from this amount. The commission is what ${manager} keeps.`
+      : 'Why no tax line: a company invoices the brand, so nothing is withheld from this amount.',
+  whyAuthority: 'Followers count who could see a post. Authority is how much they act on it. A brand can sort its shortlist by Authority.',
+
+  // Recurring revenue, as far as single deals go.
+  earned: 'What you have earned',
+  earnedTotal: 'From accepted deals',
+  earnedDeals: (n: number) => (n === 1 ? '1 deal' : `${n} deals`),
+  earnedEmpty: 'Nothing yet. An accepted offer shows here.',
+  earnedRepeat: (brands: number) =>
+    brands === 0 ? 'No brand has booked you twice yet.' : brands === 1 ? 'One brand has booked you more than once.' : `${brands} brands have booked you more than once.`,
+  earnedNote: 'Recurring revenue is the same brand booking you again. This demo has single deals only, no series deal.',
+
+  // Less revisions.
+  approvedFirst: 'One concept is approved before anyone films.',
+
+  // Ideas and templates: the formats of the studio's own clips, counted.
+  formats: 'Formats used most in the studio',
+  formatsNote: (n: number) => `Counted from the ${n} example clips made in the studio. Not market data.`,
+  formatClips: (n: number) => (n === 1 ? '1 clip' : `${n} clips`),
+  formatOpen: (format: string) => `See an example of ${format}`,
 
   numbers: 'Your numbers',
   followers: 'Followers',

@@ -1,0 +1,27 @@
+{
+  "key": "off_demo_ada",
+  "promptVersion": "2026-12-13.p1",
+  "inputHash": "04599b1f3e172169a6cf61561c43f737",
+  "savedAt": "2026-12-12T20:37:54.292Z",
+  "source": "ai",
+  "windows": [
+    {
+      "day": "mon",
+      "from": "06:00",
+      "to": "08:00",
+      "why": "Studentă la Cluj, cafea și sală la 6 dimineața; luni dimineața se potrivește cu rutina ei."
+    },
+    {
+      "day": "wed",
+      "from": "18:00",
+      "to": "20:00",
+      "why": "Public 18-24; miercuri seara prinde pauza dintre cursuri și ieșirile de după."
+    },
+    {
+      "day": "sat",
+      "from": "11:00",
+      "to": "13:00",
+      "why": "Vara mă găsiți pe la festivaluri; sâmbăta la prânz sună natural pentru planuri de festival."
+    }
+  ]
+}

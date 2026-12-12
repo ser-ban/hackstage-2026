@@ -1005,3 +1005,37 @@ export const LikenessPatchRequestSchema = z
   .strict()
   .refine((body) => body.consent !== undefined || body.excluded !== undefined || body.until !== undefined, "one of consent, excluded or until");
 export type LikenessPatchRequest = z.infer<typeof LikenessPatchRequestSchema>;
+
+// ---------------------------------------------------------------------------
+// Posting times (docs/15-content-addon.md section 18). Additions only.
+// ---------------------------------------------------------------------------
+
+export const POSTING_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+export const PostingDaySchema = z.enum(POSTING_DAYS);
+export type PostingDay = z.infer<typeof PostingDaySchema>;
+
+const clockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "HH:MM, 24 hours");
+
+/** One window of a week in which to post, local time (Europe/Bucharest), with the reason in one sentence. */
+export const PostingWindowSchema = z.object({
+  day: PostingDaySchema,
+  from: clockTime,
+  to: clockTime,
+  why: z.string().min(1).max(160),
+});
+export type PostingWindow = z.infer<typeof PostingWindowSchema>;
+
+/**
+ * `GET /api/offers/:id/posting-times`: when to post the agreed content of an accepted offer, and
+ * why. A suggestion, never a measurement: the build holds no audience data. `source` says who
+ * wrote it: `ai` (the model, from the profile and the brief; shown with the AI mark) or `fallback`
+ * (a general rule of thumb for the platform, from plain code; shown without the mark).
+ */
+export const PostingTimesSchema = z.object({
+  offerId: offerId,
+  source: sourceSchema,
+  lang: langSchema,
+  platform: PlatformSchema,
+  windows: z.array(PostingWindowSchema).min(1).max(3),
+});
+export type PostingTimes = z.infer<typeof PostingTimesSchema>;

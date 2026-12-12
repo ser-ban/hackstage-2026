@@ -30,7 +30,8 @@ export function Dialog({ open, onOpenChange, title, description, footer, childre
           data-size={size}
           className={cn(
             // Centred by margins, not by a transform, so the entrance can animate transform.
-            'lift-3 fixed inset-0 z-dialog m-auto flex h-fit max-h-[calc(100vh-48px)] flex-col rounded-lg text-fg-1 outline-none',
+            // In a window up to 760 px high the dialog stands 12 px from the edges, not 24: a document of one page then fits without a scroll range of a few pixels.
+            'lift-3 fixed inset-0 z-dialog m-auto flex h-fit max-h-[calc(100vh-48px)] flex-col rounded-lg text-fg-1 outline-none [@media(max-height:760px)]:max-h-[calc(100vh-24px)]',
             className,
           )}
           style={{ width: `min(${size === 'md' ? 720 : 400}px, calc(100vw - 48px))` }}

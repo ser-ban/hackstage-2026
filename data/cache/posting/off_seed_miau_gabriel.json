@@ -1,0 +1,27 @@
+{
+  "key": "off_seed_miau_gabriel",
+  "promptVersion": "2026-12-13.p1",
+  "inputHash": "9133659b6d9e0956d1a0c71fffc13fdc",
+  "savedAt": "2026-12-12T20:38:13.334Z",
+  "source": "ai",
+  "windows": [
+    {
+      "day": "tue",
+      "from": "19:00",
+      "to": "21:00",
+      "why": "Recenziile lui despre etichete și prețuri se potrivesc bine cu o seară de marți, când oamenii stau să urmărească un clip lung despre pisici."
+    },
+    {
+      "day": "thu",
+      "from": "18:30",
+      "to": "20:30",
+      "why": "București și clipurile lui despre hrana pentru pisici cer un interval de joi seara, când un video lung intră firesc după muncă."
+    },
+    {
+      "day": "sun",
+      "from": "11:00",
+      "to": "13:00",
+      "why": "Pisica de acasă și formatul lung merg bine duminica la prânz, când publicul are timp să se uite liniștit la YouTube."
+    }
+  ]
+}

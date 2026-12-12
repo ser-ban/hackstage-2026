@@ -66,3 +66,61 @@ export function inboxOfferPath(offer: Pick<Offer, 'id' | 'managerId'>): string {
 export function engagementText(pct: number): string {
   return `${Number.isInteger(pct) ? pct.toFixed(0) : pct.toFixed(1)}%`;
 }
+
+// "Speed": how long the talent side took to answer an offer. The answer is the first counter,
+// acceptance or decline by the creator or their manager after the offer was sent; opening it is
+// not an answer, and nothing the brand does is one.
+const ANSWERS: ReadonlySet<string> = new Set(['countered', 'accepted', 'declined']);
+
+/** Milliseconds from the offer being sent to its first answer, or null while it has none. */
+export function answerTimeMs(offer: Pick<Offer, 'events'>): number | null {
+  const sent = offer.events.find((event) => event.type === 'sent') ?? offer.events[0];
+  if (!sent) return null;
+  const answer = offer.events.find((event) => event !== sent && event.actor !== 'brand' && ANSWERS.has(event.type) && event.at >= sent.at);
+  if (!answer) return null;
+  const ms = Date.parse(answer.at) - Date.parse(sent.at);
+  return Number.isFinite(ms) && ms >= 0 ? ms : null;
+}
+
+/** "under a minute", "45 min", "3 h", "2 h 10 min", "4 d": a length of time in the fewest words. */
+export function durationText(ms: number): string {
+  const minutes = Math.round(ms / 60_000);
+  if (minutes < 1) return 'under a minute';
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return minutes % 60 === 0 ? `${hours} h` : `${hours} h ${minutes % 60} min`;
+  return `${Math.round(hours / 24)} d`;
+}
+
+export interface Earned {
+  /** What the creator receives from every accepted deal, in cents. */
+  totalCents: number;
+  deals: number;
+  /** One line per brand, in the order of the first deal: how many deals and what they brought. */
+  brands: { name: string; deals: number; cents: number }[];
+  /** Brands with more than one accepted deal: the ones that came back. */
+  repeatBrands: number;
+}
+
+/**
+ * "Recurring revenue", as far as the data goes: what the accepted deals bring, in total and per
+ * brand, so a brand that comes back shows as a second deal. `net` is the amount the creator
+ * receives from one offer (the shared breakdown), passed in so this file holds no arithmetic of money.
+ */
+export function earnedFrom(offers: readonly Offer[], net: (offer: Offer) => number): Earned {
+  const brands: Earned['brands'] = [];
+  let totalCents = 0;
+  let deals = 0;
+  for (const offer of offers) {
+    if (offer.status !== 'accepted') continue;
+    const cents = net(offer);
+    totalCents += cents;
+    deals += 1;
+    const known = brands.find((brand) => brand.name === offer.brand.name);
+    if (known) {
+      known.deals += 1;
+      known.cents += cents;
+    } else brands.push({ name: offer.brand.name, deals: 1, cents });
+  }
+  return { totalCents, deals, brands, repeatBrands: brands.filter((brand) => brand.deals > 1).length };
+}

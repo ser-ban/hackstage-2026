@@ -1,0 +1,27 @@
+{
+  "key": "off_seed_zmeu_kaiser",
+  "promptVersion": "2026-12-13.p1",
+  "inputHash": "d2033f200120fcff038ba1bab556cda4",
+  "savedAt": "2026-12-12T20:38:05.096Z",
+  "source": "ai",
+  "windows": [
+    {
+      "day": "thu",
+      "from": "18:00",
+      "to": "20:00",
+      "why": "Trap din București și concertul din club se potrivesc cu o seară de joi, înainte de repetiții și ieșiri."
+    },
+    {
+      "day": "sat",
+      "from": "11:00",
+      "to": "13:00",
+      "why": "EP-ul „Beton și lumină” și bit-urile făcute în apartament merg bine într-o sâmbătă de lucru creativ."
+    },
+    {
+      "day": "sun",
+      "from": "16:00",
+      "to": "18:00",
+      "why": "Rap în română și publicul 18-24 prind bine duminica, când lumea își pregătește săptămâna."
+    }
+  ]
+}
