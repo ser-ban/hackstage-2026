@@ -48,7 +48,10 @@ export function RosterCard({ item, origin, index, selected, onToggle, offer, jus
       <p className="m-0 text-body text-fg-2">{c.manager ? copy.managedBy(c.manager.name) : copy.independent}</p>
 
       <div className="flex flex-col gap-1">
-        <AnchorLabel kind={item.anchorKind} short />
+        <span className="flex flex-wrap items-center gap-x-3">
+          <AnchorLabel kind={item.anchorKind} short />
+          {item.inBudgetPick ? <span className="text-label text-fg-3">{copy.inBudget}</span> : null}
+        </span>
         {item.anchorKind === 'rate_card' ? (
           <Money cents={item.anchorCents} size="md" />
         ) : (

@@ -15,3 +15,7 @@ Human changes: none; Opus added scroll-to-top on submit and removed an unused st
 Sat 11:09 | Claude Code (Opus 5.5 reviewing, Sonnet 5.5 subagent writing) | generated
 web/src/features/brand/{OfferTray,OfferDrawer,OfferBlock,Tracker,TrackerRow,offer-blocks,offer-blocks.test,CampaignPage,RosterCard,copy}: A3 offer drawer and A4 tracker, REQ-lead-01 ContentEntry on accepted rows
 Human changes: none; stage example checked end to end on localhost by Opus
+
+Sat 11:20 | Claude Code (Opus 5.5 reviewing, Sonnet 5.5 subagent writing) | generated
+web/src/features/brand/{RosterCard,TrackerRow,copy}: Accept amount visible on the primary button, "In budget" mark, relative time on tracker rows; 860 px pass (no changes needed)
+Human changes: none

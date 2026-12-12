@@ -1,6 +1,6 @@
 import type { Offer } from '@shared/contracts';
 import { allowedActions } from '@shared/offer-machine';
-import { deliverableLabel, formatDate } from '@shared/format';
+import { deliverableLabel, formatDate, relativeTime } from '@shared/format';
 import { ContentEntry } from '@/app';
 import { Avatar, Button, Money, StatusPill, Surface } from '@/ui';
 import { copy } from './copy';
@@ -22,7 +22,7 @@ export function TrackerRow({ offer, pending, onAction }: TrackerRowProps) {
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-body-lg text-fg-1">{offer.creator.name}</span>
           <span className="text-body text-fg-3">
-            {deliverableLabel(offer.deliverable.type, offer.deliverable.qty)} · {copy.due} {formatDate(offer.dueDate)}
+            {deliverableLabel(offer.deliverable.type, offer.deliverable.qty)} · {copy.due} {formatDate(offer.dueDate)} · {relativeTime(offer.updatedAt)}
           </span>
         </div>
         <Money cents={offer.currentPriceCents} size="md" />
@@ -35,7 +35,7 @@ export function TrackerRow({ offer, pending, onAction }: TrackerRowProps) {
           <Money cents={offer.proposedPriceCents} size="sm" strike />
           {actions.includes('accept') ? (
             <Button size="sm" disabled={pending} onClick={() => onAction(offer.id, 'accept')}>
-              {copy.accept} <Money cents={offer.currentPriceCents} size="sm" className="!text-inherit" />
+              {copy.accept} <Money cents={offer.currentPriceCents} size="sm" className="![color:inherit]" />
             </Button>
           ) : null}
           {actions.includes('decline') ? (

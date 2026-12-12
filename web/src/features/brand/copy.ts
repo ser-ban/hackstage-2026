@@ -48,6 +48,7 @@ export const copy = {
   independent: 'Independent',
   rangeTo: 'to',
   example: 'Example. Fictional profile.',
+  inBudget: 'In budget',
   addToOffer: 'Add to offer',
   disclosure: 'Reasons marked AI are generated from profile data and can be wrong.',
   // Tracker-only
