@@ -36,6 +36,13 @@ of templates, pricing of the add-on on screen, anything that claims a trend.
    price, and carries a fixed notice that the artist has not taken part. No concept there shows,
    quotes or imitates the artist; Art. 9 allows the artist's name and official material inside
    the event only.
+3b. **Voice.** UGC is a person talking about the product, so every concept carries the lines
+   the creator says (`voiceover`), written for them to record in their own voice. We never
+   generate the voice of a real person. A generated preview may carry an AI voice-over reading
+   those lines only as a clearly labelled placeholder ("AI voice placeholder. The creator records
+   the real one."), only for fictional profiles, under the same opt-in switch as the clip, and
+   only if the lead has listened to a Romanian sample and approved it. The Song studio never
+   generates a voice.
 3a. **Generation is opt-in.** A plan is strategy only until the manager (on a deal) or the label
    (in the studio) switches the preview on. With the switch off, no generation control is
    rendered and the preview endpoint refuses.
@@ -82,6 +89,7 @@ of templates, pricing of the add-on on screen, anything that claims a trend.
 | `hook` | string, at most 120 | the first two seconds |
 | `beats` | 3 to 5 strings, at most 110 each | shots in order |
 | `onScreenText` | 1 to 3 strings, at most 40 each | |
+| `voiceover` | 1 to 3 strings, at most 110 chars each | what the creator says, first person, spoken register, in the brief's language; names the product once; no claim the brief does not make. For a song concept: what the creator says or mouths, never a lyric |
 | `caption` | string, at most 220 | ends with "#ad" |
 | `sound` | string, at most 80 | a direction, never a title or an artist |
 | `whyItFits` | string, at most 180 | must rest on the brief or the profile's niche or captions |
@@ -128,7 +136,7 @@ accepted.
 |---|---|---|
 | Header | MUST | "Content plan for {creator name} x {brand}". Under it: `deliverableLabel`, quantity, due date. The brief in a `Quote` (collapsed to two lines) |
 | Add-on note | MUST | "Content add-on. Concepts written by AI from the brief and this profile. Nothing is published." |
-| Three concept cards | MUST | Title; format as a `Chip`; "Hook" line; numbered beats; "On screen" chips; caption; "Sound" line; "Why it fits" with `AiMark` when `source` is `ai` |
+| Three concept cards | MUST | Title; format as a `Chip`; "Hook" line; "What you say" with the `voiceover` lines in a `Quote`; numbered beats; "On screen" chips; caption; "Sound" line; "Why it fits" with `AiMark` when `source` is `ai` |
 | Loading | MUST | Three `Skeleton` cards with the caption "Writing three concepts for this deal." |
 | Fallback banner | MUST | `Banner`: "Showing standard concepts from the plain templates." when `source` is `fallback` |
 | Approve (manager view only) | MUST | Button "Approve this concept" on each card until one is approved; then the approved card gets the violet ring and "Approved by {manager name or creator name}", the other two dim |
