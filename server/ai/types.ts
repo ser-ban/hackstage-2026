@@ -2,7 +2,8 @@
 // One function, two adapters: an adapter owns its provider's quirks and nothing else.
 
 // "content_plan" and "studio_plan" are model call 3 (docs/15-content-addon.md section 4), added by CONTENT.
-export type ModelTask = "parse" | "rerank" | "content_plan" | "studio_plan";
+// "preview" is the scene description of a generated preview (layer 2), also added by CONTENT.
+export type ModelTask = "parse" | "rerank" | "content_plan" | "studio_plan" | "preview";
 export type ProviderName = "openai" | "anthropic";
 
 export interface ModelRequest {

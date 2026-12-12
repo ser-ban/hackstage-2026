@@ -49,7 +49,12 @@ describe("content plan contract (docs/15-content-addon.md section 3)", () => {
   it("the example plan parses once it holds its three concepts", () => {
     const plan = planOf(three);
     // The example predates the media policy: a plan without one is strategy only.
-    expect(ContentPlanSchema.parse(plan)).toEqual({ ...plan, mediaPolicy: "strategy_only", concepts: three.map((concept) => ({ ...concept, previewable: true })) });
+    expect(ContentPlanSchema.parse(plan)).toEqual({
+      ...plan,
+      mediaPolicy: "strategy_only",
+      preview: { ...plan.preview, available: false },
+      concepts: three.map((concept) => ({ ...concept, previewable: true })),
+    });
     expect(ContentPlanSchema.parse({ ...plan, mediaPolicy: "preview_allowed" }).mediaPolicy).toBe("preview_allowed");
     expect(ContentPlanSchema.safeParse({ ...plan, mediaPolicy: "anything" }).success).toBe(false);
   });

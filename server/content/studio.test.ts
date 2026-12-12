@@ -92,7 +92,9 @@ describe("POST /api/studio/plan", () => {
     expect(new Set(body.concepts.map((concept) => concept.format)).size).toBe(3);
     expect(JSON.stringify(body.concepts)).toContain("Morenito");
     expect(JSON.stringify(body.concepts)).not.toContain("INNA");
-    expect(Object.keys(body).sort()).toEqual(["artist", "concepts", "label", "lang", "mood", "song", "source"]);
+    // Layer 2 fields: kept under an id, strategy only unless the label opts in.
+    expect(body).toMatchObject({ mediaPolicy: "strategy_only", previewConceptId: null, previewAvailableFor: [], preview: { status: "none" } });
+    expect(body.planId).toMatch(/^sp_/);
   });
 
   it("another song and mood, in Romanian; the input is trimmed", async () => {
