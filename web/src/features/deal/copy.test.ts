@@ -4,7 +4,7 @@ import { copy } from './copy';
 describe('booking summary copy', () => {
   it('writes the counters row of the stage example', () => {
     expect(copy.counters(2, 2, true).join(' ')).toBe(
-      '{creators} creators. {invoices} invoice. {contracts} contracts. {tax} tax worked out. {used} of {budget} used, {left} left.',
+      '{creators} creators. {invoices} invoice. {contracts} contracts. {tax} income tax withheld (estimate). {used} of {budget} used, {left} left.',
     );
   });
 
@@ -13,7 +13,41 @@ describe('booking summary copy', () => {
   });
 
   it('ends after the tax when there is no budget', () => {
-    expect(copy.counters(3, 3, false).join(' ')).toBe('{creators} creators. {invoices} invoice. {contracts} contracts. {tax} tax worked out.');
+    expect(copy.counters(3, 3, false).join(' ')).toBe('{creators} creators. {invoices} invoice. {contracts} contracts. {tax} income tax withheld (estimate).');
+  });
+
+  it('says by how much the campaign is over its budget, not a negative amount left', () => {
+    expect(copy.counters(2, 2, true, true).at(-1)).toBe('{used} of {budget} used, {over} over.');
+    expect(copy.counters(2, 2, false, true).join(' ')).not.toContain('{over}');
+  });
+
+  it('counts the papers of the booking pack', () => {
+    expect(copy.packCount(1)).toBe('The invoice, its statement and 1 contract. One page each.');
+    expect(copy.packCount(5)).toBe('The invoice, its statement and 5 contracts. One page each.');
+  });
+
+  it('names the tax, shows its working and says what it leaves out (decision B7)', () => {
+    expect(copy.individual).toBe('Individual. Copyright-assignment contract. Income tax withheld at source, 6% of the fee: {tax}. Receives {net}.');
+    expect(copy.individualNote(6)).toBe(
+      'The 6% is 10% of 60% of the fee (40% flat-rate deduction). Withheld by the payer of the fee. Social contributions not included.',
+    );
+    for (const note of [copy.statement.note, copy.contract.withheldNote]) {
+      expect(note).toContain('Withheld by the payer of the fee.');
+      expect(note).toContain('Social contributions not included.');
+      expect(note).toContain('Calculated in lei at payment.');
+    }
+  });
+
+  it('keeps the words of decision B7 out of every string, except the two fixed sentences', () => {
+    const strings: string[] = [];
+    const walk = (value: unknown) => {
+      if (typeof value === 'string') strings.push(value);
+      else if (typeof value === 'function') strings.push(String((value as (...args: unknown[]) => unknown)('X', 'Y')));
+      else if (value && typeof value === 'object') Object.values(value).forEach(walk);
+    };
+    walk(copy);
+    const text = strings.filter((s) => s !== copy.tag).join(' ');
+    expect(text).not.toMatch(/legal advice|guaranteed|official|compliant|\bsigned\b|\bpaid\b|\bfiled\b/i);
   });
 
   it('writes the partial notice for one and for several open offers', () => {

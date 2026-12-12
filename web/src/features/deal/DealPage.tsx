@@ -1,15 +1,16 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, FileText } from 'lucide-react';
+import { ArrowLeft, Files, FileText } from 'lucide-react';
 import { BrandRail, EXAMPLE_BRAND } from '@/app';
 import { useDeal } from '@/lib';
-import { Banner, Button, Chip, EmptyState, ErrorState, PageShell, Skeleton, Stagger, Surface } from '@/ui';
+import { Banner, Button, Chip, EmptyState, ErrorState, Overline, PageShell, Skeleton, Stagger, Surface } from '@/ui';
 import { ContractingRows } from './ContractingRows';
 import { ContractPreview } from './ContractPreview';
 import { copy } from './copy';
 import { CountersRow } from './CountersRow';
 import { InvoiceBlock } from './InvoiceBlock';
 import { InvoicePreview } from './InvoicePreview';
+import { PackPreview } from './PackPreview';
 
 // Main column and a side column of 300 to 360 px from 980 px, as on the tracker. In a short window (the
 // stage at 125% zoom is 1024 x 576) the page tightens so the invoice and both contracting rows are above the fold.
@@ -24,6 +25,7 @@ export function DealPage() {
   const deal = query.data;
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [invoiceOpen, setInvoiceOpen] = useState(false);
+  const [packOpen, setPackOpen] = useState(false);
 
   const trackerPath = `/brand/c/${encodeURIComponent(campaignId)}`;
   const brand = deal?.brand ?? EXAMPLE_BRAND;
@@ -75,6 +77,15 @@ export function DealPage() {
           </Stagger>
           <Stagger as="aside" className="flex min-w-0 flex-col gap-4">
             <CountersRow totals={deal.totals} />
+            {/* Every document of the campaign in one dialog and one print. */}
+            <Surface level={1} padding="none" className="flex flex-col gap-2.5 px-4 pb-4 pt-3.5">
+              <Overline as="div">{copy.packTitle}</Overline>
+              {/* In a short window (the stage at 125%) the count is left out so the button stays above the fold. */}
+              <p className="m-0 text-label text-fg-2 [@media(max-height:640px)]:hidden">{copy.packCount(deal.lines.length)}</p>
+              <Button variant="ghost" onClick={() => setPackOpen(true)} iconLeft={<Files aria-hidden="true" />} className="self-start">
+                {copy.openPack}
+              </Button>
+            </Surface>
           </Stagger>
         </div>
         <ContractPreview
@@ -83,6 +94,7 @@ export function DealPage() {
           onClose={() => setPreviewId(null)}
         />
         <InvoicePreview deal={deal} open={invoiceOpen} onClose={() => setInvoiceOpen(false)} />
+        <PackPreview deal={deal} open={packOpen} onClose={() => setPackOpen(false)} />
       </>
     );
   }

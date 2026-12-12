@@ -15,6 +15,7 @@ export function CountersRow({ totals }: { totals: DealTotals }) {
   const count = (n: number) => <CountUp value={n} from={0} className="text-figure-lg text-fg-1" />;
   const { budgetCents, budgetLeftCents } = totals;
   const hasBudget = budgetCents !== null && budgetLeftCents !== null;
+  const over = hasBudget && budgetLeftCents < 0;
   const slots = {
     creators: count(totals.creators),
     invoices: count(1),
@@ -23,8 +24,10 @@ export function CountersRow({ totals }: { totals: DealTotals }) {
     used: <Money cents={totals.budgetUsedCents} size="lg" tone="gold" countUp countFrom={0} />,
     budget: hasBudget ? <Money cents={budgetCents} size="md" /> : null,
     left: hasBudget ? <Money cents={budgetLeftCents} size="md" countUp countFrom={budgetCents} /> : null,
+    // Over the budget: the amount over, in the error colour, as the offer drawer says it.
+    over: hasBudget ? <Money cents={Math.abs(budgetLeftCents)} size="md" className="text-state-no" /> : null,
   };
-  const sentences = copy.counters(totals.creators, totals.documents, hasBudget);
+  const sentences = copy.counters(totals.creators, totals.documents, hasBudget, over);
   const tiles = hasBudget ? sentences.slice(0, -1) : sentences;
   const budget = hasBudget ? sentences[sentences.length - 1] : null;
   return (
@@ -33,7 +36,7 @@ export function CountersRow({ totals }: { totals: DealTotals }) {
         {/* The 1 px gaps of the grid show the panel's rule colour as hairlines between the tiles. */}
         <div className="grid grid-cols-2 gap-px bg-rule-1">
           {tiles.map((sentence) => (
-            <p key={sentence} className="m-0 flex min-h-[76px] flex-col justify-center gap-1 bg-surface-1 px-4 py-3 text-label text-fg-3">
+            <p key={sentence} className="m-0 flex min-h-[76px] flex-col justify-start gap-1 bg-surface-1 px-4 pb-3 pt-3.5 text-label text-fg-3">
               {fill(tile(sentence), slots)}
             </p>
           ))}
@@ -61,7 +64,8 @@ export function CountersRow({ totals }: { totals: DealTotals }) {
             valueText={tile(budget)
               .replace('{used}', formatEur(totals.budgetUsedCents))
               .replace('{budget}', formatEur(budgetCents))
-              .replace('{left}', formatEur(budgetLeftCents))}
+              .replace('{left}', formatEur(budgetLeftCents))
+              .replace('{over}', formatEur(Math.abs(budgetLeftCents)))}
           />
         </Surface>
       ) : null}

@@ -1,3 +1,4 @@
+import { WITHHOLDING_BPS } from '@shared/constants';
 import type { DealDocuments, DealLine } from '@shared/contracts';
 import { ContentEntry } from '@/app';
 import { Avatar, Button, Money, Stagger, Surface } from '@/ui';
@@ -36,10 +37,12 @@ export function ContractingRows({ deal, onPreview }: ContractingRowsProps) {
                 </Button>
               </div>
               <p className="m-0 pl-11 text-body text-fg-2 [@media(max-height:640px)]:text-label">{sentence(line)}</p>
+              {line.payee === 'individual' ? <p className="m-0 pl-11 text-label text-fg-3">{copy.individualNote(WITHHOLDING_BPS / 100)}</p> : null}
             </li>
           ))}
         </Stagger>
       </Surface>
+      <p className="m-0 text-label text-fg-3">{copy.adLabel}</p>
     </section>
   );
 }

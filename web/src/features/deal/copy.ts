@@ -26,17 +26,22 @@ export const copy = {
   // Contracting rows
   contractingHeading: 'How each one is contracted',
   company: (manager: string) => `Through ${manager}'s company. They invoice. No withholding.`,
-  individual:
-    'Individual. Copyright-assignment contract. Income tax 10% of 60% = 6% withheld at source: {tax}. Receives {net}.',
+  individual: 'Individual. Copyright-assignment contract. Income tax withheld at source, 6% of the fee: {tax}. Receives {net}.',
+  // The working of the 6% and its two limits (decision B7), under the sentence of an individual's row.
+  individualNote: (pct: number) =>
+    `The ${pct}% is 10% of 60% of the fee (40% flat-rate deduction). Withheld by the payer of the fee. Social contributions not included.`,
+  // One line under the rows: the label every sponsored post carries.
+  adLabel: 'Sponsored posts carry a visible advertising label: #publicitate, #ad or "parteneriat plătit".',
   previewContract: 'Preview contract',
 
-  // The counters row, one entry per sentence; the marks are filled with figures. With no budget it ends after the tax.
-  counters: (creators: number, contracts: number, hasBudget: boolean) => [
+  // The counters row, one entry per sentence; the marks are filled with figures. With no budget it ends after the tax, the only tax the screen works out.
+  // Over the budget the last sentence says by how much, not a negative amount left.
+  counters: (creators: number, contracts: number, hasBudget: boolean, over = false) => [
     creators === 1 ? '{creators} creator.' : '{creators} creators.',
     '{invoices} invoice.',
     contracts === 1 ? '{contracts} contract.' : '{contracts} contracts.',
-    '{tax} tax worked out.',
-    ...(hasBudget ? ['{used} of {budget} used, {left} left.'] : []),
+    '{tax} income tax withheld (estimate).',
+    ...(hasBudget ? [over ? '{used} of {budget} used, {over} over.' : '{used} of {budget} used, {left} left.'] : []),
   ],
 
   // The overline of the budget meter in the side column
@@ -60,15 +65,53 @@ export const copy = {
     description: 'Description',
     amount: 'Amount',
   },
+  // The invoice's second page: where the talent subtotal goes, creator by creator. The title is Romanian
+  // with "(model)", the body English (decision B11). Vocabulary of B7: "worked out".
+  statementTitle: 'Anexă la factură (model)',
+  statement: {
+    lead: 'Where the talent subtotal of this invoice goes, creator by creator. Worked out from the accepted offers.',
+    invoice: (number: string) => `Invoice ${number}`,
+    creator: 'Creator',
+    contracted: 'Contracted',
+    fee: 'Fee',
+    withheld: (pct: number) => `Income tax withheld at source (${pct}%)`,
+    // Under the table, when a line has tax withheld: who withholds, what is left out, the currency.
+    note: 'Withheld by the payer of the fee. Social contributions not included. Calculated in lei at payment.',
+    toPayee: 'To the payee',
+    viaCompany: (manager: string) => `Through ${manager}'s company, which invoices ${APP_NAME}.`,
+    individual: 'Individual. Copyright-assignment contract.',
+    due: (date: string) => `Due ${date}`,
+    none: 'None',
+    payee: (name: string) => `to ${name}`,
+  },
+  // One line on the invoice that points at the statement, and the campaign the invoice is for.
+  campaign: 'Campaign',
+  seeStatement: 'The next page shows how each creator is contracted, what is withheld and what each payee receives.',
+
+  // The pack: the invoice, its statement and every contract in one dialog, one print.
+  openPack: 'Open the booking pack',
+  packTitle: 'Booking pack',
+  packCount: (contracts: number) =>
+    contracts === 1 ? 'The invoice, its statement and 1 contract. One page each.' : `The invoice, its statement and ${formatCount(contracts)} contracts. One page each.`,
+  printPack: 'Print the pack',
+
   contract: {
     brand: 'Brand',
     creator: 'Creator',
     viaFor: (manager: string, name: string) => `${manager} for ${name}`,
     deliverable: 'Deliverable',
     due: 'Due date',
+    // Two terms an assignment contract names and the offer does not carry: shown as placeholders.
+    rights: 'Rights and uses',
+    duration: 'Duration and territory',
+    placeholder: 'To be agreed by the parties. Template placeholder.',
+    adLabel: 'Advertising label',
+    adLabelTerm: 'Each sponsored post carries a visible label: #publicitate, #ad or "parteneriat plătit".',
     fee: 'Fee',
     withheld: (pct: number) => `Income tax withheld at source (${pct}%)`,
     net: 'Net',
+    // Under the terms of an individual's contract: who withholds, what is left out, the currency.
+    withheldNote: 'Withheld by the payer of the fee. Social contributions not included. Calculated in lei at payment.',
     invoicedBy: (manager: string) => `Invoiced by ${manager}`,
   },
 } as const;
