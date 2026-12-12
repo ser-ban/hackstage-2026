@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ContentPlanSchema, type Concept, type ContentPlan, type ContentPreview } from "../../shared/contracts";
+import { ContentPlanSchema, StudioPlanSchema, type Concept, type ContentPlan, type ContentPreview } from "../../shared/contracts";
 import { AiRuntime } from "../ai/runtime";
 import { FAKE_ENV, fakeAdapter, type FakeStep } from "../ai/testing";
 import { buildApp } from "../app";
@@ -123,7 +123,7 @@ describe("a saved clip with a bed, and the music slot", () => {
     for (const name of ["s-k3.mp4", "s-k3.jpg", "s-k3-mix.mp3", "s-k3-bed.mp3"]) writeFileSync(path.join(dir, "media", name), MP4);
     const clip = { key: "s", conceptId: "k3", conceptHash: conceptHash(concept), contentPromptVersion: CONTENT_PROMPT_VERSION, scenePromptVersion: SCENE_PROMPT_VERSION, file: "s-k3.mp4", poster: "s-k3.jpg", savedAt: "2026-12-12T10:00:00.000Z", madeWith: "test", ...over };
     writeFileSync(path.join(dir, "media", "manifest.json"), JSON.stringify({ clips: [clip] }));
-    const musicDir = path.join(tmp(), "music");
+    const musicDir = path.join(tmp(), "songs");
     mkdirSync(musicDir, { recursive: true });
     if (musicOnDisk) writeFileSync(path.join(musicDir, "song.mp3"), MP4);
     const saved = new SavedClips(dir);
@@ -140,16 +140,35 @@ describe("a saved clip with a bed, and the music slot", () => {
     expect(setup({ audio: "s-k3-mix.mp3", voice: "cloned" }, false).runner.savedPreview("s", concept)).toMatchObject({ bed: false });
   });
 
-  it("the music slot: a file under the music folder becomes the clip's sound; without the file the clip plays as before", () => {
+  it("the music slot: an uploaded file under the songs folder becomes the clip's sound; without the file the clip plays as before", () => {
     const row = { audio: "s-k3-bed.mp3", voice: null, bed: "s-k3-bed.mp3", music: "song.mp3" };
     const there = setup(row, true);
-    expect(there.runner.savedPreview("s", concept)).toMatchObject({ status: "ready", saved: true, audioUrl: "/api/media/preview/song.mp3", music: true, bed: false, voice: null });
-    expect(there.saved.isMusic("song.mp3")).toBe(true);
-    expect(there.saved.isMusic("other.mp3")).toBe(false);
+    expect(there.runner.savedPreview("s", concept)).toMatchObject({ status: "ready", saved: true, audioUrl: "/api/media/songs/song.mp3", music: true, bed: false, voice: null });
     expect(setup(row, false).runner.savedPreview("s", concept)).toMatchObject({ audioUrl: "/api/media/preview/s-k3-bed.mp3", music: false, bed: true });
     expect(setup({ ...row, music: "../secret.mp3" }, true).saved.size).toBe(0);
     // A start answers from the saved clip either way.
     expect(there.runner.start({ planKey: "s", savedKey: "s", concept, context, update: () => true })).toMatchObject({ ok: true, preview: { music: true } });
+  });
+});
+
+describe("the committed song clip", () => {
+  it("plays with its bed and no voice; after an excerpt named in its music slot is uploaded, it plays the song", async () => {
+    const app = await buildApp({ webDist: "/nonexistent", persistDir: tmp() });
+    const post = (url: string, payload?: unknown) => app.inject({ method: "POST", url, payload: payload as object | undefined });
+    const studioClip = async () => {
+      const studio = StudioPlanSchema.parse((await post("/api/studio/plan", { song: "Morenito", mood: "Latin pop, summer", lang: "en", output: "preview_allowed" })).json());
+      return StudioPlanSchema.parse((await post(`/api/studio/plans/${studio.planId}/preview`, { conceptId: "k3" })).json()).preview;
+    };
+    try {
+      expect(await studioClip()).toMatchObject({ status: "ready", saved: true, audioUrl: "/api/media/preview/studio_en_morenito-k3-bed.mp3", voice: null, bed: true, music: false });
+      const upload = await app.inject({ method: "PUT", url: "/api/admin/media/songs/morenito.mp3", headers: { "content-type": "audio/mpeg" }, payload: Buffer.from("ID3-an-excerpt") });
+      expect(upload.statusCode).toBe(200);
+      const withSong = await studioClip();
+      expect(withSong).toMatchObject({ status: "ready", saved: true, audioUrl: "/api/media/songs/morenito.mp3", voice: null, bed: false, music: true });
+      expect((await app.inject({ method: "GET", url: withSong!.audioUrl! })).headers["content-type"]).toBe("audio/mpeg");
+    } finally {
+      await app.close();
+    }
   });
 });
 

@@ -46,10 +46,11 @@ export const SavedClipSchema = z.object({
   bed: z.string().regex(FILE_NAME).optional(),
   /**
    * A slot for a music file that is not in the repository: an excerpt of the song, for the song
-   * clip. The name of an mp3 under <DATA_DIR>/music/. When the file is there it is the clip's
-   * sound; when it is not, the clip plays with `audio` as before.
+   * clip. The name of a file under <DATA_DIR>/songs/, where the upload of /ops puts it
+   * (server/routes/songs.ts). When the file is there it is the clip's sound; when it is not, the
+   * clip plays with `audio` as before.
    */
-  music: z.string().regex(/^[A-Za-z0-9_-]{1,80}\.mp3$/).optional(),
+  music: z.string().regex(/^[a-z0-9-]{1,40}\.(mp3|m4a|mp4)$/).optional(),
 });
 export type SavedClip = z.infer<typeof SavedClipSchema>;
 export const MediaManifestSchema = z.object({
@@ -112,11 +113,6 @@ export class SavedClips {
   /** True when any clip is saved for this plan key. */
   hasKey(key: string): boolean {
     return this.clips.some((clip) => clip.key === key);
-  }
-
-  /** True when a clip names this file in its music slot. */
-  isMusic(file: string): boolean {
-    return this.clips.some((clip) => clip.music === file);
   }
 
   has(file: string): boolean {

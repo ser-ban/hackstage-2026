@@ -34,7 +34,8 @@ const TALK_STILL_TIMEOUT_MS = 90_000;
 const TALK_VOICE_TIMEOUT_MS = 30_000;
 // The sound bed of a faceless clip is made after the clip is ready and never holds it back.
 const BED_TIMEOUT_MS = 90_000;
-export const MUSIC_FOLDER = "music";
+/** Where an uploaded song excerpt is served from (server/routes/songs.ts). */
+export const SONG_ROUTE = "/api/media/songs";
 
 export const MEDIA_ROUTE = "/api/media/preview";
 
@@ -58,7 +59,7 @@ export interface PreviewRunnerOptions {
   bedTimeoutMs?: number;
   /** The length of a faceless clip in seconds: the bed is made as long. */
   clipSeconds?: number;
-  /** Where music files that are not in the repository live (<DATA_DIR>/music). */
+  /** Where uploaded song excerpts live (<DATA_DIR>/songs): files that are not in the repository. */
   musicDir?: string | null;
   /** The talking-video model. Null: no live talking preview. */
   talk?: TalkAdapter | null;
@@ -143,7 +144,7 @@ export class PreviewRunner {
         url: `${MEDIA_ROUTE}/${clip.file}`,
         posterUrl: clip.poster ? `${MEDIA_ROUTE}/${clip.poster}` : null,
         saved: true,
-        audioUrl: `${MEDIA_ROUTE}/${music}`,
+        audioUrl: `${SONG_ROUTE}/${music}`,
         clipKind: clip.kind,
         music: true,
       };

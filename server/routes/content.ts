@@ -27,7 +27,8 @@ import { contentInputFor, type ContentInput, type SongInput } from "../content/i
 import { ContentPlanStore } from "../content/plans";
 import { FaceReferences } from "../content/face-refs";
 import { clipSeconds, previewAdaptersFromEnv, publicBaseUrl, type ImageAdapter, type TalkAdapter, type VideoAdapter } from "../content/preview-adapters";
-import { MEDIA_ROUTE, MUSIC_FOLDER, NO_PREVIEW, PreviewRunner, type StartResult } from "../content/preview-runner";
+import { MEDIA_ROUTE, NO_PREVIEW, PreviewRunner, type StartResult } from "../content/preview-runner";
+import { SONGS_FOLDER } from "./songs";
 import { soundAdapterFromEnv, type SoundAdapter } from "../content/sound";
 import type { SceneContext } from "../content/preview-scene";
 import { isMediaFileName, SavedClips } from "../content/saved-clips";
@@ -139,8 +140,8 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   const faces = new FaceReferences(options.preview?.faces === false ? null : (options.dataDir ?? null));
   const fromEnv = previewAdaptersFromEnv(options.env ?? {});
   const runtimeDir = options.preview?.runtimeDir ?? path.join(options.persistDir ?? os.tmpdir(), "preview-media");
-  // Music that is not in the repository (the song excerpt of the song clip): <DATA_DIR>/music.
-  const musicDir = options.persistDir ? path.join(options.persistDir, MUSIC_FOLDER) : null;
+  // Music that is not in the repository: the song excerpt uploaded from /ops to <DATA_DIR>/songs.
+  const musicDir = options.persistDir ? path.join(options.persistDir, SONGS_FOLDER) : null;
   const runner = new PreviewRunner({
     ai: ctx.ai,
     image: options.preview?.image !== undefined ? options.preview.image : fromEnv.image,
@@ -363,7 +364,7 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   app.get(`${MEDIA_ROUTE}/:file`, async (request, reply) => {
     const { file } = request.params as { file: string };
     if (!isMediaFileName(file)) throw new HttpError(404, "not_found", "No such clip.");
-    const candidates = [savedClips.has(file) ? path.join(savedClips.dir, file) : null, musicDir && savedClips.isMusic(file) ? path.join(musicDir, file) : null, path.join(runtimeDir, file)];
+    const candidates = [savedClips.has(file) ? path.join(savedClips.dir, file) : null, path.join(runtimeDir, file)];
     const found = candidates.find((candidate): candidate is string => candidate !== null && existsSync(candidate));
     if (!found) throw new HttpError(404, "not_found", "No such clip.");
     return sendMedia(reply, found, request.headers.range);
