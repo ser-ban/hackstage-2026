@@ -1,5 +1,5 @@
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Music2 } from 'lucide-react';
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { ChevronDown, Music2 } from 'lucide-react';
 import type { Concept, ContentPlan } from '@shared/contracts';
 import { cn } from '@/lib';
 import { AiMark, Button, Chip, Overline, Quote, SignTick, Surface } from '@/ui';
@@ -27,6 +27,13 @@ export interface ConceptCardProps {
   stage?: (parts: { header: ReactNode; text: ReactNode }) => ReactNode;
   /** Something at the end of the title row: the action of the state the card is in, or the line that says it is done. */
   action?: ReactNode;
+  /**
+   * Makes the card one that opens: the format, the title, the preview control and the hook show,
+   * and one button at its foot shows or hides the rest (what is said, the shots, the on-screen
+   * text, the caption, the sound, why it fits). The page holds which cards are open. Absent: the
+   * whole concept is always on the card. It has no effect on the stage layout.
+   */
+  details?: { open: boolean; onToggle: () => void };
   className?: string;
 }
 
@@ -40,8 +47,10 @@ function Part({ label, children, className }: { label: string; children: ReactNo
 }
 
 /** One concept of the content plan. Model-written sentences carry the AI mark; templates do not. */
-export function ConceptCard({ concept, source, state, approvedBy, onApprove, approving = false, disabled = false, preview, stage, action, className }: ConceptCardProps) {
+export function ConceptCard({ concept, source, state, approvedBy, onApprove, approving = false, disabled = false, preview, stage, action, details, className }: ConceptCardProps) {
   const mark = source === 'ai' ? 'ai' : 'template';
+  const detailsId = useId();
+  const showRest = details === undefined || details.open;
   // One primary button at a time: the approve button of the card the pointer or the focus is on.
   const [active, setActive] = useState(false);
   // The gold band crosses the card once, at the moment it is approved while the viewer watches.
@@ -203,13 +212,31 @@ export function ConceptCard({ concept, source, state, approvedBy, onApprove, app
             {header}
             {preview}
             {hook}
-            {voiceover}
-            {beats}
-            {onScreen}
-            {caption}
-            {sound}
+            {details === undefined ? (
+              <>
+                {voiceover}
+                {beats}
+                {onScreen}
+                {caption}
+                {sound}
+              </>
+            ) : details.open ? (
+              <div id={detailsId} className="rise flex flex-col gap-4">
+                {voiceover}
+                {beats}
+                {onScreen}
+                {caption}
+                {sound}
+              </div>
+            ) : null}
           </div>
-          <div className="border-t border-rule-1 px-4 py-3">{why}</div>
+          {showRest ? <div className="border-t border-rule-1 px-4 py-3">{why}</div> : null}
+          {details ? (
+            <button type="button" className="concept-more" aria-expanded={details.open} aria-controls={details.open ? detailsId : undefined} onClick={details.onToggle}>
+              {details.open ? copy.hideDetails : copy.showDetails}
+              <ChevronDown aria-hidden="true" size={16} strokeWidth={2.2} className="concept-more-chevron" />
+            </button>
+          ) : null}
         </>
       )}
       {approved ? <span aria-hidden="true" className="concept-gold" /> : null}

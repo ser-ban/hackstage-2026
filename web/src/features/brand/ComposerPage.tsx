@@ -259,9 +259,12 @@ export function ComposerPage() {
             {meta.isError ? (
               <ErrorState title={copy.pageDataError} onRetry={() => void meta.refetch()} />
             ) : meta.data ? (
-              <TemplateCards templates={meta.data.briefTemplates} lang={lang} text={text} onPick={(t) => pickTemplate(t.text)} />
+              // A step lower than the column's own gap: the templates are a second thing, after the brief.
+              <div className="mt-5">
+                <TemplateCards templates={meta.data.briefTemplates} lang={lang} text={text} onPick={(t) => pickTemplate(t.text)} />
+              </div>
             ) : (
-              <div aria-hidden="true" className="flex flex-col gap-3">
+              <div aria-hidden="true" className="mt-5 flex flex-col gap-3">
                 <Skeleton width={132} height={10} />
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-3">
                   {[0, 1, 2, 3, 4].map((i) => (

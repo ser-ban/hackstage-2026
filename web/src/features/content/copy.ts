@@ -29,6 +29,9 @@ export const copy = {
   caption: 'Caption',
   sound: 'Sound',
   whyItFits: 'Why it fits',
+  // A card that opens: the title and the hook show first, the rest on request (the studio).
+  showDetails: 'Show details',
+  hideDetails: 'Hide details',
   backBrand: 'Open the campaign',
   backManager: 'Open the offer',
 } as const;

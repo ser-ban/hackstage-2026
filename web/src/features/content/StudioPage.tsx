@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { STUDIO_LIMITS, STUDIO_PRESET, type BriefTemplate, type ConceptId, type ContentPreview, type LikenessRosterItem, type MediaPolicy, type Platform } from '@shared/contracts';
 import { compactFollowers } from '@shared/format';
 import { briefPrefillPath } from '@/app/brief-prefill';
-import { useLikenessRoster, useMeta, useStudioPlan, useStudioPlanById, useStudioPreview, useStudioPreviewAvailable, useStudioRosterFits } from '@/lib';
+import { cn, useLikenessRoster, useMeta, useStudioPlan, useStudioPlanById, useStudioPreview, useStudioPreviewAvailable, useStudioRosterFits } from '@/lib';
 import { Avatar, Banner, Button, Chip, CountUp, EmptyState, ErrorState, LightCard, Overline, PageShell, PlatformIcon, Segmented, Sheen, Skeleton, Stagger, Surface, TextArea, toast } from '@/ui';
 import { ConceptCard } from './ConceptCard';
 import { ConsentedClip } from './ConsentedClip';
@@ -316,6 +316,19 @@ export function StudioPage() {
   useEffect(() => {
     if (stagedId) stageRef.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
   }, [stagedId, reduced]);
+  // Which concept cards are open. A card shows its title and hook; the rest opens on request.
+  // A new strategy starts with every card closed.
+  const [openCards, setOpenCards] = useState<ReadonlySet<ConceptId>>(() => new Set());
+  const shownPlan = result?.planId;
+  useEffect(() => setOpenCards(new Set()), [shownPlan]);
+  const toggleCard = (id: ConceptId) =>
+    setOpenCards((was) => {
+      const next = new Set(was);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
   // The equaliser moves only for the song itself, never for the sound bed.
   const musicPlaying = soundOn && staged !== undefined && preview?.music === true;
 
@@ -353,6 +366,7 @@ export function StudioPage() {
         approvedBy=""
         preview={onStage ? undefined : panel()}
         stage={onStage ? ({ header, text }) => panel({ size: 'stage', header, children: text }) : undefined}
+        details={onStage ? undefined : { open: openCards.has(concept.id), onToggle: () => toggleCard(concept.id) }}
       />
     );
   };
@@ -392,12 +406,13 @@ export function StudioPage() {
             <TextArea label={copy.mood} value={mood} onChange={(value) => setMood(oneLine(value))} maxLength={STUDIO_LIMITS.mood} rows={1} size="lg" onSubmit={submit} className={field} />
           </div>
           <div className="flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-rule-1 bg-tint-1 py-3 pl-5 pr-3">
+            {/* A category is a plain label; its options sit together in a well, so the two never look alike. */}
             <div className="flex items-center gap-3">
-              <Overline as="span">{copy.language}</Overline>
+              <span className="studio-maker-label">{copy.language}</span>
               <Segmented label={copy.language} size="md" value={lang} onChange={setLang} items={LANG_ITEMS} />
             </div>
             <div className="flex max-w-full items-center gap-3 overflow-x-auto">
-              <Overline as="span">{copy.output}</Overline>
+              <span className="studio-maker-label">{copy.output}</span>
               {/* The second option, with a generated preview, is rendered only when a preview is available. */}
               {previewAvailable ? <Segmented label={copy.output} size="md" value={output} onChange={setOutput} items={OUTPUT_ITEMS} /> : <Chip>{copy.strategyOnly}</Chip>}
             </div>
@@ -424,7 +439,8 @@ export function StudioPage() {
                   {card(staged)}
                 </div>
               ) : null}
-              <Stagger solid style={FIRST} className={staged ? 'grid items-stretch gap-3 lg:grid-cols-2' : 'grid items-stretch gap-3 lg:grid-cols-3'}>
+              {/* Closed cards share one height; once one is open each keeps its own, so the others do not stretch. */}
+              <Stagger solid style={FIRST} className={cn('grid gap-3', openCards.size > 0 ? 'items-start' : 'items-stretch', staged ? 'lg:grid-cols-2' : 'lg:grid-cols-3')}>
                 {result.concepts.filter((concept) => concept.id !== staged?.id).map(card)}
               </Stagger>
             </div>
