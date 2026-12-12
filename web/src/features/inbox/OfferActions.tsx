@@ -4,6 +4,7 @@ import { allowedActions } from '@shared/offer-machine';
 import { ContentEntry } from '@/app';
 import { cn, useOfferAction } from '@/lib';
 import { Button, Dialog, ErrorState, Stepper, TextArea } from '@/ui';
+import { declinedBy } from './breakdown';
 import { copy } from './copy';
 
 export interface OfferActionsProps {
@@ -89,7 +90,14 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
   const failed = action.isError && action.error.status !== 409 && last !== null && allowed.length > 0;
 
   if (allowed.length === 0) {
-    const line = offer.status === 'countered' || offer.status === 'accepted' || offer.status === 'declined' ? copy.statusLine[offer.status] : null;
+    const line =
+      offer.status === 'declined'
+        ? declinedBy(offer) === 'brand'
+          ? copy.statusLine.declinedByBrand
+          : copy.statusLine.declined
+        : offer.status === 'countered' || offer.status === 'accepted'
+          ? copy.statusLine[offer.status]
+          : null;
     if (line === null) return null;
     return (
       <div className={cn('flex flex-col items-start gap-3', className)}>

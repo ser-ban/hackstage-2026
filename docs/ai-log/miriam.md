@@ -45,3 +45,7 @@ Human changes: none yet
 Sat 12:44 | Claude Code (Fable 5.2) | generated
 docs/board/inbox.md: read-only confirmation of the audit fixes on staging and the note check against the brand tracker on localhost, run in a browser by the agent; no source change
 Human changes: none yet
+
+Sat 12:58 | Claude Code (Fable 5.2) | generated
+web/src/features/inbox/ (breakdown.ts, breakdown.test.ts, OfferActions.tsx, OfferDetail.tsx, copy.ts): REQ-lead-23, the offer detail after the brand declines a counter; checked by unit tests, not in a browser
+Human changes: none yet
