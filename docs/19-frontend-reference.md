@@ -62,6 +62,16 @@ every other page keeps the note. A card is one link (`hover-edge press press-sof
 no fill and no border; under the pointer or keyboard focus the gold edge wipes in along its top,
 it gets its fill and a shadow, and its arrow moves 6 px; pressed it gives to 0.99.
 
+**The film is in its slot (Sat 12 Dec, evening).** `HeroFilm` (`web/src/app/HeroFilm.tsx`) plays
+`web/public/hero/hero-C5-web-1080p.mp4` (the 720p file on a small or data-saving screen), muted and
+looping, with its still as the poster. The film is 16:9 and is never cropped: the slot is
+`min(56.25vw, 100dvh - the bar)` high and the film is fitted inside it on its own near-black
+(`#09090b`, read from the still), so at 1024 x 576 it stands between two bands that do not show.
+Two round controls at its foot on the right, clear of the words (low left) and the emblem (centre):
+pause, and sound, which starts the loop again from its first frame with sound. With reduced motion
+nothing starts by itself and the first control reads "Play the film". The doors part is still one
+screen tall under it. What the film is made of: `docs/hero-film-sources.md`.
+
 ## 6. The match visual as a globe with a lens (branch `preview/field-globe`)
 
 Asked by Miriam on Sat 12 Dec: the panel on the right of `/brand` should combine the globe on
