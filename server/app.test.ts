@@ -282,6 +282,53 @@ describe("offers", () => {
     expect(OffersResponseSchema.parse((await get("/api/offers")).json()).version).toBe(before + 4);
   });
 
+  it("deal states over every mix of statuses: empty, partial, ready", async () => {
+    const c = "cmp_mix";
+    const deal = async () => DealDocumentsSchema.parse((await get(`/api/campaigns/${c}/deal`)).json());
+    const make = (id: string, creatorId: string, priceCents: number) => post("/api/offers", request(id, { campaignId: c, creatorId, priceCents, budgetCents: 800000 }));
+    const act = (id: string, body: unknown) => post(`/api/offers/${id}/actions`, body);
+
+    // sent + viewed + countered + declined: nothing accepted yet.
+    await make("off_m_sent", "tiktok:tavo", 350000);
+    await make("off_m_viewed", "tiktok:ada.solc", 150000);
+    await act("off_m_viewed", { actor: "manager", type: "view" });
+    await make("off_m_countered", "tiktok:kaiser.nord", 50000);
+    await act("off_m_countered", { actor: "manager", type: "counter", priceCents: 90000 });
+    await make("off_m_declined", "tiktok:veghe.dj", 100000);
+    await act("off_m_declined", { actor: "manager", type: "decline", note: "Nu de data aceasta." });
+    expect(await deal()).toMatchObject({
+      state: "empty", openOffers: 3, lines: [], invoice: null, brand: { name: "ZMEU Energy" }, briefTitle: "Test",
+      totals: { creators: 0, documents: 0, subtotalCents: 0, platformFeeCents: 0, totalCents: 0, withheldTotalCents: 0, budgetCents: 800000, budgetUsedCents: 0, budgetLeftCents: 800000 },
+    });
+
+    // One accepted, two still open: partial. Only the accepted offer makes a line.
+    await act("off_m_viewed", { actor: "manager", type: "accept" });
+    const partial = await deal();
+    expect(partial).toMatchObject({
+      state: "partial", openOffers: 2,
+      totals: { creators: 1, documents: 1, subtotalCents: 150000, platformFeeCents: 15000, totalCents: 165000, withheldTotalCents: 9000, copyrightContracts: 1, servicesAgreements: 0, budgetLeftCents: 635000 },
+    });
+    expect(partial.lines.map((line) => line.offerId)).toEqual(["off_m_viewed"]);
+    expect(partial.lines[0]).toMatchObject({ payee: "individual", contractType: "copyright_assignment", viaManager: null, withheldCents: 9000, netToPayeeCents: 141000, managerCommissionCents: null, toTalentCents: null });
+    expect(partial.invoice).toEqual({ number: "LM-2026-0001", issueDate: "2026-12-12", dueDate: "2026-12-27" });
+
+    // The counter accepted by the brand, the last open offer declined: ready, the declined ones leave no line.
+    await act("off_m_countered", { actor: "brand", type: "accept" });
+    await act("off_m_sent", { actor: "manager", type: "decline" });
+    const ready = await deal();
+    expect(ready).toMatchObject({
+      state: "ready", openOffers: 0,
+      totals: { creators: 2, documents: 2, subtotalCents: 240000, platformFeeCents: 24000, totalCents: 264000, withheldTotalCents: 9000, copyrightContracts: 1, servicesAgreements: 1, budgetUsedCents: 264000, budgetLeftCents: 536000 },
+    });
+    expect(ready.lines.map((line) => line.offerId)).toEqual(["off_m_viewed", "off_m_countered"]);
+    expect(ready.lines[1]).toMatchObject({ feeCents: 90000, payee: "company", contractType: "services_agreement", viaManager: "Velar Music", withheldCents: 0, netToPayeeCents: 90000, managerCommissionCents: 18000, toTalentCents: 72000 });
+
+    // A budget smaller than the total: the amount left goes below zero, it is not clamped.
+    await make("off_m_small", "tiktok:ada.solc", 150000);
+    const small = DealDocumentsSchema.parse((await get("/api/campaigns/cmp_none_yet/deal")).json());
+    expect(small.state).toBe("empty");
+  });
+
   it("a manager's accept on a sent offer adds the implicit view", async () => {
     await post("/api/offers", request("off_t2", { creatorId: "tiktok:ada.solc", priceCents: 150000 }));
     const res = await post("/api/offers/off_t2/actions", { actor: "manager", type: "accept" });
