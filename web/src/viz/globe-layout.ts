@@ -162,7 +162,8 @@ export interface GlobeRadii {
 }
 
 export function globeRadii(geo: StageGeometry, width: number): GlobeRadii {
-  const rest = Math.min(230, Math.max(40, Math.min(width / 2, geo.stageH / 2) - 34));
+  // Room at the sides for the ring, and under the ball for the shadow it casts.
+  const rest = Math.min(230, Math.max(40, Math.min(width / 2 - 34, (geo.stageH / 2 - 8) / 1.16)));
   const gathered = Math.max(36, Math.min(rest, Math.min(geo.rx, geo.ry) - 30));
   return { rest, gathered };
 }

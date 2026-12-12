@@ -174,6 +174,24 @@
   z-index: 2;
 }
 
+/* The Field with no frame: the globe stands on the page itself, and the count line sits centred
+   under it as a quiet caption. Used at rest on `/brand`. */
+.mf-free {
+  position: relative;
+  --mf-bg: transparent;
+  --mf-caption-min: 40px;
+  --mf-caption-pad: 0 16px 6px;
+  --mf-caption-bg: none;
+  --mf-count-size: 13px;
+  --mf-count-line: 18px;
+  --mf-count-weight: 500;
+  --mf-count-color: var(--fg-3);
+}
+.mf-free .mf-captions {
+  align-items: center;
+  text-align: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mf-core[data-thinking='true'] .mf-core-dot,
   .mf-node {

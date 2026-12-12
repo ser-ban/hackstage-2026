@@ -13,6 +13,10 @@
 //          the ring. Every circle is a real candidate; the order they leave in is choreography.
 //          The lens only enlarges; it never marks a dot as found. No text is drawn on the sphere.
 //          Geometry in globe-layout.ts, from the public mathematics only; levels 1 and 2 are unchanged.
+//          The globe is drawn as a solid ball: a body lit from the upper left, a shadow under it,
+//          the far dots behind the body and the near ones on it, larger towards the viewer, and a
+//          ring in the plane of its equator that passes behind and in front. Both the body and the
+//          shadow are bitmaps made when the size changes, never in a frame.
 //
 // thinking-orbs/engine, confirmed on the installed 0.3.2 by reading its type declarations and by
 // running the geometry functions (probe at size 64 and 180, 12 Dec):
@@ -43,7 +47,7 @@ import {
   type StageGeometry,
 } from './field-layout';
 import { assignFaces, FACE_CELL, FACE_COLS, facesAtlas, loadFaces } from './faces';
-import { avatarRadius, globeMatrix, globeRadii, layoutGlobe, lensWarp, RING_GAP, type GlobeLayout } from './globe-layout';
+import { avatarRadius, GLOBE_LEAN, GLOBE_TILT, globeMatrix, globeRadii, layoutGlobe, lensWarp, RING_GAP, type GlobeLayout } from './globe-layout';
 import type { MatchFieldStatus } from './match-run';
 
 export interface FieldScene {
@@ -134,10 +138,16 @@ const CORE_ALPHA_STEPS = 6;
 
 // Level 3: the globe and the lens.
 const SPIN_W = TAU / 76_000; // radians per ms at rest: one turn in 76 s
-const PERSPECTIVE = 0.08;
+const PERSPECTIVE = 0.15;
 const DEPTH_STEPS = 5;
-const DEPTH_ALPHA = [0.3, 0.38, 0.56, 0.78, 0.96];
-const DEPTH_SCALE = [0.84, 0.9, 0.97, 1.04, 1.1];
+/** Steps 0 and 1 are the far side: they are drawn first and the body goes over them. */
+const FAR_STEPS = 2;
+const DEPTH_ALPHA = [0.5, 0.62, 0.5, 0.8, 1];
+const DEPTH_SCALE = [0.7, 0.8, 0.92, 1.1, 1.3];
+/** How much of the far side the body lets through. */
+const BODY_ALPHA = 0.84;
+const RING_SEGMENTS = 48;
+const RING_OUT = 8;
 const LENS_MAX = 2048;
 // The find: the candidates leave the globe one after another, in the server's order.
 const FOUND_STAGGER_MS = 320;
@@ -246,6 +256,10 @@ export class FieldRenderer {
   private lensA = 0;
   private lensSet = false;
   private lensIdx = new Uint32Array(LENS_MAX);
+  /** The ball itself, lit from the upper left, and the shadow under it: bitmaps, made with the size. */
+  private body: HTMLCanvasElement | null = null;
+  private bodyFor = 0;
+  private shade: HTMLCanvasElement | null = null;
   private pointerX = 0;
   private pointerY = 0;
   private pointerOn = false;
@@ -365,6 +379,12 @@ export class FieldRenderer {
     const radii = globeRadii(this.geo, this.width);
     this.restR = radii.rest;
     this.gatheredR = radii.gathered;
+    const bodyKey = Math.round(radii.rest * this.dpr);
+    if (bodyKey !== this.bodyFor) {
+      this.bodyFor = bodyKey;
+      this.body = this.makeBody(radii.rest);
+    }
+    if (!this.shade) this.shade = this.makeShade();
     if (this.globe && this.globeFor === this.field) return;
     this.globeFor = this.field;
     const globe = this.field && this.field.length > 0 ? layoutGlobe(this.field) : null;
@@ -515,6 +535,100 @@ export class FieldRenderer {
       const c = this.scene.nodes[node.index];
       if (c && node.face >= 0) node.sprite = this.makeSprite(c, node.face);
     }
+  }
+
+  /** The ball: dark, lit from the upper left, with a thin lit edge and a soft highlight. Neutral greys only. */
+  private makeBody(radius: number): HTMLCanvasElement | null {
+    try {
+      const px = Math.max(8, Math.round(radius * 2 * Math.max(1, this.dpr)));
+      const el = document.createElement('canvas');
+      el.width = px;
+      el.height = px;
+      const g = el.getContext('2d');
+      if (!g) return null;
+      const c = px / 2;
+      g.beginPath();
+      g.arc(c, c, c, 0, TAU);
+      g.clip();
+      const light = g.createRadialGradient(c - 0.36 * c, c - 0.42 * c, c * 0.05, c, c, c * 1.16);
+      light.addColorStop(0, '#3c3c42');
+      light.addColorStop(0.3, '#242428');
+      light.addColorStop(0.66, '#141416');
+      light.addColorStop(1, '#060607');
+      g.fillStyle = light;
+      g.fillRect(0, 0, px, px);
+      const gloss = g.createRadialGradient(c - 0.4 * c, c - 0.46 * c, 0, c - 0.4 * c, c - 0.46 * c, c * 0.46);
+      gloss.addColorStop(0, 'rgba(255, 255, 255, 0.15)');
+      gloss.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      g.fillStyle = gloss;
+      g.fillRect(0, 0, px, px);
+      const edge = g.createLinearGradient(0, 0, px, px);
+      edge.addColorStop(0, 'rgba(255, 255, 255, 0.26)');
+      edge.addColorStop(0.5, 'rgba(255, 255, 255, 0.07)');
+      edge.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
+      const line = Math.max(1, px / 240);
+      g.strokeStyle = edge;
+      g.lineWidth = line;
+      g.beginPath();
+      g.arc(c, c, c - line / 2, 0, TAU);
+      g.stroke();
+      return el;
+    } catch {
+      return null;
+    }
+  }
+
+  /** The shadow the ball casts on the page under it: one soft black ellipse. */
+  private makeShade(): HTMLCanvasElement | null {
+    try {
+      const el = document.createElement('canvas');
+      el.width = 256;
+      el.height = 64;
+      const g = el.getContext('2d');
+      if (!g) return null;
+      g.translate(128, 32);
+      g.scale(1, 0.25);
+      const soft = g.createRadialGradient(0, 0, 0, 0, 0, 128);
+      soft.addColorStop(0, 'rgba(0, 0, 0, 0.78)');
+      soft.addColorStop(0.55, 'rgba(0, 0, 0, 0.34)');
+      soft.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      g.fillStyle = soft;
+      g.beginPath();
+      g.arc(0, 0, 128, 0, TAU);
+      g.fill();
+      return el;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Half of the ring. At rest it lies in the plane of the globe's equator, so it is an ellipse that
+   * leans with the globe: the far half goes behind the ball and the near half in front of it. As
+   * the candidates gather it opens into their orbit.
+   */
+  private strokeRing(near: boolean): void {
+    const ctx = this.ctx;
+    const { cx, cy, rx, ry } = this.geo;
+    const k = this.gather;
+    const reach = this.restR + RING_GAP + RING_OUT;
+    const st = Math.sin(GLOBE_TILT);
+    const cl = Math.cos(GLOBE_LEAN);
+    const sl = Math.sin(GLOBE_LEAN);
+    const from = near ? 0 : Math.PI;
+    ctx.beginPath();
+    for (let i = 0; i <= RING_SEGMENTS; i += 1) {
+      const phi = from + (i / RING_SEGMENTS) * Math.PI;
+      const c = Math.cos(phi);
+      const s = Math.sin(phi);
+      const tx = cx + reach * (cl * c + st * sl * s);
+      const ty = cy - reach * (sl * c - st * cl * s);
+      const x = tx + (cx + rx * c - tx) * k;
+      const y = ty + (cy + ry * s - ty) * k;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
   }
 
   /** Called by the owner when the canvas goes away. */
@@ -1167,22 +1281,28 @@ export class FieldRenderer {
    */
   private paintGlobe(active: boolean): void {
     const ctx = this.ctx;
-    const { cx, cy, rx, ry } = this.geo;
+    const { cx, cy } = this.geo;
     const R = this.globeR;
 
-    // The ring: round the globe at rest, the candidates' orbit once they gather.
-    const ringRest = this.restR + RING_GAP;
-    ctx.globalAlpha = 0.16;
+    // Under everything: the shadow the ball casts, then the far half of the ring.
+    if (this.shade) {
+      ctx.globalAlpha = 1 - 0.5 * this.gather;
+      ctx.drawImage(this.shade, cx - R * 0.86, cy + R * 0.94, R * 1.72, R * 0.3);
+    }
     ctx.strokeStyle = this.colors.bright;
     ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, ringRest + (rx - ringRest) * this.gather, ringRest + (ry - ringRest) * this.gather, 0, 0, TAU);
-    ctx.stroke();
+    ctx.globalAlpha = 0.12 + 0.04 * this.gather;
+    this.strokeRing(false);
 
     const globe = this.globe;
     this.lensCount = 0;
-    if (!globe) return;
-    const { ux, uy, uz, keep, hollow } = globe;
+    if (!globe) {
+      this.paintBody();
+      ctx.globalAlpha = 0.22;
+      this.strokeRing(true);
+      return;
+    }
+    const { ux, uy, uz, keep } = globe;
     const { gx, gy, depth, isCand, lensIdx } = this;
     const m = globeMatrix(this.rot, this.matrix);
     const m0 = m[0];
@@ -1236,6 +1356,13 @@ export class FieldRenderer {
     ctx.strokeStyle = this.colors.quiet;
     ctx.lineWidth = 1;
     for (let level = 0; level < DEPTH_STEPS; level += 1) {
+      // The far side is done: the ball goes over it, and the near side is drawn on the ball.
+      if (level === FAR_STEPS) {
+        this.paintBody();
+        ctx.fillStyle = this.colors.quiet;
+        ctx.strokeStyle = this.colors.quiet;
+        ctx.lineWidth = 1;
+      }
       ctx.globalAlpha = DEPTH_ALPHA[level] * dimmed;
       const scale = DEPTH_SCALE[level];
       for (let g = 0; g < this.groups.length; g += 1) {
@@ -1254,8 +1381,30 @@ export class FieldRenderer {
       }
     }
 
-    if (lc === 0) return;
-    // Under the lens: larger and lighter towards its centre, in three steps so nothing pops at the rim.
+    if (lc > 0) this.paintLensDots(globe, lc);
+
+    // The near half of the ring passes in front of the ball.
+    ctx.strokeStyle = this.colors.bright;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.26 - 0.1 * this.gather;
+    this.strokeRing(true);
+  }
+
+  private paintBody(): void {
+    if (!this.body) return;
+    const R = this.globeR;
+    this.ctx.globalAlpha = BODY_ALPHA;
+    this.ctx.drawImage(this.body, this.geo.cx - R, this.geo.cy - R, R * 2, R * 2);
+  }
+
+  /** Under the lens: larger and lighter towards its centre, in three steps so nothing pops at the rim. */
+  private paintLensDots(globe: GlobeLayout, lc: number): void {
+    const ctx = this.ctx;
+    const { gx, gy, depth, lensIdx } = this;
+    const { hollow } = globe;
+    const lx = this.lensX;
+    const ly = this.lensY;
+    const lr = this.lensR;
     const a = this.lensA;
     const zoom = 1 + (LENS_ZOOM - 1) * a;
     ctx.fillStyle = this.colors.bright;
