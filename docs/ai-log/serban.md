@@ -22,3 +22,7 @@ Human changes: none yet
 Sat 12:08 | Claude Code | generated
 web/src/ui/ (Button, Chip, Tabs, PageShell: 44 px hit areas, 16 px small buttons), web/src/styles/tokens.css, web/src/app/RoleEntry.tsx (entry page and its copy), web/src/app/page-title.ts and its test, web/src/app/router.tsx, web/index.html (icon), docs/07-design.md (AiMark, shortlist and composer layout, key numbers, hit targets)
 Human changes: none yet
+
+Sat 12:21 | Claude Code | generated
+web/src/ui/PageShell.tsx (top bar: the name never wraps, the identity truncates in its own box, one line below 660 px), web/src/app/RoleEntry.tsx (the match visual at rest under the entries)
+Human changes: none yet

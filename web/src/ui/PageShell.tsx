@@ -37,27 +37,32 @@ export function PageShell({ area, identity, actions, width = 'default', children
   return (
     <div data-area={area} className="flex min-h-screen flex-col bg-surface-0 text-fg-1">
       <header className="sticky top-0 z-sticky flex h-14 shrink-0 items-center gap-4 border-b border-rule-1 bg-surface-1 px-4 md:px-8">
-        <Link to="/" className="hit-44 inline-flex h-11 items-center text-h3 text-fg-1 no-underline">
+        <Link to="/" className="hit-44 inline-flex h-11 shrink-0 items-center whitespace-nowrap text-h3 text-fg-1 no-underline">
           {APP_NAME}
         </Link>
-        {label ? <span className="text-label text-fg-3">{label}</span> : null}
+        {label ? <span className="shrink-0 whitespace-nowrap text-label text-fg-3">{label}</span> : null}
         {connection.state === 'reconnecting' ? (
-          <span role="status" className="inline-flex h-7 items-center rounded-full bg-surface-3 px-3 text-label text-fg-2">
+          <span role="status" className="inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-full bg-surface-3 px-3 text-label text-fg-2">
             Reconnecting.
           </span>
         ) : null}
-        <div className="ml-auto flex min-w-0 items-center gap-4">
+        {/* The name and the area label never shrink or wrap; the identity gives way first, inside its own box. */}
+        <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-4">
           {actions}
           {identity ? (
-            <span className="hidden min-w-0 flex-col items-end leading-tight sm:flex">
-              <span className="truncate text-label text-fg-1">{identity.name}</span>
-              {identity.detail ? <span className="truncate text-label text-fg-3">{identity.detail}</span> : null}
+            <span
+              className="hidden min-w-0 flex-col items-end leading-tight sm:flex"
+              title={identity.detail ? `${identity.name}, ${identity.detail}` : identity.name}
+            >
+              <span className="max-w-full truncate text-label text-fg-1">{identity.name}</span>
+              {/* Below 660 px only the first line. */}
+              {identity.detail ? <span className="hidden max-w-full truncate text-label text-fg-3 min-[660px]:block">{identity.detail}</span> : null}
             </span>
           ) : null}
           {other ? (
             <Link
               to={other.to}
-              className="hit-44 inline-flex h-9 items-center whitespace-nowrap rounded-full border border-rule-3 px-4 text-body text-fg-1 no-underline hover:bg-surface-2"
+              className="hit-44 inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-rule-3 px-4 text-body text-fg-1 no-underline hover:bg-surface-2"
             >
               {other.label}
             </Link>
