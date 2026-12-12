@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { inboxPath } from '@/features/inbox/view';
 import { useField } from '@/lib';
 import { MatchField } from '@/viz';
 import './entry.css';
@@ -15,8 +14,8 @@ const copy = {
 const ROLES = [
   { key: 'brand', to: '/brand', title: 'I am a brand', body: 'Write a brief, then send offers to the artists and creators who fit.', action: 'Write a brief' },
   { key: 'manager', to: '/inbox', title: 'I manage creators', body: 'Every offer for your roster arrives in one inbox, set against each rate card.', action: 'Open the inbox' },
-  // A creator with no manager: the inbox view that holds their offers.
-  { key: 'creator', to: inboxPath('independent'), title: 'I am a creator', body: 'Set your rate card once, then accept or decline the offers that reach you.', action: 'See my offers' },
+  // The creator's own page: their offers, what they receive, their consent, their ideas and clips.
+  { key: 'creator', to: '/creator', title: 'I am a creator', body: 'Set your rate card once, then accept or decline the offers that reach you.', action: 'See my offers' },
 ] as const;
 
 // The match visual with no frame and no captions: the page is its background.
