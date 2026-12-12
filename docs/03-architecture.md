@@ -258,7 +258,7 @@ section 3.
 ## 6. Changing shared code
 
 1. Never blocked: build what you need inside your own feature folder under `_local/` and continue.
-2. Say it out loud and post one line in the team channel: "SHARED: need X because Y".
+2. Write it as a request to the lead on your board (`docs/board/README.md`).
 3. The lead's agent makes the change on its `lead/*` branch; the lead merges it to `main` (target
    15 minutes) and announces it; the builder merges `main` and deletes the `_local` copy.
 4. Contract changes are additive and optional until both sides use them. No renames after 11:30.

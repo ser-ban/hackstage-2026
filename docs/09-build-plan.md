@@ -128,7 +128,7 @@ Freeze rules after 00:00: fixes for filed P0 and P1 issues only, each promoted o
 ## 7. Shared-change protocol
 
 1. **Never blocked.** Build what you need under `_local/` inside your own feature folder and keep going.
-2. Say it out loud and post one line in the team channel: "SHARED: need X because Y".
+2. Write it as a request to the lead on your board (`docs/board/README.md`).
 3. The lead lands it on `main` within about 15 minutes and announces it.
 4. The builder merges `main` and deletes the `_local/` copy in the same commit.
 
