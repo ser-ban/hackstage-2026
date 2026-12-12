@@ -127,7 +127,8 @@ function addDays(isoDate: string, days: number): string {
 export function computeDeal(campaignId: string, offers: Offer[]): DealDocuments {
   const own = offers.filter((offer) => offer.campaignId === campaignId);
   // Lines in the order the offers were created; the most recent offer names brand and budget.
-  const byCreated = [...own].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+  // The sort is stable: offers created in the same millisecond keep the order they were given in.
+  const byCreated = [...own].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const latest = byCreated.length > 0 ? byCreated[byCreated.length - 1] : null;
   const accepted = byCreated.filter((offer) => offer.status === "accepted");
   const openOffers = own.filter(

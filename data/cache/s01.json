@@ -1,19 +1,19 @@
 {
   "dataVersion": "roster-2026-12-12",
-  "promptVersion": "2026-12-12.3",
+  "promptVersion": "2026-12-12.4",
   "sampleId": "s01",
   "text": "Lansăm o băutură energizantă fără zahăr înainte de sezonul de festivaluri. Public 18-24, TikTok întâi, București, Cluj și Constanța. Vrem creatori care chiar ar folosi produsul și un artist care urcă pe scenă vara asta. 12.000 EUR.",
-  "warmedAt": "2026-12-12T08:46:36.606Z",
+  "warmedAt": "2026-12-12T08:55:27.989Z",
   "parse": {
     "brief": {
       "kind": "brief",
       "lang": "ro",
-      "title": "Băutură energizantă fără zahăr pentru festivaluri",
+      "title": "Băutură energizantă fără zahăr",
       "summary": "Lansarea unei băuturi energizante fără zahăr înainte de sezonul de festivaluri, pentru public 18-24, cu creatori și un artist pe scenă vara asta.",
       "product": "băutură energizantă fără zahăr",
       "niches": [
         "music",
-        "fitness",
+        "nutrition",
         "lifestyle"
       ],
       "platforms": [
@@ -41,7 +41,7 @@
     },
     "coverage": {
       "level": "good",
-      "strictMatches": 28,
+      "strictMatches": 27,
       "considered": 24,
       "rosterSize": 302,
       "indexSize": 0,
@@ -70,23 +70,6 @@
         }
       },
       {
-        "id": "tiktok:ada.solc",
-        "lane": "roster",
-        "platform": "tiktok",
-        "handle": "ada.solc",
-        "name": "Ada Solc",
-        "kind": "creator",
-        "followers": 205300,
-        "tier": "mid",
-        "niches": [
-          "fitness",
-          "lifestyle"
-        ],
-        "city": "Cluj",
-        "engagementPct": 4.1,
-        "manager": null
-      },
-      {
         "id": "tiktok:kaiser.nord",
         "lane": "roster",
         "platform": "tiktok",
@@ -105,6 +88,22 @@
           "name": "Velar Music",
           "type": "label"
         }
+      },
+      {
+        "id": "tiktok:proteina.pe.buget",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "proteina.pe.buget",
+        "name": "Cătălin Ilea",
+        "kind": "creator",
+        "followers": 19600,
+        "tier": "nano",
+        "niches": [
+          "nutrition"
+        ],
+        "city": "Constanța",
+        "engagementPct": 9.3,
+        "manager": null
       },
       {
         "id": "tiktok:student.in.cluj",
@@ -180,19 +179,20 @@
         }
       },
       {
-        "id": "tiktok:stefan.zilnic.sala",
+        "id": "tiktok:calorii.pe.bune",
         "lane": "roster",
         "platform": "tiktok",
-        "handle": "stefan.zilnic.sala",
-        "name": "Ștefan Zilnic",
+        "handle": "calorii.pe.bune",
+        "name": "Denisa Lupu",
         "kind": "creator",
-        "followers": 287837,
+        "followers": 318505,
         "tier": "mid",
         "niches": [
-          "fitness"
+          "nutrition",
+          "comedy"
         ],
-        "city": "Constanța",
-        "engagementPct": 3.4,
+        "city": "Cluj",
+        "engagementPct": 3.7,
         "manager": null
       },
       {
@@ -210,23 +210,6 @@
         ],
         "city": "București",
         "engagementPct": 8.2,
-        "manager": null
-      },
-      {
-        "id": "tiktok:fetele.de.la.sala.cj",
-        "lane": "roster",
-        "platform": "tiktok",
-        "handle": "fetele.de.la.sala.cj",
-        "name": "Fetele de la sală",
-        "kind": "creator",
-        "followers": 24800,
-        "tier": "nano",
-        "niches": [
-          "fitness",
-          "comedy"
-        ],
-        "city": "Craiova",
-        "engagementPct": 9.2,
         "manager": null
       },
       {
@@ -251,6 +234,23 @@
         }
       },
       {
+        "id": "tiktok:ada.solc",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "ada.solc",
+        "name": "Ada Solc",
+        "kind": "creator",
+        "followers": 205300,
+        "tier": "mid",
+        "niches": [
+          "fitness",
+          "lifestyle"
+        ],
+        "city": "Cluj",
+        "engagementPct": 4.1,
+        "manager": null
+      },
+      {
         "id": "tiktok:ardeleanu.de.serviciu",
         "lane": "roster",
         "platform": "tiktok",
@@ -265,6 +265,22 @@
         ],
         "city": "Cluj",
         "engagementPct": 9.6,
+        "manager": null
+      },
+      {
+        "id": "tiktok:gustari.cu.eli",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "gustari.cu.eli",
+        "name": "Eli Costea",
+        "kind": "creator",
+        "followers": 74200,
+        "tier": "micro",
+        "niches": [
+          "nutrition"
+        ],
+        "city": "Brașov",
+        "engagementPct": 6.4,
         "manager": null
       },
       {
@@ -288,20 +304,20 @@
         }
       },
       {
-        "id": "tiktok:stretching.de.birou",
+        "id": "tiktok:vegan.la.tara",
         "lane": "roster",
         "platform": "tiktok",
-        "handle": "stretching.de.birou",
-        "name": "Teodora Vrabie",
+        "handle": "vegan.la.tara",
+        "name": "Sorin Bălan",
         "kind": "creator",
-        "followers": 14200,
+        "followers": 11745,
         "tier": "nano",
         "niches": [
-          "fitness",
-          "business"
+          "nutrition",
+          "food"
         ],
-        "city": "Timișoara",
-        "engagementPct": 9.8,
+        "city": "Baia Mare",
+        "engagementPct": 9.6,
         "manager": null
       },
       {
@@ -326,22 +342,6 @@
         }
       },
       {
-        "id": "tiktok:radu.pe.bara",
-        "lane": "roster",
-        "platform": "tiktok",
-        "handle": "radu.pe.bara",
-        "name": "Radu Pe Bară",
-        "kind": "creator",
-        "followers": 62300,
-        "tier": "micro",
-        "niches": [
-          "fitness"
-        ],
-        "city": "Timișoara",
-        "engagementPct": 5.8,
-        "manager": null
-      },
-      {
         "id": "tiktok:tehnici.de.invatat",
         "lane": "roster",
         "platform": "tiktok",
@@ -356,22 +356,6 @@
         ],
         "city": "Cluj",
         "engagementPct": 9.7,
-        "manager": null
-      },
-      {
-        "id": "tiktok:nicu.maratonistul",
-        "lane": "roster",
-        "platform": "tiktok",
-        "handle": "nicu.maratonistul",
-        "name": "Nicu Maratonistul",
-        "kind": "creator",
-        "followers": 33800,
-        "tier": "micro",
-        "niches": [
-          "fitness"
-        ],
-        "city": "Brașov",
-        "engagementPct": 9.1,
         "manager": null
       },
       {
@@ -478,19 +462,40 @@
         "city": null,
         "engagementPct": 9,
         "manager": null
+      },
+      {
+        "id": "tiktok:soacra.si.nora",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "soacra.si.nora",
+        "name": "Rodica și Anca",
+        "kind": "creator",
+        "followers": 97400,
+        "tier": "micro",
+        "niches": [
+          "comedy",
+          "lifestyle"
+        ],
+        "city": "Târgu Mureș",
+        "engagementPct": 6.5,
+        "manager": {
+          "id": "mgr_agency",
+          "name": "Vireo Talent",
+          "type": "agency"
+        }
       }
     ],
     "source": "ai",
     "provider": "openai",
     "cached": false,
-    "tookMs": 1638
+    "tookMs": 1845
   },
   "shortlist": {
     "roster": [
       {
         "rank": 1,
         "fitLevel": "strong",
-        "reason": "Artistul cântă pe scene de festival, iar publicul său de 18-24 de ani se potrivește lansării de vară.",
+        "reason": "Artistul cântă pe scene de festival, are public 18-24 și postează pe TikTok.",
         "reasonSource": "ai",
         "evidence": [
           {
@@ -539,7 +544,7 @@
       {
         "rank": 2,
         "fitLevel": "strong",
-        "reason": "Conținutul despre fitness, viața de studentă în Cluj și pregătirea pentru festivaluri se potrivește publicului tânăr.",
+        "reason": "Conținutul despre sală și festivaluri se potrivește publicului tânăr și sezonului de vară.",
         "reasonSource": "ai",
         "evidence": [
           {
@@ -585,7 +590,7 @@
       {
         "rank": 3,
         "fitLevel": "strong",
-        "reason": "Seturile de house și techno la festivaluri oferă o potrivire directă pentru activarea băuturii pe scena de vară.",
+        "reason": "Seturile de house și techno și aparițiile la festivaluri aduc muzică de scenă pe TikTok.",
         "reasonSource": "ai",
         "evidence": [
           {
@@ -634,52 +639,7 @@
       {
         "rank": 4,
         "fitLevel": "strong",
-        "reason": "Vlogurile zilnice de bodybuilding și antrenamentele din Constanța se potrivesc nișei de fitness.",
-        "reasonSource": "ai",
-        "evidence": [
-          {
-            "kind": "bio",
-            "label": "\"Natural bodybuilding din Constanța. Vlog zilnic din sală…\""
-          },
-          {
-            "kind": "city",
-            "label": "Constanța"
-          }
-        ],
-        "caveat": null,
-        "creator": {
-          "id": "tiktok:stefan.zilnic.sala",
-          "lane": "roster",
-          "platform": "tiktok",
-          "handle": "stefan.zilnic.sala",
-          "name": "Ștefan Zilnic",
-          "kind": "creator",
-          "followers": 287837,
-          "tier": "mid",
-          "niches": [
-            "fitness"
-          ],
-          "city": "Constanța",
-          "engagementPct": 3.4,
-          "manager": null
-        },
-        "deliverable": {
-          "type": "tiktok_video",
-          "qty": 1
-        },
-        "estimate": {
-          "lowCents": 130000,
-          "midCents": 155000,
-          "highCents": 185000
-        },
-        "anchorCents": 155000,
-        "anchorKind": "estimate",
-        "inBudgetPick": true
-      },
-      {
-        "rank": 5,
-        "fitLevel": "strong",
-        "reason": "Freestyle-urile și concertele aduc conținut muzical potrivit pentru o lansare legată de festivaluri.",
+        "reason": "Freestyle-urile și rapul în română oferă conținut muzical pentru lansarea pe TikTok.",
         "reasonSource": "ai",
         "evidence": [
           {
@@ -726,9 +686,9 @@
         "inBudgetPick": true
       },
       {
-        "rank": 6,
+        "rank": 5,
         "fitLevel": "strong",
-        "reason": "Sketch-urile despre generația Z și joburile de vară se adresează unui public apropiat de cel al campaniei.",
+        "reason": "Sketch-urile despre generația Z, examene și joburi de vară se adresează publicului tânăr.",
         "reasonSource": "ai",
         "evidence": [
           {
@@ -775,35 +735,35 @@
         "inBudgetPick": true
       },
       {
-        "rank": 7,
-        "fitLevel": "partial",
-        "reason": "Conținutul de calisthenics pentru studenți și începători se potrivește nișei de fitness și publicului tânăr.",
+        "rank": 6,
+        "fitLevel": "strong",
+        "reason": "Vlogurile despre viața de student în Cluj se potrivesc publicului tânăr dintr-un oraș vizat.",
         "reasonSource": "ai",
         "evidence": [
           {
             "kind": "bio",
-            "label": "\"Calisthenics în parcurile din Timișoara. De la zero la…\""
+            "label": "\"Viața de student în Cluj-Napoca: cămin, examene, cafenele…\""
           },
           {
-            "kind": "caption",
-            "label": "\"Bara din parc vs. bara de acasă: ce alegi dacă ești student\""
+            "kind": "city",
+            "label": "Cluj"
           }
         ],
-        "caveat": "Nu are conținut despre muzică sau festivaluri.",
+        "caveat": null,
         "creator": {
-          "id": "tiktok:radu.pe.bara",
+          "id": "tiktok:student.in.cluj",
           "lane": "roster",
           "platform": "tiktok",
-          "handle": "radu.pe.bara",
-          "name": "Radu Pe Bară",
+          "handle": "student.in.cluj",
+          "name": "Teodor Marinescu",
           "kind": "creator",
-          "followers": 62300,
-          "tier": "micro",
+          "followers": 19400,
+          "tier": "nano",
           "niches": [
-            "fitness"
+            "lifestyle"
           ],
-          "city": "Timișoara",
-          "engagementPct": 5.8,
+          "city": "Cluj",
+          "engagementPct": 9,
           "manager": null
         },
         "deliverable": {
@@ -811,18 +771,63 @@
           "qty": 1
         },
         "estimate": {
-          "lowCents": 65000,
-          "midCents": 75000,
-          "highCents": 90000
+          "lowCents": 30000,
+          "midCents": 35000,
+          "highCents": 40000
         },
-        "anchorCents": 75000,
+        "anchorCents": 35000,
+        "anchorKind": "estimate",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 7,
+        "fitLevel": "strong",
+        "reason": "Rețetele simple și conținutul despre sală se leagă de nutriție și de publicul activ.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"30 g de proteină sub 10 lei. Rețete simple pentru cei care…\""
+          },
+          {
+            "kind": "niche",
+            "label": "nutrition"
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:proteina.pe.buget",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "proteina.pe.buget",
+          "name": "Cătălin Ilea",
+          "kind": "creator",
+          "followers": 19600,
+          "tier": "nano",
+          "niches": [
+            "nutrition"
+          ],
+          "city": "Constanța",
+          "engagementPct": 9.3,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 30000,
+          "midCents": 35000,
+          "highCents": 40000
+        },
+        "anchorCents": 35000,
         "anchorKind": "estimate",
         "inBudgetPick": true
       },
       {
         "rank": 8,
-        "fitLevel": "partial",
-        "reason": "Umorul cotidian din București și publicul de 18-35 de ani oferă o potrivire parțială cu publicul campaniei.",
+        "fitLevel": "strong",
+        "reason": "Sketch-urile din București vizează publicul 18-35 și pot susține o lansare pe TikTok.",
         "reasonSource": "ai",
         "evidence": [
           {
@@ -834,7 +839,7 @@
             "label": "București"
           }
         ],
-        "caveat": "Publicul include vârste peste 24 de ani, iar conținutul nu este despre festivaluri.",
+        "caveat": null,
         "creator": {
           "id": "tiktok:umor.de.zi.cu.zi",
           "lane": "roster",
@@ -873,7 +878,7 @@
     "index": [],
     "coverage": {
       "level": "good",
-      "strictMatches": 28,
+      "strictMatches": 27,
       "considered": 24,
       "rosterSize": 302,
       "indexSize": 0,
@@ -882,7 +887,7 @@
     },
     "source": "ai",
     "provider": "openai",
-    "tookMs": 3479,
+    "tookMs": 4437,
     "cached": false
   }
 }
