@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Offer } from '@shared/contracts';
-import { groupOffers, inboxPath, offerPath, parseView, viewOfOffer } from './view';
+import { groupOffers, inboxPath, offerPath, parseView, viewOfOffer, waitingCounts } from './view';
 
 const offer = (id: string, status: Offer['status']) => ({ id, status }) as Offer;
 
@@ -25,6 +25,20 @@ describe('paths', () => {
   it('builds the list and the detail paths', () => {
     expect(inboxPath('independent')).toBe('/inbox?view=independent');
     expect(offerPath('off_demo_tavo')).toBe('/inbox/o/off_demo_tavo');
+  });
+});
+
+describe('waitingCounts', () => {
+  it('counts only the offers that wait for the manager, per view', () => {
+    expect(
+      waitingCounts([
+        { managerId: 'mgr_label', awaiting: 'manager' },
+        { managerId: 'mgr_label', awaiting: 'manager' },
+        { managerId: 'mgr_label', awaiting: null },
+        { managerId: 'mgr_agency', awaiting: 'brand' },
+        { managerId: null, awaiting: 'manager' },
+      ]),
+    ).toEqual({ mgr_label: 2, mgr_agency: 0, independent: 1 });
   });
 });
 

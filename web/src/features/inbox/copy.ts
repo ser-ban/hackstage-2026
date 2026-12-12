@@ -7,8 +7,13 @@ import type { GroupKey } from './view';
 export const copy = {
   // B0, the list
   tabIndependents: 'Independents',
-  managerHeader: (manager: string, rosterCount: number) =>
-    `${manager}. ${formatCount(rosterCount)} on the roster. Example.`,
+  /** "Velar Music. 13 artists and 10 creators on the roster. Example."; a kind with none is left out. */
+  managerHeader: (manager: string, roster: { artist: number; creator: number }) => {
+    const artists = roster.artist === 1 ? '1 artist' : `${formatCount(roster.artist)} artists`;
+    const creators = roster.creator === 1 ? '1 creator' : `${formatCount(roster.creator)} creators`;
+    const who = roster.artist > 0 && roster.creator > 0 ? `${artists} and ${creators}` : roster.artist > 0 ? artists : creators;
+    return `${manager}. ${who} on the roster. Example.`;
+  },
   independentsNote:
     'Demo view: every profile without a manager, together. In the product each creator has their own inbox.',
   groups: {
@@ -24,6 +29,7 @@ export const copy = {
   back: 'Back to the inbox',
   exampleTag: 'Example. Fictional profile.',
   briefHeading: (brand: string) => `The brief, as ${brand} wrote it`,
+  messageHeading: (brand: string) => `Message from ${brand}`,
   termsHeading: 'Terms',
   termsDeliverable: 'Deliverable',
   termsDue: 'Due date',
@@ -55,6 +61,8 @@ export const copy = {
     counterLabel: 'Your counter',
     sendCounter: 'Send counter',
     cancelCounter: 'Cancel',
+    addNote: 'Add a note',
+    noteLabel: 'Note (optional)',
   },
   declineDialog: {
     title: 'Decline this offer?',

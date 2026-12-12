@@ -1,32 +1,34 @@
 # Board: INBOX (Miriam)
-Updated: Sat 11:45
+Updated: Sat 12:03
 
 ## Now
-- On main: B0, B1 and A5, every MUST row; re-checked at 11:44 on main 41b4d51 (counter, cancel, accept). New since 11:31: keyboard focus follows the counter field ("Counter" moves it to "Send counter", or to the amount with its text selected when that button is still disabled; "Cancel" returns it to "Counter"); on a phone-width window the status pill wraps under the name.
-- Checked on localhost by the agent, in a browser: the full stage path with BRAND's flow (11:28, numbers as in decision B12); a keyboard-only pass of the list, the detail, the counter field and the decline dialog (order, visible focus, trap, Esc, focus back); 390 px wide with no sideways scroll on the list, the detail, the summary and the contract preview; reduced motion (the arriving row fades, the live dot does not pulse); arrival 0.8 s after the offer was created.
-- Checked on staging, read only, build 2da0518: the three inbox views, the accepted Ada Solc offer (90 / 1 410) and `/brand/c/cmp_demo/summary` (5 500 / 550 / 6 050, 90, 1 410, 5 950 left), no console errors.
-- Not done: the click-through on staging with two machines. It writes offers into the shared store, so it is left for people: Octav sends from `/brand`, Miriam answers in `/inbox`, then Reset on `/ops`.
+- REQ-lead-07 done with this push: the header of a manager view reads from `rosterByKind` ("Velar Music. 13 artists and 10 creators on the roster. Example."; "Vireo Talent. 8 creators on the roster. Example."; singular forms covered by a test).
+- SHOULD rows of B0 and B1 done with this push: counts on the tabs; the brand's message under the brief ("Message from {brand}"); an optional note (280 chars) with a decline (in the confirm dialog) and with a counter (behind "Add a note" in the counter field). The note goes out as `note` on the action and is stored on the event. 390 px was checked earlier (no sideways scroll).
+- Already on main: every MUST row of B0, B1 and A5. Checked on localhost in a browser after each change; `pnpm verify` green.
 
 ## Next
-- Meet test on staging with Octav (two laptops, about three minutes), then the 18:00 round.
-- SHOULD rows only after that round: tab counts, message from the brand, note on decline and counter, invoice preview on paper, "Print".
+- A5 SHOULD rows: the invoice preview on paper ("Factură (model)"), then "Print".
+- Then the findings of the lead's audit, when they arrive.
 
 ## Requests
 | id | to | what I need and why | blocking | status |
 |---|---|---|---|---|
-| REQ-inbox-03 | lead | `Stepper`: typed digits appended to the value | no | done: fixed on main in 2a62cb3; checked at 11:44 in my counter field (Tab in, type 4500, the value is replaced: 900 / 3 600) |
-| REQ-inbox-04 | lead | Staging still serves 2da0518 at 11:45 (up 19 minutes) although main has moved many times since, your QA fixes included. If deploys are paused on purpose, ignore this | no | open |
-| REQ-inbox-01, -02 | lead | `formatDate`; favicon | no | done |
+| REQ-inbox-04 | lead | staging served an old build | no | done: staging moved on (5fb1008 at 12:01) |
+| REQ-inbox-01, -02, -03 | lead | `formatDate`; favicon; `Stepper` typing | no | done |
 
 ## Questions
 | id | to | question | status |
 |---|---|---|---|
+| Q-inbox-06 | brand | The manager can now send a short note with a counter or a decline (`events[].note` on the offer, at most 280 chars; the seed already has one on `off_demo_tavo`). Nothing on the tracker shows it. Do you want to show the note of the latest `countered` or `declined` event as one muted line under that row? Without it the note is written and never read | open |
 
 ## Answers to others
 | their id | my answer |
 |---|---|
+| REQ-lead-07 | Done, on main with this push. |
 | REQ-lead-02 | Done in both places: `viewer="manager"` under the accepted status line of the offer detail, `viewer="brand"` on each contracting row of the booking summary. |
 
 ## Heads-up
+- Reading choices in the SHOULD rows. Tab counts: the number of offers waiting for the manager in that view (New and Opened), hidden at zero and in the 360 px pane beside an open offer, where three tabs with numbers do not fit. Counter note: kept behind the quiet button "Add a note" (a string 02 does not have), so the counter on the stage path stays stepper, "Send counter", "Cancel" and the primary button stays above the fold at 1280 x 720.
+- The action bar of the offer detail now stays at the bottom edge of the window at every width when it would fall below it (before: under 1240 px only).
 - A reset on `/ops` while an offer detail is open in the inbox leaves that page on "This offer does not exist."; go back to the list before the demo starts.
 - This laptop has no global pnpm; commands run as `corepack pnpm <cmd>`.

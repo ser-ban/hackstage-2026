@@ -74,6 +74,7 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
   }, [offer.id, offer.status, sendView]);
 
   const { creator } = offer;
+  const message = offer.message?.trim();
   const check = priceVerdict(offer.currentPriceCents, offer.anchorCents);
   const model = breakdownModel(offer, draftCents);
   // "Suggested counter" is only said while the manager can still answer.
@@ -97,22 +98,29 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
       </header>
 
       {/*
-        One column, in reading order: brief, money, then terms and fit; the actions stay at the
-        bottom edge of the window so the answer is always in reach. From 1240 px: brief, terms and
-        fit on the left, the money and the actions on the right.
+        One column, in reading order: brief, money, then terms and fit. From 1240 px: brief, terms
+        and fit on the left, the money and the actions on the right. At every width the actions
+        stay at the bottom edge of the window when they would fall below it, so the answer is
+        always in reach (also with the note field open).
       */}
-      <div className="grid gap-6 min-[1240px]:grid-cols-[minmax(0,1fr)_400px] min-[1240px]:items-start min-[1240px]:gap-x-8">
+      <div className="grid gap-6 min-[1240px]:grid-cols-[minmax(0,1fr)_400px] min-[1240px]:grid-rows-[auto_1fr] min-[1240px]:items-start min-[1240px]:gap-x-8">
         <section aria-labelledby="offer-brief" className="flex min-w-0 flex-col gap-3 min-[1240px]:col-start-1">
           <h2 id="offer-brief" className="m-0 text-label text-fg-3">
             {copy.briefHeading(offer.brand.name)}
           </h2>
           <Quote>{offer.brief.text}</Quote>
+          {message ? (
+            <div className="mt-1 flex flex-col gap-1">
+              <h3 className="m-0 text-label text-fg-3">{copy.messageHeading(offer.brand.name)}</h3>
+              <p className="m-0 whitespace-pre-wrap text-body-lg text-fg-1">{message}</p>
+            </div>
+          ) : null}
         </section>
 
         <div className="flex min-w-0 flex-col gap-4 min-[1240px]:col-start-2 min-[1240px]:row-span-2 min-[1240px]:row-start-1">
           <MoneyBreakdown model={model} name={creator.name} />
           {showPriceCheck ? <PriceCheck offer={offer} /> : null}
-          <div className="sticky bottom-0 z-sticky -mx-4 border-t border-rule-1 bg-surface-0 px-4 py-3 md:-mx-8 md:px-8 min-[900px]:mx-0 min-[900px]:px-0 min-[1240px]:static min-[1240px]:border-0 min-[1240px]:py-0">
+          <div className="sticky bottom-0 z-sticky -mx-4 border-t border-rule-1 bg-surface-0 px-4 py-3 md:-mx-8 md:px-8 min-[900px]:mx-0 min-[900px]:px-0 min-[1240px]:border-t-0">
             <OfferActions
               offer={offer}
               draftCents={draftCents}

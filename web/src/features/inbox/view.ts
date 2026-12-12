@@ -24,6 +24,15 @@ export function offerPath(offerId: string): string {
   return `/inbox/o/${encodeURIComponent(offerId)}`;
 }
 
+/** How many offers wait for the manager's answer in each view: the number on its tab. */
+export function waitingCounts(offers: readonly Pick<Offer, 'managerId' | 'awaiting'>[]): Record<InboxView, number> {
+  const counts: Record<InboxView, number> = { mgr_label: 0, mgr_agency: 0, independent: 0 };
+  for (const offer of offers) {
+    if (offer.awaiting === 'manager') counts[viewOfOffer(offer)] += 1;
+  }
+  return counts;
+}
+
 export const GROUP_ORDER = ['new', 'waiting', 'accepted', 'declined'] as const;
 export type GroupKey = (typeof GROUP_ORDER)[number];
 

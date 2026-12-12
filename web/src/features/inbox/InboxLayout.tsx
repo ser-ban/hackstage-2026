@@ -3,7 +3,7 @@ import { Link, Outlet, useNavigate, useParams, useSearchParams } from 'react-rou
 import { cn, useMeta, useNewOfferIds, useOffer, useOffers } from '@/lib';
 import { PageShell } from '@/ui';
 import { InboxList } from './InboxList';
-import { DEFAULT_VIEW, inboxPath, offerPath, parseView, viewOfOffer, type InboxView } from './view';
+import { DEFAULT_VIEW, inboxPath, offerPath, parseView, viewOfOffer, waitingCounts, type InboxView } from './view';
 
 /**
  * The frame of both inbox routes. The list and its poll stay mounted when an offer is opened:
@@ -27,6 +27,9 @@ export function InboxLayout() {
 
   const meta = useMeta();
   const offers = useOffers({ inbox: view });
+  // Every view's offers, for the numbers on the tabs. In the narrow pane beside a detail the tabs carry none.
+  const all = useOffers();
+  const counts = all.data && !detailOpen ? waitingCounts(all.data.offers) : undefined;
   const freshIds = useNewOfferIds(offers.isPlaceholderData ? undefined : offers.data?.offers, view);
 
   const manager = meta.data?.managers.find((m) => m.id === view);
@@ -49,6 +52,7 @@ export function InboxLayout() {
             onViewChange={onViewChange}
             meta={meta}
             offers={offers}
+            counts={counts}
             freshIds={freshIds}
             selectedId={offerId}
             compact={detailOpen}

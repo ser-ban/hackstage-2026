@@ -12,6 +12,8 @@ export interface InboxListProps {
   onViewChange: (view: InboxView) => void;
   meta: UseQueryResult<Meta, ClientError>;
   offers: UseQueryResult<OffersResponse, ClientError>;
+  /** Offers waiting for an answer, per view; shown on the tabs when above zero. */
+  counts?: Record<InboxView, number>;
   /** Ids from `useNewOfferIds`: these rows play the arrival. */
   freshIds: ReadonlySet<string>;
   /** The offer open in the detail pane, if any. */
@@ -33,7 +35,7 @@ function RowSkeletons() {
 }
 
 /** The three inbox views are this one component; `view` is the tab, the `?view=` value and the filter. */
-export function InboxList({ view, onViewChange, meta, offers, freshIds, selectedId, compact = false, wrapRow }: InboxListProps) {
+export function InboxList({ view, onViewChange, meta, offers, counts, freshIds, selectedId, compact = false, wrapRow }: InboxListProps) {
   const managers = meta.data?.managers;
 
   if (managers === undefined) {
@@ -46,9 +48,10 @@ export function InboxList({ view, onViewChange, meta, offers, freshIds, selected
     );
   }
 
+  const count = (v: InboxView) => (counts && counts[v] > 0 ? counts[v] : undefined);
   const items = [
-    ...managers.map((m) => ({ value: m.id as string, label: m.name })),
-    { value: 'independent', label: copy.tabIndependents },
+    ...managers.map((m) => ({ value: m.id as string, label: m.name, count: count(m.id) })),
+    { value: 'independent', label: copy.tabIndependents, count: count('independent') },
   ];
   const manager = managers.find((m) => m.id === view);
 
@@ -91,7 +94,7 @@ export function InboxList({ view, onViewChange, meta, offers, freshIds, selected
       <Tabs value={view} onChange={(value) => onViewChange(value as InboxView)} items={items} />
       {manager ? (
         <h1 className={compact ? 'm-0 text-body text-fg-2' : 'm-0 text-h2 text-fg-1'}>
-          {copy.managerHeader(manager.name, manager.rosterCount)}
+          {copy.managerHeader(manager.name, manager.rosterByKind)}
         </h1>
       ) : (
         <>

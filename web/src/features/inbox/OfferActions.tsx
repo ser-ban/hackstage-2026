@@ -3,7 +3,7 @@ import type { Offer, OfferActionRequest } from '@shared/contracts';
 import { allowedActions } from '@shared/offer-machine';
 import { ContentEntry } from '@/app';
 import { cn, useOfferAction } from '@/lib';
-import { Button, Dialog, ErrorState, Stepper } from '@/ui';
+import { Button, Dialog, ErrorState, Stepper, TextArea } from '@/ui';
 import { copy } from './copy';
 
 export interface OfferActionsProps {
@@ -17,7 +17,9 @@ export interface OfferActionsProps {
   className?: string;
 }
 
-type Decision = Pick<OfferActionRequest, 'type' | 'priceCents'>;
+type Decision = Pick<OfferActionRequest, 'type' | 'priceCents' | 'note'>;
+
+const NOTE_MAX = 280;
 
 /**
  * Accept, Counter and Decline for the manager. Which buttons exist comes from the shared state
@@ -27,6 +29,9 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
   const action = useOfferAction();
   const [confirmDecline, setConfirmDecline] = useState(false);
   const [last, setLast] = useState<Decision | null>(null);
+  // The optional note that goes with a counter or a decline; one field is open at a time.
+  const [note, setNote] = useState('');
+  const [noteOpen, setNoteOpen] = useState(false);
 
   const allowed = allowedActions(offer, 'manager');
   const pending = action.isPending ? action.variables?.type : null;
@@ -36,6 +41,7 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
   // that button is still disabled), back to "Counter" when it is cancelled.
   const formRef = useRef<HTMLFormElement>(null);
   const counterButtonRef = useRef<HTMLButtonElement>(null);
+  const noteRef = useRef<HTMLTextAreaElement>(null);
   const wasOpen = useRef(false);
   useEffect(() => {
     if (counterOpen && !wasOpen.current) {
@@ -53,6 +59,16 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
     wasOpen.current = counterOpen;
   }, [counterOpen]);
 
+  // "Add a note" moves focus into the field it reveals.
+  useEffect(() => {
+    if (noteOpen) noteRef.current?.focus();
+  }, [noteOpen]);
+
+  const clearNote = () => {
+    setNote('');
+    setNoteOpen(false);
+  };
+
   const run = (decision: Decision) => {
     setLast(decision);
     action.mutate(
@@ -61,10 +77,13 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
         onSuccess: () => {
           onDraftChange(null);
           setConfirmDecline(false);
+          clearNote();
         },
       },
     );
   };
+  /** The note as it is sent: trimmed, and left out when empty. */
+  const noteToSend = () => note.trim() || undefined;
 
   // A refused action (409) means the offer moved on; the poll shows its new state and buttons.
   const failed = action.isError && action.error.status !== 409 && last !== null && allowed.length > 0;
@@ -82,10 +101,13 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
     );
   }
 
+  const sendCounter = () => {
+    if (draftCents === null || draftCents === offer.currentPriceCents || action.isPending) return;
+    run({ type: 'counter', priceCents: draftCents, note: noteToSend() });
+  };
   const submitCounter = (e: FormEvent) => {
     e.preventDefault();
-    if (draftCents === null || draftCents === offer.currentPriceCents) return;
-    run({ type: 'counter', priceCents: draftCents });
+    sendCounter();
   };
 
   return (
@@ -93,15 +115,42 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
       {failed ? <ErrorState compact title={copy.actionFailed} onRetry={() => last && run(last)} /> : null}
 
       {counterOpen ? (
+        // One row when it fits; an open note takes a full row between the amount and the buttons.
         <form ref={formRef} onSubmit={submitCounter} className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Stepper value={draftCents} onChange={onDraftChange} label={copy.actions.counterLabel} disabled={action.isPending} />
+          {noteOpen ? (
+            <TextArea
+              ref={noteRef}
+              value={note}
+              onChange={setNote}
+              label={copy.actions.noteLabel}
+              maxLength={NOTE_MAX}
+              rows={1}
+              onSubmit={sendCounter}
+              disabled={action.isPending}
+              className="basis-full"
+            />
+          ) : null}
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" loading={pending === 'counter'} disabled={draftCents === offer.currentPriceCents || action.isPending}>
               {copy.actions.sendCounter}
             </Button>
-            <Button type="button" variant="quiet" disabled={action.isPending} onClick={() => onDraftChange(null)}>
+            <Button
+              type="button"
+              variant="quiet"
+              disabled={action.isPending}
+              onClick={() => {
+                clearNote();
+                onDraftChange(null);
+              }}
+            >
               {copy.actions.cancelCounter}
             </Button>
+            {noteOpen ? null : (
+              <Button type="button" variant="quiet" disabled={action.isPending} onClick={() => setNoteOpen(true)}>
+                {copy.actions.addNote}
+              </Button>
+            )}
           </div>
         </form>
       ) : (
@@ -127,21 +176,32 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
       <Dialog
         open={confirmDecline}
         onOpenChange={(open) => {
-          if (!action.isPending) setConfirmDecline(open);
+          if (action.isPending) return;
+          setConfirmDecline(open);
+          if (!open) clearNote();
         }}
         title={copy.declineDialog.title}
         description={copy.declineDialog.body}
         footer={
           <div className="flex flex-wrap justify-end gap-3">
-            <Button variant="ghost" disabled={action.isPending} onClick={() => setConfirmDecline(false)}>
+            <Button
+              variant="ghost"
+              disabled={action.isPending}
+              onClick={() => {
+                setConfirmDecline(false);
+                clearNote();
+              }}
+            >
               {copy.declineDialog.keep}
             </Button>
-            <Button variant="danger" loading={pending === 'decline'} onClick={() => run({ type: 'decline' })}>
+            <Button variant="danger" loading={pending === 'decline'} onClick={() => run({ type: 'decline', note: noteToSend() })}>
               {copy.declineDialog.confirm}
             </Button>
           </div>
         }
-      />
+      >
+        <TextArea value={note} onChange={setNote} label={copy.actions.noteLabel} maxLength={NOTE_MAX} rows={2} disabled={action.isPending} />
+      </Dialog>
     </div>
   );
 }
