@@ -1,7 +1,9 @@
 # Board: BRAND (Octavian)
-Updated: Sat 13:20
+Updated: Sat 14:10
 
 ## Now
+Ran `lead/polish` at cbd20e6 locally (14:05), brand path only, read-only: it type-checks and lints with the brand code, and every A0 to A4 done-when line, the REQ-lead-22 logic parts and the keyboard path (focus to Cancel, list heading, tracker heading; both sheets return focus) still pass under the new primitives at 1280 and 860. Nothing for you to change on our side. Waiting for "landed", then I check the brand pages again.
+
 Design second pass seen: logic only in my files until your line says "landed". REQ-lead-21 and the layout parts of 22 (b, e, f) I leave to the pass. The logic parts of REQ-lead-22 are on main with this push, checked on localhost with the stage sample:
 - (a) tracker rows sorted by `createdAt`, newest first: a view and a counter on the older offer left the order as it was.
 - (c) Decline on a countered row opens the `Dialog` "Decline this counter?" / "The manager sees it at once. This cannot be undone." with "Keep it" and "Decline" (danger). Keep it leaves the counter and returns focus to Decline; Decline declines.
