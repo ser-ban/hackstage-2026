@@ -1,0 +1,12 @@
+node_modules/
+web/dist/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.vite/
+coverage/
+data/runtime/
+*.tsbuildinfo
