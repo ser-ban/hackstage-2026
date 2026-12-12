@@ -9,8 +9,11 @@ const copy = { label: 'View demo' } as const;
 const film = () => document.getElementById('ld-film-title')?.closest('section') ?? null;
 
 /**
- * "View demo": a button fixed in the lower right corner of `/`. A press brings the demo film on
- * screen and starts it. It steps away while the film's section is on screen.
+ * "View demo": a button in the lower right corner of `/`. A press brings the demo film on screen
+ * and starts it. From 720 px wide it is fixed to the window, and it steps away while the film's
+ * section is on screen and once the page is past it (there is nothing left to bring up). On a
+ * narrower window it stands on the film at the top, in its upper left corner, and leaves with it
+ * (entry.css): fixed there, it would cover the words of a door or a section.
  */
 export function ViewDemo() {
   const reduced = useReducedMotion();
@@ -19,7 +22,8 @@ export function ViewDemo() {
   useEffect(() => {
     const section = film();
     if (!section || typeof IntersectionObserver === 'undefined') return undefined;
-    const watch = new IntersectionObserver(([entry]) => setAway(entry !== undefined && entry.isIntersecting), { threshold: 0.3 });
+    // On screen, or already above the window: either way the button has nothing to offer.
+    const watch = new IntersectionObserver(([entry]) => setAway(entry !== undefined && (entry.isIntersecting || entry.boundingClientRect.top < 0)), { threshold: 0.3 });
     watch.observe(section);
     return () => watch.disconnect();
   }, []);

@@ -217,6 +217,8 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   border-color: var(--accent);
+  /* A solid ground: it floats over the page, and the words behind it must not show through. */
+  background-color: var(--surface-1);
   transition:
     opacity var(--dur-quick) var(--ease),
     background-color var(--dur-quick) var(--ease),
@@ -225,6 +227,32 @@
 .view-demo[data-away='true'] {
   opacity: 0;
   pointer-events: none;
+}
+/* Under 720 px the film is short and the window narrow. The three controls stand along the film's
+   upper edge, "View demo" on the left and the film's own two on the right: clear of the words (low
+   left) and the emblem (centre). "View demo" is part of the film there and scrolls away with it, so
+   it never lies on the words of the page. */
+@media (max-width: 719px) {
+  .view-demo {
+    position: absolute;
+    top: 10px;
+    right: auto;
+    bottom: auto;
+    left: 10px;
+    z-index: 1;
+    height: 40px;
+  }
+  .hero-film-controls {
+    top: 10px;
+    right: 10px;
+    bottom: auto;
+  }
+  .hero-film-btn:not(.view-demo) {
+    height: 40px;
+  }
+  .hero-film-btn:not(.view-demo):not(.hero-film-start) {
+    width: 40px;
+  }
 }
 /* Play with its words, while the still waits (reduced motion): the type of every button. */
 .hero-film-start {
