@@ -104,3 +104,7 @@ Human changes: none yet
 Sat 18:44 | Claude Code (Fable 5.2) | generated
 Branch preview/field-globe only, from a specification Miriam pasted: web/src/features/inbox/InboxIndex.tsx, inbox-list.css, InboxIndex.test.tsx (new), InboxLayout.tsx, view.ts, view.test.ts, copy.ts, EmptySelection.tsx (removed); web/src/styles/tokens.css (nine tokens); web/src/ui/Avatar.tsx (a size in px); docs/07-design.md section 9: the inbox while no offer is open, as one full-width list with a roster switcher and a status filter
 Human changes: none yet
+
+Sat 18:48 | Claude Code (Fable 5.2) | generated
+Branch preview/field-globe only, a trial Miriam asked for ("every user everywhere a picture, not initials"): web/src/ui/Avatar.tsx, Avatar.test.ts, index.ts, web/src/ui/faces/ (index.ts, map.ts, faces.jpeg, README.md), web/src/viz/faces.ts, faces.test.ts, MatchField.tsx, web/src/features/brand/IndexCard.tsx, ProfileSheet.tsx, CLAUDE.md rule 9, docs/19-frontend-reference.md section 6. faces.jpeg is not AI-written code: 330 faces were fetched from thispersondoesnotexist.com (a third-party face generator, no licence stated) and two are the portraits already in data/media/people; each was looked at, children were left out, and each was matched by hand-read tags to a first name of the example roster (map.ts)
+Human changes: none yet

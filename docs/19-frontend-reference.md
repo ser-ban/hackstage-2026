@@ -106,23 +106,29 @@ reaches `main`; the other two are choices of look.
 
 **Faces: a trial.** Miriam asked for the circles to carry faces from thispersondoesnotexist.com.
 The first answer was the monogram, because decision A5 and rule 9 of `CLAUDE.md` say avatars are
-monograms and `08` section 10 says no photos in the Field. She then asked for a try with faces and
-for `CLAUDE.md` to say so; rule 9 on this branch now names the trial. What is there:
+monograms and `08` section 10 says no photos in the Field. She then asked for a try with faces,
+for `CLAUDE.md` to say so, and for every user everywhere to have a picture, not initials. Rule 9
+on this branch now names the trial. What is there:
 
-- On level 3, a candidate of the example roster is drawn with a face: on the ring, under the lens
-  and as a winner. `web/src/viz/faces.ts` gives the faces, `web/src/viz/faces/faces.jpeg` holds
-  them, and `web/src/viz/faces/README.md` says where each came from and how the file was made.
-- TAVO and Ada Solc show the portraits they already have in `data/media/people/`. The other 62
+- `<Avatar>` shows a face in place of the monogram for every profile of the example roster, for
+  the example brand and for the two managers: on the cards, in the inbox, the tracker, the
+  documents' rows, the studio and the top bar. The Field draws the same face in a candidate's
+  circle, so a winner's circle and the card it flies to show the same person.
+- `web/src/ui/faces/` holds it: `faces.jpeg` (332 faces), `map.ts` (which profile shows which),
+  `index.ts` (the switch `FACES_ON`), and `README.md`, which says where each face came from, how
+  the file was made and how a face was matched to a name.
+- TAVO and Ada Solc show the portraits they already have in `data/media/people/`. The other 330
   faces are of people who do not exist, fetched from that page; pictures of children and of people
-  who might be under 18 were left out.
-- A profile of the `index` lane is a real account and never gets a face. A test holds this.
-- Only the Field shows faces. A winner's circle flies to a card that still shows the monogram.
-- One switch ends the trial: `FACES_ON` in `faces.ts`.
+  who might be under 18 were left out. No two profiles share a face.
+- A real person never gets one: a profile of the `index` lane is a real account and keeps the
+  monogram (`photo={false}` on the cards that may hold one, the lane check in the Field), and so
+  does a team member. Tests hold this.
 
 For the lead: A5, `08` section 10 and `CLAUDE.md` rule 9 on `main` still say monograms only; the
 page states no licence for its pictures; the write-up has to name them as fetched from a third
-party; and the generated pictures elsewhere in the product carry the line "Fictional person.
-Generated face.", which the Field does not show.
+party; the generated pictures elsewhere in the product carry the line "Fictional person. Generated
+face.", which an avatar does not; and the picture adds 750 KB to the first page that shows an
+avatar.
 
 Checked on localhost in a browser: `/brand` at rest (pointer on and off the panel) and one full
 match from a sample brief; `/` with the visual at rest; `/brand` and `/` in a 1024 x 576 frame;

@@ -56,4 +56,9 @@ describe('faces on avatars (trial, CLAUDE.md rule 9)', () => {
       expect(cell).toBeLessThan(FACE_COUNT);
     }
   });
+
+  it('gives no two profiles the same face', () => {
+    const cells = Object.values(FACE_OF);
+    expect(new Set(cells).size).toBe(cells.length);
+  });
 });
