@@ -48,7 +48,8 @@ const SHORT_TOP = '[@media(max-height:640px)]:pt-3';
 const MARK_11 = '[&_[data-ai]>span:first-child]:text-[11px]';
 // Two cards per row at every width from 560 px: the side column is 300 px at 1024 wide, and in a card the
 // handle has the full width under the name, so it does not break (this replaces one card per row from 980 to 1149 px).
-const GRID = 'grid gap-4 sm:grid-cols-2';
+// From 1480 px the page is wide enough for a third card (344 px each at 1512, the width of a card at 1152).
+const GRID = 'grid gap-4 sm:grid-cols-2 min-[1480px]:grid-cols-3';
 
 function originsFrom(state: unknown): Map<string, Origin> {
   const map = new Map<string, Origin>();
