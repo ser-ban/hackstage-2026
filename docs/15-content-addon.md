@@ -1,0 +1,167 @@
+# 15. Content plan (the add-on for the jackpot challenge)
+
+The jackpot challenge asks for "UGC-style videos for artists and their songs, made automatically
+for TikTok and Instagram". This add-on extends the deal we already demo by one step: when an offer
+is accepted, the product proposes how the creator can deliver it, the manager approves one concept,
+and (second layer, only if it works on the day) a short preview clip is generated for it.
+
+Decided by the lead on 12 Dec during the build. `00-decisions.md` still wins on everything it
+covers; this file adds, it does not change the brief-to-booking flow or its numbers.
+
+## 1. Scope, in two layers
+
+| Layer | What | Status |
+|---|---|---|
+| 1. Content plan | Three concept cards per accepted offer, written by one model call (with a template fallback), shown to both sides; the manager approves one | MUST for this add-on |
+| 2. Preview clip | One vertical clip (9:16, about 6 to 10 s) for the approved concept: an async job against a video provider, or a saved clip for the stage example | Only after the provider test passes (section 7). First on the cut list |
+
+Not built: editing a concept, comments, scheduling or posting, performance tracking, a library
+of templates, pricing of the add-on on screen, anything that claims a trend.
+
+## 2. Rules that keep it honest
+
+1. **No trend claims.** The example roster has no trend data. Concepts are grounded in the brief
+   and in that profile's own niche and captions. The words "trending", "viral" and "top
+   performing" never appear on screen. Live trend data from an index is a spoken roadmap line.
+2. **No real person, brand, song or sound.** The prompt forbids them and a guard drops any concept
+   that names something outside the brief and the profile. `sound` is a direction ("upbeat trap
+   instrumental, 140 bpm feel"), never a title.
+3. **Likeness: faceless by default (option A).** Formats show hands, product, point of view and
+   text on screen; no face or voice of anyone is generated. The lead may switch to an invented
+   face for a fictional artist (option B) or a real Global Records artist on a separate screen
+   with no deal and no price (option C, allowed in the event by Art. 9); neither is built unless
+   the lead board says so.
+4. **Every generated sentence carries the AI mark; every generated clip carries the label**
+   "AI-generated preview. Fictional example. Not published." burned next to the player, not only
+   in a tooltip.
+5. **No money on the content screen.** No price, fee or budget. The deal's amounts stay on the
+   tracker, the inbox and the booking summary. The add-on's price is said in the pitch, not shown.
+6. **Thin on purpose.** One prompt, one endpoint, one screen section, one call to a third-party
+   generator. Nothing from any index, no fine-tuning, no asset pipeline.
+
+## 3. Contract additions (`shared/contracts.ts`, lead-owned)
+
+```json
+{
+  "offerId": "off_demo_tavo",
+  "source": "ai",
+  "lang": "ro",
+  "concepts": [
+    { "id": "k1", "format": "pov", "title": "Înainte de scenă",
+      "hook": "POV: mai sunt 10 minute până urci pe scenă.",
+      "beats": ["Culise, lumină slabă, mâna ia doza din frigider", "Deschide doza, sunetul în prim-plan", "Text pe ecran: fără zahăr, cu tot cu energie", "Tăietură pe luminile scenei"],
+      "onScreenText": ["10 minute până la show", "fără zahăr"],
+      "caption": "Ritualul dinainte de scenă. #ad",
+      "sound": "instrumental trap, ritm rar, bas apăsat",
+      "whyItFits": "Publicul lui vine pentru culise și concerte; produsul apare ca parte din ritual." }
+  ],
+  "approvedConceptId": null,
+  "approvedAt": null,
+  "preview": { "status": "none", "kind": null, "url": null, "posterUrl": null, "saved": false },
+  "createdAt": "2026-12-12T12:00:00.000Z"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `ContentPlan.source` | `"ai"` \| `"fallback"` | fallback = templates by format, no AI mark |
+| `ContentPlan.lang` | `"ro"` \| `"en"` | the brief's language |
+| `concepts` | exactly 3 `Concept` | three different `format` values |
+| `Concept.id` | `"k1"` \| `"k2"` \| `"k3"` | |
+| `Concept.format` | `"pov"` \| `"product_in_hand"` \| `"day_in_life"` \| `"before_after"` \| `"text_overlay"` | all faceless |
+| `title` | string, at most 60 chars | |
+| `hook` | string, at most 120 | the first two seconds |
+| `beats` | 3 to 5 strings, at most 110 each | shots in order |
+| `onScreenText` | 1 to 3 strings, at most 40 each | |
+| `caption` | string, at most 220 | ends with "#ad" |
+| `sound` | string, at most 80 | a direction, never a title or an artist |
+| `whyItFits` | string, at most 180 | must rest on the brief or the profile's niche or captions |
+| `approvedConceptId` | concept id or null | set once, by the manager |
+| `preview.status` | `"none"` \| `"queued"` \| `"rendering"` \| `"ready"` \| `"failed"` | layer 2 |
+| `preview.kind` | `"video"` \| null | |
+| `preview.saved` | boolean | true when the clip is a saved run from `data/media/` |
+
+Endpoints:
+
+| Endpoint | Request | Response | Behaviour |
+|---|---|---|---|
+| `GET /api/offers/:id/content-plan` | | `ContentPlan` | 409 `not_accepted` unless the offer is `accepted`. Creates the plan on first call (model call 3, timeout 8 000 ms, then the template fallback) and stores it with the offer in memory; later calls return the stored plan. Never 5xx. Cached for the seeded and rehearsed offers like the brief results |
+| `POST /api/offers/:id/content-plan/actions` | `{ actor: "manager", type: "approve", conceptId }` | `ContentPlan` | sets `approvedConceptId` once; a second approve answers 409 `invalid_transition`; `actor: "brand"` answers 409 `not_your_turn` |
+| `POST /api/offers/:id/content-plan/preview` | `{ actor: "manager" \| "brand" }` | `ContentPlan` | layer 2. Needs an approved concept. With a saved clip for this plan: `ready` at once, `saved: true`. With a provider configured: `queued`, then the job updates the plan. With neither: 409 `preview_unavailable` (and the web renders no button) |
+
+Reset (`/api/admin/reset`) clears plans with the offers. Hooks (in `web/src/lib`):
+`useContentPlan(offerId)` (polls every 2 000 ms while the page is open) and
+`useContentPlanAction()`.
+
+## 4. Model call 3 (requirements; the prompt text is written by the agent that builds it)
+
+Input: the brief text, title and language; the brand name; the deliverable type and quantity; the
+profile's name, kind, niches, city, bio and three captions. Output: the schema above, strict.
+Rules for the prompt: three concepts with three different formats; faceless formats only; nothing
+that needs a location or prop the brief does not imply; no real brand other than the offer's
+brand, no real person, no song or sound title; the language of the brief; `whyItFits` quotes or
+paraphrases something from the input. Guards after the call, in code: schema and lengths; exactly
+three distinct formats; the banned words of rule 1; any concept that fails is replaced by the
+template for a format not yet used, and if two fail the whole plan is the fallback
+(`source: "fallback"`). Uses the provider-neutral function of `05-ai-pipeline.md`; with no key
+the fallback answers.
+
+## 5. Screen: Content plan. `/deal/:offerId/content`. Owner: CONTENT
+
+One page for both sides; `?as=manager` or `?as=brand` sets the viewer (default `brand`).
+Entry points: a link "Content plan" on an accepted offer in the brand tracker, in the inbox
+detail and on the booking summary line, rendered through the shared component
+`ContentEntry({ offerId, viewer })` from `@/app`, which renders nothing unless the offer is
+accepted.
+
+| Element | Level | Copy and behaviour |
+|---|---|---|
+| Header | MUST | "Content plan for {creator name} x {brand}". Under it: `deliverableLabel`, quantity, due date. The brief in a `Quote` (collapsed to two lines) |
+| Add-on note | MUST | "Content add-on. Concepts written by AI from the brief and this profile. Nothing is published." |
+| Three concept cards | MUST | Title; format as a `Chip`; "Hook" line; numbered beats; "On screen" chips; caption; "Sound" line; "Why it fits" with `AiMark` when `source` is `ai` |
+| Loading | MUST | Three `Skeleton` cards with the caption "Writing three concepts for this deal." |
+| Fallback banner | MUST | `Banner`: "Showing standard concepts from the plain templates." when `source` is `fallback` |
+| Approve (manager view only) | MUST | Button "Approve this concept" on each card until one is approved; then the approved card gets the violet ring and "Approved by {manager name or creator name}", the other two dim |
+| Brand view after approval | MUST | The same ring and line, arriving without a reload (poll) |
+| Preview (layer 2) | SHOULD | On the approved card: button "Generate preview" (only when available); then "Rendering preview." with a `Skeleton` in a 9:16 frame; then the player with the fixed label of rule 4. A saved clip also shows "Saved run." |
+| Not accepted yet | MUST | `EmptyState`: "The content plan opens when the offer is accepted." |
+
+Done when:
+- For the seeded `off_demo_tavo` and `off_demo_ada` three concepts with three formats render in Romanian, each sentence marked AI (or the fallback banner shows with no AI mark).
+- With the model off, the page still renders three template concepts within 1 s.
+- Approving on the manager view shows on the brand view within about 2 s; a second approve is not offered.
+- No euro amount, no real name other than the fictional ones in the deal, and none of the banned words appear.
+- With no provider and no saved clip there is no preview button at all.
+
+## 6. Ownership and files
+
+Role CONTENT (a session of the lead, branch `lead/content`). It writes
+`web/src/features/content/`, `web/src/app/ContentEntry.tsx`, `server/content/`,
+`server/routes/content.ts` (plus its registration), `data/media/`, the contract and hook
+additions above, and this file. BRAND and INBOX add one line each when the lead board asks:
+render `<ContentEntry offerId={offer.id} viewer="brand" />` (tracker row) and
+`viewer="manager"` (inbox detail, accepted state).
+
+## 7. Layer 2 gate: the provider test
+
+Run by DATA-QA with the lead, 30 minutes, before any code for layer 2:
+
+1. With a real key, request one 9:16 clip of 6 to 10 s from a text description of concept beats
+   (faceless: hands, product, text). Measure time to result, cost, and whether the API is open to
+   us today. Write the three numbers in `docs/data/provider-test.md`.
+2. Pass = a usable clip in under 3 minutes, through an API (not only a web app), twice in a row.
+3. If it passes: the lead wires one job runner (submit, poll, store the URL), behind the same
+   kill switch as the other model calls.
+4. If it fails or only a web app exists: generate the clip for the stage example by hand in the
+   provider's app during the event, commit it under `data/media/` with a manifest row, and ship
+   it as a saved run. The write-up names the tool either way.
+
+On stage the preview is always the saved run for the rehearsed example; a live job is offered to
+a juror only after the lead has seen it succeed three times on the demo URL.
+
+## 8. What the pitch may say
+
+"When the deal is accepted, the same brief becomes three ready concepts for that creator, and the
+manager approves one. Nothing is posted without the manager." If layer 2 is live: "and here is a
+generated preview: faceless, labelled, a fictional example." Never: that concepts come from trend
+data, that a real artist took part, or that the clip is final content.
