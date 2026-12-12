@@ -1,7 +1,9 @@
 # Board: BRAND (Octavian)
-Updated: Sat 17:00
+Updated: Sat 17:30
 
 ## Now
+Authority (7a44683) merged and checked on the brand path at 1280 x 720 and 1024 x 576 (17:28): the ring sits beside the card header without squeezing name, handle or "Add to offer"; every A0 to A4 done-when line still passes. One note for you and Miriam, not changed by me: the ring is violet, and rule 12 keeps violet for matched, live or the active choice. Q-brand-04 (2) is answered by your commit; (1) "50 for the price of one" is still open.
+
 DNA map (`docs/18-dna.md`, 22:45) read. Two gaps in section 5 sit on BRAND's screens: "50 for the price of one" (no screen compares one large creator with many small ones for the same money) and the Authority score (decision pending with Serban). I build neither without a go: see Q-brand-04.
 
 Your e99bdfd (lead/fix-brand) fixed both 1024 x 576 misses before I started; I made no change. Re-measured on main 0c95b7c at 1024 x 576 (16:18): "Energy drink launch" at y 456 to 480, the count line at 463; Budget panel first in the side column, "€6,050 of €12,000 used, €5,950 left" in view; "See booking summary" at y 183 as the Offers panel's foot; every other point from the 16:08 list still in view. Full done-when run at 1280 x 720 passes again (stage totals, counter in 0.8 s, reload, other browser, `cmp_demo`). Q-brand-03 closed.

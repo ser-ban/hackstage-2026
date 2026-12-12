@@ -55,3 +55,7 @@ Human changes: none
 Sat 15:55 | Claude Code (Opus 5.5, no subagent) | generated
 web/src/features/brand/CampaignPage.tsx: shortlist card grid one per row between 980 and 1149 px after the breakpoint change
 Human changes: none
+
+Sat 17:30 | Claude Code (Opus 5.5, no subagent) | generated
+docs/board/brand.md: DNA map read, Q-brand-04; brand path re-checked after the Authority ring (scripted browser run at 1280 x 720 and 1024 x 576); no code changes
+Human changes: none
