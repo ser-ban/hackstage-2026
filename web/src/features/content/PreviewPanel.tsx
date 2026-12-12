@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { AudioLines, Captions, CircleAlert, Clapperboard, History, Mic, Music2, ScanFace, type LucideIcon } from 'lucide-react';
-import type { ContentPreview } from '@shared/contracts';
+import { AudioLines, Captions, CircleAlert, Clapperboard, FileCheck, History, Mic, Music2, ScanFace, type LucideIcon } from 'lucide-react';
+import type { ContentPreview, LikenessConsent } from '@shared/contracts';
 import { cn } from '@/lib';
 import { Button, Meter, PhoneFrame, Sheen, Skeleton } from '@/ui';
 import { ClipPlayer } from './ClipPlayer';
-import { previewCopy as copy } from './copy';
+import { likenessCopy, previewCopy as copy } from './copy';
 import { faceLabel, soundLabels, voiceLabel } from './preview';
 // Captions drawn over the clip (docs/15-content-addon.md, "Captions on preview clips").
 import { STUDIO_CAPTIONS, type PlayerCaptionStyle } from './captions/captions';
@@ -32,6 +32,8 @@ export interface PreviewPanelProps {
   captionStyle?: PlayerCaptionStyle;
   /** Called when the clip's sound starts or stops. */
   onSoundChange?: (on: boolean) => void;
+  /** The creator's consent level, as the plan carries it: one more line beside a clip that plays. The studio has no creator and passes none. */
+  consent?: LikenessConsent;
 }
 
 // The fixed label of rule 4, one tag per sentence, on the frame of the player.
@@ -82,7 +84,7 @@ function Fact({ icon: Icon, children, ...rest }: { icon: LucideIcon; children: R
  * clip carries its own voice: "Sound on" plays it once with sound, and a line says what the
  * person on camera was made from.
  */
-export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false, size = 'card', header, children, captionStyle = STUDIO_CAPTIONS, onSoundChange }: PreviewPanelProps) {
+export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false, size = 'card', header, children, captionStyle = STUDIO_CAPTIONS, onSoundChange, consent }: PreviewPanelProps) {
   const stage = size === 'stage';
   const cues = preview.captions ?? [];
   // One retry after a failure; a second failure leaves the message without a button.
@@ -185,6 +187,11 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
         {face ? (
           <Fact icon={ScanFace} data-face={preview.face ?? undefined}>
             {face}
+          </Fact>
+        ) : null}
+        {consent ? (
+          <Fact icon={FileCheck} data-consent={consent}>
+            {likenessCopy.onRecord[consent]}
           </Fact>
         ) : null}
         {sound.map((line) => (

@@ -16,7 +16,7 @@ export class ClientError extends Error {
 }
 
 export interface RequestOptions {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'PATCH';
   body?: unknown;
   /** Sent as x-admin-token. */
   token?: string;
