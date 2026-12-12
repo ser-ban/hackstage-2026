@@ -23,6 +23,17 @@ export function previewOffered(plan: PlanForPreview, concept: Pick<Concept, 'id'
   return plan.preview.available && plan.mediaPolicy === 'preview_allowed' && plan.approvedConceptId === concept.id && previewKindOf(plan, concept) !== null;
 }
 
+/**
+ * The manager has allowed a preview and approved a concept that can have one, and the server cannot
+ * make or serve it right now (no provider, the kill switch, the ceiling on jobs): nothing exists
+ * and nothing can be started. The page then says so in the place of the control, so the choice the
+ * manager made does not end in silence.
+ */
+export function previewUnavailable(plan: PlanForPreview, concept: Pick<Concept, 'id' | 'format'>): boolean {
+  if (plan.mediaPolicy !== 'preview_allowed' || plan.approvedConceptId !== concept.id || previewKindOf(plan, concept) === null) return false;
+  return plan.preview.status === 'none' && !plan.preview.available;
+}
+
 /** The preview area is on screen while there is something to show or to start. */
 export function previewShown(plan: PlanForPreview, concept: Pick<Concept, 'id' | 'format'>): boolean {
   if (plan.mediaPolicy !== 'preview_allowed' || plan.approvedConceptId !== concept.id || previewKindOf(plan, concept) === null) return false;

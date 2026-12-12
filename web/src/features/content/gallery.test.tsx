@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { GalleryItemSchema, type GalleryItem } from '@shared/contracts';
 import { ClipDialog, ClipTiles } from './ClipWall';
 import { wallCopy } from './copy';
-import { brandsOf, clipLength, clipsBy, filterClips, formatOf, NO_FILTER, tileTags, whoOf } from './gallery';
+import { brandsOf, clipLength, clipsBy, filterClips, formatCounts, formatOf, NO_FILTER, tileTags, whoOf } from './gallery';
 import { joinClips, othersRunning, pauseOthers } from './one-clip';
 
 const base: GalleryItem = GalleryItemSchema.parse({
@@ -83,6 +83,24 @@ const html = (node: React.ReactNode) =>
       <StaticRouter location="/studio">{node}</StaticRouter>
     </QueryClientProvider>,
   ).replace(/<!-- -->/g, '');
+
+describe('the formats used most', () => {
+  it('counts the clips by format, most used first, and skips clips with no format', () => {
+    const counts = formatCounts(all);
+    expect(counts.map((count) => [count.format, count.clips])).toEqual([
+      ['pov', 3],
+      ['day_in_life', 1],
+    ]);
+    // The example a visitor opens is the first clip of that format.
+    expect(counts[0].example.id).toBe('off_demo_ada-k1');
+  });
+
+  it('formats used equally keep the order they first appear in, and no clips means no list', () => {
+    expect(formatCounts([base, ada]).map((count) => count.format)).toEqual(['day_in_life', 'pov']);
+    expect(formatCounts([consented])).toEqual([]);
+    expect(formatCounts([])).toEqual([]);
+  });
+});
 
 describe('the tiles of the wall', () => {
   it('a tile is a button that opens the clip, with its poster and no video until it has the turn', () => {

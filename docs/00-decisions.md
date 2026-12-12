@@ -19,7 +19,7 @@ skeleton; server and shared). **VIZ** = the lead's agent session for the match v
 | A4 | Datasets are declared in the write-up. The example roster (fictional, written with an AI tool on 12 Dec before the build) is kept outside the repository until 10:00 and committed by the lead as the first data commit. |
 | A5 | No real person's photo, voice or likeness anywhere. Avatars are generated monograms for everyone. |
 | A6 | Every sentence written by a model at run time carries the "AI" mark on screen. Every person appends to their own AI log as they work. |
-| A7 | The project name is one constant, `APP_NAME`, in `shared/constants`. Default "Lyren Market". No UI string, document template or spoken line types the name: they use the constant (written `{APP_NAME}` in the documents). If the organiser says the name conflicts with Art. 4.5, it changes in one place (fallback name in `OPEN-ITEMS.md`). lyren.io, the Lyren app and the Lyren repository are never shown at the venue. |
+| A7 | The project name is one constant, `APP_NAME`, in `shared/constants`. Default "Lyren Market"; since Sat 12 Dec, 22:00, the constant is "Lyren" (the lead's call after QA round 4: the bar, the first page and the film already said Lyren, and the page titles, the inbox line and the invoice said "Lyren Market"). No UI string, document template or spoken line types the name: they use the constant (written `{APP_NAME}` in the documents). If the organiser says the name conflicts with Art. 4.5, it changes in one place (fallback name in `OPEN-ITEMS.md`). lyren.io, the Lyren app and the Lyren repository are never shown at the venue. |
 
 ## B. Product
 

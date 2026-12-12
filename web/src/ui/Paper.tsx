@@ -50,13 +50,14 @@ export function Paper({ title, meta, footnote = 'Template. Example data.', water
         </span>
       ) : null}
       <div data-paper-body="" className="relative">
-        <header className="flex items-start justify-between gap-6">
+        {/* On a narrow sheet the number and the dates go under the title: side by side they ran into it. */}
+        <header className="flex items-start justify-between gap-x-6 gap-y-2 max-sm:flex-col">
           <h1 className="m-0 min-w-0 text-h1 text-doc-fg">{title}</h1>
-          {meta ? <div className="shrink-0 text-right text-label text-doc-fg2">{meta}</div> : null}
+          {meta ? <div className="shrink-0 text-right text-label text-doc-fg2 max-sm:text-left">{meta}</div> : null}
         </header>
         {/* A document keeps a reading size: 15 / 24, whatever the tool around it uses. */}
-        <div className="mt-7 text-[15px] leading-6">{children}</div>
-        <p className="m-0 mt-9 border-t border-doc-rule pt-3.5 text-label text-doc-fg2">{footnote}</p>
+        <div className="mt-7 text-[15px] leading-6 [@media(max-height:760px)]:mt-5">{children}</div>
+        <p className="m-0 mt-9 border-t border-doc-rule pt-3.5 text-label text-doc-fg2 [@media(max-height:760px)]:mt-6">{footnote}</p>
       </div>
     </article>
   );

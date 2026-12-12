@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ContentPreview } from '@shared/contracts';
-import { faceLabel, inputItems, inputLines, previewKindOf, previewOffered, previewShown, soundLabels, voiceLabel } from './preview';
+import { faceLabel, inputItems, inputLines, previewKindOf, previewOffered, previewShown, previewUnavailable, soundLabels, voiceLabel } from './preview';
 
 const preview = (over: Partial<ContentPreview> = {}): ContentPreview => ({ status: 'none', kind: null, url: null, posterUrl: null, saved: false, available: true, audioUrl: null, voice: null, clipKind: null, face: null, bed: false, bedUrl: null, music: false, ...over });
 const plan = (over: Partial<ContentPreview> = {}) => ({ mediaPolicy: 'preview_allowed', approvedConceptId: 'k2', preview: preview(over) }) as const;
@@ -24,6 +24,21 @@ describe('previewShown', () => {
     expect(previewShown(plan(), { id: 'k2', format: 'pov' })).toBe(true);
     expect(previewShown(plan({ status: 'ready' }), { id: 'k1', format: 'pov' })).toBe(false);
     expect(previewShown({ ...plan({ status: 'ready' }), mediaPolicy: 'strategy_only' }, { id: 'k2', format: 'pov' })).toBe(false);
+  });
+});
+
+describe('previewUnavailable', () => {
+  it('is true only when a preview is allowed and approved for a concept that can have one, and the server cannot make it', () => {
+    expect(previewUnavailable(plan({ available: false }), { id: 'k2', format: 'pov' })).toBe(true);
+    // The server can: the control is there instead.
+    expect(previewUnavailable(plan(), { id: 'k2', format: 'pov' })).toBe(false);
+    // Something exists or renders: the panel shows it.
+    expect(previewUnavailable(plan({ available: false, status: 'rendering', kind: 'video' }), { id: 'k2', format: 'pov' })).toBe(false);
+    expect(previewUnavailable(plan({ available: false, status: 'failed' }), { id: 'k2', format: 'pov' })).toBe(false);
+    // Not the approved concept, not allowed, or a format with no preview: nothing was promised.
+    expect(previewUnavailable(plan({ available: false }), { id: 'k1', format: 'pov' })).toBe(false);
+    expect(previewUnavailable({ ...plan({ available: false }), mediaPolicy: 'strategy_only' }, { id: 'k2', format: 'pov' })).toBe(false);
+    expect(previewUnavailable(plan({ available: false }), { id: 'k2', format: 'dance' })).toBe(false);
   });
 });
 

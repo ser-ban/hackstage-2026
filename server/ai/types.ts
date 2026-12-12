@@ -4,7 +4,8 @@
 // "content_plan" and "studio_plan" are model call 3 (docs/15-content-addon.md section 4), added by CONTENT.
 // "preview" is the scene description of a generated preview (layer 2), also added by CONTENT.
 // "preview_talk" is the scene of a talking preview, added by CONTENT.
-export type ModelTask = "parse" | "rerank" | "content_plan" | "studio_plan" | "preview" | "preview_talk";
+// "posting_times" is the suggestion of when to post an accepted deal's content (server/posting/).
+export type ModelTask = "parse" | "rerank" | "content_plan" | "studio_plan" | "preview" | "preview_talk" | "posting_times";
 export type ProviderName = "openai" | "anthropic";
 
 export interface ModelRequest {

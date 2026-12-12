@@ -1,0 +1,27 @@
+{
+  "key": "off_seed_zmeu_matei",
+  "promptVersion": "2026-12-13.p1",
+  "inputHash": "d9d46f57c58b6e248560bfca08418159",
+  "savedAt": "2026-12-12T20:38:22.497Z",
+  "source": "ai",
+  "windows": [
+    {
+      "day": "thu",
+      "from": "18:00",
+      "to": "20:00",
+      "why": "Publicul 18-24 iese după cursuri, iar sketch-urile lui Matei merg bine seara, când ai chef de un clip scurt."
+    },
+    {
+      "day": "sat",
+      "from": "11:00",
+      "to": "13:00",
+      "why": "București, Cluj și Constanța prind planuri de festival sâmbăta, iar un video despre energie fără zahăr stă natural atunci."
+    },
+    {
+      "day": "sun",
+      "from": "19:00",
+      "to": "21:00",
+      "why": "Prima zi de job de vară și viața de student se leagă de duminica de pregătit săptămâna, bună pentru un TikTok scurt."
+    }
+  ]
+}

@@ -67,7 +67,8 @@ export function InvoiceBlock({ deal, onPreview }: InvoiceBlockProps) {
         <div className={`${COLS} relative items-center bg-tint-1 py-4 [@media(max-height:640px)]:py-2.5`}>
           <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-money-rule via-money-rule to-transparent" />
           <dt className="text-h3 text-fg-1">{copy.total}</dt>
-          <dd className="m-0 flex flex-wrap items-baseline justify-end gap-x-3 text-right">
+          {/* Under 560 px the note goes under the amount, so the row's label keeps its room. */}
+          <dd className="m-0 flex flex-wrap items-baseline justify-end gap-x-3 text-right max-sm:flex-col max-sm:items-end">
             <Money cents={totals.totalCents} size="xl" tone="gold" countUp countFrom={0} />
             <span className="text-label text-fg-3">{deal.vatNote}</span>
           </dd>

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, Check, ChevronDown } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Info } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MANAGER_COMMISSION_BPS, WITHHOLDING_BPS } from '@shared/constants';
 import type { CreatorCard, LikenessRosterItem, Meta, Offer } from '@shared/contracts';
@@ -8,13 +8,14 @@ import { useContentPlan, useLikenessRoster, useMeta, useOffers } from '@/lib';
 import { AiMark, AuthorityRing, Avatar, Button, Chip, ErrorState, Money, Overline, PageShell, PlatformIcon, Quote, Segmented, SignTick, Skeleton, Stagger, StatusPill, Surface, toast } from '@/ui';
 import { ClipDialog, ClipTiles } from '@/features/content/ClipWall';
 import { copy as planCopy, formatLabel, likenessCopy } from '@/features/content/copy';
-import { clipsBy, type GalleryClip } from '@/features/content/gallery';
+import { clipsBy, formatCounts, formatOf, type GalleryClip } from '@/features/content/gallery';
 import { useGallery } from '@/lib/gallery-hooks';
 import { LikenessPanel } from '@/features/content/LikenessSheet';
+import { PostingTimes } from '@/features/content/PostingTimes';
 import { breakdownModel, type BreakdownModel } from '@/features/inbox/breakdown';
 import { useOwnLikeness, useOwnLikenessPatch } from './consent';
 import { copy } from './copy';
-import { chosenCreator, creatorChoices, engagementText, inboxOfferPath, offersOf, WHO_PARAM, type CreatorChoice } from './creator';
+import { answerTimeMs, chosenCreator, creatorChoices, durationText, earnedFrom, engagementText, inboxOfferPath, offersOf, WHO_PARAM, type CreatorChoice } from './creator';
 import './creator.css';
 
 const TIER_LABEL = { nano: 'Nano', micro: 'Micro', mid: 'Mid', macro: 'Macro' } as const;
@@ -23,16 +24,33 @@ const LEVEL_ITEMS = (['none', 'preview', 'licensed'] as const).map((value) => ({
 type Managers = Meta['managers'];
 const managerName = (managers: Managers | undefined, id: Offer['managerId']) => (id ? (managers?.find((manager) => manager.id === id)?.name ?? null) : null);
 
-/** The head of a section: its name as a title, and what belongs at its right end. */
-function SectionHead({ id, title, aside }: { id: string; title: string; aside?: ReactNode }) {
+/**
+ * The head of a section: its name as a title and, at its right end, the thing docs/18-dna.md says
+ * a creator gets that this section delivers, in the DNA's own words.
+ */
+function SectionHead({ id, title, gets }: { id: string; title: string; gets?: string }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <h2 id={id} className="m-0 text-h2 text-fg-1">
         {title}
       </h2>
       <span aria-hidden="true" className="rule-fade-right hidden min-w-6 flex-1 sm:block" />
-      {aside}
+      {gets ? (
+        <span className="inline-flex shrink-0" data-dna={gets}>
+          <Chip tone="evidence">{gets}</Chip>
+        </span>
+      ) : null}
     </div>
+  );
+}
+
+/** A short explanation at the point of need: why a number is what it is. */
+function Why({ about, children }: { about: string; children: ReactNode }) {
+  return (
+    <p className="m-0 flex items-start gap-2 text-label text-fg-3" data-why={about}>
+      <Info aria-hidden="true" size={13} className="mt-0.5 shrink-0" />
+      <span className="min-w-0">{children}</span>
+    </p>
   );
 }
 
@@ -122,8 +140,10 @@ function EmptyLine({ children }: { children: ReactNode }) {
  * table, the one deduction, then what is left. The arithmetic is the inbox's (`breakdownModel`);
  * the words are the creator's. The only gold amount is the last one.
  */
-function Receipt({ model, manager }: { model: BreakdownModel; manager: string | null }) {
+function Receipt({ model, manager, status }: { model: BreakdownModel; manager: string | null; status: Offer['status'] }) {
   const { muted } = model;
+  // Only an accepted offer is money the creator receives; before that it is what they would, and after a decline what they would have.
+  const netLabel = status === 'accepted' ? copy.youReceive : status === 'declined' ? copy.youWouldHaveReceived : copy.youWouldReceive;
   const deduction = model.deduction.kind === 'commission' ? copy.commission(manager ?? '', MANAGER_COMMISSION_BPS / 100).trim() : copy.tax(WITHHOLDING_BPS / 100);
   return (
     <section aria-labelledby="creator-money" className="flex flex-col gap-2.5" data-receipt="">
@@ -149,7 +169,7 @@ function Receipt({ model, manager }: { model: BreakdownModel; manager: string | 
             </div>
           </div>
           <div className={muted ? 'flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-rule-1 px-4 pb-3.5 pt-3' : 'flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-money-rule px-4 pb-3.5 pt-3'}>
-            <dt className={muted ? 'pb-[3px] text-label text-fg-3' : 'pb-[3px] text-label text-fg-1'}>{copy.youReceive}</dt>
+            <dt className={muted ? 'pb-[3px] text-label text-fg-3' : 'pb-[3px] text-label text-fg-1'}>{netLabel}</dt>
             <dd className="m-0 ml-auto text-right">
               <Money cents={model.netCents} size="xl" tone={muted ? 'muted' : 'gold'} />
             </dd>
@@ -176,13 +196,21 @@ function Offers({ offers, manager }: { offers: Offer[]; manager: string | null }
         {offers.map((offer) => {
           const net = breakdownModel(offer).netCents;
           const selected = offer.id === shown?.id;
+          const answered = answerTimeMs(offer);
           return (
             <li key={offer.id} className="creator-offer-row flex items-stretch" data-offer={offer.id} data-selected={selected || undefined}>
               <button type="button" className="creator-offer" aria-pressed={selected} onClick={() => setChosen(offer.id)}>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="sr-only">{copy.showMoney(offer.brand.name)}. </span>
                   <span className="truncate text-h3 text-fg-1">{offer.brand.name}</span>
-                  <span className="truncate text-label text-fg-3">{deliverableLabel(offer.deliverable.type, offer.deliverable.qty)}</span>
+                  <span className="truncate text-label text-fg-3">
+                    {deliverableLabel(offer.deliverable.type, offer.deliverable.qty)}
+                    <span aria-hidden="true" className="px-1.5 text-fg-4">
+                      ·
+                    </span>
+                    {/* Speed: how long this offer waited for its answer, from its own events. */}
+                    <span data-answered={answered === null ? 'no' : 'yes'}>{answered === null ? copy.notAnswered : copy.answeredIn(durationText(answered))}</span>
+                  </span>
                 </span>
                 <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="manager" size="sm" />
                 <span className="flex w-[104px] shrink-0 flex-col items-end">
@@ -204,7 +232,9 @@ function Offers({ offers, manager }: { offers: Offer[]; manager: string | null }
       </Surface>
       {shown ? (
         <div className="flex flex-col gap-3" data-money-of={shown.id}>
-          <Receipt model={breakdownModel(shown)} manager={manager} />
+          <Receipt model={breakdownModel(shown)} manager={manager} status={shown.status} />
+          {/* Education: why the deduction is what it is, where the number stands. */}
+          <Why about={shown.payee === 'individual' ? 'tax' : 'company'}>{shown.payee === 'individual' ? copy.whyTax(WITHHOLDING_BPS / 100) : copy.whyCompany(manager ?? shown.creator.manager?.name ?? null)}</Why>
           <Button asChild variant="ghost" size="sm" iconRight={<ArrowRight aria-hidden="true" />} className="self-start">
             <Link to={inboxOfferPath(shown)}>{copy.openInInbox}</Link>
           </Button>
@@ -231,6 +261,47 @@ function Numbers({ creator }: { creator: CreatorCard }) {
       <div className="flex flex-col items-start justify-center gap-2.5 px-4 py-3.5">
         <AuthorityRing value={creator.authority} size="lg" caption="side" />
         <p className="m-0 text-label text-fg-2">{copy.authorityLine}</p>
+      </div>
+      <div className="col-span-2 border-t border-rule-1 px-4 py-3">
+        <Why about="authority">{copy.whyAuthority}</Why>
+      </div>
+    </Surface>
+  );
+}
+
+/**
+ * "What you have earned": what the accepted deals bring, in total and per brand, and how many
+ * brands came back for a second deal. Plain sums of the receipts above. Nothing is projected:
+ * the note says the demo has single deals only.
+ */
+function Earned({ offers }: { offers: Offer[] }) {
+  const earned = useMemo(() => earnedFrom(offers, (offer) => breakdownModel(offer).netCents), [offers]);
+  if (earned.deals === 0) return <EmptyLine>{copy.earnedEmpty}</EmptyLine>;
+  return (
+    <Surface level={1} padding="none" data-earned={earned.deals}>
+      <div className="flex items-end justify-between gap-4 px-4 py-3.5">
+        <span className="flex flex-col gap-1">
+          <Overline as="span">{copy.earnedTotal}</Overline>
+          <span className="text-label text-fg-3">{copy.earnedDeals(earned.deals)}</span>
+        </span>
+        <Money cents={earned.totalCents} size="lg" />
+      </div>
+      <ul className="m-0 list-none divide-y divide-rule-1 border-t border-rule-1 p-0">
+        {earned.brands.map((brand) => (
+          <li key={brand.name} className="flex items-baseline justify-between gap-4 px-4 py-2.5">
+            <span className="flex min-w-0 items-baseline gap-2">
+              <span className="truncate text-h3 text-fg-1">{brand.name}</span>
+              <span className="shrink-0 text-label text-fg-3">{copy.earnedDeals(brand.deals)}</span>
+            </span>
+            <Money cents={brand.cents} size="md" />
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-col gap-1.5 border-t border-rule-1 px-4 py-3">
+        <p className="m-0 text-label text-fg-2" data-repeat={earned.repeatBrands}>
+          {copy.earnedRepeat(earned.repeatBrands)}
+        </p>
+        <Why about="recurring">{copy.earnedNote}</Why>
       </div>
     </Surface>
   );
@@ -308,6 +379,11 @@ function OfferIdeas({ offer }: { offer: Offer }) {
           <Link to={`/deal/${encodeURIComponent(offer.id)}/content?as=manager`}>{copy.openPlan}</Link>
         </Button>
       </div>
+      {/* Less revisions, in the DNA's words: what the plan does about them. */}
+      <p className="m-0 flex flex-wrap items-center gap-2 text-label text-fg-2" data-dna={copy.dna.revisions}>
+        <Chip tone="evidence">{copy.dna.revisions}</Chip>
+        {copy.approvedFirst}
+      </p>
       {data === undefined ? (
         plan.isError ? (
           <ErrorState compact title={copy.ideasError} onRetry={() => void plan.refetch()} />
@@ -365,6 +441,48 @@ function OfferIdeas({ offer }: { offer: Offer }) {
           })}
         </ul>
       )}
+      <PostingTimes offerId={offer.id} />
+    </div>
+  );
+}
+
+/**
+ * "Formats used most in the studio": the formats of the clips anyone may see, counted, each with
+ * one example to open. A count of the product's own example clips, and the note says so: it is
+ * the modest, true version of "trending ideas and templates", with no market data behind it.
+ */
+function Formats({ onOpen }: { onOpen: (clip: GalleryClip) => void }) {
+  // The brand's list: only clips that were shared, so no creator's private preview is an example.
+  const shared = useGallery('brand').data?.items;
+  const counts = useMemo(() => formatCounts(shared ?? []), [shared]);
+  if (!shared || counts.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-2.5" data-section="formats">
+      <h3 className="m-0 text-h3 text-fg-1">{copy.formats}</h3>
+      <ol className="m-0 flex list-none flex-wrap gap-2 p-0">
+        {counts.map((count, index) => {
+          const name = formatOf(count.format) ?? count.format;
+          return (
+            <li key={count.format} className="flex">
+              <button
+                type="button"
+                onClick={() => onOpen(count.example)}
+                aria-haspopup="dialog"
+                aria-label={`${copy.formatOpen(name)}, ${copy.formatClips(count.clips)}`}
+                data-format={count.format}
+                className="lift-1 press press-soft inline-flex h-11 cursor-pointer items-center gap-2.5 rounded-md border-0 pl-2.5 pr-3.5 text-left"
+              >
+                <span aria-hidden="true" className="figure inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-3 text-[12px] font-[700] leading-none text-fg-1 shadow-[inset_0_0_0_1px_var(--rule-2)]">
+                  {index + 1}
+                </span>
+                <span className="text-h3 text-fg-1">{name}</span>
+                <span className="figure text-label text-fg-3">{copy.formatClips(count.clips)}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <Why about="formats">{copy.formatsNote(shared.length)}</Why>
     </div>
   );
 }
@@ -412,7 +530,7 @@ export function CreatorPage() {
   const clips = gallery.data ? clipsBy<GalleryClip>(gallery.data.items, creator.id) : undefined;
 
   return (
-    <PageShell area="neutral" identity={{ name: creator.name, detail: manager ? copy.managedBy(manager) : copy.independent }} className="[@media(max-height:640px)]:pt-4">
+    <PageShell area="neutral" identity={{ id: creator.id, name: creator.name, detail: manager ? copy.managedBy(manager) : copy.independent }} className="[@media(max-height:640px)]:pt-4">
       <Stagger className="flex flex-col gap-8 [@media(max-height:640px)]:gap-5" key={creator.id}>
         <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
           <div className="flex min-w-0 items-center gap-4">
@@ -431,26 +549,32 @@ export function CreatorPage() {
         </header>
 
         {/* The deals on the left, with the money of the one chosen; who the creator is and what they allow on the right. */}
-        <div className="grid items-start gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        {/* One column that cannot grow past the window under 980 px: a panel with a long line used to widen it. */}
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <section aria-labelledby="creator-offers" className="flex flex-col gap-3" data-section="offers">
-            <SectionHead id="creator-offers" title={copy.offers} />
+            <SectionHead id="creator-offers" title={copy.offers} gets={copy.dna.speed} />
             <Offers key={creator.id} offers={mine} manager={manager} />
           </section>
           <div className="flex min-w-0 flex-col gap-8 [@media(max-height:640px)]:gap-5">
             <section aria-labelledby="creator-numbers" className="flex flex-col gap-3" data-section="numbers">
-              <SectionHead id="creator-numbers" title={copy.numbers} />
+              <SectionHead id="creator-numbers" title={copy.numbers} gets={copy.dna.education} />
               <Numbers creator={creator} />
             </section>
+            <section aria-labelledby="creator-earned" className="flex flex-col gap-3" data-section="earned">
+              <SectionHead id="creator-earned" title={copy.earned} gets={copy.dna.recurring} />
+              <Earned offers={mine} />
+            </section>
             <section aria-labelledby="creator-consent" className="flex flex-col gap-3" data-section="consent">
-              <SectionHead id="creator-consent" title={copy.consent} />
+              <SectionHead id="creator-consent" title={copy.consent} gets={copy.dna.control} />
               {managerId && manager ? <ManagedConsent creatorId={creator.id} managerId={managerId} manager={manager} /> : <OwnConsent key={creator.id} creatorId={creator.id} planOffer={accepted[0]} />}
             </section>
           </div>
         </div>
 
         <section aria-labelledby="creator-ideas" className="flex flex-col gap-4" data-section="ideas">
-          <SectionHead id="creator-ideas" title={copy.ideas} />
+          <SectionHead id="creator-ideas" title={copy.ideas} gets={copy.dna.ideas} />
           {accepted.length === 0 ? <EmptyLine>{copy.ideasEmpty}</EmptyLine> : accepted.map((offer) => <OfferIdeas key={offer.id} offer={offer} />)}
+          <Formats onOpen={setOpenClip} />
           <div className="flex flex-col gap-3" data-section="clips">
             <h3 className="m-0 text-h3 text-fg-1">{copy.clips}</h3>
             {clips === undefined ? (

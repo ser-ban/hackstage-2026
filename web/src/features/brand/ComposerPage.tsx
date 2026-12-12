@@ -12,7 +12,7 @@ import { BriefQuote } from './BriefQuote';
 import { findBracket, hasBrackets } from './brackets';
 import { CandidatePanel } from './CandidatePanel';
 import { copy } from './copy';
-import { TemplateCards, type TemplateLang } from './TemplateCards';
+import { TemplateCards, TILES, type TemplateLang } from './TemplateCards';
 
 const MAX_LEN = 2000;
 const MIN_LEN = 5;
@@ -182,7 +182,7 @@ export function ComposerPage() {
       identity={{ name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact }}
       // A short window gives its room to the brief and the tiles: with the step rail above the page, the
       // spacing here is tighter, so the tiles (the saved samples) stay whole above the fold at 1024 x 576.
-      className="[@media(max-height:640px)]:pt-3"
+      className="[@media(max-height:640px)]:pb-2 [@media(max-height:640px)]:pt-3"
     >
       {/* Resting: the composer column and the globe, standing free, beside it from 980 px (one column below, globe last).
           Waiting: the Field takes the main column and the brief becomes the side column. */}
@@ -259,7 +259,8 @@ export function ComposerPage() {
                 >
                   {text.length} / {MAX_LEN}
                 </span>
-                <span className="ml-auto flex min-w-0 items-center gap-2.5">
+                {/* Under 560 px the reason takes its own line under the button: beside it there is no room for a sentence. */}
+                <span className="ml-auto flex min-w-0 items-center gap-2.5 max-sm:flex-wrap max-sm:justify-end">
                   <Segmented
                     label={copy.templateLang}
                     value={lang}
@@ -271,7 +272,7 @@ export function ComposerPage() {
                   />
                   {/* Why the button cannot be pressed yet, beside it and never cut: the page says what it waits for. */}
                   {hint ? (
-                    <span key={hint} id={HINT_ID} role="status" className={cn('rise min-w-0 text-right text-label', unfilled ? 'text-fg-1' : 'text-fg-2')}>
+                    <span key={hint} id={HINT_ID} role="status" className={cn('rise min-w-0 text-right text-label max-sm:order-last max-sm:basis-full', unfilled ? 'text-fg-1' : 'text-fg-2')}>
                       {hint}
                     </span>
                   ) : null}
@@ -300,7 +301,7 @@ export function ComposerPage() {
             ) : (
               <div aria-hidden="true" className="mt-5 flex flex-col gap-3 [@media(max-height:640px)]:mt-0">
                 <Skeleton width={132} height={10} />
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-3">
+                <div className={TILES}>
                   {[0, 1, 2, 3, 4].map((i) => (
                     <Skeleton key={i} shape="block" height={112} className="rounded-[18px]" />
                   ))}
@@ -317,7 +318,7 @@ export function ComposerPage() {
               'm-0 flex min-w-0 flex-col',
               busy
                 ? // Sized from the window, so the whole Field with both captions is above the fold at any height.
-                  'mf-frame h-[clamp(300px,calc(100dvh_-_356px),640px)] lg:col-start-1 lg:row-start-1 lg:h-[min(760px,calc(100dvh_-_var(--nav-h)_-_60px))] lg:min-h-[300px]'
+                  'mf-frame h-[clamp(300px,calc(100dvh_-_356px),640px)] lg:col-start-1 lg:row-start-1 lg:h-[min(760px,calc(100dvh_-_var(--nav-h)_-_68px))] lg:min-h-[300px]'
                 : 'mf-free settle-item h-[340px] lg:h-[min(620px,calc(100dvh_-_var(--nav-h)_-_117px))] lg:min-h-[320px]',
             )}
             style={busy ? undefined : ({ '--i': 2 } as CSSProperties)}

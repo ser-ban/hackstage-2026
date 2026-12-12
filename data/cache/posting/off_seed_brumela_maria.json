@@ -1,0 +1,27 @@
+{
+  "key": "off_seed_brumela_maria",
+  "promptVersion": "2026-12-13.p1",
+  "inputHash": "c38bfd1e2fa3ef18913c6655911fd6c8",
+  "savedAt": "2026-12-12T20:38:09.382Z",
+  "source": "ai",
+  "windows": [
+    {
+      "day": "sun",
+      "from": "18:00",
+      "to": "20:00",
+      "why": "Her Sunday night routine and skincare fit a calm evening slot for women 22-35 in Bucharest and Cluj."
+    },
+    {
+      "day": "wed",
+      "from": "19:00",
+      "to": "21:00",
+      "why": "Beauty and lifestyle from Bucharest suits a midweek reel when people unwind after work."
+    },
+    {
+      "day": "sat",
+      "from": "11:00",
+      "to": "13:00",
+      "why": "Weekend routines and launch events make a Saturday late-morning post feel natural next to her usual content."
+    }
+  ]
+}

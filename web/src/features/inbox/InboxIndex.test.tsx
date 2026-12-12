@@ -17,7 +17,7 @@ const managers = [
   { id: 'mgr_agency', name: 'Vireo Talent', type: 'agency', contact: 'Talent desk', rosterByKind: { artist: 0, creator: 8 } },
 ] as unknown as Meta['managers'];
 
-function render(filter: ListFilter, list: Offer[] = offers): string {
+function render(filter: ListFilter, list: Offer[] = offers, fresh: string[] = []): string {
   const query = { data: { offers: list }, isPlaceholderData: false, isError: false, refetch: () => undefined } as unknown as UseQueryResult<OffersResponse, ClientError>;
   return renderToString(
     <StaticRouter location="/inbox">
@@ -27,7 +27,7 @@ function render(filter: ListFilter, list: Offer[] = offers): string {
         managers={managers}
         counts={{ mgr_label: 1, mgr_agency: 0, independent: 2 }}
         offers={query}
-        freshIds={new Set()}
+        freshIds={new Set(fresh)}
         filter={filter}
         onFilterChange={() => undefined}
       />
@@ -38,6 +38,15 @@ function render(filter: ListFilter, list: Offer[] = offers): string {
 const rowsOf = (html: string) => html.match(/<a\b[^>]*class="inbox-row"[\s\S]*?<\/a>/g) ?? [];
 
 describe('InboxIndex (the inbox while no offer is open)', () => {
+  it('marks an offer that arrived while the list was open with "Live", and no other row', () => {
+    const rows = rowsOf(render('all', offers, ['off_new']));
+    expect(rows[0]).toMatch(/inbox-live[^>]*>.*Live<\/span>/s);
+    expect(rows[1]).not.toContain('inbox-live');
+    expect(rows[2]).not.toContain('inbox-live');
+    // Nothing is marked when nothing has just arrived.
+    expect(render('all')).not.toContain('inbox-live');
+  });
+
   it('shows one row per offer: a link to the offer with the name, the brand, the deliverable, the amount and a chip', () => {
     const rows = rowsOf(render('all'));
     expect(rows).toHaveLength(3);

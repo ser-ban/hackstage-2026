@@ -1,7 +1,7 @@
 // Fixed names and values (docs/00-decisions.md section E, docs/04-contracts.md section 1).
 // Pure constants: no I/O, importable from the server and the web app.
 
-export const APP_NAME = "Lyren Market";
+export const APP_NAME = "Lyren";
 
 // Rates, integer basis points. A computed line is Math.round(base * bps / 10000).
 export const PLATFORM_FEE_BPS = 1000;

@@ -1,0 +1,27 @@
+{
+  "key": "off_seed_zmeu_stefan",
+  "promptVersion": "2026-12-13.p1",
+  "inputHash": "84f737e4ae7934f85f82e380e678a860",
+  "savedAt": "2026-12-12T20:38:06.224Z",
+  "source": "ai",
+  "windows": [
+    {
+      "day": "mon",
+      "from": "18:00",
+      "to": "20:00",
+      "why": "Vlog zilnic din sală și băieții de 18-25 se potrivesc cu seara de luni, după antrenament și cină."
+    },
+    {
+      "day": "thu",
+      "from": "19:00",
+      "to": "21:00",
+      "why": "Natural bodybuilding din Constanța merge bine joi seara, când urmează încă o zi de sală."
+    },
+    {
+      "day": "sun",
+      "from": "11:00",
+      "to": "13:00",
+      "why": "Ziua 47 de masă și o zi completă de mâncare se leagă de duminica de planificat mesele."
+    }
+  ]
+}

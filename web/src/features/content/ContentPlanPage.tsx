@@ -12,7 +12,8 @@ import { ConceptCard } from './ConceptCard';
 import { ConsentedClip } from './ConsentedClip';
 import { copy, likenessCopy, previewCopy, studioCopy } from './copy';
 import { consentBlocks, likenessPath, STUDIO_MANAGER } from './likeness';
-import { awaitsRelease, inputItems, previewOffered, previewShown, previewShownToBrand } from './preview';
+import { awaitsRelease, inputItems, previewOffered, previewShown, previewShownToBrand, previewUnavailable } from './preview';
+import { PostingTimes } from './PostingTimes';
 import { PreviewPanel } from './PreviewPanel';
 import { dealCaptions } from './captions/captions';
 
@@ -80,6 +81,16 @@ function ConsentBlocked({ offer }: { offer: Offer }) {
   );
 }
 
+/** In the place of the control: the manager allowed a preview, and the server cannot make one right now. */
+function PreviewUnavailable() {
+  return (
+    <p className="m-0 flex items-start gap-2 rounded-md bg-tint-1 p-2.5 text-label text-fg-2 shadow-[inset_0_0_0_1px_var(--rule-1)]" data-preview="unavailable">
+      <CircleSlash aria-hidden="true" size={14} strokeWidth={1.8} className="mt-0.5 shrink-0 text-fg-3" />
+      {previewCopy.unavailable}
+    </p>
+  );
+}
+
 /**
  * The manager's side of the release step, at the end of the staged card's title row. The talent
  * side sees a finished preview first: one line says so and one button shares it with the brand;
@@ -122,7 +133,8 @@ export function ContentPlanPage() {
   const viewer: Viewer = search.get('as') === 'manager' ? 'manager' : 'brand';
 
   const offerQuery = useOffer(offerId);
-  const offer = offerQuery.data;
+  // An offer the server no longer has (a reset on stage) is gone, whatever this window still holds of it.
+  const offer = offerQuery.error?.status === 404 ? undefined : offerQuery.data;
   const accepted = offer?.status === 'accepted';
   // Each side reads its own plan: the brand's holds nothing of a preview the manager has not shared.
   const planQuery = useContentPlan(offerId, { enabled: accepted, viewer });
@@ -183,7 +195,15 @@ export function ContentPlanPage() {
   if (offer === undefined) {
     body = offerQuery.isError ? (
       offerQuery.error.status === 404 ? (
-        <EmptyState title={copy.notFound} />
+        // An offer that is gone (a reset on stage, or an address that never was): one sentence and a way out, by viewer.
+        <EmptyState
+          title={copy.notFound}
+          action={
+            <Button asChild variant="ghost" iconLeft={<ArrowLeft aria-hidden="true" />}>
+              {viewer === 'manager' ? <Link to="/inbox">{copy.toInbox}</Link> : <Link to="/brand">{copy.toBrief}</Link>}
+            </Button>
+          }
+        />
       ) : (
         <ErrorState title={copy.loadError} onRetry={() => void offerQuery.refetch()} />
       )
@@ -219,6 +239,7 @@ export function ContentPlanPage() {
       const staged = onStage?.id === concept.id;
       // Only the manager starts a preview, so only the manager is told why this one cannot start.
       const blocked = viewer === 'manager' && consentBlocks(plan, concept);
+      const unavailable = viewer === 'manager' && !blocked && previewUnavailable(plan, concept);
       return (
         <ConceptCard
           key={concept.id}
@@ -229,7 +250,7 @@ export function ContentPlanPage() {
           onApprove={viewer === 'manager' && approvedId === null ? () => approve(concept.id) : undefined}
           approving={approvingId === concept.id}
           disabled={action.isPending}
-          preview={blocked ? <ConsentBlocked offer={offer} /> : shown && !staged ? panel() : undefined}
+          preview={blocked ? <ConsentBlocked offer={offer} /> : unavailable ? <PreviewUnavailable /> : shown && !staged ? panel() : undefined}
           stage={staged ? ({ header, text }) => panel({ size: 'stage', header, children: text }) : undefined}
           action={
             staged && viewer === 'manager' && plan.preview.status === 'ready' ? (
@@ -244,7 +265,8 @@ export function ContentPlanPage() {
     strip = (
       <Surface level={1} padding="none" className="flex flex-col">
         <div className="flex flex-wrap items-start gap-x-8 gap-y-4 p-4">
-          <Quote attribution={offer.brand.name} clamp={2} className="min-w-0 flex-1 basis-[420px]">
+          {/* Two lines of the brief; on a very wide window a line stops at a readable length. */}
+          <Quote attribution={offer.brand.name} clamp={2} className="min-w-0 flex-1 basis-[420px] [&>blockquote]:max-w-[80ch]">
             {briefWithoutMoney(offer.brief.text) || offer.brief.title}
           </Quote>
           {inputs.length > 0 ? (
@@ -296,13 +318,16 @@ export function ContentPlanPage() {
         <div className="flex flex-col gap-3">
           <p className="m-0 flex items-center gap-2 text-label text-fg-3">
             <Info aria-hidden="true" size={13} className="shrink-0" />
-            {copy.addOnNote}
+            {plan.source === 'fallback' ? copy.addOnNoteTemplates : copy.addOnNote}
           </p>
           {/* The cards settle in their own order: it starts at zero, not at this block's place on the page. */}
           <Stagger solid style={{ '--i': 0 } as CSSProperties} className={onStage ? 'grid items-stretch gap-3 lg:grid-cols-2' : 'grid items-stretch gap-3 lg:grid-cols-3'}>
             {rest.map(card)}
           </Stagger>
         </div>
+        {/* After what will be made, when to post it: a suggestion for whoever plans the creator's week.
+            It sits under the concepts so the first screen of the stage path keeps the approve step. */}
+        <PostingTimes offerId={offer.id} />
         <ConsentedClip className="mt-3" />
       </>
     );
@@ -314,8 +339,9 @@ export function ContentPlanPage() {
     <PageShell
       area={viewer === 'manager' ? 'inbox' : 'brand'}
       identity={identity}
+      // No rail until the offer is known: a deal that does not exist has no step behind it.
       rail={
-        viewer === 'manager' ? (
+        offer === undefined ? undefined : viewer === 'manager' ? (
           <ManagerRail page="content" offer={offer} preview={plan ? { ready: plan.preview.status === 'ready', released: plan.preview.released === true } : null} />
         ) : (
           <BrandRail page="preview" campaignId={offer?.campaignId} offers={offer ? [offer] : undefined} />

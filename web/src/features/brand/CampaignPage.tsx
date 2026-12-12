@@ -48,7 +48,8 @@ const SHORT_TOP = '[@media(max-height:640px)]:pt-3';
 const MARK_11 = '[&_[data-ai]>span:first-child]:text-[11px]';
 // Two cards per row at every width from 560 px: the side column is 300 px at 1024 wide, and in a card the
 // handle has the full width under the name, so it does not break (this replaces one card per row from 980 to 1149 px).
-const GRID = 'grid gap-4 sm:grid-cols-2';
+// From 1480 px the page is wide enough for a third card (344 px each at 1512, the width of a card at 1152).
+const GRID = 'grid gap-4 sm:grid-cols-2 min-[1480px]:grid-cols-3';
 
 function originsFrom(state: unknown): Map<string, Origin> {
   const map = new Map<string, Origin>();
@@ -130,7 +131,13 @@ export function CampaignPage() {
     const briefText = offersQuery.data?.offers[0]?.brief.text ?? null;
     const hasSide = side.totals !== null || briefText !== null;
     return (
-      <PageShell area="brand" identity={identity} rail={<BrandRail page="campaign" campaignId={campaignId} offers={offersQuery.data?.offers} />} className={cn(SHORT_TOP, 'flex flex-col')}>
+      // A campaign with no offer here has no step behind it (another browser's, or an address that never was): no rail.
+      <PageShell
+        area="brand"
+        identity={identity}
+        rail={offersQuery.data && offersQuery.data.offers.length > 0 ? <BrandRail page="campaign" campaignId={campaignId} offers={offersQuery.data.offers} /> : undefined}
+        className={cn(SHORT_TOP, 'flex flex-col')}
+      >
         <div className="flex flex-1 flex-col gap-5 [@media(max-height:640px)]:gap-4">
           <h1 className="m-0 text-h1 text-fg-1">{copy.offersHeading}</h1>
           {/* The columns reach the fold: the offers panel takes the height, the side column stays at its own. */}
