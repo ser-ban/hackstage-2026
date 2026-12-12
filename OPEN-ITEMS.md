@@ -27,7 +27,7 @@ assume, so nothing blocks at 10:00 if an item is still open. Change a default by
 
 Organiser's answers (Ioan fills in: who, when, what they said):
 
-- (empty)
+- Sat 12 Dec, before 10:00: Serban asked the organisers; they said there is no restriction on any of the five points. Item 1 is closed; nobody needs to send or log anything further.
 
 ## During the build
 

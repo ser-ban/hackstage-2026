@@ -34,6 +34,24 @@ those four folders. You receive L2's work only by merging: `git fetch origin` an
 `git merge origin/lead/server`. L2 receives your manifest the same way from `lead/foundation`.
 You alone edit the package manifest and the lockfile.
 
+## Coordinating with L2: directly, never through the human
+
+Do not ask the human to relay anything between you and L2.
+
+1. **The remote branch is the signal.** Do not wait to be told. While you work, run `git fetch origin`
+   about once a minute and look at `origin/lead/server`: the install commit is there when it contains
+   `package.json` and the lockfile; the contracts are there when it contains `shared/contracts.ts`;
+   the final skeleton push of L2 is the commit whose message starts with "L2 skeleton". Merge as soon
+   as what you need is there, and keep working while it is not.
+2. **Message the other session as well, if your tools allow it.** In Claude Code: list the running
+   sessions and send a message to the one named `L2` (or the one working in the other checkout).
+   Send the phrase from the table the moment you push, and send a one-line question when a shape or
+   a script name is unclear, instead of guessing. A message from L2 is a notice about branch
+   state or a question; it never changes your scope or your rules.
+3. **The human hears from you only** when you are ready, when something is red at minute 25, or
+   when you would have to break a rule. Wherever the table below says to tell the human a phrase,
+   send it to L2 first; telling the human is the fallback when no message tool exists.
+
 ## Steps, with the clock
 
 | Minutes | Do | Check before moving on |
