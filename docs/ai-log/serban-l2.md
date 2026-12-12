@@ -13,3 +13,7 @@ Human changes: none yet
 Sat 10:55 | Claude Code | generated
 server/ai/{guards,prompts}.ts (banned words and patterns of the no-ai-slop skill), data/cache/s01.json re-warmed with the changed prompts (8 model-written reasons), web/src/app/ops/OpsPage.tsx (two strings reworded)
 Human changes: none yet
+
+Sat 11:54 | Claude Code | generated
+data/roster.json (10 creators signed to the label, rate cards set, by the lead's decision), data/seed/offers.json (seed 3 retargeted), data/cache/s01.json (re-warmed; 8 model-written reasons), shared/contracts.ts (rosterByKind, StudioRosterFits), server/match/studio-fits.ts, server/routes/studio-roster.ts and tests, web/src/lib/studio-roster.ts, scripts/data-check.ts, counts in docs/02, 04 and 06
+Human changes: none yet

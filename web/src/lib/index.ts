@@ -6,3 +6,4 @@ export * from './campaign-store';
 export * from './ids';
 export * from './cn';
 export * from './content-hooks';
+export * from './studio-roster';
