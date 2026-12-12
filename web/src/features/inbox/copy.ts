@@ -37,8 +37,7 @@ export const copy = {
 
   // B1, the offer detail
   back: 'Back to the inbox',
-  exampleTag: 'Example. Fictional profile.',
-  briefHeading: (brand: string) => `The brief, as ${brand} wrote it`,
+  briefHeading: 'The brief',
   messageHeading: (brand: string) => `Message from ${brand}`,
   termsHeading: 'Terms',
   termsDeliverable: 'Deliverable',
@@ -50,7 +49,7 @@ export const copy = {
     brand_offered: 'Brand offered',
     your_counter: 'Your counter',
     agreed: 'Agreed',
-    commission: (pct: number) => `Your commission ${pct}% (set by you)`,
+    commission: (pct: number) => `Your commission is ${pct}%`,
     tax: (pct: number) => `Income tax withheld at source (${pct}%)`,
     receives: (name: string) => `${name} receives`,
     noteCompany: 'Invoiced through your company. No withholding.',

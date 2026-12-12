@@ -159,8 +159,9 @@ Asked by Miriam on Sat 12 Dec, after the globe:
 
 - **`/`.** The brief search (the "What are you promoting?" field and "Find who fits") is gone from
   the first page. A brief is written on `/brand`. The globe beside the headline has no mask.
-- **`/brand`, the heading.** "Write a brief. See who fits and why." is the `h1` size (30 px), one
-  line on a wide window, in place of the display size.
+- **`/brand`, the heading.** "Write a brief. See who fits and why." sits between the `h1` size and
+  the display size: 36 to 60 px by the window's width, two lines on a wide window. (It was first
+  cut to 30 px; Miriam found that too small and asked for about twice that.)
 - **`/brand`, the templates.** "Start from a template" is a row of large tiles
   (`web/src/features/brand/TemplateCards.tsx`): one button per template, at least 118 px wide and
   112 px high, radius 18 px, a 24 px glyph at the top and the name at the bottom (15 px, weight
@@ -179,4 +180,16 @@ Asked by Miriam on Sat 12 Dec, after the globe:
   equator, passing behind the ball and in front of it. This is one more step away from
   `08-match-field.md` ("a flat field with depth, not a globe"); the points for the lead in
   section 6 stand.
+- **The opened offer in the inbox.** Three strings changed, at Miriam's word: the tag "Example.
+  Fictional profile." is no longer beside the handle (she will say once, in one place on the
+  site, that the data is mock data; that place is still to be made); the heading "The brief, as
+  {brand} wrote it" is "The brief"; the line "Your commission {n}% (set by you)" is "Your
+  commission is {n}%". `02-product.md` (B1) still has the old strings.
+- **`/studio`.** The page is called "AI studio" (title and browser tab; the top bar still says
+  "Studio"). The three empty concept columns that stood on the page before a strategy was
+  written are gone; the loading columns stay. The bar that makes the strategy is a raised panel
+  with a soft black shadow, built like the brief composer on `/brand`: the song and its mood on
+  top, and a footer bar with the concept language, the output and the one button. The line under
+  the roster's title ("...example roster stands in for your signed creators. No prices on this
+  screen.") is gone. The notice about the artist is still there.
 

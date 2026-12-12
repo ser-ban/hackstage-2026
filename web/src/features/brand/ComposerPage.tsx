@@ -175,7 +175,10 @@ export function ComposerPage() {
           // The column starts a fixed step below the Field's top edge on a tall window, so a message that
           // appears in the composer never moves the headline.
           <Stagger className="flex min-w-0 flex-col gap-5 lg:pt-[clamp(0px,calc((100vh-756px)*0.5),88px)]">
-            <h1 className="m-0 text-h1 text-fg-1 [text-wrap:balance]">{copy.heading}</h1>
+            {/* Between the h1 size and the display size: about twice the h1 on a wide window. */}
+            <h1 className="m-0 text-[clamp(36px,3.9vw,60px)] font-[700] uppercase leading-[0.95] tracking-[-0.015em] text-fg-1 [text-wrap:balance]">
+              {copy.heading}
+            </h1>
 
             {/* The composer: the field on top, a footer bar with the count, the template language and the one primary button. */}
             <div

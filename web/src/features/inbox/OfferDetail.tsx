@@ -147,7 +147,6 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
                 <span>
                   <PlatformIcon platform={creator.platform} size={16} withLabel className="[&>svg]:h-[14px] [&>svg]:w-[14px]" />
                 </span>
-                <span>{copy.exampleTag}</span>
               </span>
             </p>
           </div>
@@ -166,7 +165,7 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
           {/* The three parts ease into place in order; solid, because they replace a skeleton or another offer. */}
           <div className="settle grid min-h-full lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]" data-solid="">
             <section aria-labelledby="offer-brief" className="flex min-w-0 flex-col gap-3 px-5 pb-5 pt-[18px] lg:col-start-1 [@media(min-height:820px)]:pb-7 [@media(min-height:820px)]:pt-6">
-              <SectionHead id="offer-brief">{copy.briefHeading(offer.brand.name)}</SectionHead>
+              <SectionHead id="offer-brief">{copy.briefHeading}</SectionHead>
               <Quote clamp={false} className="max-w-[62ch]">
                 {offer.brief.text}
               </Quote>

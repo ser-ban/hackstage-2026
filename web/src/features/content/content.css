@@ -156,15 +156,6 @@
   line-height: 1;
 }
 
-/* An empty concept column, before the strategy is written. */
-.concept-slot {
-  border-radius: var(--radius-md);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 80px);
-  box-shadow: inset 0 0 0 1px var(--rule-1);
-  outline: 1px dashed var(--rule-2);
-  outline-offset: -1px;
-}
-
 /* The equaliser of the song panel. It rests until the song excerpt plays. */
 .eq {
   display: inline-flex;

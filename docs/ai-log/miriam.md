@@ -116,3 +116,7 @@ Human changes: none yet
 Sat 19:05 | Claude Code (Fable 5.2) | generated
 Branch preview/field-globe only, asked by Miriam: web/src/app/EntryDoors.tsx, entry.css (the brief search removed from the first page); web/src/features/brand/ComposerPage.tsx, TemplateCards.tsx (was TemplateChips.tsx), copy.ts, SampleChips.tsx removed (a smaller heading, the templates as large tiles, no sample briefs); web/src/viz/field-renderer.ts, globe-layout.ts, matchfield.css (the globe out of its frame at rest and drawn as a lit ball with a shadow and an equatorial ring); web/src/features/inbox/InboxIndex.tsx, inbox-list.css, InboxIndex.test.tsx (no roster line under the title); docs/07-design.md section 9, docs/19-frontend-reference.md section 8. The tile sizes follow Apple guidance read from a local copy of the Human Interface Guidelines
 Human changes: none yet
+
+Sat 19:09 | Claude Code (Fable 5.2) | generated
+Branch preview/field-globe only, asked by Miriam: web/src/features/brand/ComposerPage.tsx (the heading at about twice the size); web/src/features/inbox/OfferDetail.tsx, copy.ts (three strings of the opened offer); web/src/features/content/StudioPage.tsx, copy.ts, content.css, web/src/app/page-title.ts and its test (the page named AI studio, no empty concept columns, the strategy bar as a raised panel, the roster note removed); docs/19-frontend-reference.md section 8
+Human changes: none yet
