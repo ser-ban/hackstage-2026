@@ -29,7 +29,7 @@ import type { SavedClips } from "./saved-clips";
 import { soundPrompt, type SoundAdapter } from "./sound";
 import type { ClipTranscoder } from "./transcode";
 import { describeTalk, talkMotion, type TalkMotionStyle } from "./talk-scene";
-import { spokenText, talkSpokenText, type CreatorVoice, type Pronunciation, type VoiceAdapter } from "./voice";
+import { spokenText, talkSpokenText, VoiceRefusedError, type CreatorVoice, type Pronunciation, type VoiceAdapter } from "./voice";
 
 export const PREVIEW_POLL_MS = 3_000;
 export const PREVIEW_CAP_MS = 300_000;
@@ -95,6 +95,10 @@ export interface PreviewRunnerOptions {
   hears?: Transcriber | null;
   /** How the body moves in a talking clip (talk-scene.ts). Absent: the default style. */
   talkMotion?: TalkMotionStyle;
+  /** How long a refusal of the voice provider is remembered. Default VOICE_REFUSAL_MEMORY_MS. */
+  voiceRefusalMemoryMs?: number;
+  /** The clock, for tests. Default Date.now. */
+  now?: () => number;
   /** The talking-video model. Null: no live talking preview. */
   talk?: TalkAdapter | null;
   /** Where this app is reachable from outside (https, no trailing slash). Needed by a talking model that fetches the voice itself. */
@@ -135,6 +139,13 @@ export interface PreviewTarget {
   update: (preview: ContentPreview) => boolean;
 }
 
+/**
+ * How long a refusal of the voice provider (credits used up, key not accepted) is remembered. In
+ * that time no voice is asked for: a talking preview fails at once and says why, a faceless one
+ * is made without its voice. The next voice that arrives clears it.
+ */
+export const VOICE_REFUSAL_MEMORY_MS = 5 * 60_000;
+
 export type StartResult = { ok: true; preview: ContentPreview } | { ok: false; reason: "unavailable" | "ceiling" | "switched_off" };
 
 export class PreviewRunner {
@@ -143,6 +154,8 @@ export class PreviewRunner {
   private readonly pollMs: number;
   private readonly capMs: number;
   private readonly ceiling: number;
+  /** When the voice provider last refused the account, or null. */
+  private voiceRefusedAt: number | null = null;
 
   /**
    * The generator of each pipeline. The concept's format selects the pipeline
@@ -162,6 +175,24 @@ export class PreviewRunner {
   /** The voice of a talking clip: its own adapter when there is one, else the voice of the faceless clips. */
   private get talkVoice(): VoiceAdapter | null {
     return this.options.talkVoice !== undefined ? this.options.talkVoice : (this.options.voice ?? null);
+  }
+
+  private get clock(): number {
+    return (this.options.now ?? Date.now)();
+  }
+
+  /** True while a refusal of the voice provider is remembered: no voice is asked for. */
+  voiceIsRefused(): boolean {
+    if (this.voiceRefusedAt === null) return false;
+    if (this.clock - this.voiceRefusedAt < (this.options.voiceRefusalMemoryMs ?? VOICE_REFUSAL_MEMORY_MS)) return true;
+    this.voiceRefusedAt = null;
+    return false;
+  }
+
+  /** How a call to the voice provider ended: a refusal of the account is remembered, a voice that arrived clears it. */
+  private voiceAnswered(error?: unknown): void {
+    if (error === undefined) this.voiceRefusedAt = null;
+    else if (error instanceof VoiceRefusedError) this.voiceRefusedAt = this.clock;
   }
 
   get jobsStarted(): number {
@@ -247,6 +278,14 @@ export class PreviewRunner {
     }
     const block = this.liveBlock(kind);
     if (block) return { ok: false, reason: block };
+    // The voice provider refused the account a moment ago: a talking clip is nothing without its
+    // voice, so it fails here, with the reason, and nothing is asked of any provider.
+    if (kind === "talking" && this.voiceIsRefused()) {
+      const failed: ContentPreview = { ...NO_PREVIEW, status: "failed", kind: "video", clipKind: "talking", face: face?.kind ?? "fictional", failure: "voice_unavailable" };
+      console.warn(`[content] talking preview ${target.planKey} ${target.concept.id}: not started: the voice provider refused the account less than ${Math.round((this.options.voiceRefusalMemoryMs ?? VOICE_REFUSAL_MEMORY_MS) / 60_000)} minutes ago.`);
+      target.update(failed);
+      return { ok: true, preview: failed };
+    }
     // The shared breaker and call ceiling of the text model apply to the first step.
     if (!this.options.ai.shouldCallModel()) return { ok: false, reason: "switched_off" };
 
@@ -293,17 +332,22 @@ export class PreviewRunner {
       // long as they take (clip-timing.ts). A failed voice costs the audio, never the clip.
       const voice = this.options.voice ?? null;
       let voiceMs: number | null = null;
+      // A refusal of the account that is still remembered: the voice is not asked for again yet.
+      const refused = Boolean(voice && target.speak) && this.voiceIsRefused();
+      if (refused) console.warn(`[content] preview ${target.planKey} ${target.concept.id}: no voice: the voice provider refused the account a moment ago and is not asked again yet.`);
       const spoken: VoiceAdapter["kind"] | null =
-        voice && target.speak
+        voice && target.speak && !refused
           ? await voice
               .synthesize({ text: spokenText(target.concept.voiceover, this.options.pronunciation), lang: target.speak.lang, signal: controller.signal, voice: target.speak.voice ?? null })
               .then((audio) => {
+                this.voiceAnswered();
                 writeFileSync(path.join(runtimeDir, `${name}.mp3`), audio);
                 voiceMs = mp3DurationMs(audio);
                 // A creator's stock voice is a placeholder, whatever the voice of the environment is.
                 return target.speak?.voice ? ("placeholder" as const) : voice.kind;
               })
               .catch((error: unknown) => {
+                this.voiceAnswered(error);
                 console.warn(`[content] preview ${target.planKey} ${target.concept.id}: no voice: ${error instanceof Error ? error.message.slice(0, 200) : "the call failed"}`);
                 return null;
               })
@@ -400,7 +444,10 @@ export class PreviewRunner {
     const label = `[content] talking preview ${target.planKey} ${target.concept.id}`;
     for (const seeds of [all.slice(0, count), all.slice(count, 2 * count)]) {
       for (let i = 0; i < seeds.length; i += 3) {
-        const batch = await Promise.all(seeds.slice(i, i + 3).map((seed) => say(seed).then((audio) => ({ seed, audio }), () => null)));
+        // A refusal of the account is the same for every seed: no more takes are asked for.
+        let refusal: VoiceRefusedError | null = null;
+        const batch = await Promise.all(seeds.slice(i, i + 3).map((seed) => say(seed).then((audio) => ({ seed, audio }), (error: unknown) => ((refusal = error instanceof VoiceRefusedError ? error : refusal), null))));
+        if (refusal) throw refusal as VoiceRefusedError;
         for (const take of batch) {
           if (!take) continue;
           const measured = measure(take.audio);
@@ -469,8 +516,9 @@ export class PreviewRunner {
   }
 
   /**
-   * A talking preview: the still of the person holding the product, the spoken lines, then the
-   * talking-video model. Without the voice there is no clip, so a failed voice fails the job.
+   * A talking preview: the spoken lines first, then the still of the person holding the product,
+   * then the talking-video model. Without the voice there is no clip, so a failed voice fails
+   * the job before anything else is made; a refusal of the account is said on the page.
    */
   private async runTalk(target: PreviewTarget): Promise<void> {
     const { ai, runtimeDir } = this.options;
@@ -484,9 +532,13 @@ export class PreviewRunner {
     // A portrait made on demand is of a fictional person: the only kind that is ever made.
     const state = { ...NO_PREVIEW, kind: "video" as const, clipKind: "talking" as const, face: target.face?.kind ?? ("fictional" as const) };
     const step = (what: string, since: number) => console.log(`[content] talking preview ${target.planKey} ${target.concept.id}: ${what} in ${Date.now() - since} ms`);
-    const fail = (why: string) => {
+    // start() promised the text model's breaker a call; a job that fails before the scene gives it back.
+    let promised = true;
+    const fail = (why: string, failure?: ContentPreview["failure"]) => {
+      if (promised) ai.releaseCall();
+      promised = false;
       console.warn(`[content] talking preview ${target.planKey} ${target.concept.id}: failed after ${Date.now() - started} ms: ${why}`);
-      target.update({ ...state, status: "failed" });
+      target.update({ ...state, status: "failed", ...(failure ? { failure } : {}) });
     };
     const within = async <T>(ms: number, work: () => Promise<T>): Promise<T> => {
       const timer = setTimeout(() => controller.abort(), ms);
@@ -498,30 +550,11 @@ export class PreviewRunner {
     };
 
     try {
-      // 0. The face: the creator's reference, or a portrait made now and kept (a fictional creator
-      // of the roster who had none). The plan stays `queued` while it is made.
+      // 0. The spoken lines, first: without the voice there is no talking clip, so nothing else
+      // is made (no portrait, no still) when the voice provider refuses the account, and the
+      // failed preview says so. Stored where the media route serves them: a model of the `url`
+      // kind fetches them from there.
       let at = Date.now();
-      const face = target.face ?? (await within(PORTRAIT_TIMEOUT_MS, () => (target.makeFace as NonNullable<PreviewTarget["makeFace"]>)(controller.signal)));
-      if (!target.face) step("portrait", at);
-
-      // 1. The scene. The outcome was promised to the breaker by start().
-      at = Date.now();
-      const scene = await describeTalk(ai, target.concept, target.context, face.subject);
-      step("scene", at);
-      console.log(`[content] talking preview ${target.planKey} ${target.concept.id}: still: ${scene.still}\n[content] talking preview ${target.planKey} ${target.concept.id}: motion: ${scene.motion}`);
-
-      // 2. The still: the face reference first, the product photo second, as the prompt names them.
-      const references: ImageReference[] = [{ image: face.image, type: face.type, name: `person.${face.file.split(".").pop()}` }];
-      if (target.productReference) references.push({ image: target.productReference, type: "image/jpeg", name: "product.jpg" });
-      at = Date.now();
-      const still = await within(TALK_STILL_TIMEOUT_MS, () => image.generate({ prompt: scene.still, references, size: TALK_STILL_SIZE, signal: controller.signal }));
-      step("still", at);
-      mkdirSync(runtimeDir, { recursive: true });
-      writeFileSync(path.join(runtimeDir, `${name}.jpg`), still);
-      const posterUrl = `${MEDIA_ROUTE}/${name}.jpg`;
-
-      // 3. The spoken lines, stored where the media route serves them: a model of the `url` kind fetches them from there.
-      at = Date.now();
       const lang = target.speak?.lang ?? "en";
       const text = talkSpokenText(target.concept.voiceover, this.options.pronunciation, { lang, brand: target.speak?.brand });
       const say = (seed?: number) => voice.synthesize({ text, lang, signal: controller.signal, voice: target.speak?.voice ?? null, ...(seed === undefined ? {} : { seed }) });
@@ -536,6 +569,7 @@ export class PreviewRunner {
       const take = await within(TALK_VOICE_TIMEOUT_MS, () =>
         measure && count > 1
           ? this.pickedTake(target, say, text, measure, count, controller.signal, energy).catch((error: unknown) => {
+              if (error instanceof VoiceRefusedError) throw error;
               console.warn(`[content] talking preview ${target.planKey} ${target.concept.id}: the take picker gave nothing (${error instanceof Error ? error.message.slice(0, 120) : "it failed"}); one take is made instead.`);
               return say();
             })
@@ -545,9 +579,34 @@ export class PreviewRunner {
       // a second is added, so the loop does not cut the last word (talk-clip.ts does the same for
       // the saved clips). Needs ffmpeg; without it the take is sent as it came.
       const audio = this.options.transcode ? await this.options.transcode.padVoice(take, TALK_PAD_SECONDS) : take;
+      this.voiceAnswered();
       step("voice", at);
+      mkdirSync(runtimeDir, { recursive: true });
       writeFileSync(path.join(runtimeDir, `${name}.mp3`), audio);
       const audioUrl = this.options.publicBaseUrl ? `${this.options.publicBaseUrl}${MEDIA_ROUTE}/${name}.mp3` : null;
+
+      // 1. The face: the creator's reference, or a portrait made now and kept (a fictional creator
+      // of the roster who had none). The plan stays `queued` while it is made.
+      at = Date.now();
+      const face = target.face ?? (await within(PORTRAIT_TIMEOUT_MS, () => (target.makeFace as NonNullable<PreviewTarget["makeFace"]>)(controller.signal)));
+      if (!target.face) step("portrait", at);
+
+      // 2. The scene. The outcome was promised to the breaker by start().
+      at = Date.now();
+      promised = false;
+      const scene = await describeTalk(ai, target.concept, target.context, face.subject);
+      step("scene", at);
+      console.log(`[content] talking preview ${target.planKey} ${target.concept.id}: still: ${scene.still}\n[content] talking preview ${target.planKey} ${target.concept.id}: motion: ${scene.motion}`);
+
+      // 3. The still: the face reference first, the product photo second, as the prompt names them.
+      const references: ImageReference[] = [{ image: face.image, type: face.type, name: `person.${face.file.split(".").pop()}` }];
+      if (target.productReference) references.push({ image: target.productReference, type: "image/jpeg", name: "product.jpg" });
+      at = Date.now();
+      const still = await within(TALK_STILL_TIMEOUT_MS, () => image.generate({ prompt: scene.still, references, size: TALK_STILL_SIZE, signal: controller.signal }));
+      step("still", at);
+      mkdirSync(runtimeDir, { recursive: true });
+      writeFileSync(path.join(runtimeDir, `${name}.jpg`), still);
+      const posterUrl = `${MEDIA_ROUTE}/${name}.jpg`;
 
       // 4. The talking clip: submitted, then polled. The cap counts from here.
       const submitted = Date.now();
@@ -585,7 +644,9 @@ export class PreviewRunner {
       target.update({ ...state, status: "ready", url: `${MEDIA_ROUTE}/${name}.mp4`, posterUrl, voice: target.speak?.voice ? "placeholder" : voice.kind });
       console.log(`[content] talking preview ${target.planKey} ${target.concept.id}: ready after ${Date.now() - started} ms, ${clip.length} bytes`);
     } catch (error) {
-      fail(controller.signal.aborted ? "the portrait, the still, the voice or the clip did not arrive in time" : error instanceof Error ? error.message.slice(0, 200) : "the job failed");
+      this.voiceAnswered(error);
+      if (error instanceof VoiceRefusedError) fail(error.message.slice(0, 200), "voice_unavailable");
+      else fail(controller.signal.aborted ? "the portrait, the still, the voice or the clip did not arrive in time" : error instanceof Error ? error.message.slice(0, 200) : "the job failed");
     } finally {
       if (cap) clearTimeout(cap);
     }

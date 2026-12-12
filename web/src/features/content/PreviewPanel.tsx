@@ -127,7 +127,7 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
       <Slot data-preview="failed" role="status">
         <p className="m-0 flex flex-1 items-center gap-2 text-label text-fg-1">
           <CircleAlert aria-hidden="true" size={14} className="shrink-0 text-state-no" />
-          {copy.failed}
+          {preview.failure === 'voice_unavailable' ? copy.failedVoice : copy.failed}
         </p>
         {canStart && !retried ? (
           <Button

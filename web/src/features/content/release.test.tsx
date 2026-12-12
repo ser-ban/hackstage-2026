@@ -162,6 +162,22 @@ describe('the placeholder itself', () => {
   });
 });
 
+describe('a preview that failed', () => {
+  const panel = (preview: ContentPreview) =>
+    renderToString(<PreviewPanel preview={preview} onScreenText={['x']} canStart onStart={() => undefined} />).replace(/<!-- -->/g, '');
+
+  it('says why when the voice could not be made, and offers one more try; any other failure reads as before', () => {
+    const refused = panel({ ...NONE, status: 'failed', kind: 'video', clipKind: 'talking', failure: 'voice_unavailable' });
+    expect(refused).toContain('data-preview="failed"');
+    expect(refused).toContain('The voice cannot be made right now, so a talking preview cannot be made either.');
+    expect(refused).not.toContain('Preview failed.');
+    expect(refused).toContain(copy.retry);
+    const other = panel({ ...NONE, status: 'failed', kind: 'video', clipKind: 'talking' });
+    expect(other).toContain('Preview failed.');
+    expect(other).not.toContain('The voice cannot be made');
+  });
+});
+
 describe('what the page works out', () => {
   const plan = { mediaPolicy: 'preview_allowed', approvedConceptId: 'k2', preview: HELD, faceReference: null } as const;
 

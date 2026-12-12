@@ -708,6 +708,10 @@ export const ContentPreviewSchema = z.object({
   // brand carries the status and nothing of the clip: `url`, `posterUrl`, `audioUrl`, `bedUrl` and
   // `captions` are withheld by the server. A studio plan has no brand side and no such step.
   released: z.boolean().optional(),
+  // Why a preview failed, additive, only where the page can say more than "Preview failed.":
+  // `voice_unavailable` when the voice provider refuses the account (credits used up, key not
+  // accepted), so a talking preview, which is nothing without its voice, cannot be made.
+  failure: z.enum(["voice_unavailable"]).optional(),
 });
 export type ContentPreview = z.infer<typeof ContentPreviewSchema>;
 

@@ -103,6 +103,14 @@ export class AiRuntime {
     return true;
   }
 
+  /**
+   * A call that shouldCallModel() let through and that was then never made (a step before it
+   * failed): the trial slot of an open breaker is given back, and the breaker learns nothing.
+   */
+  releaseCall(): void {
+    if (this.breaker === "open") this.trialRunning = false;
+  }
+
   /** Reports how a pipeline call ended after its retry. Drives the breaker. */
   recordOutcome(ok: boolean): void {
     const now = this.now();

@@ -98,6 +98,8 @@ export const previewCopy = {
   label: 'AI-generated preview. Fictional example. Not published.',
   saved: 'Saved run.',
   failed: 'Preview failed.',
+  // A talking preview while the voice provider refuses the account (no credits, or the key).
+  failedVoice: 'The voice cannot be made right now, so a talking preview cannot be made either.',
   // In the place of the control, when the manager allows a preview and the server cannot make one now.
   unavailable: 'A preview cannot be made right now.',
   retry: 'Try again',

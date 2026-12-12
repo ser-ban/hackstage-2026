@@ -97,6 +97,42 @@ export const TALK_PREVIOUS_TEXT: Record<"ro" | "en", string> = {
   en: "Hi, how are you all?! Today I have something really good for you, you won't believe it!",
 };
 
+/**
+ * The provider will not make a voice for this account right now, whatever the text: its credits
+ * are used up, or the key is not accepted. Another try a moment later gets the same answer, so
+ * the runner remembers it for a few minutes (preview-runner.ts) and a talking preview says so.
+ */
+export class VoiceRefusedError extends Error {
+  constructor(
+    readonly reason: "quota" | "authorisation",
+    message: string,
+  ) {
+    super(message);
+    this.name = "VoiceRefusedError";
+  }
+}
+
+/**
+ * Reads a refusal of the voice provider. The quota answer as it came on 13 Dec at 00:30:
+ * `{"detail":{"type":"invalid_request","code":"quota_exceeded","message":"This request exceeds
+ * your quota of ...","status":"quota_exceeded","request_id":"..."}}`. Its HTTP status was not
+ * recorded, so the body decides: `code` or `status` of `quota_exceeded` under any refusing
+ * status. A 401 or a 403 with another body is the key or its permissions. Null: not a refusal
+ * of the account (a bad voice id, a busy moment, a server error).
+ */
+export function voiceRefusal(status: number, body: string): VoiceRefusedError["reason"] | null {
+  if (status < 400) return null;
+  let detail: { code?: unknown; status?: unknown } = {};
+  try {
+    const parsed = JSON.parse(body) as { detail?: unknown };
+    if (parsed.detail && typeof parsed.detail === "object") detail = parsed.detail as { code?: unknown; status?: unknown };
+  } catch {
+    // Not JSON: the HTTP status alone decides.
+  }
+  if (detail.code === "quota_exceeded" || detail.status === "quota_exceeded") return "quota";
+  return status === 401 || status === 403 ? "authorisation" : null;
+}
+
 export function createElevenLabsVoiceAdapter(options: {
   apiKey: string;
   voiceId: string;
@@ -142,7 +178,12 @@ export function createElevenLabsVoiceAdapter(options: {
         signal,
         options.retryWaitMs,
       );
-      if (!res.ok) throw new Error(`The voice provider answered ${res.status}. ${(await res.text()).slice(0, 200)}`);
+      if (!res.ok) {
+        const answer = (await res.text()).slice(0, 400);
+        const refusal = voiceRefusal(res.status, answer);
+        if (refusal) throw new VoiceRefusedError(refusal, `The voice provider refused the request (${res.status}, ${refusal}). ${answer.slice(0, 200)}`);
+        throw new Error(`The voice provider answered ${res.status}. ${answer.slice(0, 200)}`);
+      }
       const bytes = Buffer.from(await res.arrayBuffer());
       if (bytes.length < 500) throw new Error("The voice provider returned no audio.");
       return bytes;

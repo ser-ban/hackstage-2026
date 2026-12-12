@@ -92,6 +92,9 @@ export interface ContentRouteOptions {
     takes?: ((mp3: Buffer) => TakeMeasure | null) | null;
     takeEnergy?: { measure: (mp3: Buffer) => TakeEnergy | null; max?: number; low?: number } | null;
     hears?: Transcriber | null;
+    /** The clock of the preview runner and how long it remembers a refusal of the voice provider, for tests. */
+    now?: () => number;
+    voiceRefusalMemoryMs?: number;
     publicBaseUrl?: string | null;
     /** False: no creator has a face reference, whatever data/media/people/ holds. */
     faces?: boolean;
@@ -240,6 +243,8 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     talkVoice:
       options.preview?.talkVoice !== undefined ? options.preview.talkVoice : options.preview?.voice !== undefined ? options.preview.voice : voiceAdapterFromEnv(options.env ?? {}, "talking"),
     runtimeDir,
+    now: options.preview?.now,
+    voiceRefusalMemoryMs: options.preview?.voiceRefusalMemoryMs,
     pollMs: options.preview?.pollMs,
     capMs: options.preview?.capMs,
     ceiling: options.preview?.ceiling,
