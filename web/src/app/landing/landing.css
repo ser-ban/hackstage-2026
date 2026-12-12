@@ -290,13 +290,14 @@
   justify-content: space-between;
   gap: 10px 40px;
 }
+/* The size of every section title (`.ld-title`). */
 .ld-auth-title {
-  margin: 0 0 -0.04em;
+  margin: 0;
   color: var(--fg-1);
-  font-size: clamp(48px, 9.2vw, 132px);
-  line-height: 0.86;
+  font-size: clamp(24px, 3.05vw, 44px);
+  line-height: 0.96;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   text-transform: uppercase;
 }
 .ld-auth-claim {
