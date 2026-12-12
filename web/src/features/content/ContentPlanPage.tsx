@@ -310,15 +310,17 @@ export function ContentPlanPage() {
     // are tighter, so a player on the stage and its controls stay above the fold.
     <PageShell area={viewer === 'manager' ? 'inbox' : 'brand'} identity={identity} className="[@media(max-height:640px)]:pt-3">
       <Stagger className="flex flex-col gap-5 [@media(max-height:640px)]:gap-3">
-        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <div className="flex min-w-0 items-center gap-3">
+        {/* In a short window the title is a step smaller and the way back keeps its place beside it: the
+            deliverable and the date go under the title when the row has no room for them. */}
+        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 [@media(max-height:640px)]:flex-nowrap">
+          <div className="flex min-w-0 items-center gap-3 [@media(max-height:640px)]:flex-1">
             {offer ? (
               <span className="inline-flex [@media(max-height:640px)]:hidden">
                 <Avatar id={offer.creator.id} name={offer.creator.name} />
               </span>
             ) : null}
             <div className="flex min-w-0 flex-col gap-0.5 [@media(max-height:640px)]:flex-row [@media(max-height:640px)]:flex-wrap [@media(max-height:640px)]:items-baseline [@media(max-height:640px)]:gap-x-4">
-              <h1 className="m-0 text-h1 text-fg-1">{offer ? copy.title(offer.creator.name, offer.brand.name) : copy.fallbackTitle}</h1>
+              <h1 className="m-0 text-h1 text-fg-1 [@media(max-height:640px)]:text-[24px] [@media(max-height:640px)]:leading-[26px]">{offer ? copy.title(offer.creator.name, offer.brand.name) : copy.fallbackTitle}</h1>
               {offer ? (
                 <p className="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-label text-fg-2">
                   <span className="inline-flex items-center gap-1.5">
@@ -339,7 +341,7 @@ export function ContentPlanPage() {
             </div>
           </div>
           {offer ? (
-            <Button asChild variant="ghost" size="sm" iconLeft={<ArrowLeft aria-hidden="true" />}>
+            <Button asChild variant="ghost" size="sm" iconLeft={<ArrowLeft aria-hidden="true" />} className="shrink-0">
               <Link to={viewer === 'manager' ? `/inbox/o/${encodeURIComponent(offer.id)}?view=${offer.managerId ?? 'independent'}` : `/brand/c/${encodeURIComponent(offer.campaignId)}`}>
                 {viewer === 'manager' ? copy.backManager : copy.backBrand}
               </Link>

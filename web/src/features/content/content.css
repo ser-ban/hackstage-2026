@@ -42,8 +42,9 @@
     width: clamp(204px, calc((100dvh - var(--nav-h) - 200px - var(--under)) * 0.5625), 340px);
   }
 }
-/* A short window (the stage at 125 % zoom is 1024 x 576): the page header is one line, the well
-   and the gaps are tighter, and the frame takes every pixel that leaves. */
+/* A short window (the stage at 125 % zoom is 1024 x 576): the page header is the title with one
+   line under it (46 px), the well and the gaps are tighter, and the frame takes every pixel that
+   leaves. */
 @media (max-height: 640px) {
   .stage-well {
     padding: 12px !important;
@@ -56,8 +57,8 @@
 }
 @media (min-width: 980px) and (max-height: 640px) {
   .stage-frame {
-    width: clamp(180px, calc((100vh - var(--nav-h) - 86px - var(--under)) * 0.5625), 340px);
-    width: clamp(180px, calc((100dvh - var(--nav-h) - 86px - var(--under)) * 0.5625), 340px);
+    width: clamp(180px, calc((100vh - var(--nav-h) - 102px - var(--under)) * 0.5625), 340px);
+    width: clamp(180px, calc((100dvh - var(--nav-h) - 102px - var(--under)) * 0.5625), 340px);
   }
 }
 
