@@ -222,7 +222,18 @@
   transition:
     opacity var(--dur-quick) var(--ease),
     background-color var(--dur-quick) var(--ease),
-    border-color var(--dur-quick) var(--ease);
+    border-color var(--dur-quick) var(--ease),
+    box-shadow var(--dur-quick) var(--ease);
+}
+/* Off the hero film it passes over the page's words while the page scrolls. A ring of the page's
+   ground, 10 px wide and feathered at its rim, keeps the words clear of its edge, so it reads as a
+   control standing over the text and not as part of a line (ViewDemo.tsx: MARGIN). */
+@media (min-width: 720px) {
+  .view-demo[data-ground='page'] {
+    box-shadow:
+      0 0 0 10px var(--surface-0),
+      0 0 10px 12px var(--surface-0);
+  }
 }
 .view-demo[data-away='true'] {
   opacity: 0;
