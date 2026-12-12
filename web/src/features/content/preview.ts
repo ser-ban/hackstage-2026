@@ -30,6 +30,20 @@ export function previewShown(plan: PlanForPreview, concept: Pick<Concept, 'id' |
 }
 
 /**
+ * The brand's side. It never starts a preview, and before the manager has shared one the brand's
+ * plan carries its status and nothing else (no clip, no kind, no face reference), so what the
+ * brand sees does not depend on the kind: a preview that exists for the approved concept.
+ */
+export function previewShownToBrand(plan: PlanForPreview, concept: Pick<Concept, 'id'>): boolean {
+  return plan.mediaPolicy === 'preview_allowed' && plan.approvedConceptId === concept.id && plan.preview.status !== 'none';
+}
+
+/** True on the brand's side while a finished preview has not been shared: the page shows a placeholder and waits. */
+export function awaitsRelease(preview: Pick<ContentPreview, 'status' | 'released'>): boolean {
+  return preview.status === 'ready' && preview.released !== true;
+}
+
+/**
  * What the page says about the voice of a preview. A cloned voice is named as cloned from a
  * consented sample; anything else is a placeholder that the creator replaces. No audio, no line.
  * In a talking clip the voice is inside the clip, so there is no separate audio to ask for.

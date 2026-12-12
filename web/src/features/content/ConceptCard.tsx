@@ -25,6 +25,8 @@ export interface ConceptCardProps {
    * header and its text and returns the whole layout (a PreviewPanel of size `stage`).
    */
   stage?: (parts: { header: ReactNode; text: ReactNode }) => ReactNode;
+  /** Something at the end of the title row: the action of the state the card is in, or the line that says it is done. */
+  action?: ReactNode;
   className?: string;
 }
 
@@ -38,7 +40,7 @@ function Part({ label, children, className }: { label: string; children: ReactNo
 }
 
 /** One concept of the content plan. Model-written sentences carry the AI mark; templates do not. */
-export function ConceptCard({ concept, source, state, approvedBy, onApprove, approving = false, disabled = false, preview, stage, className }: ConceptCardProps) {
+export function ConceptCard({ concept, source, state, approvedBy, onApprove, approving = false, disabled = false, preview, stage, action, className }: ConceptCardProps) {
   const mark = source === 'ai' ? 'ai' : 'template';
   // One primary button at a time: the approve button of the card the pointer or the focus is on.
   const [active, setActive] = useState(false);
@@ -59,7 +61,14 @@ export function ConceptCard({ concept, source, state, approvedBy, onApprove, app
           {concept.id.replace('k', '0')}
         </span>
       </div>
-      <h2 className={cn('m-0 text-fg-1', onStage ? 'text-h1' : 'text-h2')}>{concept.title}</h2>
+      {action ? (
+        <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h2 className={cn('m-0 min-w-0 text-fg-1', onStage ? 'text-h1' : 'text-h2')}>{concept.title}</h2>
+          {action}
+        </div>
+      ) : (
+        <h2 className={cn('m-0 text-fg-1', onStage ? 'text-h1' : 'text-h2')}>{concept.title}</h2>
+      )}
       {approved ? (
         <p className="m-0 flex items-center gap-1.5 text-label text-fg-1">
           <SignTick size={14} className="text-state-ok" />

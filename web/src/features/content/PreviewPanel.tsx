@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { AudioLines, Captions, CircleAlert, Clapperboard, FileCheck, History, Mic, Music2, ScanFace, type LucideIcon } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AudioLines, Captions, CircleAlert, Clapperboard, FileCheck, History, Hourglass, Mic, Music2, ScanFace, type LucideIcon } from 'lucide-react';
 import type { ContentPreview, LikenessConsent } from '@shared/contracts';
 import { cn } from '@/lib';
 import { Button, Meter, PhoneFrame, Sheen, Skeleton } from '@/ui';
@@ -34,6 +34,11 @@ export interface PreviewPanelProps {
   onSoundChange?: (on: boolean) => void;
   /** The creator's consent level, as the plan carries it: one more line beside a clip that plays. The studio has no creator and passes none. */
   consent?: LikenessConsent;
+  /**
+   * The brand's side of a finished preview the manager has not shared: who shares it. The frame
+   * is a placeholder and the page holds nothing of the clip (the server has not sent it).
+   */
+  waitingFor?: string;
 }
 
 // The fixed label of rule 4, one tag per sentence, on the frame of the player.
@@ -84,13 +89,18 @@ function Fact({ icon: Icon, children, ...rest }: { icon: LucideIcon; children: R
  * clip carries its own voice: "Sound on" plays it once with sound, and a line says what the
  * person on camera was made from.
  */
-export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false, size = 'card', header, children, captionStyle = STUDIO_CAPTIONS, onSoundChange, consent }: PreviewPanelProps) {
+export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false, size = 'card', header, children, captionStyle = STUDIO_CAPTIONS, onSoundChange, consent, waitingFor }: PreviewPanelProps) {
   const stage = size === 'stage';
   const cues = preview.captions ?? [];
   // One retry after a failure; a second failure leaves the message without a button.
   const [retried, setRetried] = useState(false);
   const waiting = preview.status === 'queued' || preview.status === 'rendering';
   const share = useWaitShare(waiting);
+  // The brand waits for the manager to share a finished preview. A clip that arrives while the
+  // page is open rises into the frame; one that is there when the page opens is simply there.
+  const withheld = preview.status === 'ready' && waitingFor !== undefined;
+  const sawWithheld = useRef(false);
+  if (withheld) sawWithheld.current = true;
 
   if (preview.status === 'none') {
     if (!canStart) return null;
@@ -161,6 +171,17 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
         <p className="m-0 text-[12px] font-[420] leading-4 text-fg-3">{copy.takes}</p>
       </div>
     </div>
+  ) : withheld ? (
+    <div className={cn('flex min-w-0 flex-col items-center gap-3', stage ? 'stage-frame' : 'w-[200px]')} role="status">
+      <PhoneFrame width="100%">
+        <div aria-hidden="true" className="clip-held flex h-full w-full items-center justify-center">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-tint-1 text-fg-3 shadow-[inset_0_0_0_1px_var(--rule-2),inset_0_1px_0_rgba(255,255,255,0.06)]">
+            <Hourglass size={16} strokeWidth={1.8} />
+          </span>
+        </div>
+      </PhoneFrame>
+      <p className="lift-1 m-0 w-full rounded-md px-3 py-2.5 text-label text-fg-2">{copy.waitingFor(waitingFor)}</p>
+    </div>
   ) : (
     <ClipPlayer
       url={preview.url}
@@ -175,13 +196,13 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
       captionStyle={captionStyle}
       onScreenText={onScreenText}
       onSoundChange={onSoundChange}
-      className={stage ? 'stage-frame' : 'w-[200px]'}
+      className={cn(stage ? 'stage-frame' : 'w-[200px]', sawWithheld.current && 'rise')}
     />
   );
 
   // What the clip is and what it was made from, said in words beside the player.
   const facts =
-    waiting ? null : (
+    waiting || withheld ? null : (
       <ul className="m-0 grid list-none gap-x-6 gap-y-2 p-0 sm:grid-cols-2" data-voice={preview.voice ?? undefined} data-bed={preview.bed ? '' : undefined}>
         {preview.saved ? <Fact icon={History}>{copy.saved}</Fact> : null}
         {face ? (
@@ -209,7 +230,7 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
 
   if (!stage) {
     return (
-      <div data-preview={waiting ? preview.status : 'ready'} className="flex flex-col items-center gap-3">
+      <div data-preview={waiting ? preview.status : withheld ? 'withheld' : 'ready'} className="flex flex-col items-center gap-3">
         {player}
         {facts}
       </div>
@@ -217,7 +238,7 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
   }
 
   return (
-    <div data-preview={waiting ? preview.status : 'ready'} className="grid lg:grid-cols-[auto_minmax(0,1fr)]">
+    <div data-preview={waiting ? preview.status : withheld ? 'withheld' : 'ready'} className="grid lg:grid-cols-[auto_minmax(0,1fr)]">
       <div className="stage-well flex justify-center rounded-t-lg border-b border-rule-1 p-5 lg:rounded-l-lg lg:rounded-tr-none lg:border-b-0 lg:border-r lg:p-6">{player}</div>
       <div className="flex min-w-0 flex-col gap-4 p-5">
         {header}

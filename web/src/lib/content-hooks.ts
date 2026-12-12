@@ -13,18 +13,26 @@ import { api, type ClientError } from './client';
 
 export const CONTENT_POLL_MS = 2_000;
 
-export const contentPlanKey = (offerId: string) => ['content-plan', offerId] as const;
+/** Who the plan is read for. The brand is given nothing of a preview the manager has not shared. */
+export type ContentPlanViewer = 'brand' | 'manager';
+
+/** The two sides are given different plans, so each has its own entry. */
+export const contentPlanKey = (offerId: string, viewer: ContentPlanViewer = 'brand') => ['content-plan', offerId, viewer] as const;
+const contentPlanKeys = (offerId: string) => ['content-plan', offerId] as const;
 
 const planPath = (offerId: string) => `/api/offers/${encodeURIComponent(offerId)}/content-plan`;
 
 /**
  * Polls every 2 000 ms while the page is open, also unfocused. An offer that is not accepted
  * answers 409 `not_accepted` (an error with that `code`); pass `enabled: false` to wait for it.
+ * `viewer` says whose page asks (default the brand). Until the manager has shared a preview
+ * (`preview.released`), the brand's plan carries its status and nothing of the clip.
  */
-export function useContentPlan(offerId: string, options: { enabled?: boolean } = {}): UseQueryResult<ContentPlan, ClientError> {
+export function useContentPlan(offerId: string, options: { enabled?: boolean; viewer?: ContentPlanViewer } = {}): UseQueryResult<ContentPlan, ClientError> {
+  const viewer = options.viewer ?? 'brand';
   return useQuery<ContentPlan, ClientError>({
-    queryKey: contentPlanKey(offerId),
-    queryFn: ({ signal }) => api<ContentPlan>(planPath(offerId), { signal, poll: true }),
+    queryKey: contentPlanKey(offerId, viewer),
+    queryFn: ({ signal }) => api<ContentPlan>(`${planPath(offerId)}?viewer=${viewer}`, { signal, poll: true }),
     enabled: offerId.length > 0 && (options.enabled ?? true),
     refetchInterval: CONTENT_POLL_MS,
     refetchIntervalInBackground: true,
@@ -32,17 +40,22 @@ export function useContentPlan(offerId: string, options: { enabled?: boolean } =
   });
 }
 
-/** The manager approves one concept, once. Writes the answer into the polled plan. */
+/**
+ * The manager's actions on a plan: approve one concept (once), allow generated media, share a
+ * finished preview with the brand (`release_preview`). Writes the answer into the manager's
+ * polled plan; the brand's is read again.
+ */
 export function useContentPlanAction(): UseMutationResult<ContentPlan, ClientError, ContentPlanActionRequest & { offerId: string }> {
   const qc = useQueryClient();
   return useMutation<ContentPlan, ClientError, ContentPlanActionRequest & { offerId: string }>({
     mutationFn: ({ offerId, ...body }) => api<ContentPlan>(`${planPath(offerId)}/actions`, { method: 'POST', body }),
     onSuccess: (plan) => {
-      qc.setQueryData(contentPlanKey(plan.offerId), plan);
+      qc.setQueryData(contentPlanKey(plan.offerId, 'manager'), plan);
+      void qc.invalidateQueries({ queryKey: contentPlanKey(plan.offerId, 'brand') });
     },
     onError: (_error, vars) => {
       // A 409 means the plan moved on (already approved): show what the server has.
-      void qc.invalidateQueries({ queryKey: contentPlanKey(vars.offerId) });
+      void qc.invalidateQueries({ queryKey: contentPlanKeys(vars.offerId) });
     },
   });
 }
@@ -67,10 +80,11 @@ export function useContentPreview(): UseMutationResult<ContentPlan, ClientError,
   return useMutation<ContentPlan, ClientError, { offerId: string; actor: 'manager' | 'brand' }>({
     mutationFn: ({ offerId, actor }) => api<ContentPlan>(`${planPath(offerId)}/preview`, { method: 'POST', body: { actor } }),
     onSuccess: (plan) => {
-      qc.setQueryData(contentPlanKey(plan.offerId), plan);
+      qc.setQueryData(contentPlanKey(plan.offerId, 'manager'), plan);
+      void qc.invalidateQueries({ queryKey: contentPlanKey(plan.offerId, 'brand') });
     },
     onError: (_error, vars) => {
-      void qc.invalidateQueries({ queryKey: contentPlanKey(vars.offerId) });
+      void qc.invalidateQueries({ queryKey: contentPlanKeys(vars.offerId) });
     },
   });
 }
