@@ -46,7 +46,12 @@ export function ViewDemo() {
     const measure = () => {
       frame = 0;
       const button = ref.current;
-      if (!button || getComputedStyle(button).position !== 'fixed') return;
+      if (!button) return;
+      // Under 720 px it stands on the film and scrolls with it: nothing to measure, nothing to hide from.
+      if (getComputedStyle(button).position !== 'fixed') {
+        setPlace((was) => (was.covers || !was.onFilm ? { covers: false, onFilm: true } : was));
+        return;
+      }
       const box = button.getBoundingClientRect();
       const hero = document.querySelector('.hero-film');
       const onFilm = hero ? touches(box, hero.getBoundingClientRect(), MARGIN) : false;
