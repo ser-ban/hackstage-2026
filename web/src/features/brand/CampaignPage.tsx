@@ -43,6 +43,8 @@ const SIDE = 'flex min-w-0 flex-col gap-4 lg:sticky lg:top-16 lg:-m-px lg:max-h-
 const SHORT_TOP = '[@media(max-height:640px)]:pt-4';
 // The AI mark is drawn at 10 px by the primitive; on these pages nothing is smaller than `micro` (11 px).
 const MARK_11 = '[&_[data-ai]>span:first-child]:text-[11px]';
+// Two cards per row at every width from 560 px: the side column is 300 px at 1024 wide, and in a card the
+// handle has the full width under the name, so it does not break (this replaces one card per row from 980 to 1149 px).
 const GRID = 'grid gap-4 sm:grid-cols-2';
 
 function originsFrom(state: unknown): Map<string, Origin> {

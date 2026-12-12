@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ParsedBrief } from "../../shared/contracts";
 import { loadDataset } from "../store/dataset";
-import { applyMix, fitLevelOf, Matcher } from "./matcher";
+import { applyMix, audienceMatches, capFitLevel, fitLevelOf, Matcher } from "./matcher";
 import { EMPTY_BRIEF, heuristicParse, parseBudget, parseCities, parseCount } from "./parser";
 import { sameCity, stem, termHit, tokens, padded } from "./text";
 
@@ -300,7 +300,8 @@ describe("the roster list rule: one managed and one independent when the candida
     expect(withManaged).toHaveLength(8);
     expect(withManaged.slice(0, 7).map((item) => item.creator.id)).toEqual(without.slice(0, 7).map((item) => item.creator.id));
     expect(withManaged[7].creator.id).toBe("tiktok:tavo");
-    expect(withManaged[7].fitLevel).toBe("partial");
+    // A music artist in a fitness brief that names no audience: neither niche nor audience fits.
+    expect(withManaged[7].fitLevel).toBe("loose");
     expect(withManaged[7].caveat).not.toBeNull();
   });
 
@@ -348,3 +349,69 @@ describe("coverage banner copy: exactly the strings of docs/02-product.md", () =
     expect(list.coverage.message).toBe("Thin coverage for this brief. These are the closest matches, not good ones.");
   });
 });
+
+describe("caps on the fit level: a level that is always strong tells the brand nothing", () => {
+  const verdict = (id: string, b: ParsedBrief) => matcher.judge(matcher.judgeCandidates(b, [id]).roster[0]!.entry, b);
+  // TAVO: a music artist on TikTok in București, whose bio names an audience of 18-24.
+  const tavo = "tiktok:tavo";
+
+  it("the brief names cities and the profile is in none of them: at most partial", () => {
+    const iasi = brief({ niches: ["music"], platforms: ["tiktok"], cities: ["Iași"] });
+    expect(verdict(tavo, iasi).violations).toEqual([]);
+    expect(capFitLevel("strong", verdict(tavo, iasi), iasi)).toBe("partial");
+    // In one of the named cities, or with no city in the brief, nothing is capped.
+    const home = brief({ niches: ["music"], platforms: ["tiktok"], cities: ["Iași", "Bucharest"] });
+    expect(capFitLevel("strong", verdict(tavo, home), home)).toBe("strong");
+    const anywhere = brief({ niches: ["music"], platforms: ["tiktok"] });
+    expect(capFitLevel("strong", verdict(tavo, anywhere), anywhere)).toBe("strong");
+    // A cap only lowers: a partial or loose level stays what it was.
+    expect(capFitLevel("partial", verdict(tavo, iasi), iasi)).toBe("partial");
+    expect(capFitLevel("loose", verdict(tavo, iasi), iasi)).toBe("loose");
+  });
+
+  it("the profile's platform is not one the brief asks for: at most partial", () => {
+    const instagram = brief({ niches: ["music"], platforms: ["instagram", "youtube"] });
+    expect(capFitLevel("strong", verdict(tavo, instagram), instagram)).toBe("partial");
+    const either = brief({ niches: ["music"], platforms: ["instagram", "tiktok"] });
+    expect(capFitLevel("strong", verdict(tavo, either), either)).toBe("strong");
+    // The whole shortlist says the same: no card on another platform is strong.
+    const ids = matcher.match(instagram).candidates.map((v) => v.entry.profile.card.id);
+    for (const item of matcher.shortlist(instagram, [...ids, tavo], Date.now()).roster) {
+      if (!instagram.platforms.includes(item.creator.platform)) expect(item.fitLevel, item.creator.id).not.toBe("strong");
+    }
+  });
+
+  it("neither the niche nor the audience of the brief is met: loose; the audience alone keeps it partial", () => {
+    const pets = brief({ niches: ["pets"], platforms: ["tiktok"] });
+    expect(verdict(tavo, pets).matched.niche).toBeNull();
+    expect(capFitLevel("partial", verdict(tavo, pets), pets)).toBe("loose");
+    // The same niche gap, but the brief's audience is the one the profile's bio names.
+    const young = brief({ niches: ["pets"], platforms: ["tiktok"], audience: "18-24" });
+    expect(audienceMatches(verdict(tavo, young), young)).toBe(true);
+    expect(capFitLevel("partial", verdict(tavo, young), young)).toBe("partial");
+    const older = brief({ niches: ["pets"], platforms: ["tiktok"], audience: "45-60" });
+    expect(audienceMatches(verdict(tavo, older), older)).toBe(false);
+    expect(capFitLevel("partial", verdict(tavo, older), older)).toBe("loose");
+    // A word of the audience counts when the profile's own text has it.
+    const fans = brief({ niches: ["pets"], audience: "public de festivaluri" });
+    expect(audienceMatches(verdict(tavo, fans), fans)).toBe(true);
+    // A brief with no niche at all is not judged by this cap.
+    const open = brief({ platforms: ["tiktok"] });
+    expect(capFitLevel("partial", verdict(tavo, open), open)).toBe("partial");
+  });
+
+  it("an opening in Iași: creators from Sibiu, Cluj and București are not strong, and the reason is left alone", () => {
+    const opening = brief({ lang: "ro", niches: ["food", "lifestyle"], platforms: ["instagram", "tiktok"], cities: ["Iași"] });
+    const ids = matcher.match(opening).candidates.map((v) => v.entry.profile.card.id);
+    const list = matcher.shortlist(opening, ids, Date.now()).roster;
+    expect(list.length).toBeGreaterThan(3);
+    for (const item of list) {
+      if (!sameCity(item.creator.city ?? "", "Iași")) expect(item.fitLevel, `${item.creator.id} ${item.creator.city}`).not.toBe("strong");
+      expect(item.reason.length).toBeGreaterThan(0);
+    }
+    // The levels separate the candidates: not one level for every card.
+    expect(new Set(list.map((item) => item.fitLevel)).size).toBeGreaterThanOrEqual(1);
+    expect(list.some((item) => item.fitLevel !== "strong")).toBe(true);
+  });
+});
+

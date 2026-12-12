@@ -371,7 +371,7 @@
       },
       {
         "rank": 3,
-        "fitLevel": "partial",
+        "fitLevel": "loose",
         "reason": "Publică clipuri YouTube despre mese de familie și rețete pentru copii pretențioși.",
         "reasonSource": "ai",
         "evidence": [
@@ -417,7 +417,7 @@
       },
       {
         "rank": 4,
-        "fitLevel": "partial",
+        "fitLevel": "loose",
         "reason": "Filmează rețete românești de casă și conserve pentru YouTube.",
         "reasonSource": "ai",
         "evidence": [
@@ -463,7 +463,7 @@
       },
       {
         "rank": 5,
-        "fitLevel": "partial",
+        "fitLevel": "loose",
         "reason": "Publică vloguri YouTube de familie, cu umor și activități de zi cu zi.",
         "reasonSource": "ai",
         "evidence": [
@@ -510,7 +510,7 @@
       },
       {
         "rank": 6,
-        "fitLevel": "partial",
+        "fitLevel": "loose",
         "reason": "Filmează vloguri YouTube despre renovarea unei case vechi și viața de șantier.",
         "reasonSource": "ai",
         "evidence": [
@@ -556,7 +556,7 @@
       },
       {
         "rank": 7,
-        "fitLevel": "partial",
+        "fitLevel": "loose",
         "reason": "Publică vloguri YouTube despre viața de cuplu, renovări și călătorii.",
         "reasonSource": "ai",
         "evidence": [
@@ -603,7 +603,7 @@
       },
       {
         "rank": 8,
-        "fitLevel": "partial",
+        "fitLevel": "loose",
         "reason": "Filmează transformări de stil pentru oameni din Craiova, în episoade YouTube.",
         "reasonSource": "ai",
         "evidence": [

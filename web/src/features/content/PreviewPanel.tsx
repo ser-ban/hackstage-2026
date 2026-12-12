@@ -86,8 +86,8 @@ function Fact({ icon: Icon, children, ...rest }: { icon: LucideIcon; children: R
  * Layer 2: the generated preview of one concept. The button exists only when a preview is
  * available; then the rendering state, then the player. The clip is muted, loops, and has no
  * native controls, so there is no download control. The fixed label is on the frame. A talking
- * clip carries its own voice: "Sound on" plays it once with sound, and a line says what the
- * person on camera was made from.
+ * clip carries its own voice: the sound control turns it on and the clip keeps looping. A line
+ * says what the person on camera was made from.
  */
 export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false, size = 'card', header, children, captionStyle = STUDIO_CAPTIONS, onSoundChange, consent, waitingFor }: PreviewPanelProps) {
   const stage = size === 'stage';
@@ -146,7 +146,7 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
   const sound = talking ? (voice ? [voice] : []) : preview.audioUrl || preview.bedUrl ? soundLabels(preview) : [];
 
   const player = waiting ? (
-    <div className={cn('flex min-w-0 flex-col items-center gap-3', stage ? 'stage-frame' : 'w-[200px]')} role="status" aria-busy="true">
+    <div className={cn('flex min-w-0 flex-col items-center gap-3', stage ? 'stage-frame' : 'w-[200px]')} data-under="status" role="status" aria-busy="true">
       <PhoneFrame width="100%">
         {/* The still the clip is made from, as soon as there is one. */}
         {preview.posterUrl ? (
@@ -172,7 +172,7 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
       </div>
     </div>
   ) : withheld ? (
-    <div className={cn('flex min-w-0 flex-col items-center gap-3', stage ? 'stage-frame' : 'w-[200px]')} role="status">
+    <div className={cn('flex min-w-0 flex-col items-center gap-3', stage ? 'stage-frame' : 'w-[200px]')} data-under="line" role="status">
       <PhoneFrame width="100%">
         <div aria-hidden="true" className="clip-held flex h-full w-full items-center justify-center">
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-tint-1 text-fg-3 shadow-[inset_0_0_0_1px_var(--rule-2),inset_0_1px_0_rgba(255,255,255,0.06)]">

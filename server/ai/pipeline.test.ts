@@ -109,7 +109,10 @@ describe("call 2: rerank", () => {
     expect(res.roster.slice(0, 3).map((item) => item.creator.id)).toEqual(["tiktok:tavo", "tiktok:ada.solc", "tiktok:kaiser.nord"]);
     expect(res.roster).toHaveLength(6);
     const [tavo, ada] = res.roster;
-    expect(tavo).toMatchObject({ rank: 1, reasonSource: "ai", reason: "Artist trap din București, cu scene mari de festival.", fitLevel: "strong", anchorCents: 400000 });
+    // The brief names Cluj and TAVO is in București: the model's reason stays, the level is capped by code.
+    expect(tavo).toMatchObject({ rank: 1, reasonSource: "ai", reason: "Artist trap din București, cu scene mari de festival.", fitLevel: "partial", anchorCents: 400000 });
+    expect(ada).toMatchObject({ rank: 2, fitLevel: "strong" });
+    expect(ada.creator.city).toBe("Cluj");
     expect(tavo.creator).toEqual(dataset.byId.get("tiktok:tavo")!.card);
     expect(tavo.evidence.map((chip) => chip.kind)).toEqual(["bio", "city"]);
     expect(ada.evidence).toEqual([{ kind: "caption", label: "\"6 dimineața, sala goală, cel mai bun antrenament\"" }]);

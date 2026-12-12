@@ -10,7 +10,7 @@ import { offerPath } from './view';
 
 export interface OfferRowProps {
   offer: Offer;
-  /** The offer arrived while the viewer was watching: the row rises in under a violet wash, pill "Live". */
+  /** The offer arrived while the viewer was watching: the rows below glide away from over it, it shows a violet wash, pill "Live". */
   fresh?: boolean;
   /** The status the offer just moved to while the viewer was watching: the wash again, and a gold sweep on "accepted". */
   changedTo?: Offer['status'];
@@ -22,7 +22,8 @@ export interface OfferRowProps {
 
 /** How a row travels when the list reorders: 320 ms, the stage easing. */
 const GLIDE = { type: 'tween', duration: 0.32, ease: [0.16, 1, 0.3, 1] } as const;
-export const STILL_PILL = '[&>[data-status]]:![animation:none]';
+/** An arriving row: the last 6 px into place, 320 ms, no fade. */
+const ARRIVE = '[animation:ui-settle-solid_320ms_var(--ease-stage)_backwards] motion-reduce:[animation:none]';
 const BAR = { type: 'tween', duration: 0.26, ease: [0.16, 1, 0.3, 1] } as const;
 
 /**
@@ -44,18 +45,20 @@ export function OfferRow({ offer, fresh = false, changedTo, selected = false, se
       layout={reduced ? false : 'position'}
       layoutId={reduced ? undefined : `inbox-row-${offer.id}`}
       transition={GLIDE}
-      className={cn('list-none', fresh ? 'rise' : settleAt !== undefined && 'settle-item')}
-      // An arriving row waits 120 ms, until the rows under it have started to make room.
-      style={fresh ? { animationDelay: '120ms' } : settleAt !== undefined ? ({ '--i': settleAt } as CSSProperties) : undefined}
+      // The row has the panel's own fill, so the rows that glide down to make room uncover an arriving
+      // row instead of leaving a gap: its text is there from the first frame, under the wash, and it
+      // only eases its last pixels into place. It never fades in.
+      className={cn('list-none bg-surface-1', fresh ? ARRIVE : settleAt !== undefined && 'settle-item')}
+      style={!fresh && settleAt !== undefined ? ({ '--i': settleAt } as CSSProperties) : undefined}
     >
       <Link
         to={offerPath(offer.id)}
-        // From 900 px the pane has no room for the time, so the row carries it as its title (02, B0).
+        // The row always carries the time as its title (02, B0); it also shows it when the second line has room.
         title={time}
         aria-current={selected ? 'page' : undefined}
         data-selected={selected || undefined}
         className={cn(
-          'light-card relative flex min-h-[56px] items-center gap-3 py-2.5 pl-4 pr-3.5 text-inherit no-underline outline-offset-[-2px]',
+          'light-card relative flex min-h-[56px] items-center gap-2.5 px-3 py-2.5 text-inherit no-underline outline-offset-[-2px] min-[1100px]:gap-3 min-[1100px]:pl-4 min-[1100px]:pr-3.5',
           'transition-colors duration-press ease-stage',
           selected ? 'bg-tint-2' : 'hover:bg-tint-1 active:bg-tint-2',
           (fresh || changedTo !== undefined) && 'row-in',
@@ -85,18 +88,17 @@ export function OfferRow({ offer, fresh = false, changedTo, selected = false, se
             </span>
             <Money cents={offer.currentPriceCents} size="md" tone={closed ? 'muted' : 'plain'} className="shrink-0" />
           </span>
-          <span className="flex items-center gap-3">
-            <span className="min-w-0 flex-1 truncate text-label text-fg-3">
-              {deliverable}
-              {/* Beside the detail pane the row has no room for the time; alone on a narrow screen it has. */}
-              <span className="min-[900px]:hidden"> · {time}</span>
-            </span>
+          <span className="flex items-center gap-2 min-[1100px]:gap-3">
             {/*
-              The pill's own pop also runs on its first re-render after it appears, which blinks every
-              pill a second after the list opens. Here the row says when a status changed: then the
-              pill pops as the row lands, otherwise it stays still.
+              One line high and clipped: when the deliverable and the time do not both fit, the time
+              wraps to a second line that is not shown. Rows of one creator are told apart by it.
             */}
-            <span className={cn('inline-flex shrink-0', changedTo !== undefined ? 'pop' : STILL_PILL)}>
+            <span className="flex h-[18px] min-w-0 flex-1 flex-wrap gap-x-1 overflow-hidden text-label text-fg-3">
+              <span className="max-w-full truncate">{deliverable}</span>
+              <span className="whitespace-nowrap">· {time}</span>
+            </span>
+            {/* A row that lands in another group is a new element, so its pill would not pop on its own. */}
+            <span className={cn('inline-flex shrink-0', changedTo !== undefined && 'pop')}>
               <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="manager" live={fresh} size="sm" />
             </span>
           </span>

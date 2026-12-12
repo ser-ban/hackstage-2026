@@ -2,8 +2,9 @@ import { Fragment } from 'react';
 import { MailOpen } from 'lucide-react';
 import type { Offer } from '@shared/contracts';
 import { cn } from '@/lib';
-import { CountUp, Surface } from '@/ui';
+import { Surface } from '@/ui';
 import { copy } from './copy';
+import { PopCount } from './PopCount';
 import { groupOffers } from './view';
 
 export interface EmptySelectionProps {
@@ -38,7 +39,7 @@ export function EmptySelection({ offers, className }: EmptySelectionProps) {
     <Surface level={1} padding="none" className={cn('relative items-center justify-center overflow-hidden', className)}>
       <div aria-hidden="true" className="tex-dots" style={{ zIndex: 0, maskImage: 'radial-gradient(ellipse 60% 60% at 50% 46%, #000 10%, transparent 70%)', WebkitMaskImage: 'radial-gradient(ellipse 60% 60% at 50% 46%, #000 10%, transparent 70%)' }} />
       <div className="settle relative flex flex-col items-center px-6 text-center">
-        <span className={cn('relative mt-[72px] inline-flex', groups.length > 0 ? 'mb-[84px]' : 'mb-[72px]')}>
+        <span className={cn('relative mt-[72px] inline-flex', groups.length > 0 ? 'mb-[84px] [@media(max-height:640px)]:mb-[72px] [@media(max-height:640px)]:mt-[56px]' : 'mb-[72px]')}>
           <Rings />
           <span
             aria-hidden="true"
@@ -55,7 +56,8 @@ export function EmptySelection({ offers, className }: EmptySelectionProps) {
               <Fragment key={group.key}>
                 {i > 0 ? <span aria-hidden="true">·</span> : null}
                 <span className="whitespace-nowrap">
-                  <CountUp value={group.offers.length} from={0} className="text-figure-sm text-fg-1" /> {copy.groups[group.key]}
+                  {/* Not a tween: the number changes in the same frame as the group count and the tab badge. */}
+                  <PopCount value={group.offers.length} className="text-figure-sm text-fg-1" /> {copy.groups[group.key]}
                 </span>
               </Fragment>
             ))}

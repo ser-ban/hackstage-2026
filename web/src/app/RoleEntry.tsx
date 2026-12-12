@@ -69,9 +69,11 @@ export function RoleEntry() {
   const field = useField();
   const stats = useMemo(() => fieldStats(field.data), [field.data]);
   return (
-    <PageShell area="neutral" register="stage" className="flex flex-col max-md:pb-0">
+    // In a short window (the stage at 125 % zoom is 1024 x 576) the display type and the spacing
+    // follow the window's height, so the three rows and the line of counts stay above the fold.
+    <PageShell area="neutral" register="stage" className="flex flex-col max-md:pb-0 md:[@media(max-height:640px)]:pb-4 md:[@media(max-height:640px)]:pt-3">
       <div className="grid flex-1 items-center gap-x-8 gap-y-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] xl:gap-x-14">
-        <div className="relative z-10 flex flex-col items-start pt-2 md:py-2 xl:py-6">
+        <div className="relative z-10 flex flex-col items-start pt-2 md:py-2 xl:py-6 md:[@media(max-height:640px)]:py-0">
           <p
             className="settle-item m-0 inline-flex h-7 items-center gap-2 rounded-full bg-tint-1 px-3 text-micro text-fg-2 shadow-[inset_0_0_0_1px_var(--rule-2),inset_0_1px_0_rgba(255,255,255,0.06)]"
             style={step(0)}
@@ -79,20 +81,23 @@ export function RoleEntry() {
             <span aria-hidden="true" className="h-1 w-1 rounded-full bg-fg-3" />
             {copy.example}
           </p>
-          <h1 className="settle-item m-0 mt-5 text-display text-fg-1 xl:mt-6" style={step(1)}>
+          <h1
+            className="settle-item m-0 mt-5 text-display text-fg-1 xl:mt-6 md:[@media(max-height:640px)]:mt-3 md:[@media(max-height:640px)]:text-[length:clamp(30px,7vh,44px)]"
+            style={step(1)}
+          >
             {copy.headline}
           </h1>
-          <p className="settle-item m-0 mt-4 max-w-[468px] text-pretty text-body-lg text-fg-2 xl:mt-5" style={step(2)}>
+          <p className="settle-item m-0 mt-4 max-w-[468px] text-pretty text-body-lg text-fg-2 xl:mt-5 md:[@media(max-height:640px)]:mt-2.5" style={step(2)}>
             {copy.lead}
           </p>
 
-          <div className="mt-7 flex w-full flex-col gap-2 xl:mt-9">
+          <div className="mt-7 flex w-full flex-col gap-2 xl:mt-9 md:[@media(max-height:640px)]:mt-4 md:[@media(max-height:640px)]:gap-1.5">
             {entries.map((entry, i) => (
               <LightCard
                 key={entry.to}
                 as="section"
                 padding="none"
-                className="settle-item group relative flex items-center gap-3 py-2.5 pl-3 pr-3.5"
+                className="settle-item group relative flex items-center gap-3 py-2.5 pl-3 pr-3.5 md:[@media(max-height:640px)]:py-1.5"
                 style={step(3 + i)}
               >
                 <span
@@ -131,7 +136,7 @@ export function RoleEntry() {
           </div>
 
           {/* The line keeps its height while the counts load, so nothing below it moves. */}
-          <p className="settle-item m-0 mt-4 flex min-h-5 flex-wrap items-baseline gap-x-2 gap-y-1 pl-0.5 text-label text-fg-3 xl:mt-5" style={step(6)}>
+          <p className="settle-item m-0 mt-4 flex min-h-5 flex-wrap items-baseline gap-x-2 gap-y-1 pl-0.5 text-label text-fg-3 xl:mt-5 md:[@media(max-height:640px)]:mt-3" style={step(6)}>
             {stats.map((stat, i) => (
               <span key={stat.label} className="inline-flex items-baseline gap-x-2">
                 {i > 0 ? (
@@ -150,7 +155,7 @@ export function RoleEntry() {
 
         {/* The hero object. Decoration for assistive technology: the stats line carries the Field's count,
             and the fragments repeat what the rows say. It takes no pointer. */}
-        <div aria-hidden="true" className="pointer-events-none relative min-h-[280px] self-stretch md:min-h-[440px]">
+        <div aria-hidden="true" className="pointer-events-none relative min-h-[280px] self-stretch md:min-h-[440px] md:[@media(max-height:640px)]:min-h-[380px]">
           <div
             className="absolute -inset-x-4 inset-y-0 md:-inset-x-20 md:-inset-y-12 xl:-inset-x-28 xl:-inset-y-16 [&_.mf-captions]:hidden"
             style={fieldVars}

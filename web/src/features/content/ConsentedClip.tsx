@@ -1,5 +1,5 @@
 import { cn, useConsentedClip } from '@/lib';
-import { Overline, Surface } from '@/ui';
+import { Overline, Quote, Surface } from '@/ui';
 import { ClipPlayer } from './ClipPlayer';
 import { copy } from './copy';
 import './content.css';
@@ -24,24 +24,24 @@ export function ConsentedClip({ className }: { className?: string }) {
       </Overline>
       <Surface level={2} padding="none" className="grid rounded-lg md:grid-cols-[auto_minmax(0,1fr)]">
         <div className="stage-well flex justify-center rounded-t-lg border-b border-rule-1 p-5 md:rounded-l-lg md:rounded-tr-none md:border-b-0 md:border-r md:p-6">
-          <ClipPlayer url={clip.url} label={name} tags={clip.note ? [clip.note] : []} talking cues={clip.cues} className="consented-frame" />
+          <ClipPlayer url={clip.url} label={name} tags={clip.note ? [clip.note] : []} talking cues={clip.cues} yields className="consented-frame" />
         </div>
-        <figure className="m-0 flex min-w-0 flex-col justify-center gap-4 p-5 md:px-10 md:py-8">
+        <div className="flex min-w-0 flex-col justify-center gap-3 p-5 md:px-8">
+          <h3 className="m-0 text-h2 text-fg-1">{name}</h3>
           {clip.voiceover.length > 0 ? (
-            <>
+            <div className="flex flex-col gap-1.5">
               <Overline as="span">{copy.voiceover}</Overline>
-              <blockquote className="relative m-0 flex flex-col pl-5 text-[22px] font-[540] leading-[31px] tracking-[-0.02em] text-fg-1 lg:text-[26px] lg:leading-[36px] xl:text-[30px] xl:leading-[41px]">
-                <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-[2px] rounded-full bg-gradient-to-b from-rule-3 via-rule-3 to-rule-1" />
+              {/* The lines as spoken, one sentence a line, at the size of every quote in the tool. */}
+              <Quote clamp={false}>
                 {clip.voiceover.map((line, i) => (
-                  <span key={i} className="text-balance">
+                  <span key={i} className="block">
                     {line}
                   </span>
                 ))}
-              </blockquote>
-            </>
+              </Quote>
+            </div>
           ) : null}
-          <figcaption className="pl-5 text-h2 text-fg-1">{name}</figcaption>
-        </figure>
+        </div>
       </Surface>
     </section>
   );

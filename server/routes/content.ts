@@ -34,6 +34,7 @@ import { clipSeconds, previewAdaptersFromEnv, publicBaseUrl, type ImageAdapter, 
 import { MEDIA_ROUTE, NO_PREVIEW, PreviewRunner, SONG_ROUTE, type StartResult } from "../content/preview-runner";
 import { SONGS_FOLDER } from "./songs";
 import { soundAdapterFromEnv, type SoundAdapter } from "../content/sound";
+import { clipTranscoder, type ClipTranscoder } from "../content/transcode";
 import type { SceneContext } from "../content/preview-scene";
 import { isMediaFileName, SavedClips } from "../content/saved-clips";
 import { ProductReferences, type ProductReference } from "../content/product-refs";
@@ -72,6 +73,8 @@ export interface ContentRouteOptions {
     talk?: TalkAdapter | null;
     talkVoice?: VoiceAdapter | null;
     sound?: SoundAdapter | null;
+    /** What ffmpeg does to a downloaded clip. Tests run without it unless they give one. */
+    transcode?: ClipTranscoder | null;
     publicBaseUrl?: string | null;
     /** False: no creator has a face reference, whatever data/media/people/ holds. */
     faces?: boolean;
@@ -168,6 +171,8 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     pronunciation: loadPronunciation(options.dataDir ?? null),
     // The sound bed of a faceless clip (FAL_SOUND_ENDPOINT), as long as the clip.
     sound: options.preview?.sound !== undefined ? options.preview.sound : soundAdapterFromEnv(options.env ?? {}),
+    // A lighter clip and the camera drift, only where the runtime has ffmpeg; without it, as before.
+    transcode: options.preview ? (options.preview.transcode ?? null) : clipTranscoder(),
     clipSeconds: clipSeconds(options.env?.FAL_VIDEO_SECONDS),
     musicDir,
     // The talking-video model, and the public address a model fetches a file from.
@@ -244,8 +249,10 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
    * file for this title the preview is sent as it is.
    */
   const withSong = (preview: StudioPlan["preview"], title: string): StudioPlan["preview"] => {
-    const file = preview?.status === "ready" ? songFile(title) : null;
-    return preview && file ? { ...preview, audioUrl: `${SONG_ROUTE}/${file}`, music: true, voice: null, bed: false, bedUrl: null } : preview;
+    const file = preview ? songFile(title) : null;
+    if (!preview || !file) return preview;
+    // `music` says the song is there as soon as the plan exists; the address comes with the finished clip.
+    return preview.status === "ready" ? { ...preview, audioUrl: `${SONG_ROUTE}/${file}`, music: true, voice: null, bed: false, bedUrl: null } : { ...preview, music: true };
   };
 
   const shownStudio = (plan: StudioPlan, input: SongInput): StudioPlan => {
