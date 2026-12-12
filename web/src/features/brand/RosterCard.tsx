@@ -2,7 +2,7 @@ import type { CSSProperties, MouseEvent } from 'react';
 import type { Offer, RosterItem } from '@shared/contracts';
 import { compactFollowers } from '@shared/format';
 import { cn } from '@/lib/cn';
-import { AiMark, AnchorLabel, Avatar, EvidenceChips, FitTag, FlyIn, LightCard, Meter, Money, PlatformIcon, StatusPill } from '@/ui';
+import { AiMark, AnchorLabel, AuthorityRing, Avatar, EvidenceChips, FitTag, FlyIn, LightCard, Meter, Money, PlatformIcon, StatusPill } from '@/ui';
 import { copy } from './copy';
 
 export interface RosterCardProps {
@@ -95,14 +95,20 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
               </label>
             )}
           </div>
-          <span className="flex min-w-0 items-start gap-1.5 text-label text-fg-2">
-            <PlatformIcon platform={c.platform} size={16} className="mt-px shrink-0" />
-            {/* A long handle wraps to a second line instead of being cut (REQ-lead-22e); a short one is never broken. */}
-            <span className="min-w-0 [overflow-wrap:anywhere]">@{c.handle}</span>
-          </span>
-          <span className="text-label text-fg-3">
-            {c.niches[0]} · {compactFollowers(c.followers)}
-          </span>
+          {/* Authority sits beside the handle and the follower count, so the two numbers are read together. */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <span className="flex min-w-0 items-start gap-1.5 text-label text-fg-2">
+                <PlatformIcon platform={c.platform} size={16} className="mt-px shrink-0" />
+                {/* A long handle wraps to a second line instead of being cut (REQ-lead-22e); a short one is never broken. */}
+                <span className="min-w-0 [overflow-wrap:anywhere]">@{c.handle}</span>
+              </span>
+              <span className="text-label text-fg-3">
+                {c.niches[0]} · {compactFollowers(c.followers)}
+              </span>
+            </div>
+            <AuthorityRing value={c.authority} caption="under" />
+          </div>
         </div>
       </div>
 

@@ -6,7 +6,7 @@ import { deliverableLabel, formatDate } from '@shared/format';
 import { allowedActions } from '@shared/offer-machine';
 import { priceVerdict } from '@shared/pricing';
 import { cn, useOffer, useOfferAction } from '@/lib';
-import { AiMark, Avatar, Button, ErrorState, EvidenceChips, FitTag, Meter, PlatformIcon, Quote, Skeleton, StatusPill, Surface } from '@/ui';
+import { AiMark, AuthorityRing, Avatar, Button, ErrorState, EvidenceChips, FitTag, Meter, PlatformIcon, Quote, Skeleton, StatusPill, Surface } from '@/ui';
 import { breakdownModel, wasCountered } from './breakdown';
 import { copy } from './copy';
 import { MoneyBreakdown } from './MoneyBreakdown';
@@ -150,6 +150,8 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
               </span>
             </p>
           </div>
+          {/* The creator's Authority score, as the profile data gives it. */}
+          <AuthorityRing value={creator.authority} caption="side" className="flex-row-reverse" />
           <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="manager" />
         </header>
 

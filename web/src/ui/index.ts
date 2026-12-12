@@ -36,3 +36,4 @@ export { Stagger, type StaggerProps } from './Stagger';
 export { PhoneFrame, type PhoneFrameProps } from './PhoneFrame';
 export { Segmented, type SegmentedProps } from './Segmented';
 export { SignTick, type SignTickProps } from './SignTick';
+export { AuthorityRing, type AuthorityRingProps } from './AuthorityRing';

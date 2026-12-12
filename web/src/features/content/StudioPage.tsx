@@ -6,7 +6,7 @@ import { STUDIO_LIMITS, STUDIO_PRESET, type BriefTemplate, type ConceptId, type 
 import { compactFollowers } from '@shared/format';
 import { briefPrefillPath } from '@/app/brief-prefill';
 import { useLikenessRoster, useMeta, useStudioPlan, useStudioPlanById, useStudioPreview, useStudioPreviewAvailable, useStudioRosterFits } from '@/lib';
-import { Avatar, Banner, Button, Chip, CountUp, EmptyState, ErrorState, LightCard, Overline, PageShell, PlatformIcon, Segmented, Sheen, Skeleton, Stagger, Surface, TextArea, toast } from '@/ui';
+import { AuthorityRing, Avatar, Banner, Button, Chip, CountUp, EmptyState, ErrorState, LightCard, Overline, PageShell, PlatformIcon, Segmented, Sheen, Skeleton, Stagger, Surface, TextArea, toast } from '@/ui';
 import { ConceptCard } from './ConceptCard';
 import { ConsentedClip } from './ConsentedClip';
 import { likenessCopy, previewCopy, studioCopy as copy } from './copy';
@@ -143,7 +143,7 @@ const TIER_LABEL = { nano: 'Nano', micro: 'Micro', mid: 'Mid', macro: 'Macro' } 
 const COUNT_ORDER = ['preview', 'licensed', 'none'] as const;
 
 /** The head of a roster card: who it is and how large. */
-function CardHead({ id, name, handle, tier, platform }: { id: string; name: string; handle: string; tier: keyof typeof TIER_LABEL; platform?: Platform }) {
+function CardHead({ id, name, handle, tier, platform, authority }: { id: string; name: string; handle: string; tier: keyof typeof TIER_LABEL; platform?: Platform; authority: number }) {
   return (
     <div className="flex items-center gap-3">
       <Avatar id={id} name={name} ring="example" />
@@ -157,6 +157,7 @@ function CardHead({ id, name, handle, tier, platform }: { id: string; name: stri
         </span>
       ) : null}
       <Chip>{TIER_LABEL[tier]}</Chip>
+      <AuthorityRing value={authority} />
     </div>
   );
 }
@@ -244,7 +245,7 @@ function RosterFits({ mood, manager, action }: { mood: string; manager: string |
           {records.map((item) => (
             <LightCard as="li" key={item.creatorId} padding="none" className="group relative flex flex-col">
               <div className="flex-1 p-4">
-                <CardHead id={item.creatorId} name={item.name} handle={item.handle} tier={item.tier} platform={item.platform} />
+                <CardHead id={item.creatorId} name={item.name} handle={item.handle} tier={item.tier} platform={item.platform} authority={item.authority} />
               </div>
               <ConsentFoot item={item} onOpen={() => setOpenId(item.creatorId)} />
             </LightCard>
@@ -268,7 +269,7 @@ function RosterFits({ mood, manager, action }: { mood: string; manager: string |
             // With its record loaded the card opens it: the button at its foot takes the whole card.
             <LightCard as="li" key={creator.id} interactive={byId.has(creator.id)} padding="none" className="group relative flex flex-col">
               <div className="flex flex-1 flex-col gap-3 p-4">
-                <CardHead id={creator.id} name={creator.name} handle={creator.handle} tier={creator.tier} />
+                <CardHead id={creator.id} name={creator.name} handle={creator.handle} tier={creator.tier} authority={creator.authority} />
                 <div className="flex items-center gap-3">
                   <Overline as="span">{copy.fit}</Overline>
                   {/* The endpoint returns an order, not a score, so the card shows the place and draws no bar. */}

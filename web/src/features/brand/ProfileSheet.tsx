@@ -3,7 +3,7 @@ import { Activity, MapPin, Users } from 'lucide-react';
 import type { IndexItem, Offer, RosterItem } from '@shared/contracts';
 import { compactFollowers } from '@shared/format';
 import { useCreator } from '@/lib';
-import { AiMark, AnchorLabel, Avatar, Chip, ErrorState, EvidenceChips, FitTag, Meter, Money, Overline, PlatformIcon, Sheet, Skeleton, Stagger, StatusPill } from '@/ui';
+import { AiMark, AnchorLabel, AuthorityRing, Avatar, Chip, ErrorState, EvidenceChips, FitTag, Meter, Money, Overline, PlatformIcon, Sheet, Skeleton, Stagger, StatusPill } from '@/ui';
 import { copy } from './copy';
 import { CHECKBOX, FIT_FILL, FIT_WORD, FIT_WORD_ONLY, Tick, WRAP_CHIPS } from './RosterCard';
 
@@ -39,6 +39,16 @@ function Body({ item }: BodyProps) {
             {c.niches.join(', ')} · {compactFollowers(c.followers)}
           </span>
           {roster ? <span className="text-[12px] font-[420] leading-4 text-fg-3">{copy.example}</span> : null}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3.5">
+        <AuthorityRing value={c.authority} size="lg" />
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span aria-hidden="true" className="text-h3 text-fg-1">
+            {copy.authority}
+          </span>
+          <p className="m-0 text-label text-fg-3">{copy.authorityLine}</p>
         </div>
       </div>
 
