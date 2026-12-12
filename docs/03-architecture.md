@@ -77,6 +77,9 @@ Build configuration, stated once:
 - `railway.json` (written by L1 at 10:00) holds four values: build
   `pnpm install --frozen-lockfile && pnpm build`; start `pnpm start`; healthcheckPath `/api/health`;
   restartPolicyType `ALWAYS`. A Dockerfile is plan B if autodetection misbehaves.
+- `railpack.json` (12 Dec, 15:50) adds one system package, `ffmpeg`, to the runtime image
+  (`deploy.aptPackages`). The server works without it; with it, live preview clips are made
+  lighter (`15-content-addon.md` section 17).
 - Exactly one replica, sleeping off. Two replicas would show two different inboxes.
 - The server listens on `0.0.0.0:$PORT`, serves `web/dist`, and answers every non-`/api` GET with
   `index.html`. Pages send `noindex`.

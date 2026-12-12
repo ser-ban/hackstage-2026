@@ -26,11 +26,13 @@ function focusWhenReady(id: string, tries = 20) {
 
 type Origin = { x: number; y: number; size: number };
 
-// The page: a main column and a 360 px side column from 1150 px. Below that the side column is a strip on top.
+// The page: a main column and a 360 px side column from 980 px (`lg`). Below that the side column is a strip on top.
 const PAGE = 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start';
 // The side column stays in view while the list scrolls. The pixel of padding keeps the panels' rings inside the scroll box.
 const SIDE = 'flex min-w-0 flex-col gap-4 lg:sticky lg:top-[68px] lg:-m-px lg:max-h-[calc(100vh-84px)] lg:overflow-y-auto lg:p-px';
-const GRID = 'grid gap-4 sm:grid-cols-2';
+// Two cards per row need about 760 px. From 980 px the brief panel takes 360 px beside the list,
+// so between 980 and 1150 px one card per row keeps handles and "Add to offer" readable.
+const GRID = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-1 min-[1150px]:grid-cols-2';
 
 function originsFrom(state: unknown): Map<string, Origin> {
   const map = new Map<string, Origin>();

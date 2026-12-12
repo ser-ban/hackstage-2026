@@ -51,3 +51,7 @@ Human changes: none
 Sat 15:15 | Claude Code (Opus 5.5, no subagent) | generated
 docs/board/brand.md: brand path re-run on main after the design second pass (scripted browser run at 1280 and 860); no code changes
 Human changes: none
+
+Sat 15:55 | Claude Code (Opus 5.5, no subagent) | generated
+web/src/features/brand/CampaignPage.tsx: shortlist card grid one per row between 980 and 1149 px after the breakpoint change
+Human changes: none
