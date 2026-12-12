@@ -77,6 +77,7 @@ export const copy = {
   notSent: 'Not sent. Try again.',
   totalsOffers: 'Offers',
   totalsFee: 'platform fee',
+  totalsFeeShort: 'fee',
   totalsOf: 'of',
   // A4
   countered: (who: string) => `${who} countered:`,
@@ -87,5 +88,11 @@ export const copy = {
   budgetUsed: 'used,',
   budgetLeft: 'left',
   actionError: 'Could not update the offer. Try again.',
+  declineDialog: {
+    title: 'Decline this counter?',
+    body: 'The manager sees it at once. This cannot be undone.',
+    confirm: 'Decline',
+    keep: 'Keep it',
+  },
   due: 'Due',
 } as const;

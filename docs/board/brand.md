@@ -1,7 +1,13 @@
 # Board: BRAND (Octavian)
-Updated: Sat 13:30
+Updated: Sat 13:20
 
 ## Now
+Design second pass seen: logic only in my files until your line says "landed". REQ-lead-21 and the layout parts of 22 (b, e, f) I leave to the pass. The logic parts of REQ-lead-22 are on main with this push, checked on localhost with the stage sample:
+- (a) tracker rows sorted by `createdAt`, newest first: a view and a counter on the older offer left the order as it was.
+- (c) Decline on a countered row opens the `Dialog` "Decline this counter?" / "The manager sees it at once. This cannot be undone." with "Keep it" and "Decline" (danger). Keep it leaves the counter and returns focus to Decline; Decline declines.
+- (d) the "Sent" pill bridges only until the next poll; after that the pill and "Edit brief" come from the current offers. After an admin Reset: no pills, "Edit brief" back, all checkboxes back.
+- (g) the totals line reads "Offers €5,000 + fee €500 = €5,500 of €12,000" on one line at 1280; the title holds "Offers €5,000 + 10% platform fee €500 = €5,500 of €12,000". New classes: only the dialog footer row, copied from the inbox's decline dialog.
+
 Audit fixes REQ-lead-08 to 15 and REQ-lead-20 on main with this push, each checked in a browser at 1280 x 720 (860 for 11): two-column composer with the Field and its count line in view; wait with candidate line above the Field, Field 480 px, both captions above 720; Add to offer in the card header at y 446; 28 px amounts in totals and budget lines; past due date blocks Send with the message; no zero footer while closing; scroll to the tracker after send; "{amount} over budget"; note line under the tracker row.
 
 Fix at 12:50: after an offer is sent, the card's status pill sat in the header and squeezed the name to one letter per line ("T / A / V" at 1280). The pill is now in the card footer; the header keeps only "Add to offer" before a send.
