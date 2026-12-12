@@ -834,6 +834,22 @@ export const StudioRosterFitsSchema = z
   .strict();
 export type StudioRosterFits = z.infer<typeof StudioRosterFitsSchema>;
 
+/**
+ * `GET /api/content/consented-clip`: the one saved talking clip of a real person who agreed to
+ * it (docs/15-content-addon.md, "A consented clip"). `available: false` when there is none: then
+ * `url`, `displayName` and `note` are null and the lists are empty. `note` is the line a page
+ * shows with the clip. `cues` are the caption chunks, timed to the clip; empty means no captions.
+ */
+export const ConsentedClipSchema = z.object({
+  available: z.boolean(),
+  url: z.string().nullable(),
+  displayName: z.string().nullable(),
+  voiceover: z.array(z.string()),
+  note: z.string().nullable(),
+  cues: z.array(CaptionCueSchema),
+});
+export type ConsentedClip = z.infer<typeof ConsentedClipSchema>;
+
 /** Response of PUT /api/admin/media/songs/:name: where the uploaded excerpt is served from. */
 export const SongUploadResponseSchema = z.object({
   ok: z.literal(true),

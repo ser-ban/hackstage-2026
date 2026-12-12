@@ -1,6 +1,7 @@
 // The hooks of the content plan (docs/15-content-addon.md section 3) and of the song studio (section 10).
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from '@tanstack/react-query';
 import type {
+  ConsentedClip,
   ContentPlan,
   ContentPlanActionRequest,
   StudioPlan,
@@ -114,5 +115,24 @@ export function useStudioPreview(): UseMutationResult<StudioPlan, ClientError, {
     onError: (_error, vars) => {
       void qc.invalidateQueries({ queryKey: studioPlanKey(vars.planId) });
     },
+  });
+}
+
+// A consented clip (docs/15-content-addon.md, "A consented clip").
+
+export const consentedClipKey = ['consented-clip'] as const;
+
+/**
+ * The one saved talking clip of a real person who agreed to it: `{ available, url, displayName,
+ * voiceover, note, cues }`. Data only. `available: false` means there is none and nothing is
+ * shown. `url` is an mp4 with the voice inside (720 x 1280), `note` is the line to show with it,
+ * `cues` are caption chunks timed to the clip (empty: no captions). Read once; it does not change
+ * while the server runs.
+ */
+export function useConsentedClip(): UseQueryResult<ConsentedClip, ClientError> {
+  return useQuery<ConsentedClip, ClientError>({
+    queryKey: consentedClipKey,
+    queryFn: () => api<ConsentedClip>('/api/content/consented-clip'),
+    staleTime: Infinity,
   });
 }

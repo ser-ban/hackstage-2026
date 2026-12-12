@@ -17,6 +17,7 @@ import path from "node:path";
 import type { CaptionCue } from "../../shared/contracts";
 import { DEFAULT_DATA_DIR } from "../store/dataset";
 import { captionChunks, cuesFromWords, mp3DurationMs, proportionalCues, SavedCaptionsSchema, type SavedCaptions, type TimedWord } from "./captions";
+import { ConsentedSectionSchema } from "./consented";
 import { MEDIA_FOLDER, MEDIA_MANIFEST, MediaManifestSchema } from "./saved-clips";
 import { SAVED_RUNS_FOLDER, SavedRunSchema } from "./saved-runs";
 import { loadPronunciation, spokenText } from "./voice";
@@ -60,19 +61,25 @@ async function main(): Promise<void> {
   const table = loadPronunciation(DEFAULT_DATA_DIR);
   const captions: SavedCaptions = SavedCaptionsSchema.parse(raw.captions ?? {});
 
-  const audioFiles = [...new Set([...manifest.clips.map((clip) => clip.audio), ...manifest.staged].filter((name): name is string => Boolean(name?.endsWith(".mp3"))))].sort();
+  // The consented clip belongs to no saved run: its lines are in its own section of the manifest.
+  const consented = ConsentedSectionSchema.optional().parse(raw.consented);
+  const audioFiles = [...new Set([...manifest.clips.map((clip) => clip.audio), ...manifest.staged, consented?.audio].filter((name): name is string => Boolean(name?.endsWith(".mp3"))))].sort();
   const only = process.argv.slice(2).filter((arg) => arg.endsWith(".mp3"));
   for (const audio of audioFiles.filter((name) => only.length === 0 || only.includes(name))) {
     // `<key>-<conceptId>.mp3`: the saved run and the concept whose lines the file speaks.
     const named = /^(.+)-(k[123])\.mp3$/.exec(audio);
-    if (!named) {
+    let concept: { voiceover: string[] } | undefined;
+    if (consented?.audio === audio) {
+      concept = { voiceover: consented.voiceover };
+    } else if (!named) {
       console.log(`${audio}: the name does not say which concept it speaks. Skipped.`);
       continue;
+    } else {
+      const run = SavedRunSchema.parse(JSON.parse(readFileSync(path.join(DEFAULT_DATA_DIR, SAVED_RUNS_FOLDER, `${named[1]}.json`), "utf8")));
+      concept = run.concepts.find((item) => item.id === named[2]);
     }
-    const run = SavedRunSchema.parse(JSON.parse(readFileSync(path.join(DEFAULT_DATA_DIR, SAVED_RUNS_FOLDER, `${named[1]}.json`), "utf8")));
-    const concept = run.concepts.find((item) => item.id === named[2]);
     if (!concept) {
-      console.log(`${audio}: ${named[1]} has no concept ${named[2]}. Skipped.`);
+      console.log(`${audio}: ${named?.[1]} has no concept ${named?.[2]}. Skipped.`);
       continue;
     }
     const file = path.join(mediaDir, audio);

@@ -461,6 +461,37 @@ with the first row's settings, no tag, no speed-up. **Voice-over on faceless cli
 `eleven_v3` recipe above, where liveliness matters more than identity. Raising `style` on v2
 costs pronunciation of the brand name before it buys energy.
 
+**Third round: the recipe for talking clips (12 Dec, the take the lead chose, "pause-4")**
+
+The second round's settings sounded like him and a little flat once a face was moving. This is
+what ships for talking clips:
+
+- `eleven_multilingual_v2`, `language_code` of the brief's language, voice settings
+  `{"stability":0.35,"similarity_boost":0.9,"style":0.0,"use_speaker_boost":true,"speed":1.08}`,
+  no style tag, no speed-up afterwards.
+- `previous_text`, which is never spoken and sets the energy of the take: "Salut, ce faceți?! Azi
+  am ceva foarte tare pentru voi, nu vă vine să credeți!" for Romanian, and an equally short,
+  plain greeting for English (`TALK_PREVIOUS_TEXT` in `voice.ts`).
+- The text is shaped before the call (`talkSpokenText`): each sentence in its own paragraph, a
+  blank line between them. The first sentence ends with a full stop, never "!"; later sentences
+  keep their "!". Brand names in title case, loanwords as written, as before.
+- A `seed` is sent and stored with the run. Takes differ a lot between seeds: with the chosen
+  text seed 47 was lively and seed 11 was flat. `speak.ts --talk --seed <n>` makes a take and the
+  manifest row of the clip records `voiceSeed`.
+- Nothing automatic can judge energy or catch a slip; a person listens before a run is saved.
+  What a tool can measure is the gap after the first line (`talk-clip.ts pauses`): 0.25 to
+  0.45 s is one breath, and a take outside it is not rendered.
+
+| Tried and rejected | Why |
+|---|---|
+| A forced `<break time="0.4s" />` after the first line (2 takes) | it gives a gap of 0.7 s and kills the energy |
+| "!" at the end of the first line (3 takes) | the pitch rises at the end of the line and the hand-off to the next line sounds rushed |
+| `style` above 0 | "zemeu" comes back |
+| `eleven_v3` | the likeness is lost |
+
+A calm voice makes the video model raise the eyebrows to find some expression, so the energy
+has to come from the voice; the motion prompt only allows it.
+
 **If we come back to it**
 
 1. Record a livelier one-minute sample (talking to a phone, not reading) and clone that: the most
@@ -469,6 +500,8 @@ costs pronunciation of the brand name before it buys energy.
 3. For live previews on the server, pace cannot be fixed afterwards without an audio tool there;
    either accept the slower read or add one.
 4. A per-brand pronunciation entry is only needed for names in capitals or unusual spellings.
+5. Likeness comes from a creator's public content, with their consent; nobody is asked to record
+   a matching base video.
 17. **Real scenarios (12 Dec, 11:45 onward).**
     - Product photo: `data/media/products/` with a manifest (brand, file, a description in
       English). The example brand's photo is generated once and committed; in the product the
@@ -718,10 +751,11 @@ Solc (a woman of about twenty, sporty). Both are generated and both rows say "Fi
 5. The clip: the still and the voice through a talking-video model on fal (`FAL_TALK_ENDPOINT`).
    The clip is as long as the audio. Same queue, poll every 3 s, cap of 300 s from the
    submission, ceiling of 12 live jobs and kill switch as the faceless job. The motion prompt is
-   written by code, in the wording the lead approved: "The person talks calmly to the camera with
-   a relaxed face, small natural head movement and subtle mouth movement. No exaggerated
-   expressions. The hand holding the can stays still." (the noun comes from the product's
-   description).
+   written by code, in the wording the lead approved after watching the takes: "He talks to the
+   camera with energy and a natural, friendly smile, small natural head movement, lively eyes.
+   The hand holding the can stays still." The subject word is the creator's (`subject` in the
+   face manifest, "He" or "She"; without one, "The person") and the noun comes from the
+   product's description. An earlier calm wording gave a flat face.
 6. Which model runs is a setting; how to ask it is one table, `TALK_REQUEST_SHAPES` in
    `preview-adapters.ts`, with two shapes. `motion_prompt`: the motion text in `motion_prompt`,
    1080p, the voice inline as a data URI, so no public address is needed. `prompt`: the text in
@@ -731,11 +765,20 @@ Solc (a woman of about twenty, sporty). Both are generated and both rows say "Fi
    `FAL_TALK_SHAPE`; an endpoint of an unknown family with no shape set gives no talking preview.
    Saved runs play in every case. A failed voice fails the job: there is no talking clip without
    the lines.
-7. The voice of a talking clip is tuned for sounding like the person, because a face is on
-   screen: `ELEVENLABS_MODEL_TALK` and `ELEVENLABS_VOICE_SETTINGS_TALK` (each falls back to the
-   variable without the suffix), no style tag, no speed-up. The brand name is still sent in title
-   case (item 18). The voice of the faceless clips is unchanged. A lip-sync pass over a finished
-   clip was considered and dropped with the first model.
+7. The voice of a talking clip has its own recipe (section 11, third round):
+   `ELEVENLABS_MODEL_TALK` and `ELEVENLABS_VOICE_SETTINGS_TALK` (each falls back to the variable
+   without the suffix), no style tag, the greeting as `previous_text`, one paragraph per
+   sentence, and a seed when `ELEVENLABS_SEED_TALK` names one. The voice of the faceless clips is
+   unchanged. A lip-sync pass over a finished clip was considered and dropped with the first
+   model.
+7a. **Camera drift.** A frame that never moves reads as generated. A saved talking clip gets a
+   light drift that comes and goes, baked in with ffmpeg after generation: 2.5% overscan, then a
+   crop back to the clip's own size whose window sways slowly and trembles now and then
+   (`driftFilter` in `server/content/drift.ts`; `talk-clip.ts save` applies it and the manifest
+   row says `drift: true`). A stronger, constant shake was rejected as too much and too
+   deterministic. Known gap: the deployed runtime has no ffmpeg (the build installs the Node
+   packages and nothing else), so a live talking clip is served as the model returned it, with a
+   static frame. No dependency was added for it.
 8. Review of a talking still and of a saved talking clip, on six frames: rules (a), (b) and (c)
    of section 7, no other brand and no readable wrong text, and three more: the face matches the
    reference in every frame, the hand has five intact fingers, the lettering is correct.
@@ -759,14 +802,14 @@ model of the first test (`prompt` shape) stays in the table as a setting and is 
 
 | Measured (12 Dec, 12:15 to 13:00) | Value |
 |---|---|
-| Model in use, `motion_prompt` shape: a 720 x 1280 still and about 7 s of voice, submit to clip | 103 s (the lead's test), 52 s and 50 s (this concept, voice inline) |
+| Model in use, `motion_prompt` shape: a 720 x 1280 still and about 7 s of voice, submit to clip | 103 s (the lead's test), 52 s and 50 s, then 41 s three times (this concept, voice inline) |
 | Its clip as returned | 1080 x 1920, 25 frames a second, 11 MB to 14 MB, sound inside, 0.14 s shorter than the audio |
 | Its cost | 0.10 US dollars a second at 1080p: about 0.70 for this clip, plus about 0.02 for the still |
 | Model of the first test, `prompt` shape: a 720 x 1280 still | 146 s and 227 s; 704 x 1248; 0.16 US dollars a second |
 | The same model from a 1152 x 2048 still | 421 s, past the cap |
 | Scene description (task `preview_talk`) | 1.9 s |
 | Still from two reference images, 720 x 1280, asked for at that size | 10.3 s (12.4 s at 1152 x 2048) |
-| Voice, three lines | 0.4 s with the talking settings, 2.0 s to 2.8 s with the faceless ones, for about 7 s of audio |
+| Voice, three lines | 0.4 s to 0.6 s with the talking settings, 2.0 s to 2.8 s with the faceless ones, for about 7 s of audio |
 
 A live job asks the image model for the still at 720 x 1280 (`TALK_STILL_SIZE`), the size of
 every still that was tested. A live clip is served as returned (11 MB or more at 1080p); a saved
@@ -774,32 +817,43 @@ clip is re-encoded to 720 x 1280 under 5 MB.
 
 **What is saved**
 
-- `off_demo_tavo` k2 ("Pauză în culise", `day_in_life`): a saved talking clip, 6.89 s, 720 x
-  1280, 0.8 MB, with the lines of k2 in the cloned voice inside the clip, made with the model in
-  use and the talking voice settings. The voice is not sped up; its trailing silence was cut and
-  0.5 s of silence added, so it ends 0.49 s before the clip does (`talk-clip.ts` refuses a clip
-  with less than 0.3 s).
+- `off_demo_tavo` k2 ("Pauză în culise", `day_in_life`): a saved talking clip, 6.76 s, 720 x
+  1280, 0.8 MB, with the lines of k2 in the cloned voice inside the clip. Made with the recipe of
+  section 11's third round: voice take of seed 47 (recorded as `voiceSeed`), the motion prompt of
+  rule 5, the camera drift of rule 7a. The voice ends 0.47 s before the clip does
+  (`talk-clip.ts` refuses a clip with less than 0.3 s).
 - The saved runs stay frozen: no concept was written again. k1 keeps its faceless clip and k2
   has the talking clip; the manager approves one concept and that concept's own saved preview
   plays. A talking clip answers only while the creator's face reference is the file it was made
   from and `TALK_PROMPT_VERSION` is the one in its manifest row; it does not depend on
   `SCENE_PROMPT_VERSION`.
-- Reviewed on six frames. Backstage: flight cases, coiled cables, a dark curtain, warm stage
-  light, a microphone stand. The face is the reference's in all six. The hand and the can stay
-  where they are; five fingers; "ZMEU" and the violet ring are correct in every frame; a towel
-  lies on the shoulder throughout. The mouth is open in the second and third frames and closed
-  in the others. Known limits: the eyes are closed in the fourth frame (a blink) and the
-  eyebrows are raised in the third.
-- Four clips were made for this concept, about 3.60 US dollars in all: two with the model of the
-  first test (one took 421 s, one was rejected because the hand and the can drift down and the
-  background changes), one with the model in use and the earlier voice settings, and the one
-  that is kept.
-- Not judged here: the sound of the voice and how well the lips follow it. Nobody has listened
-  to this clip yet; the lead does before the stage.
+- The voice take: four seeds were made (47, 7, 23, 101); their first-line gaps measured 0.43,
+  0.35, 0.34 and 0.37 s and their lengths 6.2 to 6.6 s, so the measurement could not tell them
+  apart. Seed 47 was filed because it was the lively one on the lead's own text. That is not a
+  judgement of this take.
+- Three clips were rendered from that take and the second is kept, on six frames. Backstage:
+  flight cases, coiled cables, a dark curtain, warm stage light, a microphone stand. The face is
+  the reference's in all six. The hand and the can are steady and sharp from the first frame;
+  five fingers; "ZMEU" and the violet ring are correct in every frame; a towel lies on the
+  shoulder throughout. The mouth is open in the first four frames and closed in the last two.
+  Known limits: the eyes are half closed in the third and fourth frames, and no frame of the six
+  shows a smile. Render 1 was rejected because it lifts the can with motion blur in its first
+  third of a second; render 3 because the arm that holds the phone turns into a hand that
+  gestures at the camera and leaves the frame again.
+- Its caption cues were timed again to the new voice track by forced alignment (worst gap to the
+  proportional timing: 514 ms).
+- Seven clips were made for this concept during the day, about 5.60 US dollars: four before the
+  recipe was final (two with the model of the first test, two with the model in use) and three
+  with it.
+- Not judged here: the sound of the voice, its energy, and how well the lips follow it. Nobody
+  has listened to this clip; the lead does before the stage. The files to listen to are
+  `data/media/off_demo_tavo-k2.mp4` and `data/media/off_demo_tavo-k2.mp3`.
 
 Variables of a live talking job: `OPENAI_API_KEY`, `AI_IMAGE_MODEL`, `FAL_KEY`,
 `FAL_TALK_ENDPOINT` (optionally `FAL_TALK_SHAPE`), the three voice variables of item 18 with
-`ELEVENLABS_MODEL_TALK` and `ELEVENLABS_VOICE_SETTINGS_TALK`, and, only for the `prompt` shape,
+`ELEVENLABS_MODEL_TALK` and `ELEVENLABS_VOICE_SETTINGS_TALK` (optionally `ELEVENLABS_SEED_TALK`:
+one seed for every live take; leave it unset unless a take has to repeat), and, only for the
+`prompt` shape,
 `PUBLIC_BASE_URL` or `RAILWAY_PUBLIC_DOMAIN`. No key and no model id is in the repository.
 
 The tool: `tsx server/content/talk-clip.ts voice | still | clip | save`, after
@@ -846,4 +900,33 @@ Not built: the captions of the section "Captions on preview clips". The talking 
 all five on-camera formats, as the task for section 12 asked; the routing section above lists
 four of them as untested set-ups of their own, and `PREVIEW_PIPELINE_BY_FORMAT` is where a format
 is moved or switched off.
+
+## 14. A consented clip (12 Dec, 13:25)
+
+One saved talking clip shows a real person who agreed to it: the team captain, with his own face
+and his own cloned voice, made with the recipe of section 12. It belongs to no deal and to no
+roster profile, so no content plan uses his face. He approved committing it.
+
+- **Files.** `data/media/consented-serban.mp4` (720 x 1280, 5.9 s, the voice and the camera
+  drift inside; filed as he approved it, not processed again), `consented-serban.mp3` (the voice
+  take, seed 47; the caption cues are timed against it), `data/media/people/serban.jpg` (the
+  still the clip was made from) with a face row of `kind: "consented"` and the note "Serban
+  Stirosu, team captain. Face and voice from samples he gave, with his consent." His own photos
+  are not in the repository.
+- **Manifest.** The section `consented` of `data/media/manifest.json`: `{ file, audio, face,
+  displayName, voiceover, note, voiceSeed, savedAt, madeWith }`. Without the section, or with
+  its file missing, there is no clip and nothing else changes.
+- **Endpoint.** `GET /api/content/consented-clip` answers
+  `{ available, url, displayName, voiceover, note, cues }`. With a clip: `url` is the mp4 on the
+  media route (range requests as for every clip), `displayName` the person's name, `voiceover`
+  the lines one sentence each, `note` the line to show with the clip ("Face and voice from
+  samples given with consent."), `cues` the caption chunks as on a preview (`{ text, startMs,
+  endMs }`, from forced alignment; empty means no captions). With none:
+  `{ available: false, url: null, displayName: null, voiceover: [], note: null, cues: [] }`.
+- **Hook.** `useConsentedClip()` from `@/lib` returns that object (read once, never polled). It
+  is data only. No page shows it yet: the design pass places it. A page that does needs a muted
+  looping `<video>` with a sound control as on the talking preview, `note` beside it, and the
+  fixed label of rule 4 does not apply as written ("Fictional example" is wrong for a real
+  person); the label for this clip is the note.
+- `server/content/align.ts consented-serban.mp3` times the cues again.
 

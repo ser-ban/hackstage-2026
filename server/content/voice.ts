@@ -15,8 +15,11 @@ export type VoiceKind = "cloned" | "placeholder";
 export interface VoiceAdapter {
   /** Cloned from a sample the creator gave, or a stock placeholder. Decides the label on the page. */
   readonly kind: VoiceKind;
-  /** The lines as one mp3. `text` has already been through the pronunciation table. */
-  synthesize(input: { text: string; lang: "ro" | "en"; signal: AbortSignal }): Promise<Buffer>;
+  /**
+   * The lines as one mp3. `text` has already been through the pronunciation table. `seed` makes
+   * a take repeatable: takes differ a lot between seeds, so a saved run records the one it used.
+   */
+  synthesize(input: { text: string; lang: "ro" | "en"; signal: AbortSignal; seed?: number }): Promise<Buffer>;
 }
 
 export const PronunciationSchema = z.object({
@@ -57,6 +60,27 @@ export function spokenText(lines: string[], table: Pronunciation = NO_PRONUNCIAT
   return text.replace(/(?<![\p{L}\p{N}])\p{Lu}{3,}(?![\p{L}\p{N}])/gu, (word) => (acronyms.has(word) ? word : titleCase(word)));
 }
 
+/**
+ * The text of a talking clip as the voice model gets it (the recipe the lead chose by ear on
+ * 12 Dec): the pronunciation table as always, then each sentence in its own paragraph, and the
+ * first sentence ends with a full stop. With "!" the pitch rises at the end of the first line and
+ * the hand-off to the next line sounds rushed. Later sentences keep their "!".
+ */
+export function talkSpokenText(lines: string[], table: Pronunciation = NO_PRONUNCIATION): string {
+  const sentences = (spokenText(lines, table).match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) ?? []).map((sentence) => sentence.trim()).filter(Boolean);
+  if (sentences[0]) sentences[0] = sentences[0].replace(/!+$/, ".");
+  return sentences.join("\n\n");
+}
+
+/**
+ * What the voice model is told came before the lines of a talking clip. It is never spoken; it
+ * sets the energy of the take. One short, plain greeting per language.
+ */
+export const TALK_PREVIOUS_TEXT: Record<"ro" | "en", string> = {
+  ro: "Salut, ce faceți?! Azi am ceva foarte tare pentru voi, nu vă vine să credeți!",
+  en: "Hi, how are you all?! Today I have something really good for you, you won't believe it!",
+};
+
 export function createElevenLabsVoiceAdapter(options: {
   apiKey: string;
   voiceId: string;
@@ -66,12 +90,18 @@ export function createElevenLabsVoiceAdapter(options: {
   settings?: Record<string, unknown> | null;
   /** Put in square brackets before the text, for models that read style tags. */
   styleTag?: string | null;
+  /** Sent as `previous_text`, by language: never spoken, it sets the energy of the take. */
+  previousText?: Partial<Record<"ro" | "en", string>> | null;
+  /** The seed of every take, unless a call brings its own. Absent: the provider picks one. */
+  seed?: number | null;
   baseURL?: string;
 }): VoiceAdapter {
   const base = (options.baseURL ?? "https://api.elevenlabs.io").replace(/\/+$/, "");
   return {
     kind: options.kind,
-    async synthesize({ text, lang, signal }) {
+    async synthesize({ text, lang, signal, seed }) {
+      const previous = options.previousText?.[lang];
+      const takeSeed = seed ?? options.seed ?? null;
       const tag = options.styleTag?.trim().replace(/^\[|\]$/g, "");
       const res = await fetch(`${base}/v1/text-to-speech/${encodeURIComponent(options.voiceId)}?output_format=mp3_44100_128`, {
         method: "POST",
@@ -82,6 +112,8 @@ export function createElevenLabsVoiceAdapter(options: {
           model_id: options.model,
           language_code: lang,
           ...(options.settings ? { voice_settings: options.settings } : {}),
+          ...(previous ? { previous_text: previous } : {}),
+          ...(takeSeed !== null ? { seed: takeSeed } : {}),
         }),
       });
       if (!res.ok) throw new Error(`The voice provider answered ${res.status}. ${(await res.text()).slice(0, 200)}`);
@@ -96,7 +128,8 @@ export function createElevenLabsVoiceAdapter(options: {
 export function voiceAdapterFromEnv(env: Record<string, string | undefined>, kind: "faceless" | "talking" = "faceless"): VoiceAdapter | null {
   // A talking clip has a face on screen, so its voice is tuned for likeness: its own model and
   // settings (ELEVENLABS_MODEL_TALK, ELEVENLABS_VOICE_SETTINGS_TALK, each falling back to the
-  // variable without the suffix) and never a style tag.
+  // variable without the suffix), never a style tag, the greeting of TALK_PREVIOUS_TEXT before
+  // the lines, and a seed when ELEVENLABS_SEED_TALK names one.
   const talking = kind === "talking";
   const model = (talking && env.ELEVENLABS_MODEL_TALK) || env.ELEVENLABS_MODEL;
   const rawSettings = (talking && env.ELEVENLABS_VOICE_SETTINGS_TALK) || env.ELEVENLABS_VOICE_SETTINGS;
@@ -119,6 +152,8 @@ export function voiceAdapterFromEnv(env: Record<string, string | undefined>, kin
     kind: env.ELEVENLABS_VOICE_CLONED === "true" || env.ELEVENLABS_VOICE_CLONED === "1" ? "cloned" : "placeholder",
     settings,
     styleTag: talking ? null : env.ELEVENLABS_STYLE_TAG || null,
+    previousText: talking ? TALK_PREVIOUS_TEXT : null,
+    seed: talking && /^\d{1,10}$/.test(env.ELEVENLABS_SEED_TALK ?? "") ? Number(env.ELEVENLABS_SEED_TALK) : null,
     baseURL: env.ELEVENLABS_BASE_URL || undefined,
   });
 }
