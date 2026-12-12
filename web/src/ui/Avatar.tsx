@@ -53,6 +53,8 @@ export function Avatar({ id, name, size = 'md', ring = 'none', className }: Avat
         color: m.text,
         fontSize: Math.round(px * 0.38),
         lineHeight: 1,
+        letterSpacing: '0.01em',
+        whiteSpace: 'nowrap',
         outline:
           ring === 'example' ? '1.5px dashed var(--fg-3)' : ring === 'match' ? '2px solid var(--match)' : undefined,
         outlineOffset: ring === 'none' ? undefined : 2,

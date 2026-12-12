@@ -122,6 +122,9 @@ export function LabUi() {
           <AiMark>Films early gym sessions for students, the audience this launch is aimed at.</AiMark>
         </p>
         <EvidenceChips evidence={EVIDENCE} />
+        <div className="w-[264px]">
+          <EvidenceChips evidence={EVIDENCE} max={2} />
+        </div>
       </Block>
 
       <Block title="Money, AnchorLabel">

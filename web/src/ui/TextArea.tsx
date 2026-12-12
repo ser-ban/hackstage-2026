@@ -51,7 +51,7 @@ export function TextArea({ value, onChange, maxLength, label, placeholder, rows 
             onSubmit();
           }
         }}
-        className="w-full resize-none rounded-sm border border-rule-2 bg-surface-3 p-4 text-body-lg text-fg-1 placeholder:text-fg-3 hover:border-rule-3 focus:border-rule-3 disabled:text-fg-4"
+        className="block w-full resize-none rounded-sm border border-rule-2 bg-surface-3 p-4 text-body-lg text-fg-1 transition-colors duration-press ease-stage placeholder:text-fg-3 hover:border-rule-3 focus:border-rule-3 disabled:cursor-not-allowed disabled:text-fg-4 disabled:hover:border-rule-2"
         {...rest}
       />
       {maxLength !== undefined ? (

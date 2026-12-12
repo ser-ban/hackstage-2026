@@ -47,14 +47,20 @@ export function FlyIn({ origin, delayMs = 0, onArrive, children, className }: Fl
       const dy = from.y - (rect.top + rect.height / 2);
       const scale = from.size > 0 ? from.size / rect.width : 1;
       el.style.zIndex = 'var(--layer-fly)';
+      // Start at the origin from the first paint, also while a stagger delay runs.
+      el.style.transform = `translateX(${dx}px) translateY(${dy}px) scale(${scale})`;
       controls = animate(el, { x: [dx, 0], y: [dy, 0], scale: [scale, 1] }, { duration: 0.9, ease: EASE, delay });
     } else {
+      el.style.opacity = '0';
       controls = animate(el, { opacity: [0, 1], y: reduced ? [0, 0] : [8, 0] }, { duration: reduced ? 0.15 : 0.4, ease: EASE, delay });
     }
     controls.then(done);
     return () => {
       cancelled = true;
       controls.stop();
+      el.style.opacity = '';
+      el.style.transform = '';
+      el.style.zIndex = '';
     };
   }, [delayMs]);
 

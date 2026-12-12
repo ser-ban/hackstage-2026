@@ -9,3 +9,7 @@ Human changes: none yet
 Sat 10:25 | Claude Code | generated
 web/src/ui/ (Button, Surface, Chip, Money, StatusPill, Skeleton, Sheet, Dialog, toast, Paper, Stepper, Tabs, Banner, Quote, PageShell, use-opener.ts), web/src/styles/tokens.css, tailwind.config.ts, web/src/app/LabUi.tsx and the /lab/ui route: primitives styled to docs/07-design.md with no signature change
 Human changes: none yet
+
+Sat 10:26 | Claude Code | generated
+web/src/ui/ (Avatar, AiMark, TextArea, States, FlyIn), web/src/styles/tokens.css (print rules in normal flow), web/src/app/LabUi.tsx: remaining primitives brought to docs/07-design.md, multi-page Paper print
+Human changes: none yet
