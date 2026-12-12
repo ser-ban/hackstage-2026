@@ -1,6 +1,7 @@
 // The canvas levels. Lazy-loaded; level 0 renders while this chunk loads and whenever anything in
-// here fails. Level 1 keeps the orb component as a DOM core over the canvas; from level 2 the core is
-// drawn into the canvas by the renderer.
+// here fails. Level 1 keeps the orb component as a DOM core over the canvas; on level 2 the core is
+// drawn into the canvas by the renderer; on level 3 the field is a globe with a lens, and at rest the
+// lens follows the pointer.
 //
 // From the installed thinking-orbs 0.3.2 (README and type declarations only): `ThinkingOrb` takes
 // `state`, `size` (64, 32 or 20), `theme`, `paused` and passes other canvas attributes through. That
@@ -17,7 +18,7 @@ export interface FieldCanvasProps {
   field?: FieldTuple[];
   /** Called once when this level cannot go on (an error, or the last degrade step): the DOM level takes over. */
   onFail: () => void;
-  /** 1 or 2: which canvas level draws. */
+  /** 1, 2 or 3: which canvas level draws. */
   level: number;
   /** Height the captions take at the bottom of the box, CSS px. */
   reserve: number;
@@ -82,6 +83,7 @@ export default function FieldCanvas({ run, field, level, reserve, onFail, chunkM
         bright: cs.getPropertyValue('--fg-1').trim() || '#f4f3f7',
         quiet: cs.getPropertyValue('--fg-3').trim() || '#9a98a6',
         match: cs.getPropertyValue('--match').trim() || '#7c6af7',
+        tagRadius: Number.parseFloat(cs.getPropertyValue('--radius-sm')) || 0,
       });
     } catch {
       onFailRef.current();
@@ -212,6 +214,19 @@ export default function FieldCanvas({ run, field, level, reserve, onFail, chunkM
       else kick();
     };
     document.addEventListener('visibilitychange', onVisibility);
+    // Level 3: at rest the lens goes where the pointer is. A finger is not a pointer that hovers.
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      renderer.setPointer({
+        x: ((e.clientX - rect.left) / rect.width) * wrap.clientWidth,
+        y: ((e.clientY - rect.top) / rect.height) * wrap.clientHeight,
+      });
+    };
+    const onPointerLeave = () => renderer.setPointer(null);
+    wrap.addEventListener('pointermove', onPointerMove);
+    wrap.addEventListener('pointerleave', onPointerLeave);
     debugRef.current?.onChunk?.(chunkRef.current());
     debugRef.current?.onLevel?.(latest.current.level);
 
@@ -221,6 +236,8 @@ export default function FieldCanvas({ run, field, level, reserve, onFail, chunkM
       ro.disconnect();
       io.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
+      wrap.removeEventListener('pointermove', onPointerMove);
+      wrap.removeEventListener('pointerleave', onPointerLeave);
       rendererRef.current = null;
       loop.size = null;
       loop.kick = null;

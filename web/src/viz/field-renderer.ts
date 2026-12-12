@@ -4,6 +4,12 @@
 // Level 1: the field, candidates on the orbit, one handle label; the core is a DOM element drawn by
 //          the owner. Level 2 adds the drawn core, attention that visibly travels, several labels
 //          that never overlap, and the winner lock.
+// Level 3: the field is a globe. Every profile is one dot on a slowly turning sphere (its niche is
+//          a patch of the surface), a ring runs round it, and a round lens travels over the dots and
+//          enlarges what is under it. While ranking the candidates leave the globe for the ring, and
+//          the lens is the attention: it rests on one candidate at a time and names it in a tag.
+//          The lens only enlarges; it never marks a dot as found. No text is drawn on the sphere.
+//          Geometry in globe-layout.ts, from the public mathematics only; levels 1 and 2 are unchanged.
 //
 // thinking-orbs/engine, confirmed on the installed 0.3.2 by reading its type declarations and by
 // running the geometry functions (probe at size 64 and 180, 12 Dec):
@@ -33,6 +39,7 @@ import {
   type FieldLayout,
   type StageGeometry,
 } from './field-layout';
+import { globeMatrix, globeRadii, layoutGlobe, lensWarp, RING_GAP, type GlobeLayout } from './globe-layout';
 import type { MatchFieldStatus } from './match-run';
 
 export interface FieldScene {
@@ -50,6 +57,8 @@ export interface FieldColors {
   quiet: string;
   /** Winners only. */
   match: string;
+  /** Corner radius of a handle tag (level 3), CSS px: the look's small radius. */
+  tagRadius?: number;
 }
 
 interface Bucket {
@@ -112,7 +121,30 @@ const CORE_FADE_MS = 300;
 const CORE_DOT_SCALE = 1.4;
 const CORE_ALPHA_STEPS = 6;
 
+// Level 3: the globe and the lens.
+const SPIN_W = TAU / 76_000; // radians per ms at rest: one turn in 76 s
+const PERSPECTIVE = 0.08;
+const DEPTH_STEPS = 5;
+const DEPTH_ALPHA = [0.3, 0.38, 0.56, 0.78, 0.96];
+const DEPTH_SCALE = [0.84, 0.9, 0.97, 1.04, 1.1];
+const SKIP = 255;
+const LENS_MAX = 640;
+const LENS_ZOOM = 1.6;
+const LENS_GROW = 0.9;
+const LENS_NODE_R = 26;
+const SWEEP_MS = 2_400;
+const TAG_H = 28;
+const TAG_PAD = 9;
+/** A quiet dot at alpha 1 is about as light as a bright one at this alpha. */
+const QUIET_AS_BRIGHT = 0.56;
+
 type CoreMode = 'still' | 'searching' | 'connecting';
+
+interface DotGroup {
+  r: number;
+  hollow: boolean;
+  idx: Uint32Array;
+}
 
 export class FieldRenderer {
   private ctx: CanvasRenderingContext2D;
@@ -177,6 +209,33 @@ export class FieldRenderer {
   private coreT = 3;
   private coreSize = 0;
 
+  // The globe and the lens (level 3).
+  private globe: GlobeLayout | null = null;
+  private globeFor: readonly FieldTuple[] | undefined;
+  private groups: DotGroup[] = [];
+  private gx = new Float32Array(0);
+  private gy = new Float32Array(0);
+  private depth = new Uint8Array(0);
+  private matrix = new Float32Array(9);
+  private rot = 0.9;
+  private restR = 0;
+  private gatheredR = 0;
+  private globeR = 0;
+  /** 0 the globe at rest, 1 gathered inside the orbit. */
+  private gather = 0;
+  private turn = 1;
+  private lensCount = 0;
+  private lensX = 0;
+  private lensY = 0;
+  private lensR = 0;
+  private lensA = 0;
+  private lensSet = false;
+  private lensIdx = new Uint32Array(LENS_MAX);
+  private pointerX = 0;
+  private pointerY = 0;
+  private pointerOn = false;
+  private labelH = LABEL_H;
+
   constructor(
     private canvas: HTMLCanvasElement,
     private colors: FieldColors,
@@ -196,8 +255,17 @@ export class FieldRenderer {
     this.level = level;
     this.coreFrame = null;
     this.corePrev = null;
-    this.nodesKey = '';
-    this.buildNodes();
+    this.lensSet = false;
+    this.relayout(); // the flat field and the globe keep different layouts
+  }
+
+  /** Where the pointer is over the Field, CSS px, or null when it has left. At rest the lens follows it. */
+  setPointer(at: { x: number; y: number } | null): void {
+    this.pointerOn = at !== null;
+    if (at) {
+      this.pointerX = at.x;
+      this.pointerY = at.y;
+    }
   }
 
   /** Height the captions take at the bottom of the box; the orbit and the labels stay above it. */
@@ -232,12 +300,16 @@ export class FieldRenderer {
     const geo = stageGeometry(this.width, this.height, this.reserve);
     this.geo = geo;
     this.orbit = orbitTable(geo.rx, geo.ry);
+    const globeLevel = this.level >= 3;
     const layout =
       // Laid out inside the stage, so no profile's dot lies under the captions.
-      this.field && this.field.length > 0 ? layoutField(this.field, this.width, geo.stageH) : null;
+      !globeLevel && this.field && this.field.length > 0 ? layoutField(this.field, this.width, geo.stageH) : null;
     this.layout = layout;
     this.buckets = [];
-    this.isCand = new Uint8Array(layout ? layout.count : 0);
+    this.labelH = globeLevel ? TAG_H : LABEL_H;
+    if (globeLevel) this.layoutGlobe();
+    else this.globe = null;
+    this.isCand = new Uint8Array(layout ? layout.count : this.globe ? this.globe.count : 0);
     this.sortedDist = new Float32Array(layout ? layout.count : 0);
     this.maxDist = Math.hypot(this.width, geo.stageH) / 2 + 40;
     if (layout) {
@@ -262,6 +334,37 @@ export class FieldRenderer {
     this.coreSize = 0; // the core geometry is asked again at the new size
     this.nodesKey = '';
     this.buildNodes();
+  }
+
+  /** The globe does not depend on the box: it is laid out once per field and only its radius follows the size. */
+  private layoutGlobe(): void {
+    const radii = globeRadii(this.geo, this.width);
+    this.restR = radii.rest;
+    this.gatheredR = radii.gathered;
+    if (this.globe && this.globeFor === this.field) return;
+    this.globeFor = this.field;
+    const globe = this.field && this.field.length > 0 ? layoutGlobe(this.field) : null;
+    this.globe = globe;
+    this.groups = [];
+    const count = globe ? globe.count : 0;
+    this.gx = new Float32Array(count);
+    this.gy = new Float32Array(count);
+    this.depth = new Uint8Array(count);
+    if (!globe) return;
+    const lists = new Map<string, number[]>();
+    for (let i = 0; i < count; i += 1) {
+      const key = `${globe.r[i]}|${globe.hollow[i]}`;
+      let list = lists.get(key);
+      if (!list) {
+        list = [];
+        lists.set(key, list);
+      }
+      list.push(i);
+    }
+    for (const [key, list] of lists) {
+      const [r, hollow] = key.split('|');
+      this.groups.push({ r: Number(r), hollow: hollow === '1', idx: Uint32Array.from(list) });
+    }
   }
 
   setScene(scene: FieldScene, now: number): void {
@@ -327,7 +430,7 @@ export class FieldRenderer {
 
   private buildNodes(): void {
     const list = this.scene.nodes;
-    let key = `${this.level}:${this.width}x${this.height}:${this.reserve}:${this.layout ? this.layout.count : 0}:`;
+    let key = `${this.level}:${this.width}x${this.height}:${this.reserve}:${this.isCand.length}:`;
     for (const c of list) key += `${c.id}\u0000`;
     if (key === this.nodesKey) return;
     this.nodesKey = key;
@@ -337,23 +440,26 @@ export class FieldRenderer {
     this.trail.fill(null);
     this.focus = null;
     const layout = this.layout;
+    const globe = this.globe;
+    const pad = this.level >= 3 ? TAG_PAD * 2 : 0;
     const { cx, cy } = this.geo;
     this.ctx.font = LABEL_FONT;
     // From level 2 consecutive candidates sit far apart on the orbit; level 1 keeps them side by side.
     const stride = this.level >= 2 ? orbitStride(list.length) : 1;
     this.nodes = list.map((c, i) => {
-      const fi = layout ? (layout.index.get(c.id) ?? -1) : -1;
+      const fi = layout ? (layout.index.get(c.id) ?? -1) : globe ? (globe.index.get(c.id) ?? -1) : -1;
       if (fi >= 0) this.isCand[fi] = 1;
       const handle = `@${c.handle}`;
       const node: NodeState = {
         id: c.id,
         index: i,
         handle,
-        labelW: this.ctx.measureText(handle).width,
+        labelW: this.ctx.measureText(handle).width + pad,
         fi,
+        // On the globe a dot's place turns with it: sx, sy and the rest look are read again in every frame.
         sx: fi >= 0 && layout ? layout.x[fi] : cx,
         sy: fi >= 0 && layout ? layout.y[fi] : cy,
-        restR: fi >= 0 && layout ? layout.r[fi] : 0,
+        restR: fi >= 0 ? (layout ? layout.r[fi] : globe ? globe.r[fi] : 0) : 0,
         restAlpha: fi >= 0 && layout ? layout.alpha[fi] : 0,
         nodeR: nodeRadius(c.followers),
         slot: list.length > 0 ? ((i * stride) % list.length) / list.length : 0,
@@ -426,9 +532,12 @@ export class FieldRenderer {
     this.speed += (speedTarget - this.speed) * ease;
     this.drift += dt * this.speed;
     if (scene.status === 'ranking') this.spin += dt * ORBIT_SPIN;
+    const globeLevel = this.level >= 3;
+    if (globeLevel) this.stepGlobe(now, dt, active && !leaving, ease);
 
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
+    if (globeLevel) this.paintGlobe(active);
     const cx = geo.cx;
     const cy = geo.cy;
     const t1 = this.drift * DRIFT_W1;
@@ -484,10 +593,11 @@ export class FieldRenderer {
       }
     }
 
-    // 3. The drawn core (level 2). Neutral; never violet.
-    if (this.level >= 2) this.paintCore(now, dt);
+    // 3. The drawn core (level 2). Neutral; never violet. On level 3 the globe is the centre.
+    if (this.level === 2) this.paintCore(now, dt);
 
     if (!active) {
+      if (globeLevel) this.paintLens();
       ctx.globalAlpha = 1;
       return;
     }
@@ -495,7 +605,9 @@ export class FieldRenderer {
     // 4. Candidates: from their dots to the orbit; the ones not chosen go back after resolve, all of them after an error.
     const rx = geo.rx;
     const ry = geo.ry;
-    const clear = this.level >= 2 ? geo.coreD / 2 + 8 : 40;
+    const clear = globeLevel ? this.globeR + 8 : this.level >= 2 ? geo.coreD / 2 + 8 : 40;
+    // What a candidate looks like once it is an ordinary dot again.
+    const restDim = globeLevel ? 1 - 0.45 * this.dim : 1;
     const kIn = easeStage((now - this.rankAt) / ARRIVE_MS);
     const resolved = scene.status === 'resolved' && !leaving;
     const kOut = resolved ? easeStage((now - this.resolveAt) / ARRIVE_MS) : 0;
@@ -504,6 +616,14 @@ export class FieldRenderer {
 
     for (let n = 0; n < this.nodes.length; n += 1) {
       const node = this.nodes[n];
+      if (globeLevel && node.fi >= 0) {
+        // Its dot turns with the globe: it leaves from, and goes back to, where that dot is now.
+        const level = this.depth[node.fi] & 7;
+        node.sx = this.gx[node.fi];
+        node.sy = this.gy[node.fi];
+        node.restR = (this.globe ? this.globe.r[node.fi] : 0) * DEPTH_SCALE[level];
+        node.restAlpha = DEPTH_ALPHA[level] * QUIET_AS_BRIGHT;
+      }
       const a = orbitAngleAt(this.orbit, node.slot + this.spin);
       const ox = cx + Math.cos(a) * rx;
       const oy = cy + Math.sin(a) * ry;
@@ -544,7 +664,8 @@ export class FieldRenderer {
         this.link(cx, cy, focus.x, focus.y, clear);
         ctx.stroke();
         // Attention arrives: a bright packet runs from the core to the node it now rests on.
-        if (this.level >= 2) {
+        // (On level 3 the lens itself travels to the node.)
+        if (this.level === 2) {
           const p = (now - this.focusAt) / TRAVEL_MS;
           if (p < 1) this.packet(cx, cy, focus.x, focus.y, clear, easeStage(p));
         }
@@ -576,10 +697,11 @@ export class FieldRenderer {
       let alpha = 1;
       if (leaving) {
         r += (node.restR - r) * kLeave;
-        alpha = node.fi >= 0 ? 1 + (node.restAlpha - 1) * kLeave : 1 - kLeave;
+        alpha = node.fi >= 0 ? 1 + (node.restAlpha * restDim - 1) * kLeave : 1 - kLeave;
       } else if (resolved) {
         r = node.nodeR + (node.restR - node.nodeR) * kOut;
-        alpha = node.fi >= 0 ? 1 + (DIM_ALPHA - 1) * kOut : 1 - kOut; // not a dot of the field: it leaves
+        const rest = globeLevel ? node.restAlpha * restDim : DIM_ALPHA;
+        alpha = node.fi >= 0 ? 1 + (rest - 1) * kOut : 1 - kOut; // not a dot of the field: it leaves
       }
       if (r <= 0 || alpha <= 0) continue;
       ctx.globalAlpha = alpha;
@@ -587,6 +709,9 @@ export class FieldRenderer {
       ctx.arc(node.x, node.y, r, 0, TAU);
       ctx.fill();
     }
+
+    // The lens: over the dots and the plain nodes, under the candidate it rests on and under every tag.
+    if (globeLevel) this.paintLens();
 
     this.rectCount = 0;
     this.discCount = 0;
@@ -603,13 +728,17 @@ export class FieldRenderer {
       const r = focus.nodeR + (FOCUS_R - focus.nodeR) * g;
       ctx.globalAlpha = 1;
       this.disc(focus, r);
-      ctx.strokeStyle = this.colors.bright;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(focus.x, focus.y, r + 3, 0, TAU);
-      ctx.stroke();
-      if (labels && this.placeLabel(focus, FOCUS_R + 3, true)) this.drawLabel(focus, 1);
-      this.keepClear(focus.index, focus.x, focus.y, FOCUS_R + 3);
+      // Level 3: the lens is the ring round the candidate under attention.
+      const reach = globeLevel ? LENS_NODE_R : FOCUS_R + 3;
+      if (!globeLevel) {
+        ctx.strokeStyle = this.colors.bright;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(focus.x, focus.y, r + 3, 0, TAU);
+        ctx.stroke();
+      }
+      if (labels && this.placeLabel(focus, reach, true)) this.drawLabel(focus, 1);
+      this.keepClear(focus.index, focus.x, focus.y, reach);
 
       // The few candidates attention visited just before keep their handle, so several are named at once.
       if (labels && this.level >= 2) {
@@ -699,7 +828,7 @@ export class FieldRenderer {
           if (!node || node.order !== i) continue;
           const since = now - (this.resolveAt + lockDelay(i, winnerCount));
           if (since < 0) continue;
-          if (this.placeLabel(node, WINNER_R + 3, false)) this.drawLabel(node, Math.min(1, since / 150));
+          if (this.placeLabel(node, WINNER_R + 3, false)) this.drawLabel(node, Math.min(1, since / 150), true);
         }
       }
     }
@@ -799,6 +928,7 @@ export class FieldRenderer {
   private placeLabel(node: NodeState, r: number, force: boolean): boolean {
     if (this.rectCount >= MAX_LABELS) return false;
     const geo = this.geo;
+    const h = this.labelH;
     const w = node.labelW;
     const dx = node.x - geo.cx;
     const dy = node.y - geo.cy;
@@ -806,12 +936,12 @@ export class FieldRenderer {
     const nx = dx / d;
     const ny = dy / d;
     const ax = node.x + nx * (r + 10);
-    const mid = node.y + ny * (r + 10) + ny * (LABEL_H / 2 + 2);
+    const mid = node.y + ny * (r + 10) + ny * (h / 2 + 2);
     let x = nx > 0.35 ? ax : nx < -0.35 ? ax - w : ax - w / 2;
-    const y = mid - LABEL_H / 2;
+    const y = mid - h / 2;
     if (force) x = Math.min(this.width - 4 - w, Math.max(4, x));
     if (!force) {
-      if (x < 4 || x + w > this.width - 4 || y < 2 || y + LABEL_H > geo.stageH - 2) return false;
+      if (x < 4 || x + w > this.width - 4 || y < 2 || y + h > geo.stageH - 2) return false;
       const rects = this.rects;
       for (let k = 0; k < this.rectCount; k += 1) {
         const o = k * 4;
@@ -819,7 +949,7 @@ export class FieldRenderer {
           x < rects[o] + rects[o + 2] + LABEL_GAP &&
           x + w + LABEL_GAP > rects[o] &&
           y < rects[o + 1] + rects[o + 3] + LABEL_GAP &&
-          y + LABEL_H + LABEL_GAP > rects[o + 1]
+          y + h + LABEL_GAP > rects[o + 1]
         ) {
           return false;
         }
@@ -829,7 +959,7 @@ export class FieldRenderer {
         const o = k * 3;
         if (this.discOwner[k] === node.index) continue; // its own disc: the handle starts beside it
         const reach = discs[o + 2] + 4;
-        if (x < discs[o] + reach && x + w > discs[o] - reach && y < discs[o + 1] + reach && y + LABEL_H > discs[o + 1] - reach) return false;
+        if (x < discs[o] + reach && x + w > discs[o] - reach && y < discs[o + 1] + reach && y + h > discs[o + 1] - reach) return false;
       }
     }
     this.labelX = x;
@@ -838,7 +968,7 @@ export class FieldRenderer {
     this.rects[o] = x;
     this.rects[o + 1] = y;
     this.rects[o + 2] = w;
-    this.rects[o + 3] = LABEL_H;
+    this.rects[o + 3] = h;
     this.rectCount += 1;
     return true;
   }
@@ -854,12 +984,249 @@ export class FieldRenderer {
     this.discCount += 1;
   }
 
-  /** Draws the handle at the place `placeLabel` just found. */
-  private drawLabel(node: NodeState, alpha: number): void {
+  /** Draws the handle at the place `placeLabel` just found. On level 3 it is a tag: a black plate with a hairline, the accent for a winner. */
+  private drawLabel(node: NodeState, alpha: number, chosen = false): void {
     const ctx = this.ctx;
+    if (this.level >= 3) {
+      const x = this.labelX;
+      const y = this.labelY - TAG_H / 2;
+      ctx.globalAlpha = 0.9 * alpha;
+      ctx.fillStyle = '#000';
+      this.tagPath(x, y, node.labelW, TAG_H);
+      ctx.fill();
+      ctx.globalAlpha = (chosen ? 1 : 0.34) * alpha;
+      ctx.strokeStyle = chosen ? this.colors.match : this.colors.bright;
+      ctx.lineWidth = chosen ? 1.5 : 1;
+      this.tagPath(x + 0.5, y + 0.5, node.labelW - 1, TAG_H - 1);
+      ctx.stroke();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = this.colors.bright;
+      ctx.fillText(node.handle, x + TAG_PAD, this.labelY + 1);
+      return;
+    }
     ctx.globalAlpha = alpha;
     ctx.fillStyle = this.colors.bright;
     ctx.fillText(node.handle, this.labelX, this.labelY);
+  }
+
+  private tagPath(x: number, y: number, w: number, h: number): void {
+    const ctx = this.ctx;
+    const radius = Math.min(this.colors.tagRadius ?? 0, h / 2);
+    ctx.beginPath();
+    if (radius > 0 && typeof ctx.roundRect === 'function') ctx.roundRect(x, y, w, h, radius);
+    else ctx.rect(x, y, w, h);
+  }
+
+  /** Level 3 dynamics: the spin, the globe's size, and where the lens is heading. */
+  private stepGlobe(now: number, dt: number, gathered: boolean, ease: number): void {
+    const status = this.scene.status;
+    const { cx, cy } = this.geo;
+    // The globe turns faster while the brief is read and almost rests while candidates are compared.
+    const turnTarget = status === 'parsing' ? 2.4 : status === 'ranking' ? 0.4 : status === 'resolved' ? 0.25 : 1;
+    this.turn += (turnTarget - this.turn) * ease;
+    this.rot += dt * SPIN_W * this.turn;
+    this.gather += ((gathered ? 1 : 0) - this.gather) * ease;
+    const R = this.restR + (this.gatheredR - this.restR) * this.gather;
+    this.globeR = R;
+
+    const roam = Math.min(78, Math.max(28, R * 0.42));
+    const focus = status === 'ranking' && this.leaveAt === 0 ? this.focus : null;
+    let tx = cx;
+    let ty = cy;
+    let tr = roam;
+    let ta = 1;
+    let tau = 260;
+    if (status === 'resolved') {
+      // The result is in: attention ends, the lens goes.
+      tx = this.lensX;
+      ty = this.lensY;
+      tr = this.lensR;
+      ta = 0;
+    } else if (focus) {
+      tx = focus.x;
+      ty = focus.y;
+      tr = LENS_NODE_R;
+      tau = 55;
+    } else if (status === 'ranking') {
+      tr = roam * 0.8;
+      tau = 160;
+    } else if (status === 'parsing') {
+      // The search: a steady sweep over the whole face. It never dwells on a dot: nothing is known yet.
+      const a = ((now - this.parseAt) / SWEEP_MS) * TAU - Math.PI / 2;
+      const reach = R * (0.44 + 0.2 * Math.sin(a * 1.7));
+      tx = cx + Math.cos(a) * reach;
+      ty = cy + Math.sin(a) * reach;
+      tau = 110;
+    } else if (this.pointerOn && this.pointerY < this.geo.stageH) {
+      // At rest the lens answers the pointer.
+      tx = this.pointerX;
+      ty = this.pointerY;
+      tau = 80;
+    } else {
+      const a = this.drift * 0.00042;
+      tx = cx + R * (0.46 * Math.sin(a) + 0.14 * Math.sin(a * 2.7 + 1));
+      ty = cy + R * (0.4 * Math.cos(a * 0.83 + 0.4) + 0.12 * Math.sin(a * 2.1));
+    }
+    if (!this.lensSet) {
+      this.lensSet = true;
+      this.lensX = tx;
+      this.lensY = ty;
+      this.lensR = tr;
+      this.lensA = 0;
+    }
+    const k = 1 - Math.exp(-dt / tau);
+    this.lensX += (tx - this.lensX) * k;
+    this.lensY += (ty - this.lensY) * k;
+    this.lensR += (tr - this.lensR) * (1 - Math.exp(-dt / 120));
+    this.lensA += (ta - this.lensA) * (1 - Math.exp(-dt / 140));
+  }
+
+  /**
+   * Level 3: the ring, then every profile as a dot on the sphere, far side first. The dots under the
+   * lens are left out here and drawn enlarged, spread from the lens centre.
+   */
+  private paintGlobe(active: boolean): void {
+    const ctx = this.ctx;
+    const { cx, cy, rx, ry } = this.geo;
+    const R = this.globeR;
+
+    // The ring: round the globe at rest, the candidates' orbit once they gather.
+    const ringRest = this.restR + RING_GAP;
+    ctx.globalAlpha = 0.16;
+    ctx.strokeStyle = this.colors.bright;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, ringRest + (rx - ringRest) * this.gather, ringRest + (ry - ringRest) * this.gather, 0, 0, TAU);
+    ctx.stroke();
+
+    const globe = this.globe;
+    this.lensCount = 0;
+    if (!globe) return;
+    const { ux, uy, uz, keep, hollow } = globe;
+    const { gx, gy, depth, isCand, lensIdx } = this;
+    const m = globeMatrix(this.rot, this.matrix);
+    const m0 = m[0];
+    const m1 = m[1];
+    const m2 = m[2];
+    const m3 = m[3];
+    const m4 = m[4];
+    const m5 = m[5];
+    const m6 = m[6];
+    const m7 = m[7];
+    const m8 = m[8];
+    const lensOn = this.lensA > 0.02;
+    const lx = this.lensX;
+    const ly = this.lensY;
+    const lr = this.lensR;
+    const lr2 = lr * lr;
+    const half = this.step >= 3;
+    let lc = 0;
+    for (let i = 0; i < globe.count; i += 1) {
+      const x = ux[i];
+      const y = uy[i];
+      const z = uz[i];
+      const dz = m6 * x + m7 * y + m8 * z;
+      const reach = R * (1 + PERSPECTIVE * dz);
+      const px = cx + (m0 * x + m1 * y + m2 * z) * reach;
+      const py = cy - (m3 * x + m4 * y + m5 * z) * reach;
+      gx[i] = px;
+      gy[i] = py;
+      const level = dz < -0.45 ? 0 : dz < -0.05 ? 1 : dz < 0.32 ? 2 : dz < 0.7 ? 3 : 4;
+      // Bit 3: not drawn in the plain passes (a candidate away on the orbit, a dropped half, a dot under the lens).
+      if ((active && isCand[i] === 1) || (half && keep[i] === 0)) {
+        depth[i] = level | 8;
+        continue;
+      }
+      if (lensOn && dz > 0 && lc < LENS_MAX) {
+        const dx = px - lx;
+        const dy = py - ly;
+        if (dx * dx + dy * dy < lr2) {
+          lensIdx[lc] = i;
+          lc += 1;
+          depth[i] = level | 8;
+          continue;
+        }
+      }
+      depth[i] = level;
+    }
+    this.lensCount = lc;
+
+    const dimmed = 1 - 0.45 * this.dim;
+    ctx.fillStyle = this.colors.quiet;
+    ctx.strokeStyle = this.colors.quiet;
+    ctx.lineWidth = 1;
+    for (let level = 0; level < DEPTH_STEPS; level += 1) {
+      ctx.globalAlpha = DEPTH_ALPHA[level] * dimmed;
+      const scale = DEPTH_SCALE[level];
+      for (let g = 0; g < this.groups.length; g += 1) {
+        const group = this.groups[g];
+        const r = group.r * scale;
+        const idx = group.idx;
+        ctx.beginPath();
+        for (let k = 0; k < idx.length; k += 1) {
+          const i = idx[k];
+          if (depth[i] !== level) continue;
+          ctx.moveTo(gx[i] + r, gy[i]);
+          ctx.arc(gx[i], gy[i], r, 0, TAU);
+        }
+        if (group.hollow) ctx.stroke();
+        else ctx.fill();
+      }
+    }
+
+    if (lc === 0) return;
+    // Under the lens: larger and lighter towards its centre, in three steps so nothing pops at the rim.
+    const a = this.lensA;
+    const zoom = 1 + (LENS_ZOOM - 1) * a;
+    ctx.fillStyle = this.colors.bright;
+    ctx.strokeStyle = this.colors.bright;
+    for (let band = 0; band < 3; band += 1) {
+      const from = band === 0 ? 0.8 : band === 1 ? 0.5 : 0;
+      const to = band === 0 ? 1.01 : band === 1 ? 0.8 : 0.5;
+      ctx.globalAlpha = (band === 0 ? 0.58 : band === 1 ? 0.78 : 0.96) * (0.7 + 0.3 * a);
+      for (let pass = 0; pass < 2; pass += 1) {
+        if (pass === 1 && !globe.bothLanes) break;
+        let any = false;
+        ctx.beginPath();
+        for (let k = 0; k < lc; k += 1) {
+          const i = lensIdx[k];
+          if (hollow[i] !== pass) continue;
+          const dx = gx[i] - lx;
+          const dy = gy[i] - ly;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          const u = d / lr;
+          if (u < from || u >= to) continue;
+          const w = d > 0.001 ? (lensWarp(u, zoom) * lr) / d : 1;
+          const px = lx + dx * w;
+          const py = ly + dy * w;
+          const r = globe.r[i] * DEPTH_SCALE[depth[i] & 7] * (1 + LENS_GROW * a * (1 - u * u));
+          ctx.moveTo(px + r, py);
+          ctx.arc(px, py, r, 0, TAU);
+          any = true;
+        }
+        if (!any) continue;
+        if (pass === 1) ctx.stroke();
+        else ctx.fill();
+      }
+    }
+  }
+
+  /** The lens itself: a thin circle with the faintest glass in it. */
+  private paintLens(): void {
+    const a = this.lensA;
+    if (a <= 0.02) return;
+    const ctx = this.ctx;
+    ctx.fillStyle = this.colors.bright;
+    ctx.globalAlpha = 0.035 * a;
+    ctx.beginPath();
+    ctx.arc(this.lensX, this.lensY, this.lensR, 0, TAU);
+    ctx.fill();
+    ctx.globalAlpha = 0.62 * a;
+    ctx.strokeStyle = this.colors.bright;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.arc(this.lensX, this.lensY, this.lensR, 0, TAU);
+    ctx.stroke();
   }
 
   private disc(node: NodeState, r: number): void {

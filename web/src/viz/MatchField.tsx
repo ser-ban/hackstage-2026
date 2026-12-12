@@ -30,9 +30,9 @@ export interface MatchFieldProps {
 }
 
 /** The one canvas level `canvas` means. Changes only by a commit, after that level passed its gate. */
-export const STAGE_LEVEL = 2;
+export const STAGE_LEVEL = 3;
 /** The highest canvas level that exists in this folder. */
-export const BUILT_LEVEL = 2;
+export const BUILT_LEVEL = 3;
 export const MODE_STORAGE_KEY = 'matchfield.mode';
 
 const CORE_DOTS = 12;
