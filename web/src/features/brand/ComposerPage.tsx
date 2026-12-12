@@ -317,7 +317,7 @@ export function ComposerPage() {
               'm-0 flex min-w-0 flex-col',
               busy
                 ? // Sized from the window, so the whole Field with both captions is above the fold at any height.
-                  'mf-frame h-[clamp(300px,calc(100dvh_-_356px),640px)] lg:col-start-1 lg:row-start-1 lg:h-[min(760px,calc(100dvh_-_var(--nav-h)_-_60px))] lg:min-h-[300px]'
+                  'mf-frame h-[clamp(300px,calc(100dvh_-_356px),640px)] lg:col-start-1 lg:row-start-1 lg:h-[min(760px,calc(100dvh_-_var(--nav-h)_-_68px))] lg:min-h-[300px]'
                 : 'mf-free settle-item h-[340px] lg:h-[min(620px,calc(100dvh_-_var(--nav-h)_-_117px))] lg:min-h-[320px]',
             )}
             style={busy ? undefined : ({ '--i': 2 } as CSSProperties)}
