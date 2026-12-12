@@ -1,0 +1,518 @@
+// Every data shape of docs/04-contracts.md as a zod schema plus its inferred type.
+// Field names are exactly those of the document. Each type `X` has a schema `XSchema`.
+import { z } from "zod";
+import {
+  DELIVERABLE_TYPES,
+  LANES,
+  MANAGER_IDS,
+  NICHES,
+  PLATFORMS,
+  QTY_MAX,
+  QTY_MIN,
+  TIERS,
+} from "./constants";
+
+// ---------------------------------------------------------------------------
+// Small building blocks
+// ---------------------------------------------------------------------------
+
+const cents = z.number().int();
+const centsNonNeg = z.number().int().nonnegative();
+const count = z.number().int().nonnegative();
+const isoDateTime = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/, "ISO 8601 UTC with milliseconds");
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD");
+const offerId = z.string().regex(/^off_[A-Za-z0-9_-]{1,24}$/, "off_ + 1 to 24 of [A-Za-z0-9_-]");
+const campaignId = z.string().regex(/^cmp_[A-Za-z0-9_-]{1,24}$/, "cmp_ + 1 to 24 of [A-Za-z0-9_-]");
+const nicheSlug = z.enum(NICHES);
+const managerId = z.enum(MANAGER_IDS);
+const langSchema = z.enum(["ro", "en"]);
+const sourceSchema = z.enum(["ai", "fallback"]);
+const providerSchema = z.enum(["openai", "anthropic"]);
+const reasonSourceSchema = z.enum(["ai", "template"]);
+
+export const PlatformSchema = z.enum(PLATFORMS);
+export type Platform = z.infer<typeof PlatformSchema>;
+
+export const LaneSchema = z.enum(LANES);
+export type Lane = z.infer<typeof LaneSchema>;
+
+export const TierSchema = z.enum(TIERS);
+export type Tier = z.infer<typeof TierSchema>;
+
+export const ActorSchema = z.enum(["brand", "manager"]);
+export type Actor = z.infer<typeof ActorSchema>;
+
+export const PayeeSchema = z.enum(["company", "individual"]);
+export type Payee = z.infer<typeof PayeeSchema>;
+
+export const AnchorKindSchema = z.enum(["rate_card", "estimate"]);
+export type AnchorKind = z.infer<typeof AnchorKindSchema>;
+
+export const ContractTypeSchema = z.enum(["services_agreement", "copyright_assignment"]);
+export type ContractType = z.infer<typeof ContractTypeSchema>;
+
+export const FitLevelSchema = z.enum(["strong", "partial", "loose"]);
+export type FitLevel = z.infer<typeof FitLevelSchema>;
+
+export const BrandSchema = z.object({
+  name: z.string().min(1).max(80),
+  contact: z.string().max(120),
+});
+export type Brand = z.infer<typeof BrandSchema>;
+
+export const DeliverableSchema = z.object({
+  type: z.enum(DELIVERABLE_TYPES),
+  qty: z.number().int().min(QTY_MIN).max(QTY_MAX),
+});
+export type Deliverable = z.infer<typeof DeliverableSchema>;
+
+export const EstimateSchema = z.object({
+  lowCents: centsNonNeg,
+  midCents: centsNonNeg,
+  highCents: centsNonNeg,
+});
+export type Estimate = z.infer<typeof EstimateSchema>;
+
+export const EvidenceSchema = z.object({
+  kind: z.enum(["caption", "bio", "city", "niche", "engagement", "reach"]),
+  label: z.string().min(1).max(200),
+});
+export type Evidence = z.infer<typeof EvidenceSchema>;
+
+export const ManagerSchema = z.object({
+  id: managerId,
+  name: z.string().min(1),
+  type: z.enum(["label", "agency"]),
+  contact: z.string(),
+  rosterCount: count,
+});
+export type Manager = z.infer<typeof ManagerSchema>;
+
+// ---------------------------------------------------------------------------
+// Creator shapes (section 2)
+// ---------------------------------------------------------------------------
+
+const cardManagerSchema = z.object({
+  id: managerId,
+  name: z.string().min(1),
+  type: z.enum(["label", "agency"]),
+});
+
+const creatorCardShape = {
+  id: z.string().min(3),
+  lane: LaneSchema,
+  platform: PlatformSchema,
+  handle: z.string().min(1),
+  name: z.string().min(1),
+  kind: z.enum(["creator", "artist"]),
+  followers: count,
+  tier: TierSchema,
+  niches: z.array(nicheSlug).min(1).max(3),
+  city: z.string().nullable(),
+  engagementPct: z.number().nonnegative(),
+  manager: cardManagerSchema.nullable(),
+};
+
+export const CreatorCardSchema = z.object(creatorCardShape);
+export type CreatorCard = z.infer<typeof CreatorCardSchema>;
+
+/** A card that can only sit in the roster lane. */
+const rosterCardSchema = CreatorCardSchema.extend({ lane: z.literal("roster") });
+/** A card that can only sit in the index lane: never a manager. */
+const indexCardSchema = CreatorCardSchema.extend({ lane: z.literal("index"), manager: z.null() });
+
+const profileExtras = {
+  bio: z.string().max(220),
+  recentCaptions: z.array(z.string().max(140)).max(3),
+  synthetic: z.boolean(),
+};
+
+const rosterProfileSchema = rosterCardSchema.extend({
+  ...profileExtras,
+  deliverable: DeliverableSchema.extend({ qty: z.literal(1) }),
+  estimate: EstimateSchema,
+  anchorCents: centsNonNeg,
+  anchorKind: AnchorKindSchema,
+});
+
+// Strict: an index profile carries no money field of any kind.
+const indexProfileSchema = indexCardSchema
+  .extend({
+    ...profileExtras,
+    status: z.string().min(1),
+  })
+  .strict();
+
+export const CreatorProfileSchema = z.discriminatedUnion("lane", [rosterProfileSchema, indexProfileSchema]);
+export type CreatorProfile = z.infer<typeof CreatorProfileSchema>;
+
+// ---------------------------------------------------------------------------
+// Parsed brief (section 3)
+// ---------------------------------------------------------------------------
+
+export const ParsedBriefSchema = z.object({
+  kind: z.enum(["brief", "not_a_brief"]),
+  lang: langSchema,
+  title: z.string().max(60),
+  summary: z.string().max(200),
+  product: z.string().max(80),
+  niches: z.array(nicheSlug).max(3),
+  platforms: z.array(PlatformSchema).max(3),
+  platformStrict: z.boolean(),
+  cities: z.array(z.string()).max(4),
+  audience: z.string().max(60).nullable(),
+  budgetCents: centsNonNeg.nullable(),
+  creatorCount: z.number().int().min(1).max(20).nullable(),
+  tiers: z.array(TierSchema).max(4),
+  talent: z.enum(["creators", "artists", "any"]),
+  keywords: z.array(z.string()).max(8),
+  outOfScope: z.enum(["outside_romania", "no_matching_niche", "not_influencer_marketing"]).nullable(),
+});
+export type ParsedBrief = z.infer<typeof ParsedBriefSchema>;
+
+// ---------------------------------------------------------------------------
+// Coverage, candidates, shortlist (section 4)
+// ---------------------------------------------------------------------------
+
+export const CoverageSchema = z.object({
+  level: z.enum(["good", "thin", "none"]),
+  strictMatches: count,
+  considered: count,
+  rosterSize: count,
+  indexSize: count,
+  relaxed: z.array(z.enum(["platform", "tier", "budget", "niche"])),
+  message: z.string(),
+});
+export type Coverage = z.infer<typeof CoverageSchema>;
+
+const itemCommon = {
+  rank: z.number().int().min(1),
+  fitLevel: FitLevelSchema,
+  reason: z.string().min(1).max(180),
+  reasonSource: reasonSourceSchema,
+  evidence: z.array(EvidenceSchema).min(1).max(3),
+  caveat: z.string().max(120).nullable(),
+};
+
+export const RosterItemSchema = z.object({
+  ...itemCommon,
+  creator: rosterCardSchema,
+  deliverable: DeliverableSchema,
+  estimate: EstimateSchema,
+  anchorCents: centsNonNeg,
+  anchorKind: AnchorKindSchema,
+  inBudgetPick: z.boolean(),
+});
+export type RosterItem = z.infer<typeof RosterItemSchema>;
+
+// Strict: exactly these fields, so a money field on an index item fails validation.
+export const IndexItemSchema = z
+  .object({
+    ...itemCommon,
+    creator: indexCardSchema,
+    status: z.string().min(1),
+  })
+  .strict();
+export type IndexItem = z.infer<typeof IndexItemSchema>;
+
+export const ShortlistSchema = z.object({
+  roster: z.array(RosterItemSchema).max(8),
+  index: z.array(IndexItemSchema).max(8),
+  coverage: CoverageSchema,
+  source: sourceSchema,
+  provider: providerSchema.nullable(),
+  tookMs: count,
+  cached: z.boolean(),
+});
+export type Shortlist = z.infer<typeof ShortlistSchema>;
+
+export const ParseRequestSchema = z.object({
+  text: z.string().min(5).max(2000),
+});
+export type ParseRequest = z.infer<typeof ParseRequestSchema>;
+
+export const ParseResponseSchema = z.object({
+  brief: ParsedBriefSchema,
+  coverage: CoverageSchema,
+  candidates: z.array(CreatorCardSchema).max(40),
+  source: sourceSchema,
+  provider: providerSchema.nullable(),
+  cached: z.boolean(),
+  tookMs: count,
+});
+export type ParseResponse = z.infer<typeof ParseResponseSchema>;
+
+export const ShortlistRequestSchema = z.object({
+  brief: ParsedBriefSchema,
+  candidateIds: z.array(z.string()).min(1).max(40),
+});
+export type ShortlistRequest = z.infer<typeof ShortlistRequestSchema>;
+
+// ---------------------------------------------------------------------------
+// Offer (section 5)
+// ---------------------------------------------------------------------------
+
+export const OfferStatusSchema = z.enum(["sent", "viewed", "countered", "accepted", "declined"]);
+export type OfferStatus = z.infer<typeof OfferStatusSchema>;
+
+export const OfferEventSchema = z.object({
+  type: OfferStatusSchema,
+  actor: ActorSchema,
+  at: isoDateTime,
+  priceCents: centsNonNeg.nullable(),
+  note: z.string().max(280).nullable(),
+});
+export type OfferEvent = z.infer<typeof OfferEventSchema>;
+
+const offerBriefSchema = z.object({
+  title: z.string().max(60),
+  summary: z.string().max(200),
+  text: z.string().min(1).max(2000),
+  lang: langSchema,
+});
+
+const offerFitSchema = z.object({
+  level: FitLevelSchema,
+  reason: z.string().max(180),
+  reasonSource: reasonSourceSchema,
+  evidence: z.array(EvidenceSchema).max(3),
+  caveat: z.string().max(120).nullable(),
+});
+
+export const OfferSchema = z.object({
+  id: offerId,
+  campaignId: campaignId,
+  version: z.number().int().min(1),
+  status: OfferStatusSchema,
+  awaiting: ActorSchema.nullable(),
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+  brand: BrandSchema,
+  brief: offerBriefSchema,
+  budgetCents: centsNonNeg.nullable(),
+  creator: CreatorCardSchema,
+  managerId: managerId.nullable(),
+  payee: PayeeSchema,
+  fit: offerFitSchema,
+  deliverable: DeliverableSchema,
+  dueDate: isoDate,
+  message: z.string().max(500).nullable(),
+  anchorCents: centsNonNeg,
+  anchorKind: AnchorKindSchema,
+  proposedPriceCents: centsNonNeg,
+  currentPriceCents: centsNonNeg,
+  agreedPriceCents: centsNonNeg.nullable(),
+  events: z.array(OfferEventSchema).min(1),
+});
+export type Offer = z.infer<typeof OfferSchema>;
+
+export const OffersResponseSchema = z.object({
+  offers: z.array(OfferSchema),
+  version: count,
+  bootId: z.string().min(1),
+});
+export type OffersResponse = z.infer<typeof OffersResponseSchema>;
+
+// priceCents is a plain number here on purpose: a price that is off-step, out of range or not
+// an integer answers 400 invalid_price (the price check), not 400 invalid_request (the schema).
+export const CreateOfferRequestSchema = z.object({
+  id: offerId,
+  campaignId: campaignId,
+  brand: BrandSchema,
+  brief: offerBriefSchema,
+  budgetCents: centsNonNeg.nullable(),
+  creatorId: z.string().min(3),
+  fit: offerFitSchema,
+  deliverable: DeliverableSchema,
+  dueDate: isoDate,
+  message: z.string().max(500).nullable(),
+  priceCents: z.number(),
+});
+export type CreateOfferRequest = z.infer<typeof CreateOfferRequestSchema>;
+
+export const OfferActionRequestSchema = z.object({
+  actor: ActorSchema,
+  type: z.enum(["view", "accept", "decline", "counter"]),
+  priceCents: z.number().optional(),
+  note: z.string().max(280).optional(),
+});
+export type OfferActionRequest = z.infer<typeof OfferActionRequestSchema>;
+
+// ---------------------------------------------------------------------------
+// Deal documents (section 7)
+// ---------------------------------------------------------------------------
+
+export const DealLineSchema = z.object({
+  offerId: offerId,
+  creator: z.object({
+    id: z.string(),
+    name: z.string(),
+    handle: z.string(),
+    platform: PlatformSchema,
+  }),
+  deliverable: DeliverableSchema,
+  dueDate: isoDate,
+  feeCents: centsNonNeg,
+  payee: PayeeSchema,
+  contractType: ContractTypeSchema,
+  viaManager: z.string().nullable(),
+  withheldCents: centsNonNeg,
+  netToPayeeCents: centsNonNeg,
+  managerCommissionCents: centsNonNeg.nullable(),
+  toTalentCents: centsNonNeg.nullable(),
+});
+export type DealLine = z.infer<typeof DealLineSchema>;
+
+export const DealTotalsSchema = z.object({
+  creators: count,
+  documents: count,
+  subtotalCents: centsNonNeg,
+  platformFeeBps: count,
+  platformFeeCents: centsNonNeg,
+  totalCents: centsNonNeg,
+  withheldTotalCents: centsNonNeg,
+  copyrightContracts: count,
+  servicesAgreements: count,
+  budgetCents: centsNonNeg.nullable(),
+  budgetUsedCents: centsNonNeg,
+  // May be negative when the accepted offers exceed the budget.
+  budgetLeftCents: cents.nullable(),
+});
+export type DealTotals = z.infer<typeof DealTotalsSchema>;
+
+export const DealDocumentsSchema = z.object({
+  campaignId: z.string().min(1),
+  state: z.enum(["empty", "partial", "ready"]),
+  brand: BrandSchema.nullable(),
+  briefTitle: z.string().nullable(),
+  openOffers: count,
+  lines: z.array(DealLineSchema),
+  totals: DealTotalsSchema,
+  vatNote: z.string(),
+  invoice: z
+    .object({
+      number: z.string(),
+      issueDate: isoDate,
+      dueDate: isoDate,
+    })
+    .nullable(),
+  disclaimer: z.string(),
+});
+export type DealDocuments = z.infer<typeof DealDocumentsSchema>;
+
+// ---------------------------------------------------------------------------
+// Meta, health, field, admin, errors (section 8)
+// ---------------------------------------------------------------------------
+
+export const SampleBriefSchema = z.object({
+  id: z.string().min(1),
+  lang: langSchema,
+  label: z.string().min(1).max(24),
+  text: z.string().min(5).max(2000),
+  thin: z.boolean().optional(),
+  blank: z
+    .object({
+      start: count,
+      end: count,
+    })
+    .optional(),
+});
+export type SampleBrief = z.infer<typeof SampleBriefSchema>;
+
+export const MetaSchema = z.object({
+  appName: z.string(),
+  niches: z.array(z.string()),
+  deliverableTypes: z.object({
+    tiktok: z.string(),
+    instagram: z.string(),
+    youtube: z.string(),
+  }),
+  rates: z.object({
+    platformFeeBps: count,
+    withholdingBps: count,
+    managerCommissionBps: count,
+  }),
+  managers: z.array(ManagerSchema),
+  sampleBriefs: z.array(SampleBriefSchema),
+  rosterSize: count,
+  indexSize: count,
+});
+export type Meta = z.infer<typeof MetaSchema>;
+
+const aiModeSchema = z.enum(["live", "cache_only"]);
+
+export const HealthSchema = z.object({
+  ok: z.literal(true),
+  appName: z.string(),
+  sha: z.string(),
+  bootId: z.string(),
+  uptimeS: z.number().nonnegative(),
+  aiMode: aiModeSchema,
+  provider: providerSchema.nullable(),
+  rosterSize: count,
+  indexSize: count,
+});
+export type Health = z.infer<typeof HealthSchema>;
+
+/** [id, nicheIndex, platformCode, followers, laneCode] */
+export const FieldTupleSchema = z.tuple([z.string(), count, count, count, count]);
+export type FieldTuple = z.infer<typeof FieldTupleSchema>;
+
+export const FieldResponseSchema = z.object({
+  nodes: z.array(FieldTupleSchema),
+});
+export type FieldResponse = z.infer<typeof FieldResponseSchema>;
+
+// The body itself is optional: no body means { includeDemoCampaign: true }.
+export const AdminResetRequestSchema = z
+  .object({
+    includeDemoCampaign: z.boolean().optional(),
+  })
+  .optional();
+export type AdminResetRequest = z.infer<typeof AdminResetRequestSchema>;
+
+export const AdminResetResponseSchema = z.object({
+  ok: z.literal(true),
+  offers: count,
+});
+export type AdminResetResponse = z.infer<typeof AdminResetResponseSchema>;
+
+export const AiModeRequestSchema = z.object({
+  mode: aiModeSchema,
+});
+export type AiModeRequest = z.infer<typeof AiModeRequestSchema>;
+
+export const AiModeResponseSchema = z.object({
+  mode: aiModeSchema,
+});
+export type AiModeResponse = z.infer<typeof AiModeResponseSchema>;
+
+export const AdminStatsSchema = z.object({
+  calls: z
+    .array(
+      z.object({
+        task: z.string(),
+        provider: z.string(),
+        model: z.string(),
+        ms: count,
+        outcome: z.enum(["ok", "timeout", "provider_error", "invalid_output"]),
+        at: isoDateTime,
+      }),
+    )
+    .max(20),
+  breaker: z.enum(["closed", "open"]),
+  cacheHits: count,
+  modelCalls: count,
+});
+export type AdminStats = z.infer<typeof AdminStatsSchema>;
+
+export const ApiErrorSchema = z.object({
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+    details: z.record(z.unknown()).optional(),
+  }),
+});
+export type ApiError = z.infer<typeof ApiErrorSchema>;
