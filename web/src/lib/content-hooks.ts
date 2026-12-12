@@ -60,7 +60,7 @@ export function useStudioPlan(): UseMutationResult<StudioPlan, ClientError, Stud
 
 // Layer 2: the generated preview.
 
-/** Either side asks for the preview of the approved concept. The other side sees it through the plan's poll. */
+/** The manager asks for the preview of the approved concept (the server refuses the brand). The other side sees it through the plan's poll. */
 export function useContentPreview(): UseMutationResult<ContentPlan, ClientError, { offerId: string; actor: 'manager' | 'brand' }> {
   const qc = useQueryClient();
   return useMutation<ContentPlan, ClientError, { offerId: string; actor: 'manager' | 'brand' }>({

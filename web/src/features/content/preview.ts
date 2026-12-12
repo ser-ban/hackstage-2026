@@ -49,6 +49,19 @@ export function faceLabel(preview: Pick<ContentPreview, 'clipKind' | 'face' | 'v
   return preview.voice === 'cloned' ? previewCopy.faceConsented : previewCopy.faceConsentedOnly;
 }
 
+/**
+ * The lines under the sound control of a faceless clip: the voice, when there is one; the sound
+ * bed, named as generated; a song excerpt, named as supplied from outside.
+ */
+export function soundLabels(preview: Pick<ContentPreview, 'audioUrl' | 'voice' | 'bed' | 'music'>): string[] {
+  const lines: string[] = [];
+  const voice = voiceLabel(preview);
+  if (voice) lines.push(voice);
+  if (preview.bed) lines.push(previewCopy.bed);
+  if (preview.music) lines.push(previewCopy.music);
+  return lines;
+}
+
 export interface InputItem {
   /** A thumbnail, when the input is an image. */
   image: string | null;

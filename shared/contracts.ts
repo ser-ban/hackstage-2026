@@ -674,6 +674,13 @@ export const ContentPreviewSchema = z.object({
   // `face` says what the person in a talking clip was made from, so the page can label it.
   clipKind: PreviewClipKindSchema.nullable().default(null),
   face: FaceReferenceKindSchema.nullable().default(null),
+  // Sound of a faceless clip, additive. `bed`: the preview has a generated sound bed (the
+  // ambience of the place and the sounds of the action). In a saved clip it is mixed into the
+  // file at `audioUrl`; in a live preview it is its own track at `bedUrl`, played quietly under
+  // the voice. `music`: the file at `audioUrl` is a song excerpt supplied outside the repository.
+  bed: z.boolean().default(false),
+  bedUrl: z.string().nullable().default(null),
+  music: z.boolean().default(false),
 });
 export type ContentPreview = z.infer<typeof ContentPreviewSchema>;
 

@@ -8,12 +8,13 @@
       "scenePromptVersion": "2026-12-12.p3",
       "file": "off_demo_tavo-k1.mp4",
       "poster": "off_demo_tavo-k1.jpg",
-      "audio": "off_demo_tavo-k1.mp3",
+      "audio": "off_demo_tavo-k1-mix.mp3",
       "voice": "cloned",
       "savedAt": "2026-12-12T10:15:40.387Z",
       "madeWith": "A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds. The spoken lines from the ElevenLabs speech API.",
       "note": "The concept was edited by hand to describe what this clip shows (see the note in the saved run). Seven seconds, so the voice ends before the clip.",
-      "kind": "faceless"
+      "kind": "faceless",
+      "bed": "off_demo_tavo-k1-bed.mp3"
     },
     {
       "key": "off_demo_ada",
@@ -23,13 +24,14 @@
       "scenePromptVersion": "2026-12-12.p3",
       "file": "off_demo_ada-k1.mp4",
       "poster": "off_demo_ada-k1.jpg",
-      "audio": "off_demo_ada-k1.mp3",
+      "audio": "off_demo_ada-k1-mix.mp3",
       "voice": "placeholder",
       "voiceId": "FGY2WhTYpPnrIDTdsKH5",
       "savedAt": "2026-12-12T10:17:56.574Z",
       "madeWith": "A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds. The spoken lines from the ElevenLabs speech API.",
       "note": "Eight seconds, so the voice ends before the clip. Stock placeholder voice.",
-      "kind": "faceless"
+      "kind": "faceless",
+      "bed": "off_demo_ada-k1-bed.mp3"
     },
     {
       "key": "studio_en_morenito",
@@ -39,13 +41,13 @@
       "scenePromptVersion": "2026-12-12.p3",
       "file": "studio_en_morenito-k3.mp4",
       "poster": "studio_en_morenito-k3.jpg",
-      "audio": "studio_en_morenito-k3.mp3",
-      "voice": "placeholder",
-      "voiceId": "cgSgspJ2msm6clMCkdW9",
+      "audio": "studio_en_morenito-k3-bed.mp3",
+      "voice": null,
       "savedAt": "2026-12-12T10:15:45.574Z",
       "madeWith": "A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds. The spoken lines from the ElevenLabs speech API.",
       "note": "The video was made with scene prompt 2026-12-12.p2 and accepted on 12 Dec; filed again unchanged. Stock placeholder voice.",
-      "kind": "faceless"
+      "kind": "faceless",
+      "bed": "studio_en_morenito-k3-bed.mp3"
     },
     {
       "key": "off_demo_tavo",
@@ -53,17 +55,17 @@
       "conceptHash": "6b96a683b3488f04ae3df45d1600dc10",
       "contentPromptVersion": "2026-12-12.c5",
       "scenePromptVersion": "2026-12-12.p3",
-      "talkPromptVersion": "2026-12-12.t2",
-      "kind": "talking",
-      "face": "tavo.jpg",
-      "faceKind": "fictional",
       "file": "off_demo_tavo-k2.mp4",
       "poster": "off_demo_tavo-k2.jpg",
       "audio": "off_demo_tavo-k2.mp3",
       "voice": "cloned",
       "savedAt": "2026-12-12T10:51:41.729Z",
       "madeWith": "A still from the OpenAI image API (the face reference and the product photo), the spoken lines from the ElevenLabs speech API, then a talking-video model on fal. The voice is in the clip.",
-      "note": "Kept after a review of six frames. Fourth clip made for this concept: the first two came from the talking model of the first test and were dropped with it, the third had the earlier voice settings. The voice is the cloned voice with the talking settings, not sped up, with 0.5 s of silence added at its end. The still was made and reviewed before the motion wording of the talk prompt changed."
+      "note": "Kept after a review of six frames. Fourth clip made for this concept: the first two came from the talking model of the first test and were dropped with it, the third had the earlier voice settings. The voice is the cloned voice with the talking settings, not sped up, with 0.5 s of silence added at its end. The still was made and reviewed before the motion wording of the talk prompt changed.",
+      "kind": "talking",
+      "face": "tavo.jpg",
+      "faceKind": "fictional",
+      "talkPromptVersion": "2026-12-12.t2"
     }
   ],
   "staged": []

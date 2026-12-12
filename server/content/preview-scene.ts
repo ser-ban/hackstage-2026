@@ -42,6 +42,8 @@ export interface Scene {
   still: string;
   /** The prompt of the motion: five seconds from that frame. */
   motion: string;
+  /** What happens in the clip, in the model's own words, without the fixed rules. The sound bed is asked for from it. */
+  action?: string;
 }
 
 export const SCENE_SYSTEM = `You describe five seconds of phone footage for an image model and a video model. The footage is a faceless preview of a short video concept. It must pass as a clip this creator shot on their own phone, in the place where their content happens.
@@ -138,6 +140,7 @@ export function finishScene(output: { still: string; motion: string }, context: 
   return {
     still: `Place: ${context.world.place}. ${still} ${context.product ? STILL_WITH_PRODUCT : STILL_PLAIN} ${STILL_LOOK}`.replace(/\s+/g, " ").trim(),
     motion: `${motion} ${context.product ? `${MOTION_WITH_PRODUCT} ` : ""}${MOTION_RULES}`.replace(/\s+/g, " ").trim(),
+    action: motion,
   };
 }
 

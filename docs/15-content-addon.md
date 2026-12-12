@@ -43,9 +43,9 @@ of templates, pricing of the add-on on screen, anything that claims a trend.
    generate the voice of a real person. A generated preview may carry an AI voice-over reading
    those lines only as a clearly labelled placeholder ("AI voice placeholder. The creator records
    the real one."), only for fictional profiles, under the same opt-in switch as the clip, and
-   only if the lead has listened to a Romanian sample and approved it. The Song studio may carry
-   a stock placeholder voice reading the creator's lines on a saved clip, with the same label; it
-   never generates the artist's voice, and a live studio preview makes no voice.
+   only if the lead has listened to a Romanian sample and approved it. The Song studio generates
+   no voice at all: its saved clip carries a sound bed, and the song itself when it is supplied
+   (section 13).
 3a. **Generation is opt-in.** A plan is strategy only until the manager (on a deal) or the label
    (in the studio) switches the preview on. With the switch off, no generation control is
    rendered and the preview endpoint refuses.
@@ -111,7 +111,7 @@ Endpoints:
 |---|---|---|---|
 | `GET /api/offers/:id/content-plan` | | `ContentPlan` | 409 `not_accepted` unless the offer is `accepted`. Creates the plan on first call (model call 3, timeout 8 000 ms, then the template fallback) and stores it with the offer in memory; later calls return the stored plan. Never 5xx. Cached for the seeded and rehearsed offers like the brief results |
 | `POST /api/offers/:id/content-plan/actions` | `{ actor: "manager", type: "approve", conceptId }` or `{ actor: "manager", type: "set_media_policy", mediaPolicy }` | `ContentPlan` | approve sets `approvedConceptId` once; a second approve answers 409 `invalid_transition`; `actor: "brand"` answers 409 `not_your_turn` for both |
-| `POST /api/offers/:id/content-plan/preview` | `{ actor: "manager" \| "brand" }` | `ContentPlan` | layer 2. Needs an approved concept. With a saved clip for this plan: `ready` at once, `saved: true`. With a provider configured: `queued`, then the job updates the plan. With neither: 409 `preview_unavailable` (and the web renders no button) |
+| `POST /api/offers/:id/content-plan/preview` | `{ actor: "manager" }` | `ContentPlan` | layer 2. Only the manager starts a preview (it is their creator's likeness): `actor: "brand"` answers 409 `not_your_turn`, and the brand view shows the state and the player, never the button. Needs an approved concept. With a saved clip for this plan: `ready` at once, `saved: true`. With a provider configured: `queued`, then the job updates the plan. With neither: 409 `preview_unavailable` (and the web renders no button) |
 
 Reset (`/api/admin/reset`) clears plans with the offers. Hooks (in `web/src/lib`):
 `useContentPlan(offerId)` (polls every 2 000 ms while the page is open) and
@@ -147,9 +147,12 @@ accepted.
 | Fallback banner | MUST | `Banner`: "Showing standard concepts from the plain templates." when `source` is `fallback` |
 | Approve (manager view only) | MUST | Button "Approve this concept" on each card until one is approved; then the approved card gets the violet ring and "Approved by {manager name or creator name}", the other two dim |
 | Brand view after approval | MUST | The same ring and line, arriving without a reload (poll) |
-| Media switch (manager view only) | MUST | A switch, off by default: "Allow an AI-generated preview for this deal". Under it: "Off by default. Some labels do not use AI-generated media; the strategy works without it." The brand view shows the line "Strategy only. The manager has not allowed generated media." or "The manager allows a generated preview." |
-| Preview (layer 2) | SHOULD | Only when `mediaPolicy` is `preview_allowed`. On the approved card: button "Generate preview" (only when available); then "Rendering preview." with a `Skeleton` in a 9:16 frame; then the player with the fixed label of rule 4. A saved clip also shows "Saved run." |
+| Media switch (manager view only) | MUST | A switch, off by default: "Allow an AI-generated preview for this deal". Under it, while it is off: "Off by default. Some labels do not use AI-generated media; the strategy works without it." The brand view shows the line "Strategy only. The manager has not allowed generated media." or "The manager allows a generated preview." |
+| Preview (layer 2) | SHOULD | Only when `mediaPolicy` is `preview_allowed`. On the approved card, manager view only: button "Generate preview" (only when available); then "Rendering preview." with a `Skeleton` in a 9:16 frame; then the player with the fixed label of rule 4. A saved clip also shows "Saved run." |
 | Talking preview | SHOULD | Section 12. On an approved concept that puts the creator on camera, when the creator has a face reference: the same button and states; the player shows the talking clip, "Sound on" plays its own voice; under the fixed label "Fictional person. Generated face." or "Face and voice from samples given with consent."; the "Inputs" row adds the face reference thumbnail with the same wording |
+| Stage layout | MUST | While a preview renders or plays it is the main thing on the page: the approved concept moves to the top in two columns, the player on the left at 300 x 534 and the concept's header, labels and text on the right; fully visible without scrolling at 1280 x 720. The deal's details and the other two concepts follow under it |
+| One primary action | MUST | One ink button per state: "Approve this concept" on the card under the pointer or the focus, then the switch, then "Generate preview". Every other button is ghost |
+| Top bar | MUST | The viewer's identity as on their own side: the brand and its contact, or the manager and its contact as the inbox shows them |
 | Not accepted yet | MUST | `EmptyState`: "The content plan opens when the offer is accepted." |
 
 Done when:
@@ -513,8 +516,8 @@ costs pronunciation of the brand name before it buys energy.
     - The waiting line reads "This takes two to four minutes."
     - `/studio` shows, under the concepts, "Creators on your roster who fit this song" from
       `useStudioRosterFits(mood)` with the mood of the written strategy: one row per creator
-      with avatar, name, handle, platform, followers, tier and the reason, and the line "From
-      {label}'s example roster. No prices on this screen." The link "Find creators for this
+      with avatar, name, handle, platform, followers, tier and the reason, and the line "{label}'s
+      example roster stands in for your signed creators. No prices on this screen." The link "Find creators for this
       song" sits under it once a strategy is written.
     - Stage legibility: card labels, chips, the tier and the controls of the preview are 16 px.
       The field labels and counters of `TextArea` and the attribution of `Quote` stay 14 px;
@@ -738,3 +741,43 @@ The tool: `tsx server/content/talk-clip.ts voice | still | clip | save`, after
 `speak.ts --talk` for the raw voice. For a model that fetches the voice itself the track is
 listed under `staged` in `data/media/manifest.json`, so a deployed app serves it before its clip
 exists.
+
+## 13. Sound of the faceless clips (12 Dec, 13:00 onward)
+
+A faceless clip had only the voice. It now gets a sound bed, and the song clip gets a slot for
+the song.
+
+1. **The bed.** The ambience of the place and the one or two sounds the action makes: a can that
+   opens, steps on a pavement. No music and no speech. A video-to-audio model on fal
+   (`FAL_SOUND_ENDPOINT`) makes it for the finished clip, which it fetches from this app's media
+   route. `soundPrompt()` in `server/content/sound.ts` writes the request from the place of
+   `world.ts` and from the scene's own description of the action, which comes from the concept's
+   beats. An optional step: with no endpoint or no public address there is no bed.
+2. **Live preview.** The clip is shown as soon as it is ready; the bed follows (up to 90 s) and
+   arrives as `preview.bedUrl`. The page plays it as a second audio track at low volume (0.13,
+   about 18 dB down) with the voice, after "Sound on". A bed that fails costs nothing. The
+   deployed server has no ffmpeg, so nothing is mixed there.
+3. **Saved clips.** `tsx server/content/add-bed.ts <key> <conceptId> "<sounds of the action>"
+   [--from <bed.mp4>] [--no-voice]` sets the bed 18 dB under the voice's mean level, holds its
+   peaks under a limiter and mixes both into one mp3 as long as the clip (`<key>-<id>-mix.mp3`).
+   The manifest row keeps `bed` (the bed alone) and `audio` (what plays); the voice as it was
+   filed stays on disk. The voice-over itself is unchanged.
+4. **The three saved clips** have a bed: `off_demo_tavo` k1 (the bed the lead approved: room
+   ambience, the can opening and set down), `off_demo_ada` k1 (clothes packed into a backpack,
+   the can, a zip), `studio_en_morenito` k3 (street ambience, steps). Measured: 21 s, 45 s and
+   11 s to make, at 0.001 US dollars a second of audio. Nobody has listened to the two new mixes
+   and the studio bed; the lead does before the stage.
+5. **The song clip has no voice any more.** Its placeholder voice is removed; it plays with its
+   bed alone until the song is supplied. The manifest row has a slot, `music`: the name of an mp3
+   under `<DATA_DIR>/music/`, a file that is not in the repository. When the file is there it is
+   the clip's sound (`preview.music`) and the bed is not played; when it is not, nothing changes.
+   Rule 3b follows: the studio generates no voice at all.
+6. **Labels.** Under the sound control, each only when it applies: the voice label of item 18,
+   "Background sound generated by AI.", "Song excerpt, supplied separately."
+7. **Contract, additive:** `preview.bed`, `preview.bedUrl`, `preview.music`.
+
+Not built: the captions of the section "Captions on preview clips". The talking pipeline serves
+all five on-camera formats, as the task for section 12 asked; the routing section above lists
+four of them as untested set-ups of their own, and `PREVIEW_PIPELINE_BY_FORMAT` is where a format
+is moved or switched off.
+

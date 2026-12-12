@@ -331,7 +331,7 @@ describe("POST /api/offers/:id/content-plan/preview with scripted providers", ()
       const concept = await t.prepare("off_demo_tavo");
       expect((await t.plan("off_demo_tavo")).preview).toMatchObject({ status: "none", available: true });
 
-      const res = await t.post(`${t.planUrl("off_demo_tavo")}/preview`, { actor: "brand" });
+      const res = await t.post(`${t.planUrl("off_demo_tavo")}/preview`, { actor: "manager" });
       expect(res.statusCode).toBe(200);
       expect(ContentPlanSchema.parse(res.json()).preview).toMatchObject({ status: "queued", kind: "video", saved: false, available: false });
 
@@ -381,7 +381,7 @@ describe("POST /api/offers/:id/content-plan/preview with scripted providers", ()
     try {
       await t.prepare("off_demo_tavo");
       await t.post(`${t.planUrl("off_demo_tavo")}/preview`, { actor: "manager" });
-      const second = await t.post(`${t.planUrl("off_demo_tavo")}/preview`, { actor: "brand" });
+      const second = await t.post(`${t.planUrl("off_demo_tavo")}/preview`, { actor: "manager" });
       expect(second.statusCode).toBe(200);
       await t.until("off_demo_tavo", (preview) => preview.status === "failed");
       expect(t.calls.submit).toHaveLength(1);
@@ -574,7 +574,7 @@ describe("saved clips", () => {
       const seen: ContentPreview[] = [];
       expect(runner.available("off_x", concept)).toBe(true);
       const result = runner.start({ planKey: "off_x", savedKey: "off_x", concept, context: ANY_PLACE, update: (preview) => seen.push(preview) > 0 });
-      expect(result).toEqual({ ok: true, preview: { status: "ready", kind: "video", url: "/api/media/preview/off_x-k1.mp4", posterUrl: "/api/media/preview/off_x-k1.jpg", saved: true, available: false, audioUrl: null, voice: null, clipKind: "faceless", face: null } });
+      expect(result).toEqual({ ok: true, preview: { status: "ready", kind: "video", url: "/api/media/preview/off_x-k1.mp4", posterUrl: "/api/media/preview/off_x-k1.jpg", saved: true, available: false, audioUrl: null, voice: null, clipKind: "faceless", face: null, bed: false, bedUrl: null, music: false } });
       expect(seen).toHaveLength(1);
       expect(calls.image).toHaveLength(0);
       expect(runner.jobsStarted).toBe(0);
@@ -620,7 +620,7 @@ describe("the committed clips of the stage examples", () => {
           const before = ContentPlanSchema.parse((await get(url)).json());
           expect(before.preview.available, clip.file).toBe(true);
           expect(before.productPhotoUrl).toBe("/api/media/product/zmeu-energy.jpg");
-          preview = ContentPlanSchema.parse((await post(`${url}/preview`, { actor: "brand" })).json()).preview;
+          preview = ContentPlanSchema.parse((await post(`${url}/preview`, { actor: "manager" })).json()).preview;
         } else {
           const lang = clip.key.split("_")[1];
           const studio = StudioPlanSchema.parse((await post("/api/studio/plan", { song: "Morenito", mood: "Latin pop, summer", lang, output: "preview_allowed" })).json());

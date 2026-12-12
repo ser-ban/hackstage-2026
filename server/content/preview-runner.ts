@@ -12,7 +12,7 @@
 // reference) runs through the same queue, poll, cap, ceiling and kill switch: the scene (task
 // `preview_talk`), a still of the person holding the product, the spoken lines as mp3, then the
 // talking-video model (the mp3 goes inline, or the model fetches it from this app's media route).
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { nanoid } from "nanoid";
 import { conceptPreviewKind, type Concept, type ContentPreview, type PreviewClipKind } from "../../shared/contracts";
@@ -21,6 +21,7 @@ import type { FaceReference } from "./face-refs";
 import { TALK_STILL_SIZE, type ImageAdapter, type ImageReference, type TalkAdapter, type VideoAdapter, type VideoJob } from "./preview-adapters";
 import { describeScene, type SceneContext } from "./preview-scene";
 import type { SavedClips } from "./saved-clips";
+import { soundPrompt, type SoundAdapter } from "./sound";
 import { describeTalk } from "./talk-scene";
 import { spokenText, type Pronunciation, type VoiceAdapter } from "./voice";
 
@@ -31,10 +32,13 @@ const STILL_TIMEOUT_MS = 60_000;
 // A still from two reference images (the face and the product) takes longer than one from one.
 const TALK_STILL_TIMEOUT_MS = 90_000;
 const TALK_VOICE_TIMEOUT_MS = 30_000;
+// The sound bed of a faceless clip is made after the clip is ready and never holds it back.
+const BED_TIMEOUT_MS = 90_000;
+export const MUSIC_FOLDER = "music";
 
 export const MEDIA_ROUTE = "/api/media/preview";
 
-export const NO_PREVIEW: ContentPreview = { status: "none", kind: null, url: null, posterUrl: null, saved: false, available: false, audioUrl: null, voice: null, clipKind: null, face: null };
+export const NO_PREVIEW: ContentPreview = { status: "none", kind: null, url: null, posterUrl: null, saved: false, available: false, audioUrl: null, voice: null, clipKind: null, face: null, bed: false, bedUrl: null, music: false };
 
 export interface PreviewRunnerOptions {
   ai: AiRuntime;
@@ -49,6 +53,13 @@ export interface PreviewRunnerOptions {
    * (likeness matters more than liveliness when a face is on screen). Absent: `voice`.
    */
   talkVoice?: VoiceAdapter | null;
+  /** The sound bed of a faceless clip. Null or absent, or no public address: no bed. */
+  sound?: SoundAdapter | null;
+  bedTimeoutMs?: number;
+  /** The length of a faceless clip in seconds: the bed is made as long. */
+  clipSeconds?: number;
+  /** Where music files that are not in the repository live (<DATA_DIR>/music). */
+  musicDir?: string | null;
   /** The talking-video model. Null: no live talking preview. */
   talk?: TalkAdapter | null;
   /** Where this app is reachable from outside (https, no trailing slash). Needed by a talking model that fetches the voice itself. */
@@ -122,6 +133,21 @@ export class PreviewRunner {
     if (!clip) return null;
     const talking = clip.kind === "talking";
     if (talking ? !face || clip.face !== face.file : !concept.previewable) return null;
+    // The music slot: a song excerpt supplied outside the repository replaces the clip's own sound.
+    const music = !talking && clip.music && this.options.musicDir && existsSync(path.join(this.options.musicDir, clip.music)) ? clip.music : null;
+    if (music) {
+      return {
+        ...NO_PREVIEW,
+        status: "ready",
+        kind: "video",
+        url: `${MEDIA_ROUTE}/${clip.file}`,
+        posterUrl: clip.poster ? `${MEDIA_ROUTE}/${clip.poster}` : null,
+        saved: true,
+        audioUrl: `${MEDIA_ROUTE}/${music}`,
+        clipKind: clip.kind,
+        music: true,
+      };
+    }
     return {
       ...NO_PREVIEW,
       status: "ready",
@@ -134,6 +160,8 @@ export class PreviewRunner {
       voice: talking || clip.audio ? clip.voice : null,
       clipKind: clip.kind,
       face: talking ? (clip.faceKind ?? (face as FaceReference).kind) : null,
+      // The bed of a saved clip is inside the file at `audioUrl`.
+      bed: !talking && Boolean(clip.bed) && Boolean(clip.audio),
     };
   }
 
@@ -258,7 +286,7 @@ export class PreviewRunner {
       const clip = await video.download(job, controller.signal);
       writeFileSync(path.join(runtimeDir, `${name}.mp4`), clip);
       const spoken = await voiceJob;
-      target.update({
+      const ready: ContentPreview = {
         ...NO_PREVIEW,
         status: "ready",
         kind: "video",
@@ -267,14 +295,44 @@ export class PreviewRunner {
         posterUrl,
         audioUrl: spoken ? `${MEDIA_ROUTE}/${name}.mp3` : null,
         voice: spoken,
-      });
+      };
+      const kept = target.update(ready);
       console.log(`[content] preview ${target.planKey} ${target.concept.id}: ready after ${Date.now() - started} ms, ${clip.length} bytes`);
+      clearTimeout(cap);
+      if (kept) await this.addBed(target, name, scene.action ?? "", ready);
     } catch (error) {
       fail(controller.signal.aborted ? "the still or the clip did not arrive in time" : error instanceof Error ? error.message.slice(0, 200) : "the job failed");
     } finally {
       if (cap) clearTimeout(cap);
     }
   }
+  /**
+   * The optional sound bed of a finished faceless clip: the ambience of the place and the sounds
+   * of the action, made by a model that fetches the clip from this app's public media route. The
+   * clip is already shown; a bed that fails or is late costs nothing.
+   */
+  private async addBed(target: PreviewTarget, name: string, action: string, ready: ContentPreview): Promise<void> {
+    const { sound, publicBaseUrl, runtimeDir } = this.options;
+    if (!sound || !publicBaseUrl) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.options.bedTimeoutMs ?? BED_TIMEOUT_MS);
+    try {
+      const bed = await sound.make({
+        videoUrl: `${publicBaseUrl}${MEDIA_ROUTE}/${name}.mp4`,
+        prompt: soundPrompt(target.context.world.place, action),
+        seconds: this.options.clipSeconds ?? 5,
+        signal: controller.signal,
+      });
+      // The provider returns the clip again with the bed as its sound; the page plays only its audio.
+      writeFileSync(path.join(runtimeDir, `${name}-bed.mp4`), bed);
+      target.update({ ...ready, bed: true, bedUrl: `${MEDIA_ROUTE}/${name}-bed.mp4` });
+    } catch (error) {
+      console.warn(`[content] preview ${target.planKey} ${target.concept.id}: no sound bed: ${error instanceof Error ? error.message.slice(0, 200) : "the step failed"}`);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   /**
    * A talking preview: the still of the person holding the product, the spoken lines, then the
    * talking-video model. Without the voice there is no clip, so a failed voice fails the job.

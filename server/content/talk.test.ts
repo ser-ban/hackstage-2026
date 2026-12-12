@@ -456,7 +456,7 @@ describe("a saved talking clip", () => {
       const result = runner.start(target());
       expect(result).toEqual({
         ok: true,
-        preview: { status: "ready", kind: "video", url: "/api/media/preview/off_x-k2.mp4", posterUrl: "/api/media/preview/off_x-k2.jpg", saved: true, available: false, audioUrl: null, voice: "cloned", clipKind: "talking", face: "fictional" },
+        preview: { status: "ready", kind: "video", url: "/api/media/preview/off_x-k2.mp4", posterUrl: "/api/media/preview/off_x-k2.jpg", saved: true, available: false, audioUrl: null, voice: "cloned", clipKind: "talking", face: "fictional", bed: false, bedUrl: null, music: false },
       });
       expect(calls.image).toHaveLength(0);
       expect(runner.jobsStarted).toBe(0);

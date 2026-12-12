@@ -53,7 +53,7 @@ describe("content plan contract (docs/15-content-addon.md section 3)", () => {
     expect(ContentPlanSchema.parse(plan)).toEqual({
       ...plan,
       mediaPolicy: "strategy_only",
-      preview: { ...plan.preview, available: false, audioUrl: null, voice: null, clipKind: null, face: null },
+      preview: { ...plan.preview, available: false, audioUrl: null, voice: null, clipKind: null, face: null, bed: false, bedUrl: null, music: false },
       productPhotoUrl: null,
       faceReference: null,
       concepts: three.map((concept) => ({ ...concept, previewable: true })),

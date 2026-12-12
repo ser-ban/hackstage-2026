@@ -109,7 +109,7 @@ export function createOpenAiImageAdapter(options: { apiKey: string; model: strin
 }
 
 /** The queue calls every fal model shares: submit a body, read the status, download the clip. */
-function falQueue(options: { apiKey: string; endpoint: string; baseURL?: string }) {
+export function falQueue(options: { apiKey: string; endpoint: string; baseURL?: string }) {
   const base = (options.baseURL ?? "https://queue.fal.run").replace(/\/+$/, "");
   const auth = { authorization: `Key ${options.apiKey}` };
   return {
@@ -233,7 +233,7 @@ export function publicBaseUrl(env: Record<string, string | undefined>): string |
 }
 
 /** FAL_VIDEO_SECONDS: the length of a clip, 5 to 10 s. Default 5; a saved clip with a voice is made at 7. */
-function clipSeconds(value: string | undefined): number {
+export function clipSeconds(value: string | undefined): number {
   const seconds = Number(value);
   return Number.isInteger(seconds) && seconds >= 5 && seconds <= 10 ? seconds : CLIP_SECONDS;
 }

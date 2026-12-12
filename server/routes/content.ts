@@ -26,8 +26,9 @@ import { conceptGenerator } from "../content/generate";
 import { contentInputFor, type ContentInput, type SongInput } from "../content/input";
 import { ContentPlanStore } from "../content/plans";
 import { FaceReferences } from "../content/face-refs";
-import { previewAdaptersFromEnv, publicBaseUrl, type ImageAdapter, type TalkAdapter, type VideoAdapter } from "../content/preview-adapters";
-import { MEDIA_ROUTE, NO_PREVIEW, PreviewRunner, type StartResult } from "../content/preview-runner";
+import { clipSeconds, previewAdaptersFromEnv, publicBaseUrl, type ImageAdapter, type TalkAdapter, type VideoAdapter } from "../content/preview-adapters";
+import { MEDIA_ROUTE, MUSIC_FOLDER, NO_PREVIEW, PreviewRunner, type StartResult } from "../content/preview-runner";
+import { soundAdapterFromEnv, type SoundAdapter } from "../content/sound";
 import type { SceneContext } from "../content/preview-scene";
 import { isMediaFileName, SavedClips } from "../content/saved-clips";
 import { ProductReferences, type ProductReference } from "../content/product-refs";
@@ -62,6 +63,7 @@ export interface ContentRouteOptions {
     voice?: VoiceAdapter | null;
     talk?: TalkAdapter | null;
     talkVoice?: VoiceAdapter | null;
+    sound?: SoundAdapter | null;
     publicBaseUrl?: string | null;
     /** False: no creator has a face reference, whatever data/media/people/ holds. */
     faces?: boolean;
@@ -137,6 +139,8 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   const faces = new FaceReferences(options.preview?.faces === false ? null : (options.dataDir ?? null));
   const fromEnv = previewAdaptersFromEnv(options.env ?? {});
   const runtimeDir = options.preview?.runtimeDir ?? path.join(options.persistDir ?? os.tmpdir(), "preview-media");
+  // Music that is not in the repository (the song excerpt of the song clip): <DATA_DIR>/music.
+  const musicDir = options.persistDir ? path.join(options.persistDir, MUSIC_FOLDER) : null;
   const runner = new PreviewRunner({
     ai: ctx.ai,
     image: options.preview?.image !== undefined ? options.preview.image : fromEnv.image,
@@ -145,7 +149,11 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     // The spoken lines as audio: off unless the three voice variables are set.
     voice: options.preview?.voice !== undefined ? options.preview.voice : voiceAdapterFromEnv(options.env ?? {}),
     pronunciation: loadPronunciation(options.dataDir ?? null),
-    // The talking-video model, and the public address it fetches the voice track from.
+    // The sound bed of a faceless clip (FAL_SOUND_ENDPOINT), as long as the clip.
+    sound: options.preview?.sound !== undefined ? options.preview.sound : soundAdapterFromEnv(options.env ?? {}),
+    clipSeconds: clipSeconds(options.env?.FAL_VIDEO_SECONDS),
+    musicDir,
+    // The talking-video model, and the public address a model fetches a file from.
     talk: options.preview?.talk !== undefined ? options.preview.talk : fromEnv.talk,
     publicBaseUrl: options.preview?.publicBaseUrl !== undefined ? options.preview.publicBaseUrl : publicBaseUrl(options.env ?? {}),
     // The voice of a talking clip: in tests the scripted voice serves both kinds unless one is given.
@@ -232,13 +240,17 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   // Then it needs an approved concept that can have a preview: a faceless format, or a format with
   // the creator on camera when the creator has a face reference (then it is a talking clip). A saved
   // clip answers `ready` at once; otherwise a live job starts and the plan moves through `queued`
-  // and `rendering` to `ready` or `failed`. Either side may ask; the other sees it through the poll.
+  // and `rendering` to `ready` or `failed`. Only the manager may ask; the brand sees it through the poll.
   app.post("/api/offers/:id/content-plan/preview", MODEL_ROUTE, async (request) => {
     const { id } = request.params as { id: string };
-    parseBody(ContentPreviewRequestSchema, request.body);
+    const body = parseBody(ContentPreviewRequestSchema, request.body);
     const offer = acceptedOffer(id);
     const input = contentInputFor(offer, ctx.dataset);
     const plan = await plans.getOrCreate(input);
+    // Only the manager starts a preview: it is their creator's likeness. The brand sees the result.
+    if (body.actor !== "manager") {
+      throw new HttpError(409, "not_your_turn", "Only the manager starts a preview.", { plan: shown(plan) });
+    }
     if (plan.mediaPolicy !== "preview_allowed") {
       throw new HttpError(409, "preview_not_allowed", "The manager has not allowed generated media for this deal.", { plan: shown(plan) });
     }
@@ -351,7 +363,7 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   app.get(`${MEDIA_ROUTE}/:file`, async (request, reply) => {
     const { file } = request.params as { file: string };
     if (!isMediaFileName(file)) throw new HttpError(404, "not_found", "No such clip.");
-    const candidates = [savedClips.has(file) ? path.join(savedClips.dir, file) : null, path.join(runtimeDir, file)];
+    const candidates = [savedClips.has(file) ? path.join(savedClips.dir, file) : null, musicDir && savedClips.isMusic(file) ? path.join(musicDir, file) : null, path.join(runtimeDir, file)];
     const found = candidates.find((candidate): candidate is string => candidate !== null && existsSync(candidate));
     if (!found) throw new HttpError(404, "not_found", "No such clip.");
     return sendMedia(reply, found, request.headers.range);

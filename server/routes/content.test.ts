@@ -118,11 +118,19 @@ describe("media policy and the preview endpoint", () => {
 
   it("a plan is strategy only by default and the preview endpoint refuses", async () => {
     expect(await policyOf("off_demo_tavo")).toBe("strategy_only");
-    for (const actor of ["manager", "brand"]) {
-      const res = await preview("off_demo_tavo", actor);
-      expect(res.statusCode).toBe(409);
-      expect(res.json().error.code).toBe("preview_not_allowed");
-    }
+    const res = await preview("off_demo_tavo", "manager");
+    expect(res.statusCode).toBe(409);
+    expect(res.json().error.code).toBe("preview_not_allowed");
+  });
+
+  it("only the manager starts a preview: the brand answers 409 not_your_turn, whatever the policy", async () => {
+    const before = await preview("off_demo_tavo", "brand");
+    expect(before.statusCode).toBe(409);
+    expect(before.json().error.code).toBe("not_your_turn");
+    expect(ContentPlanSchema.parse(before.json().error.details.plan).preview.status).toBe("none");
+    await setPolicy("off_demo_tavo", "manager", "preview_allowed");
+    expect((await preview("off_demo_tavo", "brand")).json().error.code).toBe("not_your_turn");
+    await setPolicy("off_demo_tavo", "manager", "strategy_only");
   });
 
   it("the brand cannot change the policy: 409 not_your_turn", async () => {
