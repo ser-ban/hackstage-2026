@@ -211,6 +211,7 @@ export function ContentPlanPage() {
           captionStyle={dealCaptions(plan.captionStyle, offer.creator)}
           consent={plan.likenessConsent}
           waitingFor={viewer === 'brand' && awaitsRelease(plan.preview) ? managerSide(offer) : undefined}
+          tryFor={viewer === 'brand' ? offer.creator.name : undefined}
           {...extra}
         />
       );
