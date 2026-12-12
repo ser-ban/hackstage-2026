@@ -9,3 +9,7 @@ Human changes: none yet
 Sat 10:25 | Claude Code | generated
 web/src/ui/ (Button, Surface, Chip, Money, StatusPill, Skeleton, Sheet, Dialog, toast, Paper, Stepper, Tabs, Banner, Quote, PageShell, use-opener.ts), web/src/styles/tokens.css, tailwind.config.ts, web/src/app/LabUi.tsx and the /lab/ui route: primitives styled to docs/07-design.md with no signature change
 Human changes: none yet
+
+Sat 10:26 | Claude Code | generated
+server/match/{dictionary,text,parser,matcher}.ts and matcher.test.ts (the niche term dictionary in Romanian and English included), server/routes/briefs.ts, scripts/data-check.ts: the plain-code matcher and data:check, built from docs/05-ai-pipeline.md section 8, docs/04-contracts.md section 4 and docs/06-data.md section 6
+Human changes: none yet
