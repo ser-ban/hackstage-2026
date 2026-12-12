@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { useReducedMotion } from 'framer-motion';
 import { APP_NAME } from '@shared/constants';
 
@@ -100,7 +101,9 @@ export function Intro() {
 
   if (phase === 'done') return null;
   const words = [...copy.welcome, ...copy.who];
-  return (
+  // In the body, not in the page: the page's own entrance (its fade and rise) must not carry the
+  // ground with it, or the bar shows for a moment before the ground is there.
+  return createPortal(
     <div className="intro" data-phase={phase}>
       <div className="intro-ground" />
       <div ref={lockup} aria-hidden="true" className="intro-lockup" style={{ '--s': place ? place.scale : 1, transform: place ? (phase === 'gather' ? place.start : place.end) : undefined, visibility: place ? 'visible' : 'hidden' } as CSSProperties}>
@@ -121,6 +124,7 @@ export function Intro() {
           ))}
         </p>
       ) : null}
-    </div>
+    </div>,
+    document.body,
   );
 }
