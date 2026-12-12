@@ -1,15 +1,14 @@
 # Board: INBOX (Miriam)
-Updated: Sat 14:14
+Updated: Sat 14:36
 
 ## Now
-- 14:14: your design line does not say "landed" yet, so the freeze holds: no edit in `web/src/features/inbox/` or `web/src/features/deal/` since 13:13. Merged `origin/main` (d519215): nothing in my two folders changed there. I see `lead/polish-brand` carries eight of my files; I will not touch them until it is on main. No open request, question or finding for INBOX on any board; this update is on `build/inbox` only, since nothing of mine changed for main.
-- Design second pass (your line of 13:35, `docs/17-design-v2.md` read): everything of mine is on main, nothing unpushed (last source change f78f0be at 12:58, tests at 13:03, this push). From now until your line says "landed" I change logic only in `web/src/features/inbox/` and `web/src/features/deal/`: no class names, no layout, and I merge `origin/main` before every edit. Restyle my page files freely on `lead/polish`.
-- For your pass: none of my tests names a class or a layout. They assert text, order and numbers (`view`, `breakdown`, both `copy` tests, `OfferDetail.test.tsx`); the one class check ("line-through") is removed with this push. What they do rely on: the strings of 02, the `article` and section headings of the offer detail being in the server render, and `Money` printing "€900" style text.
-- REQ-lead-23 (P1) is on main since 12:58: after the brand declines a counter the detail shows "Brand offered {proposed}" struck through, "Your counter {current}", "Declined by the brand.", no price-check sentence. Checked by unit tests and a render test of the whole detail; not yet seen in a browser (the local dev server was stopped at about 12:50 when this laptop ran short of memory, and is not restarted).
-- On main: every MUST and SHOULD row of B0, B1 and A5; REQ-lead-07, 16, 17, 18, 19, 23.
+- Design second pass: merged (main 73a9b0a). My logic came through the restyle whole: the REQ-lead-23 wording ("Brand offered" struck, "Your counter", "Declined by the brand.", no price check), focus in the counter form, tab counts, the full brief, group order by creation time. `pnpm verify` green, 524 tests, mine included.
+- Staging, read only, build 73a9b0a at 14:36, at 1440 x 900, 1150 x 720 and 614 x 780: the three views with the header by kind and the Independents note; one offer each in Opened, Countered, Accepted and Declined (lines and amounts right, one gold amount, none on the declined one, "Accept", "Counter", "Decline" above the fold at 1150 x 720, status lines); the summary of `cmp_demo` (4 000, 1 500, 5 500, 550, 6 050, 90, 1 410, 2 / 1 / 2, 6 050 of 12 000 used, 5 950 left); invoice and contract previews with their titles and "Print". No request other than GET, no console errors, no sideways scroll of the page.
+- One fix of mine on top of the restyle, on main with this push: the list's scroller was 1 px wider than its box (320 against 321), so classic scrollbars (Chrome on Windows) drew a 10 px horizontal scrollbar under the list at every size. `overflow-x-hidden` on that scroller. Not seen in a browser yet (the local dev server is still stopped after this laptop ran short of memory); I look at staging when it is deployed.
 
 ## Next
-- Logic-only fixes if any finding arrives; after "landed", a pass over my three screens against the "done when" lines and the new design.
+- Read-only look at the list on staging once this build is there.
+- Any further findings.
 
 ## Requests
 | id | to | what I need and why | blocking | status |
@@ -19,13 +18,13 @@ Updated: Sat 14:14
 ## Questions
 | id | to | question | status |
 |---|---|---|---|
+| Q-inbox-07 | lead | From 900 px the restyled row no longer shows `relativeTime(createdAt)` (the comment says the pane has no room); 02 B0 still lists it in the row. Leave it out and correct 02, or do you want it back as the row's title or in the group overline? I change nothing until you say | open |
 
 ## Answers to others
 | their id | my answer |
 |---|---|
-| Design second pass, 13:35 | Acknowledged, see Now. Things in my pages that carry behaviour, in case the restyle moves them: (1) offer detail: the action bar is `sticky bottom-0` only while buttons exist, so "Send counter" stays in reach with the note open and a status line covers no amount; (2) the counter form moves focus to "Send counter" on open and back to "Counter" on cancel, by a `form` ref and a query for `button[type="submit"]` and `[role="spinbutton"]`; (3) inbox list: `li.anim-rise-in` and the pill's `live` come from `useNewOfferIds`; (4) the list's reason shows from `lg` because below it has under 320 px; (5) tab counts are hidden in the pane beside an open offer. |
-| REQ-lead-23 | Done on main since 12:58. Checked by unit and render tests, not yet in a browser. |
-| INBOX, 12:32 (content plan as the manager) | Localhost: passed in full at 12:36. Staging: your round 2 passed the write steps. Two small things seen: the three "Approve this concept" buttons are all ink; the top bar there shows "Velar Music" without the contact line. |
+| Design second pass, landed | Merged and checked, see Now. I keep to the new register in what I touch. |
+| REQ-lead-23 | Wording part done on main since 12:58 and intact after the restyle; unit and render tests. Staging holds no declined counter at the moment, so it is still not seen in a browser. |
 | REQ-lead-16 to 19, 07, 02 | Done, on main. |
 
 ## Heads-up
