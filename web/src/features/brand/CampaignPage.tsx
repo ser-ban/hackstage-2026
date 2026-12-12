@@ -121,7 +121,7 @@ export function CampaignPage() {
       <div className="flex flex-col gap-6">
         {onIndexTab ? null : <Tracker campaignId={campaignId} />}
         <header className="flex flex-col gap-4">
-          <BriefQuote text={store.briefText} brief={brief} hideMoney={onIndexTab} />
+          <BriefQuote text={store.briefText} brief={brief} hideMoney={onIndexTab} compact oneLine />
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-body-lg text-fg-2">
             <span>{copy.receipt(counts.w, counts.c, counts.t)}</span>
             {brief.budgetCents !== null && !onIndexTab ? (
@@ -208,7 +208,10 @@ export function CampaignPage() {
           campaignId={campaignId}
           brief={brief}
           briefText={store.briefText}
-          onSent={(id) => setSentCreators((prev) => new Set(prev).add(id))}
+          onSent={(id) => {
+            setSentCreators((prev) => new Set(prev).add(id));
+            window.scrollTo({ top: 0 });
+          }}
           onAllSent={allSent}
         />
       </div>

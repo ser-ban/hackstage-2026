@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RosterItem } from '@shared/contracts';
-import { anchorAt, localIsoDate, newBlock, totalsOf, withAmount, withQty } from './offer-blocks';
+import { anchorAt, isDueDateValid, localIsoDate, newBlock, overBudgetCents, totalsOf, withAmount, withQty } from './offer-blocks';
 
 const item = {
   anchorCents: 150_000,
@@ -40,5 +40,24 @@ describe('totalsOf', () => {
 describe('localIsoDate', () => {
   it('crosses month ends', () => {
     expect(localIsoDate(new Date(2026, 0, 31), 1)).toBe('2026-02-01');
+  });
+});
+
+describe('isDueDateValid', () => {
+  const now = new Date(2026, 11, 12);
+  it('accepts tomorrow and later, rejects today, the past and an empty value', () => {
+    expect(isDueDateValid('2026-12-13', now)).toBe(true);
+    expect(isDueDateValid('2027-01-11', now)).toBe(true);
+    expect(isDueDateValid('2026-12-12', now)).toBe(false);
+    expect(isDueDateValid('2020-01-01', now)).toBe(false);
+    expect(isDueDateValid('', now)).toBe(false);
+  });
+});
+
+describe('overBudgetCents', () => {
+  it('is the amount past the budget, from the shared totals', () => {
+    expect(overBudgetCents([1_350_000], 1_200_000)).toBe(285_000);
+    expect(overBudgetCents([500_000], 1_200_000)).toBeNull();
+    expect(overBudgetCents([500_000], null)).toBeNull();
   });
 });

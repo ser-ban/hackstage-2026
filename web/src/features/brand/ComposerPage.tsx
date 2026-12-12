@@ -148,23 +148,34 @@ export function ComposerPage() {
   const message =
     failure === 'not_a_brief' ? copy.notABrief : failure === 'no_candidates' ? copy.noCandidates : failure === 'network' ? copy.network : null;
 
+  const wide = 'min-[1100px]';
   return (
     <PageShell area="brand" identity={{ name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact }}>
-      <div className={busy ? 'flex flex-col gap-3' : 'flex flex-col gap-6'}>
-        {busy ? null : <h1 className="m-0 text-h1 text-fg-1">{copy.heading}</h1>}
-
-        <div className="flex max-w-col-content flex-col gap-4">
+      {/* Resting: one column below 1100 px (Field second), two columns from 1100 px. Waiting: one centred column. */}
+      <div
+        className={
+          busy
+            ? 'flex flex-col gap-2'
+            : 'flex flex-col gap-6 min-[1100px]:grid min-[1100px]:grid-cols-[11fr_9fr] min-[1100px]:gap-x-10 min-[1100px]:gap-y-6'
+        }
+      >
+        <div className={busy ? 'flex max-w-col-content flex-col gap-2' : 'flex flex-col gap-4 min-[1100px]:col-start-1 min-[1100px]:row-start-1'}>
+          {busy ? null : <h1 className="m-0 text-h1 text-fg-1 min-[1100px]:text-display">{copy.heading}</h1>}
           {busy ? (
-            <BriefQuote
-              text={text}
-              brief={parsed?.brief ?? null}
-              compact
-              trailing={
-                <Button variant="quiet" size="sm" onClick={cancel}>
-                  {copy.cancel}
-                </Button>
-              }
-            />
+            <>
+              <BriefQuote
+                text={text}
+                brief={parsed?.brief ?? null}
+                compact
+                oneLine
+                trailing={
+                  <Button variant="quiet" size="sm" onClick={cancel}>
+                    {copy.cancel}
+                  </Button>
+                }
+              />
+              <CandidatePanel candidates={parsed?.candidates ?? []} focusId={phase === 'ranking' ? focusId : null} />
+            </>
           ) : (
             <>
               <TextArea
@@ -201,27 +212,33 @@ export function ComposerPage() {
                   ) : null}
                 </div>
               ) : null}
-
-              {meta.isError ? (
-                <ErrorState title={copy.pageDataError} onRetry={() => void meta.refetch()} />
-              ) : meta.data ? (
-                <>
-                  <TemplateChips templates={meta.data.briefTemplates} text={text} onPick={(t) => pickTemplate(t.text)} />
-                  <SampleChips samples={meta.data.sampleBriefs} text={text} onPick={pickSample} />
-                </>
-              ) : (
-                <Skeleton width={240} height={36} />
-              )}
             </>
           )}
         </div>
 
+        <div className={busy ? 'hidden' : `order-3 flex flex-col gap-4 ${wide}:order-none ${wide}:col-start-1 ${wide}:row-start-2`}>
+          {meta.isError ? (
+            <ErrorState title={copy.pageDataError} onRetry={() => void meta.refetch()} />
+          ) : meta.data ? (
+            <>
+              <TemplateChips templates={meta.data.briefTemplates} text={text} onPick={(t) => pickTemplate(t.text)} />
+              <SampleChips samples={meta.data.sampleBriefs} text={text} onPick={pickSample} />
+            </>
+          ) : (
+            <Skeleton width={240} height={36} />
+          )}
+        </div>
+
         {meta.isError ? null : (
-          <div className="flex flex-col gap-2">
-            <div
-              className="relative w-full max-w-[960px] overflow-hidden rounded-md"
-              style={busy ? { height: 'clamp(480px, calc(100vh - 250px), 640px)' } : { aspectRatio: '16 / 9' }}
-            >
+          <div
+            className={
+              busy
+                ? 'relative w-full max-w-[960px] overflow-hidden rounded-md'
+                : `relative order-2 w-full overflow-hidden rounded-md ${wide}:sticky ${wide}:top-24 ${wide}:order-none ${wide}:col-start-2 ${wide}:row-span-2 ${wide}:row-start-1 ${wide}:h-[calc(100vh-10rem)] ${wide}:min-h-[420px] ${wide}:self-start`
+            }
+            style={busy ? { height: 'clamp(480px, calc(100vh - 250px), 640px)' } : undefined}
+          >
+            <div className={busy ? 'contents' : 'absolute inset-0 max-[1099px]:static max-[1099px]:aspect-video'}>
               {fieldReady ? (
                 <MatchField
                   status={phase}
@@ -237,7 +254,6 @@ export function ComposerPage() {
                 <Skeleton shape="block" height="100%" />
               )}
             </div>
-            {parsed ? <CandidatePanel candidates={parsed.candidates} focusId={phase === 'ranking' ? focusId : null} /> : null}
           </div>
         )}
       </div>
