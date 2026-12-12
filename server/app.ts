@@ -10,6 +10,7 @@ import { envelope, HttpError, type AppContext } from "./context";
 import { registerAdminRoutes } from "./routes/admin";
 import { registerBriefRoutes } from "./routes/briefs";
 import { registerCampaignRoutes } from "./routes/campaigns";
+import { registerContentRoutes } from "./routes/content";
 import { registerCreatorRoutes } from "./routes/creators";
 import { registerOfferRoutes } from "./routes/offers";
 import { registerSystemRoutes } from "./routes/system";
@@ -111,6 +112,7 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   registerBriefRoutes(app, ctx);
   registerCreatorRoutes(app, ctx);
   registerOfferRoutes(app, ctx);
+  registerContentRoutes(app, ctx);
   registerCampaignRoutes(app, ctx);
   registerAdminRoutes(app, ctx);
 

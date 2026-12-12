@@ -1,0 +1,85 @@
+// Content plans, in memory, one per accepted offer. They live beside the offers: created on the
+// first read, approved once, cleared whenever the offers are reset.
+import { ContentPlanSchema, type ConceptId, type ContentPlan } from "../../shared/contracts";
+import { generateConcepts } from "./generate";
+import type { ContentInput } from "./input";
+import { fallbackConcepts } from "./templates";
+
+export type ApproveResult =
+  | { ok: true; plan: ContentPlan }
+  | { ok: false; code: "invalid_transition"; message: string; plan: ContentPlan };
+
+export class ContentPlanStore {
+  private plans = new Map<string, ContentPlan>();
+  private pending = new Map<string, Promise<ContentPlan>>();
+  /** Bumped by clear(): a plan still being written when the reset happened is not stored. */
+  private epoch = 0;
+
+  constructor(private readonly now: () => number = Date.now) {}
+
+  get size(): number {
+    return this.plans.size;
+  }
+
+  get(offerId: string): ContentPlan | undefined {
+    return this.plans.get(offerId);
+  }
+
+  /** The stored plan, or a new one. Two first reads at the same moment share one generation. */
+  async getOrCreate(input: ContentInput): Promise<ContentPlan> {
+    const existing = this.plans.get(input.offerId);
+    if (existing) return existing;
+    const running = this.pending.get(input.offerId);
+    if (running) return running;
+
+    const epoch = this.epoch;
+    const job = this.build(input)
+      .then((plan) => {
+        if (epoch === this.epoch) this.plans.set(input.offerId, plan);
+        return plan;
+      })
+      .finally(() => {
+        if (this.pending.get(input.offerId) === job) this.pending.delete(input.offerId);
+      });
+    this.pending.set(input.offerId, job);
+    return job;
+  }
+
+  private async build(input: ContentInput): Promise<ContentPlan> {
+    const base = {
+      offerId: input.offerId,
+      lang: input.lang,
+      approvedConceptId: null,
+      approvedAt: null,
+      preview: { status: "none" as const, kind: null, url: null, posterUrl: null, saved: false },
+      createdAt: new Date(this.now()).toISOString(),
+    };
+    try {
+      const generated = await generateConcepts(input);
+      const plan = ContentPlanSchema.safeParse({ ...base, source: generated.source, concepts: generated.concepts });
+      if (plan.success) return plan.data;
+      console.error(`[content] the generated plan for ${input.offerId} does not match the contract; using the templates.`);
+    } catch (error) {
+      console.error(`[content] generating the plan for ${input.offerId} failed; using the templates.`, error);
+    }
+    return { ...base, source: "fallback", concepts: fallbackConcepts(input) };
+  }
+
+  /** Sets the approved concept once. A second approve is an invalid transition. */
+  approve(offerId: string, conceptId: ConceptId): ApproveResult | null {
+    const plan = this.plans.get(offerId);
+    if (!plan) return null;
+    if (plan.approvedConceptId !== null) {
+      return { ok: false, code: "invalid_transition", message: "A concept is already approved for this offer.", plan };
+    }
+    const next: ContentPlan = { ...plan, approvedConceptId: conceptId, approvedAt: new Date(this.now()).toISOString() };
+    this.plans.set(offerId, next);
+    return { ok: true, plan: next };
+  }
+
+  clear(): void {
+    this.epoch += 1;
+    this.plans.clear();
+    this.pending.clear();
+  }
+}
