@@ -15,6 +15,7 @@ import { TemplateChips } from './TemplateChips';
 
 const MAX_LEN = 2000;
 const MIN_LEN = 5;
+const CANCEL_ID = 'brief-cancel';
 
 type Failure = 'not_a_brief' | 'no_candidates' | 'network';
 
@@ -65,11 +66,13 @@ export function ComposerPage() {
       if (resp.brief.kind === 'not_a_brief') {
         setPhase('idle');
         setFailure('not_a_brief');
+        selectIn(null);
         return;
       }
       if (resp.candidates.length === 0) {
         setPhase('idle');
         setFailure('no_candidates');
+        selectIn(null);
         return;
       }
       setParsed(resp);
@@ -84,6 +87,7 @@ export function ComposerPage() {
       setParsed(null);
       setPhase('error');
       setFailure('network');
+      selectIn(null);
     }
   }, [canSubmit, text, parseMutation, shortlistMutation]);
 
@@ -93,6 +97,7 @@ export function ComposerPage() {
     setParsed(null);
     setWinnerIds(null);
     setFocusId(null);
+    selectIn(null);
   };
 
   const onResolved = (origins: MatchFieldOrigin[]) => {
@@ -127,6 +132,11 @@ export function ComposerPage() {
   useEffect(() => {
     if (prefill.current) selectIn(findBracket(prefill.current));
   }, []);
+
+  // The composer unmounts on submit; keep keyboard focus on the wait's one control instead of the page body.
+  useEffect(() => {
+    if (phase === 'parsing') document.getElementById(CANCEL_ID)?.focus({ preventScroll: true });
+  }, [phase]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
@@ -169,7 +179,7 @@ export function ComposerPage() {
                 compact
                 oneLine
                 trailing={
-                  <Button variant="quiet" size="sm" onClick={cancel}>
+                  <Button id={CANCEL_ID} variant="quiet" size="sm" onClick={cancel}>
                     {copy.cancel}
                   </Button>
                 }

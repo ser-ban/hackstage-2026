@@ -31,3 +31,11 @@ Human changes: none; Opus tightened the wait layout so the Field's captions stay
 Sat 12:50 | Claude Code (Opus 5.5, no subagent) | generated
 web/src/features/brand/RosterCard.tsx: status pill moved from the card header to the footer after a send (the name was squeezed to one letter per line)
 Human changes: none
+
+Sat 13:10 | Claude Code (Opus 5.5, no subagent) | generated
+web/src/features/brand/{ComposerPage,CampaignPage,Tracker}: keyboard pass fixes (focus to Cancel on submit, back to the brief on cancel or rejection, to the list heading on arrival, to the tracker heading after a send); reduced-motion check (no changes needed)
+Human changes: none
+
+Sat 13:30 | Claude Code (Opus 5.5, no subagent) | generated
+docs/board/brand.md: done-when audit of A0 to A4 at 1280 and 860 (scripted browser run; no code changes needed)
+Human changes: none

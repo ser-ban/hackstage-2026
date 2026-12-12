@@ -7,7 +7,7 @@ import { briefWithoutMoney } from './brief';
 import { Switch } from './_local/Switch';
 import { ConceptCard } from './ConceptCard';
 import { copy, previewCopy } from './copy';
-import { inputLines, previewOffered, previewShown } from './preview';
+import { inputItems, previewOffered, previewShown } from './preview';
 import { PreviewPanel } from './PreviewPanel';
 import { dealCaptions } from './captions/captions';
 
@@ -93,21 +93,20 @@ export function ContentPlanPage() {
     body = planQuery.isError ? <ErrorState title={copy.loadError} onRetry={() => void planQuery.refetch()} /> : <LoadingCards />;
   } else {
     const approvedId = plan.approvedConceptId;
+    const inputs = inputItems(plan, offer.brand.name);
     body = (
       <div className="flex flex-col gap-4">
         {planQuery.isError ? <ErrorState compact title={copy.refetchError} onRetry={() => void planQuery.refetch()} /> : null}
         {plan.source === 'fallback' ? <Banner tone="info">{copy.fallbackBanner}</Banner> : null}
-        {plan.productPhotoUrl ? (
-          <div className="flex items-center gap-4" data-inputs="">
+        {inputs.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3" data-inputs="">
             <span className="text-body text-fg-3">{copy.inputs}</span>
-            <img src={plan.productPhotoUrl} alt="" className="h-16 w-11 rounded-sm object-cover" />
-            <div className="flex flex-col">
-              {inputLines(plan, offer.brand.name).map((line) => (
-                <span key={line} className="text-body text-fg-2">
-                  {line}
-                </span>
-              ))}
-            </div>
+            {inputs.map((item) => (
+              <div key={item.kind} className="flex items-center gap-3" data-input={item.kind}>
+                {item.image ? <img src={item.image} alt="" className="h-16 w-11 rounded-sm object-cover" /> : null}
+                <span className="text-body text-fg-2">{item.line}</span>
+              </div>
+            ))}
           </div>
         ) : null}
         {viewer === 'manager' ? (

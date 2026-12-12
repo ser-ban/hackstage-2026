@@ -52,7 +52,8 @@ export interface ContentRouteOptions {
   savedRuns?: boolean;
   /**
    * Where OPENAI_API_KEY, AI_IMAGE_MODEL, FAL_KEY and FAL_VIDEO_ENDPOINT are read from, and for a
-   * talking preview FAL_TALK_ENDPOINT and PUBLIC_BASE_URL (else RAILWAY_PUBLIC_DOMAIN).
+   * talking preview FAL_TALK_ENDPOINT (FAL_TALK_SHAPE), the voice variables with their _TALK
+   * forms, and PUBLIC_BASE_URL (else RAILWAY_PUBLIC_DOMAIN).
    */
   env?: Record<string, string | undefined>;
   /** Live clips are written to <persistDir>/preview-media, else to the OS temp folder. */
@@ -63,6 +64,7 @@ export interface ContentRouteOptions {
     video?: VideoAdapter | null;
     voice?: VoiceAdapter | null;
     talk?: TalkAdapter | null;
+    talkVoice?: VoiceAdapter | null;
     publicBaseUrl?: string | null;
     /** False: no creator has a face reference, whatever data/media/people/ holds. */
     faces?: boolean;
@@ -83,7 +85,7 @@ const UNAVAILABLE: Record<Extract<StartResult, { ok: false }>["reason"], string>
 };
 
 /** What the footage is for, where it happens, and the names that must not reach the image and video models. */
-function dealScene(input: ContentInput, concept: Concept, product: ProductReference | null): SceneContext {
+export function dealScene(input: ContentInput, concept: Concept, product: ProductReference | null): SceneContext {
   return {
     subject: `a short creator clip in which the product is used. The brief: "${input.brief.title}".`,
     never: [input.brandName, input.profile.name],
@@ -149,6 +151,9 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     // The talking-video model, and the public address it fetches the voice track from.
     talk: options.preview?.talk !== undefined ? options.preview.talk : fromEnv.talk,
     publicBaseUrl: options.preview?.publicBaseUrl !== undefined ? options.preview.publicBaseUrl : publicBaseUrl(options.env ?? {}),
+    // The voice of a talking clip: in tests the scripted voice serves both kinds unless one is given.
+    talkVoice:
+      options.preview?.talkVoice !== undefined ? options.preview.talkVoice : options.preview?.voice !== undefined ? options.preview.voice : voiceAdapterFromEnv(options.env ?? {}, "talking"),
     runtimeDir,
     pollMs: options.preview?.pollMs,
     capMs: options.preview?.capMs,

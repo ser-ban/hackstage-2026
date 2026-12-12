@@ -11,14 +11,14 @@
 // A talking preview (a concept that puts the creator on camera, for a creator with a face
 // reference) runs through the same queue, poll, cap, ceiling and kill switch: the scene (task
 // `preview_talk`), a still of the person holding the product, the spoken lines as mp3, then the
-// talking-video model, which fetches the mp3 from this app's own public media route.
+// talking-video model (the mp3 goes inline, or the model fetches it from this app's media route).
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { nanoid } from "nanoid";
 import { conceptPreviewKind, type Concept, type ContentPreview, type PreviewClipKind } from "../../shared/contracts";
 import type { AiRuntime } from "../ai/runtime";
 import type { FaceReference } from "./face-refs";
-import type { ImageAdapter, ImageReference, TalkAdapter, VideoAdapter, VideoJob } from "./preview-adapters";
+import { TALK_STILL_SIZE, type ImageAdapter, type ImageReference, type TalkAdapter, type VideoAdapter, type VideoJob } from "./preview-adapters";
 import { describeScene, type SceneContext } from "./preview-scene";
 import type { SavedClips } from "./saved-clips";
 import { describeTalk } from "./talk-scene";
@@ -44,9 +44,14 @@ export interface PreviewRunnerOptions {
   /** The spoken lines as audio. Null: no voice is made. */
   voice?: VoiceAdapter | null;
   pronunciation?: Pronunciation;
+  /**
+   * The voice of a talking clip: the same voice with its own model and settings and no style tag
+   * (likeness matters more than liveliness when a face is on screen). Absent: `voice`.
+   */
+  talkVoice?: VoiceAdapter | null;
   /** The talking-video model. Null: no live talking preview. */
   talk?: TalkAdapter | null;
-  /** Where this app is reachable from outside (https, no trailing slash). Null: no live talking preview. */
+  /** Where this app is reachable from outside (https, no trailing slash). Needed by a talking model that fetches the voice itself. */
   publicBaseUrl?: string | null;
   /** Where live clips are written. */
   runtimeDir: string;
@@ -84,10 +89,24 @@ export class PreviewRunner {
   private readonly capMs: number;
   private readonly ceiling: number;
 
+  /**
+   * The generator of each pipeline. The concept's format selects the pipeline
+   * (PREVIEW_PIPELINE_BY_FORMAT in shared/contracts.ts); a new pipeline is one more entry here.
+   */
+  private readonly pipelines: Record<PreviewClipKind, (target: PreviewTarget) => Promise<void>> = {
+    faceless: (target) => this.run(target),
+    talking: (target) => this.runTalk(target, target.face as FaceReference),
+  };
+
   constructor(private readonly options: PreviewRunnerOptions) {
     this.pollMs = options.pollMs ?? PREVIEW_POLL_MS;
     this.capMs = options.capMs ?? PREVIEW_CAP_MS;
     this.ceiling = options.ceiling ?? PREVIEW_JOB_CEILING;
+  }
+
+  /** The voice of a talking clip: its own adapter when there is one, else the voice of the faceless clips. */
+  private get talkVoice(): VoiceAdapter | null {
+    return this.options.talkVoice !== undefined ? this.options.talkVoice : (this.options.voice ?? null);
   }
 
   get jobsStarted(): number {
@@ -120,10 +139,10 @@ export class PreviewRunner {
 
   /** Why a live job cannot start now, or null when it can. */
   liveBlock(kind: PreviewClipKind = "faceless"): "unavailable" | "ceiling" | "switched_off" | null {
-    const { ai, image, video, talk, voice, publicBaseUrl } = this.options;
+    const { ai, image, video, talk, publicBaseUrl } = this.options;
     if (!image || !ai.configured()) return "unavailable";
-    // A talking clip needs its own model, a voice, and a public address the provider can fetch the voice from.
-    if (kind === "talking" ? !talk || !voice || !publicBaseUrl : !video) return "unavailable";
+    // A talking clip needs its own model and a voice, and a public address when the model fetches the voice itself.
+    if (kind === "talking" ? !talk || !this.talkVoice || (talk.audio === "url" && !publicBaseUrl) : !video) return "unavailable";
     if (ai.mode !== "live") return "switched_off";
     if (this.liveJobs >= this.ceiling) return "ceiling";
     return null;
@@ -163,7 +182,7 @@ export class PreviewRunner {
     this.liveJobs += 1;
     this.running.add(target.planKey);
     target.update(queued);
-    void (kind === "talking" && face ? this.runTalk(target, face) : this.run(target)).finally(() => this.running.delete(target.planKey));
+    void this.pipelines[kind](target).finally(() => this.running.delete(target.planKey));
     return { ok: true, preview: queued };
   }
 
@@ -264,7 +283,7 @@ export class PreviewRunner {
     const { ai, runtimeDir } = this.options;
     const image = this.options.image as ImageAdapter;
     const talk = this.options.talk as TalkAdapter;
-    const voice = this.options.voice as VoiceAdapter;
+    const voice = this.talkVoice as VoiceAdapter;
     const started = Date.now();
     const controller = new AbortController();
     let cap: ReturnType<typeof setTimeout> | undefined;
@@ -291,22 +310,22 @@ export class PreviewRunner {
       // 2. The still: the face reference first, the product photo second, as the prompt names them.
       const references: ImageReference[] = [{ image: face.image, type: face.type, name: `person.${face.file.split(".").pop()}` }];
       if (target.productReference) references.push({ image: target.productReference, type: "image/jpeg", name: "product.jpg" });
-      const still = await within(TALK_STILL_TIMEOUT_MS, () => image.generate({ prompt: scene.still, references, signal: controller.signal }));
+      const still = await within(TALK_STILL_TIMEOUT_MS, () => image.generate({ prompt: scene.still, references, size: TALK_STILL_SIZE, signal: controller.signal }));
       mkdirSync(runtimeDir, { recursive: true });
       writeFileSync(path.join(runtimeDir, `${name}.jpg`), still);
       const posterUrl = `${MEDIA_ROUTE}/${name}.jpg`;
 
-      // 3. The spoken lines, stored where the media route serves them: the provider fetches them from there.
+      // 3. The spoken lines, stored where the media route serves them: a model of the `url` kind fetches them from there.
       const audio = await within(TALK_VOICE_TIMEOUT_MS, () =>
         voice.synthesize({ text: spokenText(target.concept.voiceover, this.options.pronunciation), lang: target.speak?.lang ?? "en", signal: controller.signal }),
       );
       writeFileSync(path.join(runtimeDir, `${name}.mp3`), audio);
-      const audioUrl = `${this.options.publicBaseUrl}${MEDIA_ROUTE}/${name}.mp3`;
+      const audioUrl = this.options.publicBaseUrl ? `${this.options.publicBaseUrl}${MEDIA_ROUTE}/${name}.mp3` : null;
 
       // 4. The talking clip: submitted, then polled. The cap counts from here.
       const submitted = Date.now();
       cap = setTimeout(() => controller.abort(), this.capMs);
-      const job: VideoJob = await talk.submit({ prompt: scene.motion, still, audioUrl, signal: controller.signal });
+      const job: VideoJob = await talk.submit({ prompt: scene.motion, still, audio, audioUrl, signal: controller.signal });
       console.log(`[content] talking preview ${target.planKey} ${target.concept.id}: submitted as ${job.requestId} after ${Date.now() - started} ms`);
       let shown: "queued" | "rendering" = "queued";
       if (!target.update({ ...state, status: "queued", posterUrl })) return;

@@ -4,6 +4,7 @@
 //   tsx server/content/align.ts            every mp3 the manifest names (clips and staged files)
 //   tsx server/content/align.ts --dry      print the cues, write nothing
 //   tsx server/content/align.ts --fallback do not call the provider: proportional timing only
+//   tsx server/content/align.ts <file.mp3>  only these audio files; the other entries are kept
 //
 // The times come from the voice provider's forced alignment (the saved mp3 and its text in, a
 // start and an end per word out): ELEVENLABS_API_KEY must be set. Without a key, with --fallback,
@@ -60,7 +61,8 @@ async function main(): Promise<void> {
   const captions: SavedCaptions = SavedCaptionsSchema.parse(raw.captions ?? {});
 
   const audioFiles = [...new Set([...manifest.clips.map((clip) => clip.audio), ...manifest.staged].filter((name): name is string => Boolean(name?.endsWith(".mp3"))))].sort();
-  for (const audio of audioFiles) {
+  const only = process.argv.slice(2).filter((arg) => arg.endsWith(".mp3"));
+  for (const audio of audioFiles.filter((name) => only.length === 0 || only.includes(name))) {
     // `<key>-<conceptId>.mp3`: the saved run and the concept whose lines the file speaks.
     const named = /^(.+)-(k[123])\.mp3$/.exec(audio);
     if (!named) {

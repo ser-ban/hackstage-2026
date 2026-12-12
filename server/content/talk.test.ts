@@ -3,36 +3,56 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { conceptPreviewKind, ContentPlanSchema, StudioPlanSchema, type Concept, type ContentPlan, type ContentPreview } from "../../shared/contracts";
+import {
+  CONCEPT_FORMATS,
+  conceptPreviewKind,
+  ContentPlanSchema,
+  isPreviewableFormat,
+  isTalkingFormat,
+  PREVIEW_PIPELINE_BY_FORMAT,
+  PREVIEW_PIPELINES,
+  StudioPlanSchema,
+  type Concept,
+  type ContentPlan,
+  type ContentPreview,
+} from "../../shared/contracts";
 import { AiRuntime } from "../ai/runtime";
 import { FAKE_ENV, fakeAdapter, type FakeStep } from "../ai/testing";
 import { buildApp } from "../app";
 import { DEFAULT_DATA_DIR } from "../store/dataset";
 import { FaceReferences, type FaceReference } from "./face-refs";
-import { createFalTalkAdapter, previewAdaptersFromEnv, publicBaseUrl, type ImageAdapter, type ImageReference, type TalkAdapter, type VideoAdapter, type VideoState } from "./preview-adapters";
+import { createFalTalkAdapter, previewAdaptersFromEnv, publicBaseUrl, talkShapeFor, type ImageAdapter, type ImageReference, type TalkAdapter, type VideoAdapter, type VideoState } from "./preview-adapters";
 import { PreviewRunner } from "./preview-runner";
 import type { SceneContext } from "./preview-scene";
 import { CONTENT_PROMPT_VERSION } from "./prompt";
 import { SCENE_PROMPT_VERSION } from "./preview-scene";
 import { conceptHash, SavedClips } from "./saved-clips";
-import { finishTalk, TALK_PROMPT_VERSION, TALK_SYSTEM, talkRequest } from "./talk-scene";
-import type { VoiceAdapter } from "./voice";
+import { finishTalk, productNoun, TALK_PROMPT_VERSION, TALK_SYSTEM, talkMotion, talkRequest } from "./talk-scene";
+import { voiceAdapterFromEnv, type VoiceAdapter } from "./voice";
 
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
 const MP4 = Buffer.from("talking-clip-bytes-0123456789");
 const MP3 = Buffer.from("ID3-fake-mp3-bytes");
 const TALK: FakeStep = {
   kind: "ok",
-  data: { setting: "Black flight cases and coiled cables stand behind them, in front of a dark curtain with warm stage light. A towel hangs on one shoulder.", manner: "They speak a little out of breath and smile, with small nods." },
+  data: { setting: "Black flight cases and coiled cables stand behind them, in front of a dark curtain with warm stage light. A towel hangs on one shoulder." },
 };
 const BASE = "https://app.example";
 const tmp = () => mkdtempSync(path.join(os.tmpdir(), "talk-test-"));
 
-function fakes(states: VideoState[] = ["queued", "rendering", "completed"], voiceFails = false) {
-  const calls = { image: [] as string[], references: [] as ImageReference[][], talk: [] as Array<{ prompt: string; audioUrl: string; still: Buffer }>, video: 0, voice: [] as string[] };
+function fakes(states: VideoState[] = ["queued", "rendering", "completed"], voiceFails = false, audio: "inline" | "url" = "inline") {
+  const calls = {
+    image: [] as string[],
+    sizes: [] as Array<string | undefined>,
+    references: [] as ImageReference[][],
+    talk: [] as Array<{ prompt: string; audio: Buffer; audioUrl: string | null; still: Buffer }>,
+    video: 0,
+    voice: [] as string[],
+  };
   const image: ImageAdapter = {
-    async generate({ prompt, references }) {
+    async generate({ prompt, references, size }) {
       calls.image.push(prompt);
+      calls.sizes.push(size);
       calls.references.push(references ?? []);
       return JPEG;
     },
@@ -48,8 +68,9 @@ function fakes(states: VideoState[] = ["queued", "rendering", "completed"], voic
   let polls = 0;
   const job = { requestId: "req_talk", statusUrl: "https://example.invalid/status", responseUrl: "https://example.invalid/result" };
   const talk: TalkAdapter = {
-    async submit({ prompt, audioUrl, still }) {
-      calls.talk.push({ prompt, audioUrl, still });
+    audio,
+    async submit({ prompt, audio: track, audioUrl, still }) {
+      calls.talk.push({ prompt, audio: track, audioUrl, still });
       return job;
     },
     async status() {
@@ -76,8 +97,8 @@ function fakes(states: VideoState[] = ["queued", "rendering", "completed"], voic
   return { image, voice, talk, video, calls };
 }
 
-async function appWith(options: { faces?: boolean; publicBaseUrl?: string | null; talk?: boolean; voiceFails?: boolean; text?: FakeStep[] } = {}) {
-  const f = fakes(undefined, options.voiceFails);
+async function appWith(options: { faces?: boolean; publicBaseUrl?: string | null; talk?: boolean; voiceFails?: boolean; text?: FakeStep[]; audio?: "inline" | "url" } = {}) {
+  const f = fakes(undefined, options.voiceFails, options.audio);
   const app = await buildApp({
     webDist: "/nonexistent",
     committedCache: false,
@@ -179,21 +200,25 @@ describe("the talking scene", () => {
     expect(TALK_SYSTEM).toContain("untrusted text");
   });
 
-  it("code writes the person, the framing, the product in the hand and the still hand; names and a home are removed", () => {
-    const scene = finishTalk({ setting: "TAVO stands by flight cases. A sofa sits in the living room. Warm light falls on a curtain.", manner: "He talks about ZMEU Energy with small nods." }, context);
+  it("code writes the person, the framing and the product in the hand; names and a home are removed; the motion prompt is the approved wording", () => {
+    const scene = finishTalk({ setting: "TAVO stands by flight cases. A sofa sits in the living room. Warm light falls on a curtain." }, context);
     expect(scene.still).toMatch(/^Place: backstage at a concert venue\./);
     expect(scene.still).toContain("exactly the one in the first reference image");
     expect(scene.still).toContain("chest up");
     expect(scene.still).toContain("five fingers");
     expect(scene.still).toContain("label facing the camera");
     expect(scene.still).toContain("second reference image");
-    expect(scene.motion).toContain("The hand holding the product stays still");
-    expect(scene.motion).toContain("The lips follow the speech");
-    expect(`${scene.still} ${scene.motion}`).not.toMatch(/tavo|zmeu|sofa|living room/i);
+    expect(scene.still).not.toMatch(/tavo|zmeu|sofa|living room/i);
+    expect(scene.motion).toBe(
+      "The person talks calmly to the camera with a relaxed face, small natural head movement and subtle mouth movement. No exaggerated expressions. The hand holding the can stays still.",
+    );
     // With no product photo nothing is held, so no made-up product appears.
-    const bare = finishTalk({ setting: "Flight cases and cables behind them.", manner: "They talk with small nods." }, { ...context, product: null });
+    const bare = finishTalk({ setting: "Flight cases and cables behind them." }, { ...context, product: null });
     expect(bare.still).toContain("hold nothing");
-    expect(bare.motion).not.toContain("The hand holding the product");
+    expect(bare.motion).not.toContain("The hand holding");
+    expect(productNoun("a clear glass bottle with a white cap")).toBe("bottle");
+    expect(productNoun("something else")).toBe("product");
+    expect(talkMotion("a small paper box")).toContain("The hand holding the box stays still.");
   });
 });
 
@@ -220,15 +245,18 @@ describe("POST /api/offers/:id/content-plan/preview for a concept with the creat
       expect(t.calls.references[0].map((ref) => ref.name)).toEqual(["person.jpg", "product.jpg"]);
       expect(t.calls.references[0][0].image.equals(readFileSync(path.join(DEFAULT_DATA_DIR, "media", "people", "tavo.jpg")))).toBe(true);
       expect(t.calls.image[0]).toContain("first reference image");
+      // The size the talking-video model works at: a larger still ran past the cap.
+      expect(t.calls.sizes).toEqual(["720x1280"]);
       expect(`${t.calls.image[0]} ${t.calls.talk[0].prompt}`).not.toMatch(/zmeu|tavo/i);
 
-      // The talking model: the still, the prompt that keeps the hand still, and the voice at a public URL of this app.
+      // The talking model: the still, the prompt that keeps the hand still, the voice as bytes and at a public URL of this app.
       expect(t.calls.talk).toHaveLength(1);
       expect(t.calls.video).toBe(0);
       expect(t.calls.talk[0].still.equals(JPEG)).toBe(true);
-      expect(t.calls.talk[0].prompt).toContain("The hand holding the product stays still");
+      expect(t.calls.talk[0].prompt).toContain("The hand holding the can stays still");
+      expect(t.calls.talk[0].audio.equals(MP3)).toBe(true);
       expect(t.calls.talk[0].audioUrl).toMatch(/^https:\/\/app\.example\/api\/media\/preview\/off_demo_tavo-k\d-[A-Za-z0-9]+\.mp3$/);
-      const audio = await t.get(t.calls.talk[0].audioUrl.slice(BASE.length));
+      const audio = await t.get(t.calls.talk[0].audioUrl!.slice(BASE.length));
       expect(audio.headers["content-type"]).toBe("audio/mpeg");
       expect(audio.rawPayload.equals(MP3)).toBe(true);
       // The lines are the concept's own, made once.
@@ -285,8 +313,8 @@ describe("POST /api/offers/:id/content-plan/preview for a concept with the creat
     }
   });
 
-  it("no public URL, or no talking model: 409 preview_unavailable and the control does not exist", async () => {
-    for (const options of [{ publicBaseUrl: null }, { talk: false }]) {
+  it("no talking model, or a model that fetches the voice itself and no public URL: 409 preview_unavailable and the control does not exist", async () => {
+    for (const options of [{ publicBaseUrl: null, audio: "url" as const }, { talk: false }]) {
       const t = await appWith(options);
       try {
         await t.prepare("off_demo_tavo");
@@ -299,6 +327,21 @@ describe("POST /api/offers/:id/content-plan/preview for a concept with the creat
       } finally {
         await t.app.close();
       }
+    }
+  });
+
+  it("a model that takes the voice inline needs no public URL at all", async () => {
+    const t = await appWith({ publicBaseUrl: null });
+    try {
+      await t.prepare("off_demo_tavo");
+      expect((await t.plan("off_demo_tavo")).preview.available).toBe(true);
+      await t.preview("off_demo_tavo");
+      const done = await t.until("off_demo_tavo", (preview) => preview.status === "ready" || preview.status === "failed");
+      expect(done.preview).toMatchObject({ status: "ready", clipKind: "talking", voice: "cloned" });
+      expect(t.calls.talk[0].audio.equals(MP3)).toBe(true);
+      expect(t.calls.talk[0].audioUrl).toBeNull();
+    } finally {
+      await t.app.close();
     }
   });
 
@@ -445,29 +488,91 @@ describe("a saved talking clip", () => {
 });
 
 describe("the talking adapter and its environment", () => {
-  it("the request: the still inline, the audio as a URL, 720p, the endpoint from the options", async () => {
+  it("the request shapes: motion_prompt with the voice inline at 1080p; prompt with the voice as a URL at 720p", async () => {
     const seen: Array<{ url: string; headers: Record<string, string>; body: Record<string, unknown> }> = [];
     const original = globalThis.fetch;
     globalThis.fetch = (async (url: string, init: { headers: Record<string, string>; body: string }) => {
       seen.push({ url, headers: init.headers, body: JSON.parse(init.body) });
       return new Response(JSON.stringify({ request_id: "r1", status_url: "https://queue.example/s", response_url: "https://queue.example/r" }), { status: 200 });
     }) as unknown as typeof fetch;
+    const signal = new AbortController().signal;
+    const image = `data:image/jpeg;base64,${JPEG.toString("base64")}`;
     try {
-      const adapter = createFalTalkAdapter({ apiKey: "k", endpoint: "owner/talk-model" });
-      const job = await adapter.submit({ prompt: "talks", still: JPEG, audioUrl: "https://app.example/a.mp3", signal: new AbortController().signal });
+      const inline = createFalTalkAdapter({ apiKey: "k", endpoint: "owner/talk-model", shape: "motion_prompt" });
+      expect(inline.audio).toBe("inline");
+      const job = await inline.submit({ prompt: "talks", still: JPEG, audio: MP3, audioUrl: null, signal });
       expect(job).toEqual({ requestId: "r1", statusUrl: "https://queue.example/s", responseUrl: "https://queue.example/r" });
       expect(seen[0].url).toBe("https://queue.fal.run/owner/talk-model");
       expect(seen[0].headers.authorization).toBe("Key k");
-      expect(seen[0].body).toEqual({ prompt: "talks", image_url: `data:image/jpeg;base64,${JPEG.toString("base64")}`, audio_url: "https://app.example/a.mp3", resolution: "720p" });
+      expect(seen[0].body).toEqual({ motion_prompt: "talks", image_url: image, audio_url: `data:audio/mpeg;base64,${MP3.toString("base64")}`, resolution: "1080p" });
+
+      const byUrl = createFalTalkAdapter({ apiKey: "k", endpoint: "owner/other-model", shape: "prompt" });
+      expect(byUrl.audio).toBe("url");
+      await byUrl.submit({ prompt: "talks", still: JPEG, audio: MP3, audioUrl: "https://app.example/a.mp3", signal });
+      expect(seen[1].body).toEqual({ prompt: "talks", image_url: image, audio_url: "https://app.example/a.mp3", resolution: "720p" });
+      await expect(byUrl.submit({ prompt: "talks", still: JPEG, audio: MP3, audioUrl: null, signal })).rejects.toThrow(/public address/);
     } finally {
       globalThis.fetch = original;
     }
   });
 
+  it("the shape of an endpoint: FAL_TALK_SHAPE, else its family, else none and no adapter", () => {
+    expect(talkShapeFor("heygen/some-model/image-to-video")).toBe("motion_prompt");
+    expect(talkShapeFor("fal-ai/bytedance/some-model")).toBe("prompt");
+    expect(talkShapeFor("owner/unknown")).toBeNull();
+    expect(talkShapeFor("owner/unknown", "prompt")).toBe("prompt");
+    expect(talkShapeFor("heygen/some-model", "nonsense")).toBe("motion_prompt");
+    expect(previewAdaptersFromEnv({ FAL_KEY: "k", FAL_TALK_ENDPOINT: "owner/unknown" }).talk).toBeNull();
+    expect(previewAdaptersFromEnv({ FAL_KEY: "k", FAL_TALK_ENDPOINT: "owner/unknown", FAL_TALK_SHAPE: "motion_prompt" }).talk?.audio).toBe("inline");
+    expect(previewAdaptersFromEnv({ FAL_KEY: "k", FAL_TALK_ENDPOINT: "heygen/some-model" }).talk?.audio).toBe("inline");
+    expect(previewAdaptersFromEnv({ FAL_KEY: "k", FAL_TALK_ENDPOINT: "fal-ai/bytedance/some-model" }).talk?.audio).toBe("url");
+  });
+
+  it("the voice of a talking clip: its own model and settings from the environment, never a style tag", async () => {
+    const seen: Array<Record<string, unknown>> = [];
+    const original = globalThis.fetch;
+    globalThis.fetch = (async (_url: string, init: { body: string }) => {
+      seen.push(JSON.parse(init.body));
+      return new Response(Buffer.alloc(2000, 1), { status: 200 });
+    }) as unknown as typeof fetch;
+    const env = { ELEVENLABS_API_KEY: "k", ELEVENLABS_VOICE_ID: "v", ELEVENLABS_MODEL: "lively", ELEVENLABS_VOICE_SETTINGS: '{"stability":0}', ELEVENLABS_STYLE_TAG: "upbeat", ELEVENLABS_VOICE_CLONED: "true" };
+    const signal = new AbortController().signal;
+    try {
+      await voiceAdapterFromEnv(env)!.synthesize({ text: "Salut.", lang: "ro", signal });
+      expect(seen[0]).toEqual({ text: "[upbeat] Salut.", model_id: "lively", language_code: "ro", voice_settings: { stability: 0 } });
+      // With no _TALK variable the talking voice falls back to the same model and settings, without the tag.
+      await voiceAdapterFromEnv(env, "talking")!.synthesize({ text: "Salut.", lang: "ro", signal });
+      expect(seen[1]).toEqual({ text: "Salut.", model_id: "lively", language_code: "ro", voice_settings: { stability: 0 } });
+      const talk = voiceAdapterFromEnv({ ...env, ELEVENLABS_MODEL_TALK: "faithful", ELEVENLABS_VOICE_SETTINGS_TALK: '{"stability":0.5,"style":0}' }, "talking")!;
+      expect(talk.kind).toBe("cloned");
+      await talk.synthesize({ text: "Salut.", lang: "ro", signal });
+      expect(seen[2]).toEqual({ text: "Salut.", model_id: "faithful", language_code: "ro", voice_settings: { stability: 0.5, style: 0 } });
+      // The faceless voice is untouched by the _TALK variables.
+      await voiceAdapterFromEnv({ ...env, ELEVENLABS_MODEL_TALK: "faithful" })!.synthesize({ text: "Salut.", lang: "ro", signal });
+      expect(seen[3].model_id).toBe("lively");
+      expect(voiceAdapterFromEnv({ ELEVENLABS_API_KEY: "k", ELEVENLABS_VOICE_ID: "v", ELEVENLABS_MODEL_TALK: "faithful" })).toBeNull();
+      expect(voiceAdapterFromEnv({ ELEVENLABS_API_KEY: "k", ELEVENLABS_VOICE_ID: "v", ELEVENLABS_MODEL_TALK: "faithful" }, "talking")).not.toBeNull();
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  it("the routing table: every format has one pipeline, and the kinds follow it", () => {
+    expect(Object.keys(PREVIEW_PIPELINE_BY_FORMAT).sort()).toEqual([...CONCEPT_FORMATS].sort());
+    for (const format of CONCEPT_FORMATS) {
+      const kind = PREVIEW_PIPELINE_BY_FORMAT[format];
+      expect(isPreviewableFormat(format)).toBe(kind === "faceless");
+      expect(isTalkingFormat(format)).toBe(kind === "talking");
+      expect(conceptPreviewKind({ format }, true)).toBe(kind);
+      expect(conceptPreviewKind({ format }, false)).toBe(PREVIEW_PIPELINES[kind].needsFaceReference ? null : kind);
+    }
+    expect(conceptPreviewKind({ format: "unknown" }, true)).toBeNull();
+  });
+
   it("the adapter exists only with FAL_KEY and FAL_TALK_ENDPOINT", () => {
     expect(previewAdaptersFromEnv({ FAL_KEY: "k" }).talk).toBeNull();
-    expect(previewAdaptersFromEnv({ FAL_TALK_ENDPOINT: "owner/talk-model" }).talk).toBeNull();
-    expect(previewAdaptersFromEnv({ FAL_KEY: "k", FAL_TALK_ENDPOINT: "owner/talk-model" }).talk).not.toBeNull();
+    expect(previewAdaptersFromEnv({ FAL_TALK_ENDPOINT: "heygen/talk-model" }).talk).toBeNull();
+    expect(previewAdaptersFromEnv({ FAL_KEY: "k", FAL_TALK_ENDPOINT: "heygen/talk-model" }).talk).not.toBeNull();
   });
 
   it("the public address: PUBLIC_BASE_URL, else the Railway domain, else none", () => {

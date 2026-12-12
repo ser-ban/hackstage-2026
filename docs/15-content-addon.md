@@ -29,9 +29,11 @@ of templates, pricing of the add-on on screen, anything that claims a trend.
    instrumental, 140 bpm feel"), never a title.
 3. **Likeness.** The restriction is on what we *generate*, not on what a creator films. A concept
    may put the creator on camera (it is their own content: a dance, a transition, getting ready,
-   talking to the phone). A generated preview is always faceless: it is offered only for concepts
-   whose format is faceless (`pov`, `product_in_hand`, `before_after`, `text_overlay`), which the
-   server marks `previewable: true`. The lead chose option C for the pitch: a real Global Records
+   talking to the phone). A generated preview is faceless for concepts whose format is faceless
+   (`pov`, `product_in_hand`, `before_after`, `text_overlay`), which the server marks
+   `previewable: true`. A concept that puts the creator on camera has a generated preview, a
+   talking clip, only for a creator with a face reference: a generated portrait of a fictional
+   profile, or a photo the person gave with consent (section 12). The lead chose option C for the pitch: a real Global Records
    artist appears only on the Song studio screen (section 10), which has no deal, no offer and no
    price, and carries a fixed notice that the artist has not taken part. No concept there shows,
    quotes or imitates the artist; Art. 9 allows the artist's name and official material inside
@@ -99,6 +101,9 @@ of templates, pricing of the add-on on screen, anything that claims a trend.
 | `preview.status` | `"none"` \| `"queued"` \| `"rendering"` \| `"ready"` \| `"failed"` | layer 2 |
 | `preview.kind` | `"video"` \| null | |
 | `preview.saved` | boolean | true when the clip is a saved run from `data/media/` |
+| `preview.clipKind` | `"faceless"` \| `"talking"` \| null | section 12. The existing `preview.kind` stays `"video"`, so the new field has its own name |
+| `preview.face` | `"fictional"` \| `"consented"` \| null | what the person in a talking clip was made from |
+| `faceReference` | `{ url, kind }` or null | the creator's face reference, when there is one |
 
 Endpoints:
 
@@ -144,6 +149,7 @@ accepted.
 | Brand view after approval | MUST | The same ring and line, arriving without a reload (poll) |
 | Media switch (manager view only) | MUST | A switch, off by default: "Allow an AI-generated preview for this deal". Under it: "Off by default. Some labels do not use AI-generated media; the strategy works without it." The brand view shows the line "Strategy only. The manager has not allowed generated media." or "The manager allows a generated preview." |
 | Preview (layer 2) | SHOULD | Only when `mediaPolicy` is `preview_allowed`. On the approved card: button "Generate preview" (only when available); then "Rendering preview." with a `Skeleton` in a 9:16 frame; then the player with the fixed label of rule 4. A saved clip also shows "Saved run." |
+| Talking preview | SHOULD | Section 12. On an approved concept that puts the creator on camera, when the creator has a face reference: the same button and states; the player shows the talking clip, "Sound on" plays its own voice; under the fixed label "Fictional person. Generated face." or "Face and voice from samples given with consent."; the "Inputs" row adds the face reference thumbnail with the same wording |
 | Not accepted yet | MUST | `EmptyState`: "The content plan opens when the offer is accepted." |
 
 Done when:
@@ -434,6 +440,24 @@ line were compared by ear.
 | Ceiling | The clone carries the tone of the recording it was made from. This one came from a calm explainer read, so every take leans monotone |
 | Plan | Using an instant clone through the API needs the Starter plan or above; on pay-as-you-go the call is refused with `ivc_not_permitted` |
 
+**Second round, with a face on screen (12 Dec, afternoon)**
+
+Once the speaker's face was visible, the lead judged the shipped `eleven_v3` settings "nothing
+like me": the most expressive setting, the style tag and the speed-up all trade likeness for
+liveliness. Five more takes were compared:
+
+| Take | Verdict |
+|---|---|
+| `eleven_multilingual_v2`, stability 0.5, similarity 0.9, style 0.0, speaker boost | best: very close to the real voice, brand name perfect. One word ("îmi") sounds slightly read |
+| same model, stability 0.35, style 0.35, speed 1.05 | close to the voice; a faint "zemeu" returns |
+| same model, stability 0.3, style 0.55, speed 1.08 | close to the voice |
+| `eleven_v3`, stability 0.5 or 1.0, no tag | no likeness |
+
+So there are two voice profiles. **Talking clips** (a face is on screen): `eleven_multilingual_v2`
+with the first row's settings, no tag, no speed-up. **Voice-over on faceless clips**: the
+`eleven_v3` recipe above, where liveliness matters more than identity. Raising `style` on v2
+costs pronunciation of the brand name before it buys energy.
+
 **If we come back to it**
 
 1. Record a livelier one-minute sample (talking to a phone, not reading) and clone that: the most
@@ -650,3 +674,129 @@ the frame.
 
 **Not built now.** Edit effects (zooms, cuts, whoosh sounds) and caption animation beyond a fade.
 The sound bed under faceless clips is the one added effect.
+
+## 12. Talking preview (12 Dec, 12:25 onward)
+
+A person on camera says the concept's lines. It is the preview of a concept that puts the creator
+on camera, and it exists only for a creator who has a face reference.
+
+**Inputs**
+
+| Input | Where it comes from |
+|---|---|
+| Face reference | `data/media/people/manifest.json`, one row per creator: `{ creatorId, file, kind, note }`. `kind` is `fictional` (a generated portrait of a profile of the example roster) or `consented` (a real person's photo, given with consent; the note says so, such as "Team member, consent given"). A consented photo is one more row and one file (jpg, png or webp); no code changes. When a creator has two rows the last one wins. Served from `/api/media/person/:file` |
+| Product reference | the brand's product photo (item 17) |
+| Voice | the concept's `voiceover` lines from the voice of the environment (item 18) |
+| Place | the creator's world (`world.ts`), from the concept's hook and beats |
+
+Two portraits are committed: TAVO (a man in his twenties, the look of the first test) and Ada
+Solc (a woman of about twenty, sporty). Both are generated and both rows say "Fictional person."
+
+**Rules**
+
+1. The concept's format selects the pipeline: `PREVIEW_PIPELINE_BY_FORMAT` in
+   `shared/contracts.ts`. `pov`, `product_in_hand`, `before_after` and `text_overlay` go to
+   `faceless`; `talk_to_camera`, `get_ready`, `day_in_life`, `dance` and `transition` go to
+   `talking`, which needs a face reference. A third pipeline is a new value, its rows in that
+   table and one entry in the runner's table (`preview-runner.ts`).
+2. With no face reference the endpoint answers 409 `not_previewable` for such a concept, as
+   before. The Song studio has no creator, so it gets no talking clip.
+3. The media switch covers both kinds. Off: no control, the endpoint refuses, a preview that
+   exists is removed.
+4. The still: the person of the face reference, chest up, looking into the camera as if filming
+   themselves, in the creator's world, holding the product at chest height with the label to the
+   camera. One call to the text model (task `preview_talk`, so each job is in the stats) writes
+   two short descriptions, what is around the person and how they speak; code writes the person,
+   the framing, the hand and the product (`talk-scene.ts`, `TALK_PROMPT_VERSION`). The model
+   never describes the face or the product: the two reference images decide them.
+5. The clip: the still and the voice through a talking-video model on fal (`FAL_TALK_ENDPOINT`).
+   The clip is as long as the audio. Same queue, poll every 3 s, cap of 300 s from the
+   submission, ceiling of 12 live jobs and kill switch as the faceless job. The motion prompt is
+   written by code, in the wording the lead approved: "The person talks calmly to the camera with
+   a relaxed face, small natural head movement and subtle mouth movement. No exaggerated
+   expressions. The hand holding the can stays still." (the noun comes from the product's
+   description).
+6. Which model runs is a setting; how to ask it is one table, `TALK_REQUEST_SHAPES` in
+   `preview-adapters.ts`, with two shapes. `motion_prompt`: the motion text in `motion_prompt`,
+   1080p, the voice inline as a data URI, so no public address is needed. `prompt`: the text in
+   `prompt`, 720p, and the model fetches the voice itself, so the mp3 is served from this app's
+   media route at `PUBLIC_BASE_URL`, else `RAILWAY_PUBLIC_DOMAIN`; with neither set a job of that
+   shape is unavailable. The shape is chosen by the family in the endpoint's path, or by
+   `FAL_TALK_SHAPE`; an endpoint of an unknown family with no shape set gives no talking preview.
+   Saved runs play in every case. A failed voice fails the job: there is no talking clip without
+   the lines.
+7. The voice of a talking clip is tuned for sounding like the person, because a face is on
+   screen: `ELEVENLABS_MODEL_TALK` and `ELEVENLABS_VOICE_SETTINGS_TALK` (each falls back to the
+   variable without the suffix), no style tag, no speed-up. The brand name is still sent in title
+   case (item 18). The voice of the faceless clips is unchanged. A lip-sync pass over a finished
+   clip was considered and dropped with the first model.
+8. Review of a talking still and of a saved talking clip, on six frames: rules (a), (b) and (c)
+   of section 7, no other brand and no readable wrong text, and three more: the face matches the
+   reference in every frame, the hand has five intact fingers, the lettering is correct.
+
+**Labels**
+
+Under the fixed label of rule 4 of section 2, one line by the kind of the face reference:
+"Fictional person. Generated face." for `fictional`; "Face and voice from samples given with
+consent." for `consented` with a cloned voice; "Face from a photo given with consent." for
+`consented` with a placeholder voice, so the page never claims consent for a stock voice. Then the
+voice label of item 18. The "Inputs" row shows the face reference as a thumbnail with the same
+wording, only while the preview is a talking clip. The player has no separate audio element for
+this kind: the clip is muted and loops, "Sound on" plays it once from the start with its own
+sound, then it loops muted again.
+
+**Measured**
+
+The lead compared the models on 12 Dec on a clip of his own face and chose the one of the
+`motion_prompt` shape: lips that close in a pause, clean teeth, the steadiest can and hand. The
+model of the first test (`prompt` shape) stays in the table as a setting and is not used.
+
+| Measured (12 Dec, 12:15 to 13:00) | Value |
+|---|---|
+| Model in use, `motion_prompt` shape: a 720 x 1280 still and about 7 s of voice, submit to clip | 103 s (the lead's test), 52 s and 50 s (this concept, voice inline) |
+| Its clip as returned | 1080 x 1920, 25 frames a second, 11 MB to 14 MB, sound inside, 0.14 s shorter than the audio |
+| Its cost | 0.10 US dollars a second at 1080p: about 0.70 for this clip, plus about 0.02 for the still |
+| Model of the first test, `prompt` shape: a 720 x 1280 still | 146 s and 227 s; 704 x 1248; 0.16 US dollars a second |
+| The same model from a 1152 x 2048 still | 421 s, past the cap |
+| Scene description (task `preview_talk`) | 1.9 s |
+| Still from two reference images, 720 x 1280, asked for at that size | 10.3 s (12.4 s at 1152 x 2048) |
+| Voice, three lines | 0.4 s with the talking settings, 2.0 s to 2.8 s with the faceless ones, for about 7 s of audio |
+
+A live job asks the image model for the still at 720 x 1280 (`TALK_STILL_SIZE`), the size of
+every still that was tested. A live clip is served as returned (11 MB or more at 1080p); a saved
+clip is re-encoded to 720 x 1280 under 5 MB.
+
+**What is saved**
+
+- `off_demo_tavo` k2 ("Pauză în culise", `day_in_life`): a saved talking clip, 6.89 s, 720 x
+  1280, 0.8 MB, with the lines of k2 in the cloned voice inside the clip, made with the model in
+  use and the talking voice settings. The voice is not sped up; its trailing silence was cut and
+  0.5 s of silence added, so it ends 0.49 s before the clip does (`talk-clip.ts` refuses a clip
+  with less than 0.3 s).
+- The saved runs stay frozen: no concept was written again. k1 keeps its faceless clip and k2
+  has the talking clip; the manager approves one concept and that concept's own saved preview
+  plays. A talking clip answers only while the creator's face reference is the file it was made
+  from and `TALK_PROMPT_VERSION` is the one in its manifest row; it does not depend on
+  `SCENE_PROMPT_VERSION`.
+- Reviewed on six frames. Backstage: flight cases, coiled cables, a dark curtain, warm stage
+  light, a microphone stand. The face is the reference's in all six. The hand and the can stay
+  where they are; five fingers; "ZMEU" and the violet ring are correct in every frame; a towel
+  lies on the shoulder throughout. The mouth is open in the second and third frames and closed
+  in the others. Known limits: the eyes are closed in the fourth frame (a blink) and the
+  eyebrows are raised in the third.
+- Four clips were made for this concept, about 3.60 US dollars in all: two with the model of the
+  first test (one took 421 s, one was rejected because the hand and the can drift down and the
+  background changes), one with the model in use and the earlier voice settings, and the one
+  that is kept.
+- Not judged here: the sound of the voice and how well the lips follow it. Nobody has listened
+  to this clip yet; the lead does before the stage.
+
+Variables of a live talking job: `OPENAI_API_KEY`, `AI_IMAGE_MODEL`, `FAL_KEY`,
+`FAL_TALK_ENDPOINT` (optionally `FAL_TALK_SHAPE`), the three voice variables of item 18 with
+`ELEVENLABS_MODEL_TALK` and `ELEVENLABS_VOICE_SETTINGS_TALK`, and, only for the `prompt` shape,
+`PUBLIC_BASE_URL` or `RAILWAY_PUBLIC_DOMAIN`. No key and no model id is in the repository.
+
+The tool: `tsx server/content/talk-clip.ts voice | still | clip | save`, after
+`speak.ts --talk` for the raw voice. For a model that fetches the voice itself the track is
+listed under `staged` in `data/media/manifest.json`, so a deployed app serves it before its clip
+exists.
