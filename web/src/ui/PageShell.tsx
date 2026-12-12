@@ -16,7 +16,7 @@ export interface PageShellProps {
   identity?: { name: string; detail?: string };
   /** Optional controls in the bar. */
   actions?: ReactNode;
-  /** Content max width 720, 1120, or full bleed. */
+  /** Content max width 720, 1680, or full bleed. */
   width?: 'narrow' | 'default' | 'wide';
   /**
    * `tool` (default) for working pages. `stage` for `/`, the composer before a brief is sent and
@@ -35,7 +35,7 @@ const AREAS = [
   { key: 'studio', to: '/studio', label: 'Studio' },
 ] as const;
 
-// Content 720 or 1120 px wide inside the 32 px outer margins; `wide` is full bleed.
+// Content 720 px wide, or the window's width up to 1680 px, inside the 32 px outer margins; `wide` is full bleed.
 const widths = { narrow: 'w-col-narrow', default: 'w-col-content', wide: 'w-full' } as const;
 
 // The bar shows the first word of the product name; the style sets it in capitals, as it does the labels below.

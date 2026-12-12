@@ -83,7 +83,7 @@ export default {
       },
       maxWidth: { narrow: '720px', content: '1120px', paper: '794px' },
       // PageShell columns: the content width plus the two outer margins (16 px, 32 px from 860 wide).
-      width: { 'col-narrow': 'min(100%, 784px)', 'col-content': 'min(100%, 1184px)' },
+      width: { 'col-narrow': 'min(100%, 784px)', 'col-content': 'min(100%, 1744px)' },
     },
   },
   plugins: [

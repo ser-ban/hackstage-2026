@@ -3,7 +3,7 @@
 // the client reports as an error: for these reads an error means "not there".
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type { CreatorProfile } from '@shared/contracts';
-import { api, type ClientError } from '@/lib';
+import { api, ClientError } from '@/lib';
 import {
   FALLBACK_PAIR,
   parseDemoFilm,
@@ -88,14 +88,19 @@ export function useAuthorityPair(): UseQueryResult<AuthorityChartData, ClientErr
 export function useDemoFilm(): UseQueryResult<DemoFilm | null, ClientError> {
   return useQuery<DemoFilm | null, ClientError>({
     queryKey: ['landing', 'demo-film'],
+    // A file that is not there (404) means no film. Any other failure (the server restarting, the
+    // network) is tried again, so one bad moment does not leave the still up for the whole visit.
     queryFn: async ({ signal }) => {
       try {
         return parseDemoFilm(await api<unknown>(DEMO_FILM_PATH, { signal }));
-      } catch {
-        return null;
+      } catch (error) {
+        if (error instanceof ClientError && error.status === 404) return null;
+        throw error;
       }
     },
     ...once,
+    retry: 4,
+    retryDelay: 2000,
   });
 }
 

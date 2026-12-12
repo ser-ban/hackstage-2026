@@ -96,7 +96,7 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
             )}
           </div>
           {/* Authority sits beside the handle and the follower count, so the two numbers are read together. */}
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-start justify-between gap-2">
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="flex min-w-0 items-start gap-1.5 text-label text-fg-2">
                 <PlatformIcon platform={c.platform} size={16} className="mt-px shrink-0" />
@@ -107,7 +107,7 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
                 {c.niches[0]} · {compactFollowers(c.followers)}
               </span>
             </div>
-            <AuthorityRing value={c.authority} caption="under" hint={copy.authorityLine} />
+            <AuthorityRing value={c.authority} caption="under" hint={copy.authorityLine} className="mt-2.5" />
           </div>
         </div>
       </div>

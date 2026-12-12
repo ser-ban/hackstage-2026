@@ -152,10 +152,29 @@
   object-fit: contain;
   background-color: #09090b;
 }
-/* Its two controls, at the foot on the right, clear of the words (low left) and the emblem (centre). */
+/* A thin line along the foot: how far the loop has run. */
+.hero-film-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background-color: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+.hero-film-progress > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+/* Its two controls, at the foot on the right, clear of the words (low left) and the emblem (centre).
+   They stand to the left of "View demo", which is fixed in the window's corner. */
 .hero-film-controls {
   position: absolute;
-  right: clamp(12px, 2vw, 28px);
+  right: calc(clamp(12px, 2vw, 28px) + var(--view-demo-w) + 8px);
   bottom: clamp(12px, 2vw, 24px);
   display: flex;
   gap: 8px;
@@ -179,6 +198,33 @@
 .hero-film-btn:hover {
   border-color: var(--fg-1);
   background-color: var(--surface-2);
+}
+/* "View demo" (ViewDemo.tsx): fixed in the window's lower right corner on `/`, until the demo film
+   is on screen. The look of the film's worded button. */
+:root {
+  --view-demo-w: 148px;
+}
+.view-demo {
+  position: fixed;
+  right: clamp(12px, 2vw, 28px);
+  bottom: clamp(12px, 2vw, 24px);
+  z-index: var(--layer-sticky);
+  width: var(--view-demo-w);
+  padding: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-color: var(--accent);
+  transition:
+    opacity var(--dur-quick) var(--ease),
+    background-color var(--dur-quick) var(--ease),
+    border-color var(--dur-quick) var(--ease);
+}
+.view-demo[data-away='true'] {
+  opacity: 0;
+  pointer-events: none;
 }
 /* Play with its words, while the still waits (reduced motion): the type of every button. */
 .hero-film-start {

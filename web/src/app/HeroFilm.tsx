@@ -37,6 +37,20 @@ export function HeroFilm() {
   const [src] = useState(pickSource);
   const [playing, setPlaying] = useState(false);
   const [sound, setSound] = useState(false);
+  const fill = useRef<HTMLSpanElement>(null);
+
+  // The line along the foot follows the film frame by frame (a transform, no render).
+  useEffect(() => {
+    if (!playing) return undefined;
+    let frame = 0;
+    const tick = () => {
+      const el = video.current;
+      if (el && fill.current && el.duration > 0) fill.current.style.transform = `scaleX(${Math.min(1, el.currentTime / el.duration).toFixed(4)})`;
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [playing]);
 
   // Muted autoplay, set from code: React does not write the `muted` attribute a browser checks.
   useEffect(() => {
@@ -89,6 +103,10 @@ export function HeroFilm() {
         aria-hidden="true"
         tabIndex={-1}
       />
+      {/* Where the film is in its loop. */}
+      <span aria-hidden="true" className="hero-film-progress">
+        <span ref={fill} />
+      </span>
       <div className="hero-film-controls">
         {/* With reduced motion the still waits: its Play carries its words, so it is found at once. It
             stands in the corner with the other control, clear of the emblem in the middle of the still. */}

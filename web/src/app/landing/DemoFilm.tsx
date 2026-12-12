@@ -169,6 +169,19 @@ function FilmPlayer({ film, onMissing }: { film: DemoFilm; onMissing: () => void
     video.muted = !video.muted;
     setMuted(video.muted);
   };
+  // A film that does not load is asked for again a few times (the server may be restarting)
+  // before the section falls back to the still.
+  const tries = useRef(0);
+  const retry = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(retry.current), []);
+  const failed = () => {
+    if (tries.current >= 3) {
+      onMissing();
+      return;
+    }
+    tries.current += 1;
+    retry.current = window.setTimeout(() => videoRef.current?.load(), 2000);
+  };
   const toggleFull = () => {
     const root = rootRef.current;
     if (!root) return;
@@ -205,7 +218,7 @@ function FilmPlayer({ film, onMissing }: { film: DemoFilm; onMissing: () => void
             }}
             onSeeked={(event) => show(event.currentTarget.currentTime)}
             onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
-            onError={onMissing}
+            onError={failed}
           />
           {!playing ? (
             <span aria-hidden="true" className="ld-film-play pop">
