@@ -3,7 +3,7 @@
 // the canvas level is lazy-loaded, and level 0 shows while it loads and after any failure.
 import { Component, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Coverage, CreatorCard, FieldTuple } from '@shared/contracts';
-import { Avatar } from '@/ui';
+import { Avatar, Sheen } from '@/ui';
 import { FieldDebugContext } from './debug';
 import { useMatchRun, type MatchFieldOrigin, type MatchFieldStatus, type MatchRun } from './match-run';
 import './matchfield.css';
@@ -191,7 +191,8 @@ function Field({ status, field, coverage, candidates, winnerIds, onFocus, onReso
         dom
       )}
       <div ref={captionsRef} className="mf-captions" aria-live="polite">
-        {run.phase ? <p className="mf-phase">{run.phase}</p> : null}
+        {/* While the model works, a band of light crosses the status words (docs/17-design-v2.md, sheen). */}
+        {run.phase ? <p className="mf-phase">{run.thinking ? <Sheen>{run.phase}</Sheen> : run.phase}</p> : null}
         {run.line ? <p className="mf-count">{run.line}</p> : null}
       </div>
     </div>
