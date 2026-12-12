@@ -29,3 +29,7 @@ Human changes: none yet
 Sat 12:05 | Claude Code (Fable 5.2) | generated
 web/src/features/deal/ (InvoicePreview.tsx, PrintButton.tsx, InvoiceBlock.tsx, ContractPreview.tsx, DealPage.tsx, copy.ts): the invoice preview on paper and the Print button, built from docs/02-product.md A5 and docs/07-design.md. Copy checked against the no-ai-slop skill and docs/16-copy-rules.md
 Human changes: none yet
+
+Sat 12:15 | Claude Code (Fable 5.2) | generated
+docs/board/inbox.md: re-check of the inbox and summary screens after the shared primitive changes, a read-only pass on staging, and the top-bar request; no source change
+Human changes: none yet

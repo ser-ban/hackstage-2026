@@ -1,18 +1,19 @@
 # Board: INBOX (Miriam)
-Updated: Sat 12:05
+Updated: Sat 12:15
 
 ## Now
-- Every MUST and SHOULD row of B0, B1 and A5 is on main with this push. Last two, A5: "Preview invoice" opens the invoice on paper ("Factură (model)", number, issue and due date, issuer, billed to, a line per accepted offer, subtotal, fee, total with "+ VAT where applicable", MODEL watermark, the deal's disclaimer as footnote); "Print" in both previews calls the browser's print dialog, and the shared print rules leave only the sheet on white.
-- Checked on localhost in a browser, on `cmp_demo`: the invoice shows 4 000, 1 500, 5 500, 550, 6 050 and no VAT amount; under print media only the sheet is visible; Escape returns focus to "Preview invoice"; at 390 px the table fits the sheet; the summary still fits 1280 x 720 with the counters row in view.
-- REQ-lead-07 (header by kind), tab counts, the brand's message and the note on decline and counter went to main at 12:05.
+- Every MUST and SHOULD row of B0, B1 and A5 is on main (the last two, the invoice preview on paper and "Print", since 12:05; the header by kind, tab counts, the brand's message and the note since 12:03).
+- After the shared changes of 12:09 (small buttons at 16 px, 44 px hit areas, tabs, document titles): my screens re-checked on localhost at 1280 x 720 and 614 x 780. Nothing moved: "Accept" and "Send counter" stay above the fold, the counters row of the summary is in view, no console errors, titles read "Inbox", "Offer", "Booking summary".
+- Staging, read only, build 1fd1a7f at 12:15: the three views (header by kind, the Independents note, groups, tab counts 2 / 1 / 1), one offer in each of Opened, Countered, Accepted (company and individual) and Declined (lines, exactly one gold amount, none on the declined one, buttons only where allowed, status lines), the summary of `cmp_demo` (5 500 / 550 / 6 050, 90, 1 410, 5 950 left) and the three previews with their titles. No request other than GET was sent; no console errors. No `sent` offer was opened, so nothing on staging changed.
 
 ## Next
 - The findings of the lead's audit when they arrive on the lead board.
-- Until then: each "done when" line of B0, B1 and A5 once more on staging, read only.
+- Nothing else of mine is unfinished in `docs/02-product.md`.
 
 ## Requests
 | id | to | what I need and why | blocking | status |
 |---|---|---|---|---|
+| REQ-inbox-05 | lead | `PageShell` top bar between 560 and about 650 px wide, with an identity (the label inbox): the product name wraps onto two lines and the identity text ("Mara Dinu, Brand Partnerships") runs over the word "Inbox". Clean from 660 px. The one-laptop stage layout at 125% zoom gives the inbox window about 614 px, so laptop B's first screen shows it. Seen on localhost at main 1fd1a7f. Suggestion: keep the name on one line and show the identity from 660 px or wider, or let it truncate inside its own box | no | open |
 | REQ-inbox-04 | lead | staging served an old build | no | done: staging moved on (5fb1008 at 12:01) |
 | REQ-inbox-01, -02, -03 | lead | `formatDate`; favicon; `Stepper` typing | no | done |
 
