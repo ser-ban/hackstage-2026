@@ -1,7 +1,9 @@
 # Board: BRAND (Octavian)
-Updated: Sat 20:30
+Updated: Sat 20:50
 
 ## Now
+**20:50.** Flow merge (41e3652: step rail, Authority sort, next-step links, PlanStep) checked on the brand path, Chromium, cached stage run. At 1280 x 720 every A0 to A4 done-when line passes as at 20:25 (totals €5,500 of €12,000, counter in 0.8 s, budget "€6,050 of €12,000 used €5,950 left", reload, other browser, `cmp_demo`); the rail reads Brief, Match, Offer, Preview, Booked with Match current on the shortlist; "Authority" sorts TAVO 88, Ada Solc 84, Kaiser Nord 74, DJ Veghe 72; accepted rows show "See the content plan"; no console errors. At 1024 x 576 everything the presenter points at is still in view, but the rail costs 24 px: the first template tile now ends at y 572 of 576. One more row above it and it is under the fold.
+
 **20:30. Q-brand-05 closed by a78007c**, checked in Chromium at 1280 x 720 and 1024 x 576: the first tile "Lansare produs" fills s01 exactly, the product phrase "o băutură energizantă fără zahăr" is selected and focused (7 to 39), the tile is pressed and "Find who fits" enabled; typing over the phrase keeps the rest and unpresses the tile; untouched, it returns "Saved result for this sample brief." with TAVO and Ada Solc. The tile is in view at 1024 x 576 (y 436 to 548). Every tile fills a sample: RO s01, s05, s04, s02, s06; EN s03, s05, s04, s02, s06. One thing left for you: `docs/02` A0 still lists "Brief templates" (bracket templates) and "Sample chips" as MUST rows; they now describe a page that is not built.
 
 **20:25.** Integration on main (a7cdb44) merged and checked on the brand path, cached stage run, Chromium. At 1280 x 720 every A0 to A4 done-when line passes: totals "Offers €5,000 + fee €500 = €5,500 of €12,000", counter in 0.8 s, accept, budget "€6,050 of €12,000 used €5,950 left", summary link, reload, other browser, `cmp_demo`, unknown campaign. At 1024 x 576 every point the presenter shows is in view without scrolling, the template tiles included (y 436 to 548). No violet left in the brand files (rule 12 as of a7cdb44); faces under rule 9 answered by a7cdb44. The violet-ring note below is void.
