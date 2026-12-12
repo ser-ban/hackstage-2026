@@ -244,6 +244,7 @@ First line and basis by status:
 | `countered` | "Brand offered {proposedPriceCents}" struck through, then "Your counter {currentPriceCents}" | `currentPriceCents` |
 | `accepted` | "Agreed {agreedPriceCents}" | `agreedPriceCents` |
 | `declined` | "Brand offered {currentPriceCents}" | `currentPriceCents`, muted |
+| `declined` after a counter | "Brand offered {proposedPriceCents}" struck through, then "Your counter {currentPriceCents}"; status line "Declined by the brand."; no price-check sentence | `currentPriceCents`, muted |
 
 Done when:
 - For TAVO at 3 500: commission 700, receives 2 800, "500 under the rate card (from 4 000). Suggested counter: 4 000." With the counter field at 4 000: commission 800, receives 3 200.
