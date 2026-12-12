@@ -1,11 +1,12 @@
 import { useRef } from 'react';
+import { TriangleAlert } from 'lucide-react';
 import type { ParsedBrief, RosterItem } from '@shared/contracts';
 import { PLATFORM_FEE_BPS } from '@shared/constants';
 import { useCampaignStore, useCreateOffer } from '@/lib';
 import { Button, Money, Sheet } from '@/ui';
 import { OfferBlock } from './OfferBlock';
 import { copy } from './copy';
-import { buildOfferRequest, totalsOf, type OfferBlockState } from './offer-blocks';
+import { buildOfferRequest, isDueDateValid, overBudgetCents, totalsOf, type OfferBlockState } from './offer-blocks';
 
 export interface OfferDrawerProps {
   open: boolean;
@@ -26,11 +27,20 @@ export interface OfferDrawerProps {
 export function OfferDrawer({ open, onOpenChange, items, blocks, onBlock, campaignId, brief, briefText, onSent, onAllSent }: OfferDrawerProps) {
   const create = useCreateOffer();
   const running = useRef(false);
-  const shown = items.filter((i) => blocks[i.creator.id]);
-  const sending = shown.some((i) => blocks[i.creator.id].state === 'sending');
-  const todo = shown.filter((i) => blocks[i.creator.id].state !== 'sent').length;
-  const totals = totalsOf(shown.map((i) => blocks[i.creator.id].amountCents), brief.budgetCents);
-  const dateOk = shown.every((i) => blocks[i.creator.id].dueDate !== '');
+  const live = items.filter((i) => blocks[i.creator.id]);
+  // While the sheet animates closed the page has already cleared its state: keep showing the last real one.
+  const snap = useRef<{ items: RosterItem[]; blocks: Record<string, OfferBlockState>; label: string } | null>(null);
+  const frozen = live.length === 0 && snap.current !== null;
+  const shown = frozen ? snap.current!.items : live;
+  const view = frozen ? snap.current!.blocks : blocks;
+  const sending = shown.some((i) => view[i.creator.id].state === 'sending');
+  const todo = shown.filter((i) => view[i.creator.id].state !== 'sent').length;
+  const amounts = shown.map((i) => view[i.creator.id].amountCents);
+  const totals = totalsOf(amounts, brief.budgetCents);
+  const over = overBudgetCents(amounts, brief.budgetCents);
+  const dateOk = shown.every((i) => view[i.creator.id].state === 'sent' || isDueDateValid(view[i.creator.id].dueDate));
+  const label = todo > 0 ? copy.sendN(todo) : (snap.current?.label ?? copy.sendN(shown.length));
+  if (!frozen && live.length > 0) snap.current = { items: live, blocks, label };
 
   const send = async () => {
     if (running.current) return;
@@ -59,22 +69,32 @@ export function OfferDrawer({ open, onOpenChange, items, blocks, onBlock, campai
 
   const footer = (
     <div className="flex flex-col gap-3">
-      <p className="m-0 flex flex-wrap items-baseline gap-x-2 text-body-lg text-fg-2">
+      <p className="m-0 text-body text-fg-3">{copy.footnote}</p>
+      <p className="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-body-lg text-fg-2">
         <span>{copy.totalsOffers}</span>
-        <Money cents={totals.subtotalCents} size="md" />
-        <span>+ {PLATFORM_FEE_BPS / 100}% {copy.totalsFee}</span>
-        <Money cents={totals.feeCents} size="md" />
+        <Money cents={totals.subtotalCents} size="lg" />
+        <span>
+          + {PLATFORM_FEE_BPS / 100}% {copy.totalsFee}
+        </span>
+        <Money cents={totals.feeCents} size="lg" />
         <span>=</span>
-        <Money cents={totals.totalCents} size="md" tone="gold" />
+        <Money cents={totals.totalCents} size="lg" tone="gold" />
         {totals.budgetCents !== null ? (
           <>
             <span>{copy.totalsOf}</span>
-            <Money cents={totals.budgetCents} size="md" />
+            <Money cents={totals.budgetCents} size="lg" />
           </>
         ) : null}
       </p>
+      {over !== null ? (
+        <p role="status" className="m-0 flex items-center gap-2 text-body-lg text-fg-1">
+          <TriangleAlert aria-hidden="true" size={16} className="shrink-0 text-state-no" />
+          <Money cents={over} size="md" />
+          <span>{copy.overBudget}</span>
+        </p>
+      ) : null}
       <Button size="lg" onClick={() => void send()} disabled={sending || todo === 0 || !dateOk} loading={sending}>
-        {sending ? copy.sending : copy.sendN(todo)}
+        {sending ? copy.sending : label}
       </Button>
     </div>
   );
@@ -83,7 +103,7 @@ export function OfferDrawer({ open, onOpenChange, items, blocks, onBlock, campai
     <Sheet open={open} onOpenChange={(o) => !sending && onOpenChange(o)} title={copy.drawerTitle} width="lg" footer={footer}>
       <div className="flex flex-col gap-4">
         {shown.map((item) => (
-          <OfferBlock key={item.creator.id} item={item} block={blocks[item.creator.id]} onChange={(next) => onBlock(item.creator.id, next)} />
+          <OfferBlock key={item.creator.id} item={item} block={view[item.creator.id]} onChange={(next) => onBlock(item.creator.id, next)} />
         ))}
       </div>
     </Sheet>

@@ -12,8 +12,15 @@ export interface TrackerRowProps {
 }
 
 /** One offer: who, what, amount, status. A countered offer carries the two legal buttons. */
+/** The note of the latest countered or declined event, if it has one. */
+function latestNote(offer: Offer): string | null {
+  const ev = [...offer.events].reverse().find((e) => e.type === 'countered' || e.type === 'declined');
+  return ev?.note ?? null;
+}
+
 export function TrackerRow({ offer, pending, onAction }: TrackerRowProps) {
   const actions = allowedActions(offer, 'brand');
+  const note = latestNote(offer);
   const who = offer.creator.manager?.name ?? offer.creator.name;
   return (
     <Surface level={1} padding="sm" className="flex flex-col gap-3 px-4">
@@ -45,6 +52,7 @@ export function TrackerRow({ offer, pending, onAction }: TrackerRowProps) {
           ) : null}
         </div>
       ) : null}
+      {note ? <p className="m-0 text-body text-fg-3">{`${who}: "${note}"`}</p> : null}
       {offer.status === 'accepted' ? (
         <div>
           <ContentEntry offerId={offer.id} viewer="brand" />
