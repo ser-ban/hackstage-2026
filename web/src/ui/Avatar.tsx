@@ -49,14 +49,16 @@ export function Avatar({ id, name, size = 'md', ring = 'none', className }: Avat
       style={{
         width: px,
         height: px,
-        background: m.fill,
+        // The monogram fill, lit from the top, with a hairline that keeps the circle crisp on black.
+        background: `linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0) 62%), ${m.fill}`,
+        boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.10)',
         color: m.text,
-        fontSize: Math.round(px * 0.38),
+        fontSize: Math.max(10, Math.round(px * 0.38)),
         lineHeight: 1,
         letterSpacing: '0.01em',
         whiteSpace: 'nowrap',
         outline:
-          ring === 'example' ? '1.5px dashed var(--fg-3)' : ring === 'match' ? '2px solid var(--match)' : undefined,
+          ring === 'example' ? '1px dashed var(--fg-3)' : ring === 'match' ? '1.5px solid var(--match)' : undefined,
         outlineOffset: ring === 'none' ? undefined : 2,
       }}
     >

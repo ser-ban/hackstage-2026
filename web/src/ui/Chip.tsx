@@ -8,6 +8,7 @@ export interface ChipProps {
   selected?: boolean;
   /** Makes it a toggle button with aria-pressed. */
   onClick?: () => void;
+  /** 24 px with 12 px text; 28 px with 13 px text. */
   size?: 'md' | 'lg';
   title?: string;
   className?: string;
@@ -15,25 +16,25 @@ export interface ChipProps {
 }
 
 const tones = {
-  neutral: 'bg-surface-3 text-fg-2',
-  match: 'bg-match-wash text-match-fg',
+  neutral: 'bg-tint-2 text-fg-2 border-rule-1',
+  match: 'bg-match-wash text-match-fg border-transparent',
   evidence: 'bg-transparent text-fg-2 border-rule-2',
 } as const;
 
-const sizes = { md: 'h-7 px-3 text-label', lg: 'h-9 px-4 text-body' } as const;
+const sizes = { md: 'h-6 px-2 text-[12px] leading-4', lg: 'h-7 px-2.5 text-[13px] leading-[18px]' } as const;
 
 export function Chip({ tone = 'neutral', icon, selected = false, onClick, size = 'md', title, className, children }: ChipProps) {
   const cls = cn(
-    'inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent align-middle',
+    'inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-sm border align-middle font-[480]',
     tones[tone],
     sizes[size],
-    onClick && 'hit-44 cursor-pointer transition-colors duration-press ease-stage hover:border-rule-3 hover:text-fg-1 active:scale-[0.98]',
-    onClick && selected && 'border-match-rule bg-match-wash text-match-fg hover:border-match-rule hover:text-match-fg',
+    onClick && 'hit-44 press cursor-pointer hover:border-rule-3 hover:bg-tint-3 hover:text-fg-1 active:bg-tint-1',
+    onClick && selected && 'border-match-rule bg-match-wash text-match-fg hover:border-match-rule hover:bg-match-wash hover:text-match-fg',
     className,
   );
   const inner = (
     <>
-      {icon ? <span className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center">{icon}</span> : null}
+      {icon ? <span className="inline-flex h-3 w-3 shrink-0 items-center justify-center [&>svg]:h-3 [&>svg]:w-3">{icon}</span> : null}
       <span className="truncate">{children}</span>
     </>
   );

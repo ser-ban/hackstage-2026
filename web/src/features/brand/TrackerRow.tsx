@@ -1,63 +1,89 @@
+import { useState } from 'react';
 import type { Offer } from '@shared/contracts';
 import { allowedActions } from '@shared/offer-machine';
 import { deliverableLabel, formatDate, relativeTime } from '@shared/format';
 import { ContentEntry } from '@/app';
-import { Avatar, Button, Money, StatusPill, Surface } from '@/ui';
+import { Avatar, Button, Money, SignTick, StatusPill } from '@/ui';
 import { copy } from './copy';
 
 export interface TrackerRowProps {
   offer: Offer;
   pending: boolean;
   onAction: (offerId: string, type: 'accept' | 'decline') => void;
+  /** The row was not in the list when the page opened: it announces itself once. */
+  arrived?: boolean;
 }
 
-/** One offer: who, what, amount, status. A countered offer carries the two legal buttons. */
+/** The columns of a row and of the heads above the list: who, status, amount. */
+export const TRACKER_COLS = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_236px_84px]';
+
 /** The note of the latest countered or declined event, if it has one. */
 function latestNote(offer: Offer): string | null {
   const ev = [...offer.events].reverse().find((e) => e.type === 'countered' || e.type === 'declined');
   return ev?.note ?? null;
 }
 
-export function TrackerRow({ offer, pending, onAction }: TrackerRowProps) {
+/** One offer: who, what, status, amount. A countered offer carries the two legal buttons. */
+export function TrackerRow({ offer, pending, onAction, arrived = false }: TrackerRowProps) {
   const actions = allowedActions(offer, 'brand');
   const note = latestNote(offer);
   const who = offer.creator.manager?.name ?? offer.creator.name;
+
+  // What happened while the row was on screen: each status change replays the wash, and the
+  // change to accepted is signed (a gold band once, a tick that draws itself).
+  const [seen, setSeen] = useState(offer.status);
+  const [changes, setChanges] = useState(arrived ? 1 : 0);
+  const [signed, setSigned] = useState(false);
+  if (seen !== offer.status) {
+    setSeen(offer.status);
+    setChanges(changes + 1);
+    setSigned(offer.status === 'accepted');
+  }
+
   return (
-    <Surface level={1} padding="sm" className="flex flex-col gap-3 px-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Avatar id={offer.creator.id} name={offer.creator.name} size="md" ring="example" />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-body-lg text-fg-1">{offer.creator.name}</span>
-          <span className="text-body text-fg-3">
-            {deliverableLabel(offer.deliverable.type, offer.deliverable.qty)} · {copy.due} {formatDate(offer.dueDate)} · {relativeTime(offer.updatedAt)}
-          </span>
+    <li className="relative px-4 py-3">
+      {changes > 0 ? <span key={changes} aria-hidden="true" className="row-in pointer-events-none inset-0" style={{ position: 'absolute' }} /> : null}
+      {signed ? <span aria-hidden="true" className="sign" /> : null}
+      <div className={`relative ${TRACKER_COLS}`}>
+        <div className="col-span-2 flex min-w-0 items-center gap-3 sm:col-span-1">
+          <Avatar id={offer.creator.id} name={offer.creator.name} size="sm" ring="example" />
+          <div className="flex min-w-0 flex-col">
+            <span className="flex min-w-0 items-center gap-1.5 text-h3 text-fg-1">
+              <span className="truncate">{offer.creator.name}</span>
+              {signed ? <SignTick className="text-state-ok" /> : null}
+            </span>
+            <span className="truncate text-label text-fg-3">
+              {deliverableLabel(offer.deliverable.type, offer.deliverable.qty)} · {copy.due} {formatDate(offer.dueDate)} · {relativeTime(offer.updatedAt)}
+            </span>
+          </div>
         </div>
-        <Money cents={offer.currentPriceCents} size="md" />
-        <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" />
+        <span className="flex flex-wrap items-center gap-2 max-sm:pl-11">
+          <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" />
+          {/* Renders nothing until the offer is accepted. */}
+          <ContentEntry offerId={offer.id} viewer="brand" />
+        </span>
+        <Money cents={offer.currentPriceCents} size="md" countUp className="text-right" />
       </div>
       {offer.status === 'countered' ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-body-lg text-fg-1">
+        <div className="rise relative mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-2 pl-11 text-label text-fg-2">
           <span>{copy.countered(who)}</span>
           <Money cents={offer.currentPriceCents} size="md" />
           <Money cents={offer.proposedPriceCents} size="sm" strike />
-          {actions.includes('accept') ? (
-            <Button size="sm" disabled={pending} onClick={() => onAction(offer.id, 'accept')}>
-              {copy.accept} <Money cents={offer.currentPriceCents} size="sm" className="![color:inherit]" />
-            </Button>
-          ) : null}
-          {actions.includes('decline') ? (
-            <Button size="sm" variant="ghost" disabled={pending} onClick={() => onAction(offer.id, 'decline')}>
-              {copy.decline}
-            </Button>
-          ) : null}
+          <span className="ml-auto flex items-center gap-2">
+            {actions.includes('accept') ? (
+              <Button size="sm" disabled={pending} onClick={() => onAction(offer.id, 'accept')}>
+                {copy.accept} <Money cents={offer.currentPriceCents} size="sm" className="![color:inherit]" />
+              </Button>
+            ) : null}
+            {actions.includes('decline') ? (
+              <Button size="sm" variant="ghost" disabled={pending} onClick={() => onAction(offer.id, 'decline')}>
+                {copy.decline}
+              </Button>
+            ) : null}
+          </span>
         </div>
       ) : null}
-      {note ? <p className="m-0 text-body text-fg-3">{`${who}: "${note}"`}</p> : null}
-      {offer.status === 'accepted' ? (
-        <div>
-          <ContentEntry offerId={offer.id} viewer="brand" />
-        </div>
-      ) : null}
-    </Surface>
+      {note ? <p className="relative m-0 mt-2 pl-11 text-label text-fg-3">{`${who}: "${note}"`}</p> : null}
+    </li>
   );
 }

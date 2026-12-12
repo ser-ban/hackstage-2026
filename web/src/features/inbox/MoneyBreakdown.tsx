@@ -8,14 +8,17 @@ export interface MoneyBreakdownProps {
   model: BreakdownModel;
   /** The profile's name, for the "receives" row. */
   name: string;
+  /** The offer was accepted while the viewer watched: a gold band crosses the "receives" row once. */
+  signed?: boolean;
   className?: string;
 }
 
 /**
  * The receipt the manager reads top to bottom: the amount on the table, the one deduction, then
- * what the talent receives. A still panel; the only gold amount is the "receives" row.
+ * what the talent receives. The only gold amount is the "receives" row, and it is the one large
+ * figure of the screen. Amounts count to a new value when the counter moves.
  */
-export function MoneyBreakdown({ model, name, className }: MoneyBreakdownProps) {
+export function MoneyBreakdown({ model, name, signed = false, className }: MoneyBreakdownProps) {
   const { muted } = model;
   const deductionLabel =
     model.deduction.kind === 'commission'
@@ -24,38 +27,41 @@ export function MoneyBreakdown({ model, name, className }: MoneyBreakdownProps) 
   const note = model.payee === 'company' ? copy.breakdown.noteCompany : copy.breakdown.noteIndividual;
 
   return (
-    <Surface as="section" level={2} aria-labelledby="offer-money" className={cn('flex flex-col', className)}>
-      <h2 id="offer-money" className="sr-only">
+    <section aria-labelledby="offer-money" className={cn('flex flex-col gap-2.5', className)}>
+      <h2 id="offer-money" className="m-0 text-micro text-fg-3">
         {copy.breakdownHeading}
       </h2>
-      <dl className="m-0 flex flex-col gap-2">
-        {model.amounts.map((line) => (
-          <div key={line.kind} className="flex items-baseline justify-between gap-4">
-            <dt className={cn('text-body', muted || line.strike ? 'text-fg-3' : 'text-fg-1')}>{copy.breakdown[line.kind]}</dt>
-            <dd className="m-0 text-right">
-              <Money cents={line.cents} size="lg" tone={muted ? 'muted' : 'plain'} strike={line.strike} />
+      <Surface level={2} padding="none" className="overflow-hidden">
+        <dl className="m-0">
+          <div className="flex flex-col gap-2 px-4 pb-3.5 pt-3.5">
+            {model.amounts.map((line) => (
+              <div key={line.kind} className="rise flex items-baseline justify-between gap-4">
+                <dt className={cn('text-label', muted || line.strike ? 'text-fg-3' : 'text-fg-1')}>{copy.breakdown[line.kind]}</dt>
+                <dd className="m-0 text-right">
+                  <Money cents={line.cents} size="md" tone={muted ? 'muted' : 'plain'} strike={line.strike} countUp />
+                </dd>
+              </div>
+            ))}
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="text-label text-fg-3">{deductionLabel}</dt>
+              <dd className="m-0 text-right">
+                <Money cents={model.deduction.cents} size="sm" tone="muted" negative countUp />
+              </dd>
+            </div>
+          </div>
+          <div
+            className={cn('relative flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t px-4 pb-3.5 pt-3', muted ? 'border-rule-1' : 'border-money-rule')}
+            style={muted ? undefined : { backgroundImage: 'linear-gradient(180deg, var(--money-wash), rgba(232, 184, 76, 0.05))' }}
+          >
+            {signed ? <span aria-hidden="true" className="sign" /> : null}
+            <dt className={cn('pb-[3px] text-label', muted ? 'text-fg-3' : 'text-fg-1')}>{copy.breakdown.receives(name)}</dt>
+            <dd className="m-0 ml-auto text-right">
+              <Money cents={model.netCents} size="xl" tone={muted ? 'muted' : 'gold'} countUp countFrom={muted ? undefined : 0} />
             </dd>
           </div>
-        ))}
-        <div className="flex items-baseline justify-between gap-4">
-          <dt className={cn('text-body', muted ? 'text-fg-3' : 'text-fg-2')}>{deductionLabel}</dt>
-          <dd className="m-0 text-right">
-            <Money cents={model.deduction.cents} size="md" tone={muted ? 'muted' : 'plain'} negative />
-          </dd>
-        </div>
-        <div
-          className={cn(
-            'mt-2 flex items-center justify-between gap-4 border-t border-rule-2 pt-4',
-            !muted && '-mx-3 rounded-sm bg-money-wash px-3 pb-4',
-          )}
-        >
-          <dt className={cn('text-h3', muted ? 'text-fg-3' : 'text-fg-1')}>{copy.breakdown.receives(name)}</dt>
-          <dd className="m-0 text-right">
-            <Money cents={model.netCents} size="xl" tone={muted ? 'muted' : 'gold'} />
-          </dd>
-        </div>
-      </dl>
-      <p className="m-0 mt-4 text-body text-fg-3">{note}</p>
-    </Surface>
+        </dl>
+      </Surface>
+      <p className="m-0 text-label text-fg-3">{note}</p>
+    </section>
   );
 }

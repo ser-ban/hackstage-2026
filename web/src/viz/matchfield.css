@@ -6,11 +6,12 @@
   min-width: 320px;
   min-height: 240px;
   overflow: hidden;
-  background: var(--surface-0);
+  /* A page that frames the Field (`.mf-frame` below) sets these; the defaults are the first pass. */
+  background: var(--mf-bg, var(--surface-0));
 }
 .mf-stage {
   position: absolute;
-  inset: 0 0 104px 0;
+  inset: 0 0 var(--mf-caption-min, 104px) 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -105,31 +106,77 @@
   right: 0;
   bottom: 0;
   /* Two lines of room even when only the count line shows, so the stage above never jumps. */
-  min-height: 104px;
+  min-height: var(--mf-caption-min, 104px);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 24px 24px 20px;
+  padding: var(--mf-caption-pad, 24px 24px 20px);
   pointer-events: none;
   /* The captions sit on black, never on dots: a plain black band that fades in at its top edge. */
-  background: linear-gradient(to top, #000 0, #000 72%, transparent 100%);
+  background: var(--mf-caption-bg, linear-gradient(to top, #000 0, #000 72%, transparent 100%));
+  box-shadow: var(--mf-caption-rule, none);
 }
 .mf-phase {
   margin: 0;
-  font-size: 18px;
-  line-height: 28px;
-  font-weight: 420;
+  font-size: var(--mf-phase-size, 18px);
+  line-height: var(--mf-phase-line, 28px);
+  font-weight: var(--mf-phase-weight, 420);
   color: var(--fg-1);
 }
 .mf-count {
   margin: 0;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 420;
-  color: var(--fg-2);
-  font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--mf-count-size, 16px);
+  line-height: var(--mf-count-line, 24px);
+  font-weight: var(--mf-count-weight, 420);
+  color: var(--mf-count-color, var(--fg-2));
+  /* Proportional lining figures: the tabular zero of this typeface is slashed (docs/17-design-v2.md section 2). */
+  font-variant-numeric: lining-nums;
 }
+
+/* The frame a page puts around the Field (docs/17-design-v2.md section 6): a black well with a
+   hairline ring and a lit top edge, the captions as its foot bar at the tool's sizes. The well is
+   true black on purpose: the canvas paints a black disc behind its core. */
+.mf-frame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: #000;
+  box-shadow:
+    0 0 0 1px var(--rule-2),
+    0 40px 80px -48px rgba(124, 106, 247, 0.4),
+    0 18px 40px -24px rgba(0, 0, 0, 0.9);
+  --mf-bg: transparent;
+  --mf-caption-min: 44px;
+  --mf-caption-pad: 11px 16px 12px;
+  --mf-caption-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0) 100%), var(--surface-1);
+  --mf-caption-rule: inset 0 1px 0 var(--rule-1);
+  --mf-phase-size: 14px;
+  --mf-phase-line: 20px;
+  --mf-phase-weight: 560;
+  --mf-count-size: 13px;
+  --mf-count-line: 18px;
+  --mf-count-weight: 480;
+  --mf-count-color: var(--fg-3);
+}
+/* Light falling in from the top edge, and the inner highlight. Above the canvas, so it also falls on the core's disc. */
+.mf-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(124, 106, 247, 0.09), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 120px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.mf-frame .mf-captions {
+  z-index: 2;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mf-core[data-thinking='true'] .mf-core-dot,
   .mf-node {

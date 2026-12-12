@@ -3,7 +3,8 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { EXAMPLE_BRAND } from '@/app/example-brand';
 import { useCampaignStore, useOffers, useShortlist } from '@/lib';
 import { newId } from '@/lib/ids';
-import { AnchorLabel, Button, ErrorState, Money, PageShell, Skeleton, Surface, Tabs } from '@/ui';
+import { cn } from '@/lib/cn';
+import { AnchorLabel, Button, ErrorState, PageShell, Skeleton, Stagger, Surface, Tabs } from '@/ui';
 import { receiptCounts } from './receipt';
 import { BriefQuote } from './BriefQuote';
 import { copy } from './copy';
@@ -14,7 +15,7 @@ import { ShortlistBanners } from './ShortlistBanners';
 import { OfferDrawer } from './OfferDrawer';
 import { OfferTray } from './OfferTray';
 import { newBlock, type OfferBlockState } from './offer-blocks';
-import { Tracker, TRACKER_HEADING_ID } from './Tracker';
+import { BookingPanel, BudgetPanel, Tracker, TRACKER_HEADING_ID, useTrackerSide } from './Tracker';
 
 /** Moves focus to an element once it is in the page (it may wait for a refetch). Keyboard users keep their place. */
 function focusWhenReady(id: string, tries = 20) {
@@ -25,7 +26,11 @@ function focusWhenReady(id: string, tries = 20) {
 
 type Origin = { x: number; y: number; size: number };
 
-const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-6';
+// The page: a main column and a 360 px side column from 1150 px. Below that the side column is a strip on top.
+const PAGE = 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start';
+// The side column stays in view while the list scrolls. The pixel of padding keeps the panels' rings inside the scroll box.
+const SIDE = 'flex min-w-0 flex-col gap-4 lg:sticky lg:top-[68px] lg:-m-px lg:max-h-[calc(100vh-84px)] lg:overflow-y-auto lg:p-px';
+const GRID = 'grid gap-4 sm:grid-cols-2';
 
 function originsFrom(state: unknown): Map<string, Origin> {
   const map = new Map<string, Origin>();
@@ -42,13 +47,19 @@ function CardSkeletons() {
   return (
     <div className={GRID} aria-busy="true">
       {[0, 1, 2, 3].map((i) => (
-        <Surface key={i} level={1} className="flex flex-col gap-3">
-          <div className="flex items-center gap-3">
-            <Skeleton shape="circle" width={56} />
-            <Skeleton lines={2} />
+        <Surface key={i} level={1} padding="none" className="flex flex-col">
+          <div className="flex items-center gap-3 px-4 pt-4">
+            <Skeleton shape="circle" width={40} />
+            <Skeleton lines={2} width="46%" height={10} />
           </div>
-          <Skeleton lines={3} />
-          <Skeleton width={120} height={28} />
+          <div className="flex flex-col gap-3 px-4 pb-4 pt-4">
+            <Skeleton width={150} height={8} />
+            <Skeleton lines={3} height={10} />
+            <Skeleton width={220} height={24} />
+          </div>
+          <div className="border-t border-rule-1 px-4 py-3">
+            <Skeleton width={96} height={28} />
+          </div>
         </Surface>
       ))}
     </div>
@@ -71,6 +82,7 @@ export function CampaignPage() {
   const [sentAt, setSentAt] = useState<ReadonlyMap<string, number>>(new Map());
   const [profileId, setProfileId] = useState<string | null>(null);
   const offersQuery = useOffers({ campaignId });
+  const side = useTrackerSide(campaignId);
   const [tab, setTab] = useState<'roster' | 'index'>('roster');
 
   const own = campaignId === store.campaignId && store.shortlist !== null && store.brief !== null;
@@ -82,12 +94,25 @@ export function CampaignPage() {
   const identity = { name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact };
 
   if (!own || store.shortlist === null || store.brief === null) {
+    // The tracker-only view: the offers as the main column; budget and booking beside them once the deal has totals.
+    const briefText = offersQuery.data?.offers[0]?.brief.text ?? null;
+    const hasSide = side.totals !== null || briefText !== null;
     return (
       <PageShell area="brand" identity={identity}>
-        <section className="flex flex-col gap-4">
+        <div className="flex flex-col gap-5">
           <h1 className="m-0 text-h1 text-fg-1">{copy.offersHeading}</h1>
-          <Tracker campaignId={campaignId} standalone />
-        </section>
+          <div className={hasSide ? PAGE : undefined}>
+            <Tracker campaignId={campaignId} standalone />
+            {hasSide ? (
+              <Stagger as="aside" className={SIDE}>
+                <BudgetPanel campaignId={campaignId} />
+                <BookingPanel campaignId={campaignId} />
+                {/* The brief as the offers carry it: this browser did not write it, so there are no parsed slots. */}
+                {briefText !== null ? <BriefQuote text={briefText} brief={null} /> : null}
+              </Stagger>
+            ) : null}
+          </div>
+        </div>
       </PageShell>
     );
   }
@@ -137,57 +162,67 @@ export function CampaignPage() {
       return next;
     });
 
+  const flying = origins.size > 0;
+  const List = flying ? 'div' : Stagger;
+  const noOffersYet = offersQuery.data !== undefined && offerRows.length === 0 && !anyJustSent;
+
   return (
     <PageShell area="brand" identity={identity}>
-      <div className="flex flex-col gap-6">
-        {onIndexTab ? null : <Tracker campaignId={campaignId} />}
-        <header className="flex flex-col gap-4">
-          <BriefQuote text={store.briefText} brief={brief} hideMoney={onIndexTab} compact oneLine />
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-body-lg text-fg-2">
-            <span>{copy.receipt(counts.w, counts.c, counts.t)}</span>
-            {brief.budgetCents !== null && !onIndexTab ? (
-              <span>
-                {copy.budgetPrefix} <Money cents={brief.budgetCents} size="md" />
-                {copy.budgetSuffix}
-              </span>
-            ) : null}
-            {offersQuery.data !== undefined && offerRows.length === 0 && !anyJustSent ? (
-              <Button asChild variant="quiet" size="sm">
-                <Link to="/brand">{copy.editBrief}</Link>
-              </Button>
-            ) : null}
-          </div>
-        </header>
-
-        <ShortlistBanners shortlist={shortlist} retrying={retrying} onRetry={doRetry} />
-        {retry.isError ? <ErrorState compact title={copy.refetchError} onRetry={doRetry} /> : null}
-
-        {hasIndex ? (
-          <Tabs
-            value={tab}
-            onChange={(v) => setTab(v === 'index' ? 'index' : 'roster')}
-            items={[
-              { value: 'roster', label: copy.tabBookable },
-              { value: 'index', label: copy.tabIndex },
-            ]}
+      <div className={PAGE}>
+        {/* The brief, collapsed to a quoted panel: the side column from 1150 px, a strip above the page below that. */}
+        <aside className={cn(SIDE, 'lg:col-start-2 lg:row-start-1')}>
+          <BriefQuote
+            text={store.briefText}
+            brief={brief}
+            hideMoney={onIndexTab}
+            trailing={
+              noOffersYet ? (
+                <Button asChild variant="quiet" size="sm" className="-mr-2">
+                  <Link to="/brand">{copy.editBrief}</Link>
+                </Button>
+              ) : undefined
+            }
           />
-        ) : null}
+          {onIndexTab ? null : <BudgetPanel campaignId={campaignId} briefBudgetCents={brief.budgetCents} summaryLink />}
+        </aside>
 
-        {onIndexTab ? (
-          <div className={GRID}>
-            {shortlist.index.map((item, i) => (
-              <IndexCard key={item.creator.id} item={item} index={i} onOpen={setProfileId} origin={origins.get(item.creator.id)} />
-            ))}
-          </div>
-        ) : (
+        <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-1">
+          {onIndexTab ? null : <Tracker campaignId={campaignId} />}
+
           <section className="flex flex-col gap-4">
-            <h2 ref={listHeading} tabIndex={-1} className="m-0 text-h2 text-fg-1 outline-none">
-              {copy.listHeading}
-            </h2>
-            {retrying ? (
+            <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              {onIndexTab ? null : (
+                <h2 ref={listHeading} tabIndex={-1} className="m-0 text-h1 text-fg-1 outline-none">
+                  {copy.listHeading}
+                </h2>
+              )}
+              <p className="m-0 text-label text-fg-3">{copy.receipt(counts.w, counts.c, counts.t)}</p>
+            </header>
+
+            <ShortlistBanners shortlist={shortlist} retrying={retrying} onRetry={doRetry} />
+            {retry.isError ? <ErrorState compact title={copy.refetchError} onRetry={doRetry} /> : null}
+
+            {hasIndex ? (
+              <Tabs
+                value={tab}
+                onChange={(v) => setTab(v === 'index' ? 'index' : 'roster')}
+                items={[
+                  { value: 'roster', label: copy.tabBookable, count: shortlist.roster.length },
+                  { value: 'index', label: copy.tabIndex, count: shortlist.index.length },
+                ]}
+              />
+            ) : null}
+
+            {onIndexTab ? (
+              <List key="index" className={GRID}>
+                {shortlist.index.map((item, i) => (
+                  <IndexCard key={item.creator.id} item={item} index={i} onOpen={setProfileId} origin={origins.get(item.creator.id)} />
+                ))}
+              </List>
+            ) : retrying ? (
               <CardSkeletons />
             ) : (
-              <div className={GRID}>
+              <List key="roster" className={GRID}>
                 {shortlist.roster.map((item, i) => (
                   <RosterCard
                     key={item.creator.id}
@@ -201,15 +236,18 @@ export function CampaignPage() {
                     justSent={justSent(item.creator.id)}
                   />
                 ))}
-              </div>
+              </List>
             )}
-            <p className="m-0 flex flex-wrap items-baseline gap-x-2 text-body text-fg-3">
-              <span>{copy.disclosure}</span>
-              {anyEstimate ? <AnchorLabel kind="estimate" /> : null}
-            </p>
+            {onIndexTab ? null : (
+              <p className="m-0 flex flex-wrap items-baseline gap-x-2 text-[12px] font-[420] leading-4 text-fg-3">
+                <span>{copy.disclosure}</span>
+                {anyEstimate ? <AnchorLabel kind="estimate" className="text-[12px] font-[420] leading-4" /> : null}
+              </p>
+            )}
           </section>
-        )}
-        {!onIndexTab && chosen.length > 0 ? <OfferTray count={chosen.length} onSend={openDrawer} /> : null}
+          {!onIndexTab && chosen.length > 0 ? <OfferTray count={chosen.length} items={chosen} onSend={openDrawer} /> : null}
+        </div>
+
         <ProfileSheet
           item={
             profileId === null

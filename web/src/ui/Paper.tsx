@@ -34,7 +34,10 @@ export function Paper({ title, meta, footnote = 'Template. Example data.', water
   return (
     <article
       data-paper=""
-      className={cn('relative mx-auto w-full max-w-paper overflow-hidden rounded-doc bg-doc text-doc-fg', className)}
+      className={cn(
+        'relative mx-auto w-full max-w-paper overflow-hidden rounded-doc bg-doc text-doc-fg shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.06)]',
+        className,
+      )}
       style={docVars}
     >
       {watermark ? (
@@ -51,8 +54,9 @@ export function Paper({ title, meta, footnote = 'Template. Example data.', water
           <h1 className="m-0 min-w-0 text-h1 text-doc-fg">{title}</h1>
           {meta ? <div className="shrink-0 text-right text-label text-doc-fg2">{meta}</div> : null}
         </header>
-        <div className="mt-8 text-body leading-[26px]">{children}</div>
-        <p className="m-0 mt-10 border-t border-doc-rule pt-4 text-label text-doc-fg2">{footnote}</p>
+        {/* A document keeps a reading size: 15 / 24, whatever the tool around it uses. */}
+        <div className="mt-7 text-[15px] leading-6">{children}</div>
+        <p className="m-0 mt-9 border-t border-doc-rule pt-3.5 text-label text-doc-fg2">{footnote}</p>
       </div>
     </article>
   );

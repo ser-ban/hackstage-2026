@@ -1,17 +1,19 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { ParseResponse } from '@shared/contracts';
 import { readBriefPrefill } from '@/app';
 import { EXAMPLE_BRAND } from '@/app/example-brand';
 import { useCampaignStore, useField, useMeta, useParseBrief, useShortlist } from '@/lib';
-import { Button, ErrorState, PageShell, Skeleton, TextArea } from '@/ui';
+import { ArrowRight, CircleAlert } from 'lucide-react';
+import { cn } from '@/lib/cn';
+import { Button, ErrorState, PageShell, Segmented, Skeleton, Stagger, TextArea } from '@/ui';
 import { MatchField, type MatchFieldOrigin, type MatchFieldStatus } from '@/viz';
 import { BriefQuote } from './BriefQuote';
 import { findBracket, hasBrackets } from './brackets';
 import { CandidatePanel } from './CandidatePanel';
 import { copy } from './copy';
 import { SampleChips } from './SampleChips';
-import { TemplateChips } from './TemplateChips';
+import { TemplateChips, type TemplateLang } from './TemplateChips';
 
 const MAX_LEN = 2000;
 const MIN_LEN = 5;
@@ -36,6 +38,8 @@ export function ComposerPage() {
   const [parsed, setParsed] = useState<ParseResponse | null>(null);
   const [winnerIds, setWinnerIds] = useState<string[] | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
+  // Which templates the chips show. The switch sits in the composer's footer bar.
+  const [lang, setLang] = useState<TemplateLang>('ro');
 
   // Each submit gets a number; a cancelled or superseded run is ignored when it answers.
   const run = useRef(0);
@@ -158,63 +162,64 @@ export function ComposerPage() {
   const message =
     failure === 'not_a_brief' ? copy.notABrief : failure === 'no_candidates' ? copy.noCandidates : failure === 'network' ? copy.network : null;
 
-  const wide = 'min-[1100px]';
+  const hint = unfilled ? copy.fillBrackets : text.trim().length < MIN_LEN ? copy.submitHint : null;
   return (
-    <PageShell area="brand" identity={{ name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact }}>
-      {/* Resting: one column below 1100 px (Field second), two columns from 1100 px. Waiting: one centred column. */}
+    <PageShell area="brand" register={busy ? 'tool' : 'stage'} identity={{ name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact }}>
+      {/* Resting: the composer column and the framed Field beside it from 1150 px (one column below, Field last).
+          Waiting: the Field takes the main column and the brief becomes the side column. */}
       <div
         className={
           busy
-            ? 'flex flex-col gap-2'
-            : 'flex flex-col gap-6 min-[1100px]:grid min-[1100px]:grid-cols-[11fr_9fr] min-[1100px]:gap-x-10 min-[1100px]:gap-y-6'
+            ? 'flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6'
+            : 'flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,430px)] lg:items-start lg:gap-x-10'
         }
       >
-        <div className={busy ? 'flex max-w-col-content flex-col gap-2' : 'flex flex-col gap-4 min-[1100px]:col-start-1 min-[1100px]:row-start-1'}>
-          {busy ? null : <h1 className="m-0 text-h1 text-fg-1 min-[1100px]:text-display">{copy.heading}</h1>}
-          {busy ? (
-            <>
-              <BriefQuote
-                text={text}
-                brief={parsed?.brief ?? null}
-                compact
-                oneLine
-                trailing={
-                  <Button id={CANCEL_ID} variant="quiet" size="sm" onClick={cancel}>
-                    {copy.cancel}
-                  </Button>
-                }
-              />
-              <CandidatePanel candidates={parsed?.candidates ?? []} focusId={phase === 'ranking' ? focusId : null} />
-            </>
-          ) : (
-            <>
-              <TextArea
-                ref={textRef}
-                label={copy.textLabel}
-                placeholder={copy.textPlaceholder}
-                value={text}
-                onChange={(v) => {
-                  setText(v);
-                  if (failure) setFailure(null);
-                }}
-                maxLength={MAX_LEN}
-                onKeyDown={onKeyDown}
-              />
+        {busy ? (
+          <div className="rise lg:col-start-2 lg:row-start-1">
+            <BriefQuote text={text} brief={parsed?.brief ?? null} pending={parsed === null} />
+          </div>
+        ) : (
+          // The column starts a fixed step below the Field's top edge on a tall window, so a message that
+          // appears in the composer never moves the headline.
+          <Stagger className="flex min-w-0 flex-col gap-5 lg:pt-[clamp(0px,calc((100vh-740px)*0.5),88px)]">
+            <h1 className="m-0 text-display text-fg-1 lg:mb-2">{copy.heading}</h1>
 
-              <div className="flex flex-wrap items-center gap-4">
-                <Button size="lg" onClick={() => void submit()} disabled={!canSubmit}>
-                  {copy.submit}
-                </Button>
-                {unfilled ? (
-                  <span className="text-body text-fg-3">{copy.fillBrackets}</span>
-                ) : text.trim().length < MIN_LEN ? (
-                  <span className="text-body text-fg-3">{copy.submitHint}</span>
-                ) : null}
+            {/* The composer: the field on top, a footer bar with the count, the template language and the one primary button. */}
+            <div
+              className={cn(
+                'lift-2 rounded-lg transition-shadow duration-press ease-stage',
+                'has-[textarea:focus]:shadow-[0_0_0_1px_var(--match-rule),0_0_0_4px_var(--match-wash),inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-24px_rgba(0,0,0,0.9)]',
+              )}
+            >
+              <div
+                className="cursor-text px-5 pb-3 pt-4"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) textRef.current?.focus();
+                }}
+              >
+                <TextArea
+                  ref={textRef}
+                  label={copy.textLabel}
+                  placeholder={copy.textPlaceholder}
+                  value={text}
+                  onChange={(v) => {
+                    setText(v);
+                    if (failure) setFailure(null);
+                  }}
+                  maxLength={MAX_LEN}
+                  onKeyDown={onKeyDown}
+                  size="lg"
+                  bare
+                  hideCounter
+                  rows={4}
+                  className="gap-2 [&>label]:text-micro [&>label]:text-fg-3"
+                />
               </div>
 
               {message ? (
-                <div role="alert" className="flex flex-wrap items-center gap-3 text-body-lg text-fg-1">
-                  <span>{message}</span>
+                <div role="alert" className="rise flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-rule-1 px-5 py-2.5 text-body text-fg-1">
+                  <CircleAlert aria-hidden="true" size={15} className="shrink-0 text-state-no" />
+                  <span className="min-w-0 flex-1">{message}</span>
                   {failure === 'network' ? (
                     <Button variant="ghost" size="sm" onClick={() => void submit()}>
                       {copy.retry}
@@ -222,33 +227,89 @@ export function ComposerPage() {
                   ) : null}
                 </div>
               ) : null}
-            </>
-          )}
-        </div>
 
-        <div className={busy ? 'hidden' : `order-3 flex flex-col gap-4 ${wide}:order-none ${wide}:col-start-1 ${wide}:row-start-2`}>
-          {meta.isError ? (
-            <ErrorState title={copy.pageDataError} onRetry={() => void meta.refetch()} />
-          ) : meta.data ? (
-            <>
-              <TemplateChips templates={meta.data.briefTemplates} text={text} onPick={(t) => pickTemplate(t.text)} />
-              <SampleChips samples={meta.data.sampleBriefs} text={text} onPick={pickSample} />
-            </>
-          ) : (
-            <Skeleton width={240} height={36} />
-          )}
-        </div>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-b-lg border-t border-rule-1 bg-tint-1 py-2.5 pl-5 pr-2.5">
+                <span
+                  className={cn(
+                    'figure text-[12px] font-[480] leading-4 transition-colors duration-press ease-stage',
+                    text.length >= MAX_LEN ? 'text-fg-1' : 'text-fg-3',
+                  )}
+                >
+                  {text.length} / {MAX_LEN}
+                </span>
+                {hint ? (
+                  <span key={hint} className="rise flex items-center gap-3 text-label text-fg-3">
+                    <span aria-hidden="true" className="h-3 w-px bg-rule-2" />
+                    {hint}
+                  </span>
+                ) : null}
+                <span className="ml-auto flex items-center gap-2.5">
+                  <Segmented
+                    label={copy.templateLang}
+                    value={lang}
+                    onChange={setLang}
+                    items={[
+                      { value: 'ro', label: 'RO' },
+                      { value: 'en', label: 'EN' },
+                    ]}
+                  />
+                  <Button size="lg" shape="pill" onClick={() => void submit()} disabled={!canSubmit} iconRight={<ArrowRight aria-hidden="true" />}>
+                    {copy.submit}
+                  </Button>
+                </span>
+              </div>
+            </div>
+
+            {meta.isError ? (
+              <ErrorState title={copy.pageDataError} onRetry={() => void meta.refetch()} />
+            ) : meta.data ? (
+              <div className="flex flex-col gap-4">
+                <TemplateChips templates={meta.data.briefTemplates} lang={lang} text={text} onPick={(t) => pickTemplate(t.text)} />
+                <SampleChips samples={meta.data.sampleBriefs} text={text} onPick={pickSample} />
+              </div>
+            ) : (
+              <div aria-hidden="true" className="flex flex-col gap-4">
+                {[0, 1].map((row) => (
+                  <div key={row} className="flex flex-col gap-2.5">
+                    <Skeleton width={132} height={10} />
+                    <div className="flex gap-1.5">
+                      {[92, 76, 84, 104].map((w) => (
+                        <Skeleton key={w} width={w} height={24} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Stagger>
+        )}
 
         {meta.isError ? null : (
-          <div
-            className={
+          <figure
+            className={cn(
+              'mf-frame m-0 flex min-w-0 flex-col',
               busy
-                ? 'relative w-full max-w-[960px] overflow-hidden rounded-md'
-                : `relative order-2 w-full overflow-hidden rounded-md ${wide}:sticky ${wide}:top-24 ${wide}:order-none ${wide}:col-start-2 ${wide}:row-span-2 ${wide}:row-start-1 ${wide}:h-[calc(100vh-10rem)] ${wide}:min-h-[420px] ${wide}:self-start`
-            }
-            style={busy ? { height: 'clamp(480px, calc(100vh - 250px), 640px)' } : undefined}
+                ? 'h-[clamp(320px,calc(100vh-356px),640px)] lg:col-start-1 lg:row-start-1 lg:h-[calc(100vh-165px)] lg:max-h-[760px] lg:min-h-[480px]'
+                : 'settle-item h-[340px] lg:h-[calc(100vh-165px)] lg:max-h-[700px] lg:min-h-[460px]',
+            )}
+            style={busy ? undefined : ({ '--i': 2 } as CSSProperties)}
           >
-            <div className={busy ? 'contents' : 'absolute inset-0 max-[1099px]:static max-[1099px]:aspect-video'}>
+            {busy ? (
+              <div className="relative z-[2] flex h-11 shrink-0 items-center gap-3 border-b border-rule-1 bg-surface-1 pl-4 pr-2">
+                {/* Until the candidates arrive the line is a shimmer: work in progress. */}
+                {parsed === null ? (
+                  <span className="flex-1">
+                    <Skeleton width={212} height={9} />
+                  </span>
+                ) : (
+                  <CandidatePanel candidates={parsed.candidates} focusId={phase === 'ranking' ? focusId : null} className="rise flex-1" />
+                )}
+                <Button id={CANCEL_ID} variant="quiet" size="sm" onClick={cancel}>
+                  {copy.cancel}
+                </Button>
+              </div>
+            ) : null}
+            <div className="relative min-h-0 flex-1">
               {fieldReady ? (
                 <MatchField
                   status={phase}
@@ -261,10 +322,10 @@ export function ComposerPage() {
                   className="absolute inset-0"
                 />
               ) : (
-                <Skeleton shape="block" height="100%" />
+                <Skeleton shape="block" height="100%" className="rounded-none" />
               )}
             </div>
-          </div>
+          </figure>
         )}
       </div>
     </PageShell>

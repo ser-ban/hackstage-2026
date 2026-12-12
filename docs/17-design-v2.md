@@ -140,3 +140,115 @@ rings, the reduced-motion path, and contrast (text stays on `fg-1` to `fg-3`, 4.
 Serban pointed at two of his own products for the bar to meet: the Lyren landing page (same
 palette and typeface as here) and an internal recruiting tool (dense app register, motion
 vocabulary). They were read for the level of finish. No code, asset or copy was taken from either.
+
+## 9. What exists
+
+Built on `lead/polish`: `tailwind.config.ts`, `web/src/styles/tokens.css`, every file in
+`web/src/ui/`, and the pages `/`, `/lab/ui`, 404. Open `/lab/ui` to see each item below in its
+states. Page work imports from `@/ui` and uses the classes by name; nothing here needs copying.
+
+### 9.1 Values that moved (same names)
+
+| Name | Now |
+|---|---|
+| `text-display` … `text-figure-sm` | the scale of section 2. Each class is the whole style: size, line, weight, tracking and width (`text-display` 112% and balanced, `text-h1` 104%, `text-figure-*` 87% with lining figures). `text-micro` is uppercase by itself |
+| body default | 14 / 20, weight 420, lining figures |
+| `rounded-sm` / `md` / `lg` | 6 / 10 / 14 px |
+| `.figure`, `.tabular` | condensed, proportional lining figures. No `tabular-nums` anywhere; right-align columns of amounts |
+| `max-w-content`, `w-col-content` | 1120 px column (1184 with the margins). `PageShell` applies it |
+| `duration-move` | 320 ms (`duration-press` 150, `duration-travel` 900 unchanged) |
+| `lift-1`, `lift-2`, `lift-3` | same fill and ring, plus a faint light from the top edge; `lift-3` carries the violet floor shadow |
+
+New tokens: `bg-tint-1` / `tint-2` / `tint-3` (white at 4, 7 and 11%: rest, hover and pressed fills on any
+surface), `border-state-ok-rule`, `border-state-no-rule`, `z-grain` (30, between the page and the scrim).
+
+### 9.2 Classes
+
+Texture and structure:
+
+| Class | Use |
+|---|---|
+| `tex-grain` | the fixed grain layer. `PageShell` mounts it once; do not add another |
+| `tex-light` | the two fixed lights behind the page; `data-register="stage"` doubles them and makes them drift. Mounted by `PageShell` |
+| `tex-dots` | the dot grid, absolutely positioned and masked. `PageShell` mounts it on stage pages. Inside a panel: a `relative overflow-hidden` parent and `style={{ zIndex: 0 }}` on the grid |
+| `rule-fade` | a divider that fades at both ends: `<div aria-hidden className="rule-fade" />` between sections |
+| `rule-fade-right` | a hairline that starts solid and fades to the right (what `Overline rule` draws) |
+| `light-card` | pointer light on any element: add the class and spread `usePointerLight()` on it. Uses `::after`. `Surface light` and `LightCard` do both for you |
+| `nudge` | on an arrow or chevron: it moves 2 px when the nearest `group`, link or button is hovered |
+| `field` | a single-line input or select: 36 px, `surface-2`, ring, violet ring and halo on focus. Add `field-area` for a multi-line one. `aria-invalid="true"` turns the ring red |
+| `btn-ink`, `btn-ghost`, `btn-quiet`, `btn-danger` | the four button fills. Use `Button`; the classes are for the rare element that cannot be one (the stepper's keys) |
+| `seg-track`, `seg-thumb` | the track and the sliding thumb of a segmented control. Use `Segmented` |
+| `topbar` | the translucent bar with blur and a hairline. Used by `PageShell`; reuse for a sticky bar inside a page |
+| `hit-44`, `hit-up` | unchanged: an invisible 44 px hit area around a smaller control |
+
+Rows inside one panel: `Surface padding="none"` with `divide-y divide-rule-1` on the list, each row
+`px-4 py-3 min-h-[56px]`; column heads are `Overline as="span"` in a row above with `border-b border-rule-1`.
+
+Motion (all honour reduced motion; none needs JavaScript):
+
+| Class | Use |
+|---|---|
+| `settle` | on the parent of a page section or list: its direct children ease in, 40 ms apart, 8 steps at most. `data-solid` on the same element: transform only, for content that replaces a skeleton. Or use `Stagger` |
+| `settle-item` | one element that settles on its own; set its place with `style={{ '--i': 3 }}` |
+| `rise` | something new on a page that was already there (a banner, a result, a tray) |
+| `pop` | a pill, a badge, a tick that just appeared |
+| `route-in` | the incoming page. `PageShell` puts it on `main`; do not add it again |
+| `row-in` | on a row that arrived or changed while the viewer watched: a violet wash for 500 ms, gone in 900. Give the row a changing `key` to replay it. Uses `::before` |
+| `press` | on anything clickable that is not a `Button`, `Chip` or interactive `Surface`: scale 0.97 while pressed, and it carries the 150 ms hover transitions for fill, ring and colour |
+| `meter` + `meter-fill` | a track and its fill; the fill reads `--meter` (0 to 1) and needs a background class. Use `Meter` |
+| `shimmer` | the skeleton fill with its slow band. Use `Skeleton` |
+| `sheen` | the wrapper of the `Sheen` component (it needs that component's inner structure) |
+| `sign` | an empty overlay inside a `relative` row: `<span aria-hidden className="sign" />`; a gold band crosses the row once. Mount it at the moment of acceptance, next to `SignTick` |
+| `tick-draw` | on an svg `path` with `pathLength={1}`: it draws itself in 380 ms. `SignTick` is that tick |
+| `anim-pulse`, `anim-pulse-twice`, `anim-fade-in`, `anim-fade-out`, `anim-rise-in`, `anim-sink-out` | first-pass names, kept |
+
+Entrances animate `translate`, `scale` and `opacity`, never `transform`, so an element keeps its own
+Tailwind transform utilities while it enters; none fills forwards.
+
+### 9.3 New components (`@/ui`)
+
+| Export | Use |
+|---|---|
+| `usePointerLight()` | `const light = usePointerLight(); <div className="light-card …" {...light} />`. Writes `--px` and `--py`; no state |
+| `LightCard` | a clickable card with pointer light: `Surface` at level 2, `interactive`, `light`. Same props as `Surface`. For roster, concept and role cards and inbox rows |
+| `CountUp` | `<CountUp value={302} from={0} />`: a whole number that counts to its value in 600 ms; a later change tweens from the number on screen. `format`, `durationMs`, `delayMs`, `align`. The box keeps the final width |
+| `useCountUp(target, { from, durationMs, delayMs })` | the same tween as a hook, for a number that is drawn another way |
+| `Meter` | `<Meter label="Budget in offers" value={used} max={budget} tone="money" size="md" />`. `tone`: `neutral`, `match`, `money`. `label` is required (accessible name); `valueText` for how it is read |
+| `Sheen` | `<Sheen>Reading the brief</Sheen>`: words for work in progress, with a band of light crossing every 1.8 s. Text colour comes from the component; size from `className` |
+| `Overline` | `<Overline>Terms</Overline>`: the 11 px capital label above a group. `as` (`h2`, `h3`, `span`, `th`, …), `rule` (a fading hairline to the right), `trailing` (a count or control at the right end) |
+| `Stagger` | `<Stagger className="grid gap-3">…</Stagger>`: the `settle` class as a component. `as`, `solid` |
+| `PhoneFrame` | `<PhoneFrame width={220} caption="…"><video className="h-full w-full object-cover" /></PhoneFrame>`: the 9:16 frame for generated previews |
+| `Segmented` | `<Segmented label="Language" value={lang} onChange={setLang} items={[{ value: 'ro', label: 'RO' }, …]} />`: a radio group in one track with a sliding thumb. `size` `sm` (28 px) or `md` (32 px); items may carry an `icon`. Arrow keys move the choice |
+| `SignTick` | `<SignTick className="text-state-ok" />`: the tick that draws itself. Mount it when the offer turns accepted |
+
+### 9.4 Changed primitives (props kept, these added)
+
+| Primitive | What is new |
+|---|---|
+| `Button` | sizes are 28 / 32 / 38 px. `shape="pill"` for stage pages; the default `tool` has the control radius. Icons are drawn at 15 px whatever size is passed; `iconRight` nudges on hover |
+| `Surface` | `padding` is 0 / 12 / 16 / 20 px. `light` adds pointer light. `interactive` now lifts the fill one step on hover and presses |
+| `Chip` | 24 px with 12 px text (`md`), 28 px with 13 px (`lg`), `rounded-sm`. A chip with `onClick` has hover and pressed states |
+| `Money` | `countUp`: a changed amount counts to the new one in whole euros. `countFrom={0}` counts when it first appears |
+| `StatusPill` | 20 px (`sm`) and 24 px (`md`), 12 px text. Pops when the status changes while on screen |
+| `FitTag` | the word with a three-step meter. Pair it with `Meter tone="match"` where a card has room |
+| `Tabs` | 40 px strip, 13 px labels, one violet underline that slides between tabs |
+| `TextArea` | `size="lg"` (16 px, for the brief), `bare` (no fill or ring: inside a composer panel that draws them), `hideLabel` (label kept as the accessible name), `hideCounter` (the page shows the count elsewhere) |
+| `EmptyState` | `icon`: a 16 px glyph in a small well above the sentence |
+| `Skeleton` | shimmer instead of a pulse |
+| `Sheet` | floats 8 px inside the window; 440 px (`md`) or 600 px (`lg`); header and footer bars with hairlines |
+| `Dialog` | 400 px (`sm`) or 720 px (`md`); the footer is a bar |
+| `Paper` | body text 15 / 24; the rest as before |
+| `PageShell` | `register="stage"` for stage pages (stronger drifting lights, dot grid); default `tool`. The bar is 48 px: a sticky element inside a page sits at `top-12` or lower. `main` keeps `px-4 md:px-8`, with `pt-7 pb-10`. The Studio item is active on `/studio` from the path; `area` stays `brand`, `inbox` or `neutral` |
+
+### 9.5 Notes for page work
+
+- A stage page: `<PageShell register="stage" …>`, one `text-display` headline, lead at `text-body-lg text-fg-2`,
+  buttons with `shape="pill"`. `/` (`web/src/app/RoleEntry.tsx`) is the worked example, including a card
+  whose link keeps its own words as the accessible name while the whole card takes the click.
+- Two columns from 1150 wide: `grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]`.
+- The grain is drawn in normal blending at 4.5%, not as an overlay: an overlay shows nothing on true black.
+- The meter's fill slides in from the left (a transform), which keeps its round cap; it reads the same as a scale from the left.
+- `row-in` uses `::before` and `light-card` uses `::after`, so one row can carry both. `hit-44` also uses
+  `::before`: do not put `row-in` on the same element as `hit-44`.
+- The match visual still paints its own black background and its captions at the first-pass sizes
+  (`web/src/viz/matchfield.css`); only its figure rule was changed here.

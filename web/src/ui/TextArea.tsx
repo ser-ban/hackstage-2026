@@ -13,11 +13,19 @@ export interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaE
   rows?: number;
   /** Called on Cmd/Ctrl+Enter. */
   onSubmit?: () => void;
+  /** `md`: 14 px text (notes). `lg`: 16 px text, for the brief as it is written. */
+  size?: 'md' | 'lg';
+  /** No fill and no ring: for a field that sits inside a composer panel, which draws them. */
+  bare?: boolean;
+  /** Keeps the label as the accessible name but does not show it. */
+  hideLabel?: boolean;
+  /** Does not render the counter; the page shows it elsewhere (a composer's footer bar). */
+  hideCounter?: boolean;
 }
 
 /** The forwarded ref is the textarea element (for focus and selection ranges). */
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
-  { value, onChange, maxLength, label, placeholder, rows = 4, onSubmit, className, id, ...rest },
+  { value, onChange, maxLength, label, placeholder, rows = 4, onSubmit, size = 'md', bare = false, hideLabel = false, hideCounter = false, className, id, ...rest },
   forwarded,
 ) {
   const auto = useId();
@@ -29,17 +37,17 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
     const el = ref.current;
     if (!el) return;
     const cs = getComputedStyle(el);
-    const line = parseFloat(cs.lineHeight) || 28;
+    const line = parseFloat(cs.lineHeight) || 20;
     const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
     el.style.height = 'auto';
     const wanted = Math.max(el.scrollHeight + 2, rows * line + pad);
     el.style.height = `${Math.min(wanted, 10 * line + pad)}px`;
-  }, [value, rows]);
+  }, [value, rows, size]);
 
   const atLimit = maxLength !== undefined && value.length >= maxLength;
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
-      <label htmlFor={fieldId} className="text-label text-fg-3">
+    <div className={cn('flex flex-col gap-1.5', className)}>
+      <label htmlFor={fieldId} className={hideLabel ? 'sr-only' : 'text-label text-fg-3'}>
         {label}
       </label>
       <textarea
@@ -56,11 +64,16 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
             onSubmit();
           }
         }}
-        className="block w-full resize-none rounded-sm border border-rule-2 bg-surface-3 p-4 text-body-lg text-fg-1 transition-colors duration-press ease-stage placeholder:text-fg-3 hover:border-rule-3 focus:border-rule-3 disabled:cursor-not-allowed disabled:text-fg-4 disabled:hover:border-rule-2"
+        className={cn(
+          'block w-full resize-none text-fg-1 placeholder:text-fg-3 disabled:cursor-not-allowed disabled:text-fg-4',
+          size === 'lg' ? 'text-body-lg' : 'text-body',
+          bare ? 'border-0 bg-transparent p-0 outline-none' : 'field field-area',
+          !bare && size === 'lg' && 'px-3.5 py-3',
+        )}
         {...rest}
       />
-      {maxLength !== undefined ? (
-        <span className={cn('tabular self-end text-label', atLimit ? 'text-fg-1' : 'text-fg-3')}>
+      {maxLength !== undefined && !hideCounter ? (
+        <span className={cn('figure self-end text-[12px] font-[480] leading-4 transition-colors duration-press ease-stage', atLimit ? 'text-fg-1' : 'text-fg-3')}>
           {value.length} / {maxLength}
         </span>
       ) : null}

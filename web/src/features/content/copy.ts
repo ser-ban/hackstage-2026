@@ -71,6 +71,9 @@ export const studioCopy = {
   rosterEmpty: 'No creator on the roster fits this mood yet.',
   rosterError: 'The roster could not be loaded.',
   followers: (count: string) => `${count} followers`,
+  // The accessible name and value of the meter on a roster card: the list comes best fit first.
+  fit: 'Fit',
+  fitPlace: (place: number, total: number) => `${place} of ${total}`,
 } as const;
 
 // Layer 2: the generated preview. Strings come verbatim from docs/15-content-addon.md (rule 4, section 5).

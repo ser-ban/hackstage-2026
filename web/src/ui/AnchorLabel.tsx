@@ -13,16 +13,18 @@ const RATE_CARD = 'Rate card, from';
 const ESTIMATE = 'Estimate from public audience data. Not a quote.';
 const ESTIMATE_SHORT = 'Estimate. Not a quote.';
 
+const look = 'text-label text-fg-3';
+
 export function AnchorLabel({ kind, short = false, className }: AnchorLabelProps) {
   if (kind === 'rate_card') {
-    return <span className={cn('text-label text-fg-3', className)}>{RATE_CARD}</span>;
+    return <span className={cn(look, className)}>{RATE_CARD}</span>;
   }
   if (short) {
     return (
-      <span className={cn('text-label text-fg-3', className)} title={ESTIMATE} aria-label={ESTIMATE}>
+      <span className={cn(look, className)} title={ESTIMATE} aria-label={ESTIMATE}>
         {ESTIMATE_SHORT}
       </span>
     );
   }
-  return <span className={cn('text-label text-fg-3', className)}>{ESTIMATE}</span>;
+  return <span className={cn(look, className)}>{ESTIMATE}</span>;
 }

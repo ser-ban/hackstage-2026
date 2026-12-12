@@ -6,7 +6,7 @@ import { copy } from './copy';
 export function PrintButton() {
   return (
     <div className="flex justify-end">
-      <Button variant="ghost" iconLeft={<Printer aria-hidden="true" size={18} />} onClick={() => window.print()}>
+      <Button variant="ghost" iconLeft={<Printer aria-hidden="true" />} onClick={() => window.print()}>
         {copy.print}
       </Button>
     </div>

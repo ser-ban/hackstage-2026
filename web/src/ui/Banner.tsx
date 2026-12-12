@@ -19,13 +19,13 @@ export function Banner({ tone, action, children, className }: BannerProps) {
       role="status"
       data-tone={tone}
       className={cn(
-        'anim-rise-in flex w-full items-center gap-3 rounded-md px-4 py-3 text-body',
-        tone === 'warn' ? 'bg-surface-2 text-fg-1 ring-1 ring-rule-3' : 'bg-surface-1 text-fg-2 ring-1 ring-rule-1',
+        'rise flex min-h-10 w-full items-center gap-2.5 rounded-md py-1.5 pl-3 pr-1.5 text-label',
+        tone === 'warn' ? 'lift-2 text-fg-1 [--lift-ring:var(--rule-3)]' : 'lift-1 text-fg-2',
         className,
       )}
     >
-      <Glyph aria-hidden="true" size={18} className="shrink-0" />
-      <div className="min-w-0 flex-1">{children}</div>
+      <Glyph aria-hidden="true" size={14} className={cn('shrink-0', tone === 'warn' ? 'text-fg-1' : 'text-fg-3')} />
+      <div className="min-w-0 flex-1 py-1 pr-1.5">{children}</div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
   );
