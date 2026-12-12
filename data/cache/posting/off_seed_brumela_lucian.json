@@ -1,27 +1,27 @@
 {
   "key": "off_seed_brumela_lucian",
-  "promptVersion": "2026-12-13.p2",
+  "promptVersion": "2026-12-13.p3",
   "inputHash": "6aad6ccc45ff4aea477469133e3dadf4",
-  "savedAt": "2026-12-12T20:51:56.433Z",
+  "savedAt": "2026-12-12T22:33:03.496Z",
   "source": "ai",
   "windows": [
     {
       "day": "tue",
       "from": "19:00",
       "to": "21:00",
-      "why": "Women 22-35 in Bucharest and Cluj can fit skincare content after work, so Tuesday evening feels natural."
+      "why": "The brief targets women 22–35, who may have time for a skincare reel after work on Tuesday evening."
     },
     {
       "day": "thu",
-      "from": "12:00",
-      "to": "14:00",
-      "why": "Brașov and beauty fit a lunch break reel, so Thursday midday sits well beside his lifestyle posts."
+      "from": "20:00",
+      "to": "22:00",
+      "why": "The creator explains how to make fragrance last longer, so a Thursday evening routine fits that practical beauty tip."
     },
     {
       "day": "sun",
       "from": "18:00",
       "to": "20:00",
-      "why": "His recent captions about perfume basics suit a calm Sunday scroll, so evening is easy to watch."
+      "why": "The creator compares fragrance types, so Sunday evening can suit a relaxed beauty routine before the week begins."
     }
   ]
 }

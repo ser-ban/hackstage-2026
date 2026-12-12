@@ -119,7 +119,7 @@ function WhoPicker({ choices, current, managers, onChange }: { choices: CreatorC
               </span>
               <span className="who-option-text">
                 <span>{choice.creator.name}</span>
-                <span className="who-option-note">{managerName(managers, choice.managerId) ?? copy.independent}</span>
+                <span className="who-option-note">{choice.managerId ? (managerName(managers, choice.managerId) ?? '') : copy.independent}</span>
               </span>
               <Check aria-hidden="true" size={16} className="who-check" />
             </button>
@@ -199,21 +199,27 @@ function Offers({ offers, manager }: { offers: Offer[]; manager: string | null }
           const answered = answerTimeMs(offer);
           return (
             <li key={offer.id} className="creator-offer-row flex items-stretch" data-offer={offer.id} data-selected={selected || undefined}>
-              <button type="button" className="creator-offer" aria-pressed={selected} onClick={() => setChosen(offer.id)}>
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <button type="button" className="creator-offer max-sm:flex-wrap" aria-pressed={selected} onClick={() => setChosen(offer.id)}>
+                {/* Under 560 px the words take the row's full width and the status and the amount go under them. */}
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5 max-sm:basis-full">
                   <span className="sr-only">{copy.showMoney(offer.brand.name)}. </span>
                   <span className="truncate text-h3 text-fg-1">{offer.brand.name}</span>
-                  <span className="truncate text-label text-fg-3">
-                    {deliverableLabel(offer.deliverable.type, offer.deliverable.qty)}
-                    <span aria-hidden="true" className="px-1.5 text-fg-4">
-                      ·
-                    </span>
+                  {/* Never cut: where the line is too short, the answer time goes whole to a line of its own. */}
+                  <span className="text-label text-fg-3">
+                    <span className="whitespace-nowrap">
+                      {deliverableLabel(offer.deliverable.type, offer.deliverable.qty)}
+                      <span aria-hidden="true" className="px-1.5 text-fg-4">
+                        ·
+                      </span>
+                    </span>{' '}
                     {/* Speed: how long this offer waited for its answer, from its own events. */}
-                    <span data-answered={answered === null ? 'no' : 'yes'}>{answered === null ? copy.notAnswered : copy.answeredIn(durationText(answered))}</span>
+                    <span className="inline-block whitespace-nowrap" data-answered={answered === null ? 'no' : 'yes'}>
+                      {answered === null ? copy.notAnswered : copy.answeredIn(durationText(answered))}
+                    </span>
                   </span>
                 </span>
                 <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="manager" size="sm" />
-                <span className="flex w-[104px] shrink-0 flex-col items-end">
+                <span className="flex w-[104px] shrink-0 flex-col items-end max-sm:ml-auto">
                   <span className="text-[11px] font-[600] uppercase leading-[14px] tracking-[0.08em] text-fg-3">{copy.youReceive}</span>
                   <Money cents={net} size="md" tone={offer.status === 'declined' ? 'muted' : 'plain'} />
                 </span>
@@ -311,7 +317,7 @@ function Earned({ offers }: { offers: Offer[] }) {
  * "Your likeness and consent" for a creator with a manager: the record as the manager keeps it,
  * read only, with the line that says who sets it.
  */
-function ManagedConsent({ creatorId, managerId, manager }: { creatorId: string; managerId: NonNullable<Offer['managerId']>; manager: string }) {
+function ManagedConsent({ creatorId, managerId, manager }: { creatorId: string; managerId: NonNullable<Offer['managerId']>; manager: string | null }) {
   const roster = useLikenessRoster(managerId);
   const item = roster.data?.creators.find((entry) => entry.creatorId === creatorId);
   if (roster.data === undefined) {
@@ -321,7 +327,8 @@ function ManagedConsent({ creatorId, managerId, manager }: { creatorId: string; 
   return (
     <Surface level={1} padding="md" className="flex flex-col gap-4" data-consent-by="manager">
       <LikenessPanel item={item} readOnly bare />
-      <p className="m-0 text-label text-fg-3">{copy.setBy(manager)}</p>
+      {/* The manager's name comes with the page data; the record does not wait for it. */}
+      {manager ? <p className="m-0 text-label text-fg-3">{copy.setBy(manager)}</p> : null}
     </Surface>
   );
 }
@@ -525,12 +532,14 @@ export function CreatorPage() {
 
   const { creator, managerId } = current;
   const manager = managerName(meta.data?.managers, managerId);
+  // Managed or not is known from the offers; the manager's name may still be on its way. Nobody is called independent meanwhile.
+  const standing = managerId ? (manager ? copy.managedBy(manager) : undefined) : copy.independent;
   const mine = offersOf(all, creator.id);
   const accepted = mine.filter((offer) => offer.status === 'accepted');
   const clips = gallery.data ? clipsBy<GalleryClip>(gallery.data.items, creator.id) : undefined;
 
   return (
-    <PageShell area="neutral" identity={{ id: creator.id, name: creator.name, detail: manager ? copy.managedBy(manager) : copy.independent }} className="[@media(max-height:640px)]:pt-4">
+    <PageShell area="neutral" identity={{ id: creator.id, name: creator.name, detail: standing }} className="[@media(max-height:640px)]:pt-4">
       <Stagger className="flex flex-col gap-8 [@media(max-height:640px)]:gap-5" key={creator.id}>
         <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
           <div className="flex min-w-0 items-center gap-4">
@@ -541,7 +550,7 @@ export function CreatorPage() {
                 <span>@{creator.handle}</span>
                 <PlatformIcon platform={creator.platform} size={16} withLabel />
                 <Chip>{TIER_LABEL[creator.tier]}</Chip>
-                <span className="text-fg-2">{manager ? copy.managedBy(manager) : copy.independent}</span>
+                {standing ? <span className="text-fg-2">{standing}</span> : null}
               </p>
             </div>
           </div>
@@ -566,7 +575,10 @@ export function CreatorPage() {
             </section>
             <section aria-labelledby="creator-consent" className="flex flex-col gap-3" data-section="consent">
               <SectionHead id="creator-consent" title={copy.consent} gets={copy.dna.control} />
-              {managerId && manager ? <ManagedConsent creatorId={creator.id} managerId={managerId} manager={manager} /> : <OwnConsent key={creator.id} creatorId={creator.id} planOffer={accepted[0]} />}
+              {/* Whose record it is follows the creator's own data (`managerId`), never the manager's name, which
+                  arrives later with the page data: deciding by the name sent a managed creator's page to the
+                  record of an independent one for a moment, and the server answered 404. */}
+              {managerId ? <ManagedConsent creatorId={creator.id} managerId={managerId} manager={manager} /> : <OwnConsent key={creator.id} creatorId={creator.id} planOffer={accepted[0]} />}
             </section>
           </div>
         </div>

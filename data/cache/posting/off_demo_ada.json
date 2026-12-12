@@ -1,27 +1,27 @@
 {
   "key": "off_demo_ada",
-  "promptVersion": "2026-12-13.p2",
+  "promptVersion": "2026-12-13.p3",
   "inputHash": "04599b1f3e172169a6cf61561c43f737",
-  "savedAt": "2026-12-12T20:51:43.135Z",
+  "savedAt": "2026-12-12T22:32:47.710Z",
   "source": "ai",
   "windows": [
     {
-      "day": "mon",
+      "day": "tue",
       "from": "07:00",
       "to": "09:00",
-      "why": "Studenta la Cluj și „6 dimineața” cer un slot de început de zi, când rutina ei se potrivește natural."
+      "why": "Antrenamentele înainte de cursuri fac ca marți dimineața să se potrivească rutinei ei de fitness."
     },
     {
-      "day": "wed",
+      "day": "thu",
       "from": "18:00",
       "to": "20:00",
-      "why": "Publicul 18-24 din Cluj iese din cursuri seara, iar un clip TikTok prinde firesc după ziua de facultate."
+      "why": "Studenții de 18–24 ani pot avea timp după cursuri, iar joi seara se potrivește unei pauze de lifestyle."
     },
     {
       "day": "sat",
-      "from": "11:00",
-      "to": "13:00",
-      "why": "„Ce pun în rucsac pentru trei zile de festival” leagă vara de festivaluri, iar sâmbăta e bună pentru planuri."
+      "from": "16:00",
+      "to": "18:00",
+      "why": "Pregătirea pentru festivaluri apare în postările ei, iar sâmbătă după-amiază se potrivește planurilor de weekend."
     }
   ]
 }

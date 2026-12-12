@@ -1,27 +1,27 @@
 {
   "key": "off_seed_miau_gabriel",
-  "promptVersion": "2026-12-13.p2",
+  "promptVersion": "2026-12-13.p3",
   "inputHash": "9133659b6d9e0956d1a0c71fffc13fdc",
-  "savedAt": "2026-12-12T20:52:12.558Z",
+  "savedAt": "2026-12-12T22:33:12.758Z",
   "source": "ai",
   "windows": [
     {
-      "day": "mon",
+      "day": "tue",
       "from": "19:00",
       "to": "21:00",
-      "why": "București și etichetele cer timp seara, când se poate urmări un clip lung despre hrană."
+      "why": "Clipurile despre etichete și ingrediente se potrivesc unei seri în care iubitorii de pisici pot urmări un video lung."
     },
     {
-      "day": "wed",
+      "day": "thu",
       "from": "18:30",
       "to": "20:30",
-      "why": "„Cât ar trebui să coste hrana potrivită pe lună” se potrivește miercuri, când se planifică cumpărăturile."
+      "why": "Comparațiile de hrană uscată pot atrage stăpânii de câini și pisici când au timp să urmărească un clip după program."
     },
     {
       "day": "sun",
-      "from": "10:00",
-      "to": "12:00",
-      "why": "Pisici și clipuri lungi cu pisica de acasă merg duminica, când publicul are timp să stea la video."
+      "from": "16:00",
+      "to": "18:00",
+      "why": "Prețul hranei pe lună se leagă de planificarea cumpărăturilor, iar stăpânii de pisici pot avea timp de YouTube duminica."
     }
   ]
 }

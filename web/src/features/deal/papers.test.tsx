@@ -20,7 +20,7 @@ describe('the papers of the stage example (decision B12)', () => {
   it('the invoice: the campaign, a line per creator, subtotal, fee, total, no VAT amount', () => {
     const page = html(<InvoicePaper deal={deal} />);
     inOrder(page, ['Factură (model)', 'TAVO', '€4,000', 'Ada Solc', '€1,500', 'Talent subtotal', '€5,500', 'Platform fee 10%', '€550', 'Invoice total', '€6,050', deal.vatNote]);
-    expect(page).toContain('which Lyren passes on to each payee. The next page shows how each creator is contracted');
+    expect(page).toContain('which Lyren would pass on to each payee. The next page shows how each creator is contracted');
     // No VAT amount and no VAT rate anywhere on the invoice.
     expect(page.match(/VAT/g)).toHaveLength(1);
   });
@@ -74,7 +74,7 @@ describe('the papers of the stage example (decision B12)', () => {
       'Withheld by Lyren, the payer of the fee. Social contributions not included. Calculated in lei at payment.',
       'Beneficiary',
       'ZMEU Energy',
-      'It receives the content and its usage rights.',
+      'The content is made for it. Rights and uses are set out below.',
       'Deliverable',
       'Due date',
       'Rights and uses',

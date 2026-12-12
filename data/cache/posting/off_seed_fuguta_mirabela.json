@@ -1,27 +1,27 @@
 {
   "key": "off_seed_fuguta_mirabela",
-  "promptVersion": "2026-12-13.p2",
+  "promptVersion": "2026-12-13.p3",
   "inputHash": "3392095053656202f1a9d6628f305d3d",
-  "savedAt": "2026-12-12T20:51:45.781Z",
+  "savedAt": "2026-12-12T22:32:50.800Z",
   "source": "ai",
   "windows": [
     {
       "day": "tue",
       "from": "18:00",
       "to": "20:00",
-      "why": "Studenții din Iași ajung acasă după cursuri, iar un reel cu ritm lent stă firesc atunci."
+      "why": "Studenții din Iași pot fi liberi după cursuri, iar ritmul lent al Mirabelei se potrivește unei seri liniștite."
     },
     {
       "day": "thu",
       "from": "12:00",
       "to": "14:00",
-      "why": "„Cum îmi organizez colțul de scris” arată o zi de lucru, bună pentru pauza de prânz."
+      "why": "Mirabela vorbește despre ceai și ritualuri mici, potrivite unei pauze de prânz pe care studenții o pot avea."
     },
     {
       "day": "sun",
       "from": "10:00",
       "to": "12:00",
-      "why": "„Dimineața mea de duminică, fără telefon” se potrivește cu o dimineață liniștită pe Instagram."
+      "why": "Ea a surprins o dimineață de duminică fără telefon, când studenții pot avea timp să urmărească un reel."
     }
   ]
 }

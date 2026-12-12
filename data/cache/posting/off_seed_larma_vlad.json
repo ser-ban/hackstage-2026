@@ -1,27 +1,27 @@
 {
   "key": "off_seed_larma_vlad",
-  "promptVersion": "2026-12-13.p2",
+  "promptVersion": "2026-12-13.p3",
   "inputHash": "7b6098229c2a41a37ef678d88ce744f7",
-  "savedAt": "2026-12-12T20:52:01.036Z",
+  "savedAt": "2026-12-12T22:33:09.398Z",
   "source": "ai",
   "windows": [
     {
       "day": "fri",
       "from": "18:00",
       "to": "20:00",
-      "why": "Food challenges and honest reactions fit a Friday evening crowd planning weekend fun."
+      "why": "The festival brief targets weekend crowds, who may watch TikTok after work as the event begins."
     },
     {
       "day": "sat",
-      "from": "11:00",
-      "to": "13:00",
-      "why": "București and \"Ce mănânci în aeroport cu 50 de lei\" suit a Saturday trip-planning slot."
+      "from": "12:00",
+      "to": "14:00",
+      "why": "Vlad tests food challenges, so a midday post can fit when festivalgoers may pause for lunch."
     },
     {
       "day": "sun",
-      "from": "19:00",
-      "to": "21:00",
-      "why": "\"Mereu cu apă lângă mine\" matches a Sunday night post for people winding down after the weekend."
+      "from": "16:00",
+      "to": "18:00",
+      "why": "His airport food caption points to travel, and festival visitors may watch while heading home."
     }
   ]
 }

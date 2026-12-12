@@ -1,27 +1,27 @@
 {
   "key": "off_seed_oana",
-  "promptVersion": "2026-12-13.p2",
+  "promptVersion": "2026-12-13.p3",
   "inputHash": "661d8599654c052276c099df9f234b15",
-  "savedAt": "2026-12-12T20:51:44.521Z",
+  "savedAt": "2026-12-12T22:32:49.310Z",
   "source": "ai",
   "windows": [
     {
-      "day": "fri",
-      "from": "18:00",
-      "to": "20:00",
-      "why": "Weekend trip planning fits Friday evening, when solo travelers can map a short Romania escape."
+      "day": "thu",
+      "from": "19:00",
+      "to": "21:00",
+      "why": "Her routes from Timișoara may help weekend planners browse a Romania trip after work on Thursday."
     },
     {
       "day": "sat",
       "from": "10:00",
       "to": "12:00",
-      "why": "\"O săptămână\" and cheap flights point to a calm Saturday morning for trip ideas and booking."
+      "why": "Her safe-hostel tips for solo women may suit a relaxed Saturday morning spent planning a getaway."
     },
     {
       "day": "sun",
-      "from": "19:00",
-      "to": "21:00",
-      "why": "Timișoara and safe hostels suit a Sunday night slot, when girls plan the next getaway."
+      "from": "18:00",
+      "to": "20:00",
+      "why": "Her week-long Lisbon itinerary may inspire travelers to plan a weekend trip during Sunday evening downtime."
     }
   ]
 }

@@ -1,27 +1,27 @@
 {
   "key": "off_seed_larma_rares",
-  "promptVersion": "2026-12-13.p2",
+  "promptVersion": "2026-12-13.p3",
   "inputHash": "78d43c3de88110b470557b1262336073",
-  "savedAt": "2026-12-12T20:51:59.916Z",
+  "savedAt": "2026-12-12T22:33:07.922Z",
   "source": "ai",
   "windows": [
     {
       "day": "thu",
-      "from": "18:00",
-      "to": "20:00",
-      "why": "Bucharest food reviews fit a Thursday dinner scroll, when people plan where to eat."
+      "from": "19:00",
+      "to": "21:00",
+      "why": "The brief seeks local food fans, who may have time for a festival reel after work on Thursday."
     },
     {
       "day": "sat",
-      "from": "11:00",
-      "to": "13:00",
-      "why": "\"Noi deschideri în fiecare lună\" suits a Saturday lunch window for weekend plans."
+      "from": "12:00",
+      "to": "14:00",
+      "why": "Rareș covers new București bistros, so a Saturday lunch-hour reel fits his food reviews."
     },
     {
       "day": "sun",
-      "from": "19:00",
-      "to": "21:00",
-      "why": "The brief wants local creators from the crowd, and Sunday evening suits festival planning."
+      "from": "18:00",
+      "to": "20:00",
+      "why": "His captions weigh meal prices, and Sunday evening can suit people planning where to eat next week."
     }
   ]
 }

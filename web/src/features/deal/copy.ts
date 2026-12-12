@@ -92,7 +92,7 @@ export const copy = {
   },
   // One line on the invoice that points at the statement, and the campaign the invoice is for.
   campaign: 'Campaign',
-  seeStatement: `The talent subtotal is the creators' fees, which ${APP_NAME} passes on to each payee. The next page shows how each creator is contracted, what is withheld and what each payee receives.`,
+  seeStatement: `The talent subtotal is the creators' fees, which ${APP_NAME} would pass on to each payee. The next page shows how each creator is contracted, what is withheld and what each payee receives.`,
 
   // The pack: the invoice, its statement and every contract in one dialog, one print.
   openPack: 'Open the booking pack',
@@ -107,7 +107,8 @@ export const copy = {
     parties: 'Parties',
     partiesValue: (other: string) => `${APP_NAME}, as payer of the fee, and ${other}`,
     brand: 'Beneficiary',
-    brandNote: 'The brand of the campaign. It receives the content and its usage rights.',
+    // It promises nothing the paper leaves open: the rights are a placeholder three rows lower.
+    brandNote: 'The brand of the campaign. The content is made for it. Rights and uses are set out below.',
     viaFor: (manager: string, name: string) => `${manager} for ${name}`,
     deliverable: 'Deliverable',
     due: 'Due date',

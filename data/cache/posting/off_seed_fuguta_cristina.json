@@ -1,27 +1,27 @@
 {
   "key": "off_seed_fuguta_cristina",
-  "promptVersion": "2026-12-13.p2",
+  "promptVersion": "2026-12-13.p3",
   "inputHash": "6f1365df4dfec8131bec769122145d1c",
-  "savedAt": "2026-12-12T20:51:47.115Z",
+  "savedAt": "2026-12-12T22:32:52.203Z",
   "source": "ai",
   "windows": [
     {
       "day": "tue",
       "from": "18:00",
       "to": "20:00",
-      "why": "Studenții din Timișoara comandă după cursuri, iar clipul se potrivește seara, lângă rutina ei de lifestyle."
+      "why": "Fetele care caută o rutină pentru păr creț pot avea timp să urmărească TikTok după cursuri."
     },
     {
       "day": "thu",
-      "from": "12:00",
-      "to": "14:00",
-      "why": "Aplicația livrează în Timișoara, iar prânzul prinde bine când studenții caută ceva rapid între ore."
+      "from": "19:00",
+      "to": "21:00",
+      "why": "Cristina testează produse lună de lună, iar seara poate lăsa loc unui clip despre ce a comandat."
     },
     {
       "day": "sun",
-      "from": "19:00",
-      "to": "21:00",
-      "why": "„Rutina completă” arată un moment de relaxare, bun duminica seara când se planifică săptămâna."
+      "from": "17:00",
+      "to": "19:00",
+      "why": "În Timișoara sunt studenți, care pot lua o pauză de la pregătirea pentru săptămână și urmări TikTok."
     }
   ]
 }

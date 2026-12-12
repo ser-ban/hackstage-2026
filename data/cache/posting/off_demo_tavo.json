@@ -1,27 +1,27 @@
 {
   "key": "off_demo_tavo",
-  "promptVersion": "2026-12-13.p2",
+  "promptVersion": "2026-12-13.p3",
   "inputHash": "9c30f1adf7c5e705541d43809932a588",
-  "savedAt": "2026-12-12T20:51:41.671Z",
+  "savedAt": "2026-12-12T22:32:46.242Z",
   "source": "ai",
   "windows": [
     {
       "day": "thu",
-      "from": "18:00",
-      "to": "20:00",
-      "why": "Publicul 18-24 din București se pregătește de ieșit, iar un artist cu „Repetiții pentru sezonul de festivaluri” se potrivește seara."
+      "from": "19:00",
+      "to": "21:00",
+      "why": "Publicul de 18-24 de ani poate avea timp de TikTok după cursuri, iar repetițiile pentru festivaluri fac seara potrivită."
+    },
+    {
+      "day": "fri",
+      "from": "17:00",
+      "to": "19:00",
+      "why": "Piesa nouă iese vinerea, iar un clip înainte de seară se potrivește cu ritmul lansărilor lui TAVO."
     },
     {
       "day": "sat",
-      "from": "11:00",
-      "to": "13:00",
-      "why": "„Backstage la concertul din Cluj” arată viața de scenă, iar sâmbăta la prânz prinde drumurile și pregătirile de festival."
-    },
-    {
-      "day": "sun",
-      "from": "19:00",
-      "to": "21:00",
-      "why": "„Piesa nouă iese vineri” leagă lansarea de weekend, iar duminica seara merge bine pentru publicul care stă pe TikTok."
+      "from": "20:00",
+      "to": "22:00",
+      "why": "TAVO cântă în cluburi și la festivaluri, iar publicul poate urmări TikTok după o zi de concerte."
     }
   ]
 }

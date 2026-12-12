@@ -1,27 +1,27 @@
 {
   "key": "off_seed_zmeu_radu",
-  "promptVersion": "2026-12-13.p2",
+  "promptVersion": "2026-12-13.p3",
   "inputHash": "5567816ed2c2d8debcb65a0b24df1d81",
-  "savedAt": "2026-12-12T20:51:51.093Z",
+  "savedAt": "2026-12-12T22:32:57.375Z",
   "source": "ai",
   "windows": [
     {
       "day": "tue",
-      "from": "18:00",
-      "to": "20:00",
-      "why": "Studenții și începătorii au timp după cursuri, iar seara se potrivește cu un clip de energie pentru antrenament."
-    },
-    {
-      "day": "thu",
       "from": "19:00",
       "to": "21:00",
-      "why": "Publicul 18-24 din București, Cluj și Constanța intră pe TikTok după ziua de lucru sau facultate."
+      "why": "Studenții începători pot urmări un clip după cursuri, iar tracțiunile se potrivesc cu seara de marți."
+    },
+    {
+      "day": "fri",
+      "from": "20:00",
+      "to": "22:00",
+      "why": "Publicul de 18–24 de ani poate avea timp liber înainte de festivaluri, iar fitnessul se potrivește cu planurile de vineri."
     },
     {
       "day": "sun",
-      "from": "10:00",
-      "to": "12:00",
-      "why": "„Duminica: sesiune gratuită în Parcul Rozelor” face ca dimineața să pară firească lângă un video de fitness."
+      "from": "16:00",
+      "to": "18:00",
+      "why": "Sesiunea gratuită din Parcul Rozelor e duminica, iar clipul se leagă firesc de antrenamentul de după-amiază."
     }
   ]
 }
