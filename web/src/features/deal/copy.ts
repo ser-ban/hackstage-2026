@@ -78,7 +78,8 @@ export const copy = {
     // Under the table, when a line has tax withheld: who withholds, what is left out, the currency.
     note: 'Withheld by the payer of the fee. Social contributions not included. Calculated in lei at payment.',
     toPayee: 'To the payee',
-    viaCompany: (manager: string) => `Through ${manager}'s company, which invoices ${APP_NAME}.`,
+    // As the contracting row says it: who the company invoices is not said (an open decision).
+    viaCompany: (manager: string) => `Through ${manager}'s company. They invoice.`,
     individual: 'Individual. Copyright-assignment contract.',
     due: (date: string) => `Due ${date}`,
     none: 'None',

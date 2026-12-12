@@ -28,7 +28,7 @@ describe('the papers of the stage example (decision B12)', () => {
     inOrder(page, [
       'Anexă la factură (model)',
       'TAVO',
-      'company, which invoices',
+      'Through Velar Music&#x27;s company. They invoice.',
       '€4,000',
       'None',
       'to Velar Music',
