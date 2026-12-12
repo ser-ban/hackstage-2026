@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { FieldTuple } from '@shared/contracts';
-import { clusterCentre, easeStage, layoutField, lockDelay, nodeRadius, orbitAngleAt, orbitTable, tierRadius } from './field-layout';
+import {
+  clusterCentre,
+  easeStage,
+  layoutField,
+  lockDelay,
+  nodeRadius,
+  orbitAngleAt,
+  orbitStride,
+  orbitTable,
+  stageGeometry,
+  tierRadius,
+} from './field-layout';
 
 function field(count: number, lanes: 'roster' | 'both' = 'roster'): FieldTuple[] {
   return Array.from({ length: count }, (_, i) => [`tiktok:h${i}`, i % 25, 1, 4_000 + i * 2_500, lanes === 'both' && i % 3 === 0 ? 1 : 0]);
@@ -77,6 +88,36 @@ describe('field layout (08-match-field.md section 4)', () => {
     expect(Math.min(...gaps)).toBeGreaterThan(30); // room for a 24 px winner disc and its ring
     expect(orbitAngleAt(table, 0)).toBeCloseTo(-Math.PI / 2);
     expect(orbitAngleAt(table, 1.25)).toBeCloseTo(orbitAngleAt(table, 0.25));
+  });
+
+  it('keeps the orbit and every label row above the captions, at every size', () => {
+    for (const [w, h] of [[1280, 720], [960, 540], [640, 360], [320, 240]] as const) {
+      const reserve = 104;
+      const g = stageGeometry(w, h, reserve);
+      expect(g.stageH).toBeLessThanOrEqual(Math.max(120, h - reserve));
+      // the orbit itself
+      expect(g.cy + g.ry).toBeLessThanOrEqual(g.stageH);
+      expect(g.cy - g.ry).toBeGreaterThanOrEqual(0);
+      // candidates never sit inside the core
+      expect(g.ry).toBeGreaterThan(g.coreD / 2);
+      expect(g.rx).toBeGreaterThan(g.coreD / 2);
+    }
+    expect(stageGeometry(960, 540, 104).labels).toBe(true);
+    expect(stageGeometry(640, 360, 104).labels).toBe(true);
+    expect(stageGeometry(639, 360, 104).labels).toBe(false);
+    expect(stageGeometry(640, 359, 104).labels).toBe(false);
+  });
+
+  it('spreads the server order over the orbit: every place once, consecutive candidates far apart', () => {
+    for (const n of [1, 2, 3, 6, 14, 40]) {
+      const stride = orbitStride(n);
+      const places = new Set(Array.from({ length: n }, (_, i) => (i * stride) % n));
+      expect(places.size).toBe(n);
+      if (n >= 6) {
+        const gap = Math.min(stride, n - stride) / n;
+        expect(gap).toBeGreaterThan(0.15);
+      }
+    }
   });
 
   it('locks winners 150 ms apart, compressed so all lock within 600 ms', () => {

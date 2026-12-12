@@ -1,9 +1,10 @@
-// Level 1: the canvas field with the orb component as its core. Lazy-loaded; level 0 renders while
-// this chunk loads and whenever anything in here fails.
+// The canvas levels. Lazy-loaded; level 0 renders while this chunk loads and whenever anything in
+// here fails. Level 1 keeps the orb component as a DOM core over the canvas; from level 2 the core is
+// drawn into the canvas by the renderer.
 //
 // From the installed thinking-orbs 0.3.2 (README and type declarations only): `ThinkingOrb` takes
 // `state`, `size` (64, 32 or 20), `theme`, `paused` and passes other canvas attributes through. That
-// is all level 1 uses. The engine entry is not imported at this level.
+// is all level 1 uses.
 import { useContext, useEffect, useRef } from 'react';
 import { ThinkingOrb, type OrbState } from 'thinking-orbs';
 import type { FieldTuple } from '@shared/contracts';
@@ -16,6 +17,10 @@ export interface FieldCanvasProps {
   field?: FieldTuple[];
   /** Called once when this level cannot go on (an error, or the last degrade step): the DOM level takes over. */
   onFail: () => void;
+  /** 1 or 2: which canvas level draws. */
+  level: number;
+  /** Height the captions take at the bottom of the box, CSS px. */
+  reserve: number;
   /** Time the chunk took to load, for the lab readout. */
   chunkMs: () => number;
 }
@@ -32,7 +37,7 @@ const CORE_STATE: Record<MatchFieldStatus, { state: OrbState; paused: boolean }>
   resolved: { state: 'connecting', paused: true },
 };
 
-export default function FieldCanvas({ run, field, onFail, chunkMs }: FieldCanvasProps) {
+export default function FieldCanvas({ run, field, level, reserve, onFail, chunkMs }: FieldCanvasProps) {
   const debug = useContext(FieldDebugContext);
   const debugRef = useRef(debug);
   debugRef.current = debug;
@@ -42,8 +47,9 @@ export default function FieldCanvas({ run, field, onFail, chunkMs }: FieldCanvas
   chunkRef.current = chunkMs;
   // What the renderer should show, kept so a renderer created later starts from the current props.
   const { status, nodes, focusId, winners, handedOff } = run;
-  const latest = useRef({ field, status, nodes, focusId, winners, handedOff });
-  latest.current = { field, status, nodes, focusId, winners, handedOff };
+  const latest = useRef({ field, status, nodes, focusId, winners, handedOff, level, reserve });
+  latest.current = { field, status, nodes, focusId, winners, handedOff, level, reserve };
+  const orbRef = useRef<HTMLDivElement>(null);
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -61,6 +67,7 @@ export default function FieldCanvas({ run, field, onFail, chunkMs }: FieldCanvas
     /** Step in force: the ladder's or the lab's minimum, whichever is higher. */
     step: 0,
     size: null as null | (() => void),
+    place: null as null | (() => void),
     kick: null as null | (() => void),
   }).current;
 
@@ -84,6 +91,8 @@ export default function FieldCanvas({ run, field, onFail, chunkMs }: FieldCanvas
     let dead = false;
     try {
       const now = latest.current;
+      renderer.setLevel(now.level);
+      renderer.setReserve(now.reserve);
       renderer.setField(now.field);
       renderer.setScene({ status: now.status, nodes: now.nodes, focusId: now.focusId, winners: now.winners, handedOff: now.handedOff }, performance.now());
     } catch {
@@ -163,8 +172,19 @@ export default function FieldCanvas({ run, field, onFail, chunkMs }: FieldCanvas
         fail();
         return;
       }
+      placeOrb();
       kick();
     };
+
+    // The level 1 DOM core sits where the renderer puts the core.
+    const placeOrb = () => {
+      const orb = orbRef.current;
+      if (!orb) return;
+      const at = renderer.coreCentre();
+      orb.style.left = `${at.x}px`;
+      orb.style.top = `${at.y}px`;
+    };
+    loop.place = placeOrb;
 
     const applyStep = () => {
       const step = Math.min(LAST_CANVAS_STEP, Math.max(loop.auto, debugRef.current?.degradeStep ?? 0));
@@ -193,7 +213,7 @@ export default function FieldCanvas({ run, field, onFail, chunkMs }: FieldCanvas
     };
     document.addEventListener('visibilitychange', onVisibility);
     debugRef.current?.onChunk?.(chunkRef.current());
-    debugRef.current?.onLevel?.(1);
+    debugRef.current?.onLevel?.(latest.current.level);
 
     return () => {
       dead = true;
@@ -204,6 +224,7 @@ export default function FieldCanvas({ run, field, onFail, chunkMs }: FieldCanvas
       rendererRef.current = null;
       loop.size = null;
       loop.kick = null;
+      loop.place = null;
     };
   }, [loop]);
 
@@ -213,6 +234,21 @@ export default function FieldCanvas({ run, field, onFail, chunkMs }: FieldCanvas
     loop.size?.();
     loop.kick?.();
   }, [loop, minStep]);
+
+  useEffect(() => {
+    const renderer = rendererRef.current;
+    if (!renderer) return;
+    try {
+      renderer.setLevel(level);
+      renderer.setReserve(reserve);
+    } catch {
+      onFailRef.current();
+      return;
+    }
+    loop.place?.();
+    loop.kick?.();
+    debugRef.current?.onLevel?.(level);
+  }, [level, reserve, loop]);
 
   useEffect(() => {
     const renderer = rendererRef.current;
@@ -262,9 +298,11 @@ export default function FieldCanvas({ run, field, onFail, chunkMs }: FieldCanvas
   return (
     <div ref={wrapRef} className="mf-canvas-wrap">
       <canvas ref={canvasRef} className="mf-canvas" aria-hidden="true" />
-      <div className="mf-orb" aria-hidden="true">
-        <ThinkingOrb size={64} theme="dark" state={core.state} paused={core.paused} aria-hidden="true" />
-      </div>
+      {level === 1 ? (
+        <div ref={orbRef} className="mf-orb" aria-hidden="true">
+          <ThinkingOrb size={64} theme="dark" state={core.state} paused={core.paused} aria-hidden="true" />
+        </div>
+      ) : null}
     </div>
   );
 }
