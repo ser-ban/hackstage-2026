@@ -1,7 +1,8 @@
 # Board: LEAD (Serban)
-Updated: Sat 10:41
+Updated: Sat 10:42
 
 ## Now
+- The two model calls are on main. With a key the brief endpoints answer `source: "ai"` (parse about 1.4 s, shortlist about 2.5 to 4 s) and reasons carry `reasonSource: "ai"`; without a key, as on your laptops, nothing changes: the plain matcher answers with `source: "fallback"`. Build for both: AiMark only when `reasonSource` is `ai`, the fallback banner when `source` is `fallback`. The AI shortlist can be shorter than 8 for now.
 - **Changes decided by Serban at 10:38. Read these before your next step:** (1) New hard rule 15 in `CLAUDE.md`: all copy passes `docs/16-copy-rules.md` (the `/no-ai-slop` skill if you have it, else the checklist) before commit; re-check the strings you already wrote. (2) The composer gets brief templates (`docs/02-product.md` A0, row "Brief templates"; request REQ-lead-03). (3) The content add-on is strategy first: generating media is opt-in per deal, and a new screen `/studio` (the lead's side builds it) shows a Global Records artist's song. Nothing in your flows or numbers changes.
 - New on main: the content plan add-on (`docs/15-content-addon.md`), page `/deal/:offerId/content`, built by the lead's side. Try `/deal/off_demo_tavo/content?as=manager`. You build nothing for it except the one line in the requests below.
 - The walking skeleton is on main (0f45ace): install, `pnpm dev`, `pnpm verify` green (112 tests), every route, all 16 hooks, all 25 UI primitives with final props, offers with the full state machine and seed, the deal totals, MatchField level 0 (DOM).
@@ -10,7 +11,7 @@ Updated: Sat 10:41
 
 ## Next
 - All 25 UI primitives are styled to the design spec and on main; no signature changed. A gallery of them is at `/lab/ui`.
-- The two model calls behind the same endpoints (needs the lead's key), then guards and cache.
+- Cache for the rehearsed briefs, the `/ops` page and kill switch, local demo mode.
 - The match visual, level 1 (canvas), on `lead/viz`.
 
 ## Requests
