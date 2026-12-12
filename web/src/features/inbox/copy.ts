@@ -23,6 +23,10 @@ export const copy = {
     declined: 'Declined',
   } satisfies Record<GroupKey, string>,
   empty: 'No offers yet. They appear here the moment a brand sends one.',
+  // What failed, named, as the other pages do (the retry stands beside it).
+  offersError: 'Could not load the offers.',
+  offerError: 'Could not load this offer.',
+  pageError: 'Could not load the page data.',
   unread: 'Unread',
   // The list while no offer is open (docs/07-design.md section 9). The style sets the title, the
   // filters and the chips in capitals.
@@ -30,6 +34,8 @@ export const copy = {
   /** The small question beside the title: whose inbox this is. Its answers are the three views. */
   whoAreYou: 'Who are you?',
   filterGroup: 'Filter by status',
+  // On a row that arrived while the list was open, for ten seconds (the status pill's own word).
+  live: 'Live',
   filters: { all: 'All', new: 'New', accepted: 'Accepted', declined: 'Declined' } satisfies Record<ListFilter, string>,
   /** The chip on a row. A countered offer keeps the word the status pill already uses. */
   chips: { new: 'New', waiting: 'Countered', accepted: 'Accepted', declined: 'Declined' } satisfies Record<GroupKey, string>,

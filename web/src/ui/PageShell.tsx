@@ -13,7 +13,7 @@ export interface PageShellProps {
   /** Which surface; marks the active cell of the top navigation. */
   area: 'brand' | 'inbox' | 'neutral';
   /** Who the viewer is, right side of the bar. */
-  identity?: { name: string; detail?: string };
+  identity?: { name: string; detail?: string; /** The profile's id, where the viewer is a profile: the bar then shows the picture every other screen shows for it. */ id?: string };
   /** Optional controls in the bar. */
   actions?: ReactNode;
   /** Content max width 720, 1680, or full bleed. */
@@ -134,7 +134,7 @@ export function PageShell({ area, identity, actions, width = 'default', register
             {actions}
             {identity ? (
               <span className="nav-identity" title={identity.detail ? `${identity.name}, ${identity.detail}` : identity.name}>
-                <Avatar id={identity.name} name={identity.name} size="xs" />
+                <Avatar id={identity.id ?? identity.name} name={identity.name} size="xs" />
                 <span className="hidden min-w-0 flex-col lg:flex">
                   <span className="max-w-[220px] truncate text-[12px] font-[560] leading-[15px] text-fg-1">{identity.name}</span>
                   {identity.detail ? <span className="max-w-[220px] truncate text-[12px] font-[420] leading-[15px] text-fg-3">{identity.detail}</span> : null}

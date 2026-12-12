@@ -117,7 +117,9 @@
 /* An offer of the list: the whole row shows its money; the link at its end opens it in the inbox. */
 .creator-offer {
   display: flex;
-  width: 100%;
+  /* It takes the room the link beside it leaves: at full width it pushed the link out of the row. */
+  min-width: 0;
+  flex: 1 1 0;
   min-height: 68px;
   align-items: center;
   gap: 14px;

@@ -94,6 +94,7 @@ export const copy = {
     title: 'From the studio',
     all: 'See all in the studio',
     play: (creator: string, brand: string | null) => (brand ? `Play the clip of ${creator} for ${brand}` : `Play the clip of ${creator}`),
+    pause: (creator: string, brand: string | null) => (brand ? `Pause the clip of ${creator} for ${brand}` : `Pause the clip of ${creator}`),
   },
 
   // 7. Closing.

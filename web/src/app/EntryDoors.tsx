@@ -15,7 +15,7 @@ const ROLES = [
   { key: 'brand', to: '/brand', title: 'I am a brand', body: 'Write a brief, then send offers to the artists and creators who fit.', action: 'Write a brief' },
   { key: 'manager', to: '/inbox', title: 'I manage creators', body: 'Every offer for your roster arrives in one inbox, set against each rate card.', action: 'Open the inbox' },
   // The creator's own page: their offers, what they receive, their consent, their ideas and clips.
-  { key: 'creator', to: '/creator', title: 'I am a creator', body: 'Set your rate card once, then accept or decline the offers that reach you.', action: 'See my offers' },
+  { key: 'creator', to: '/creator', title: 'I am a creator', body: 'See your offers, what you receive from each, and who may use your likeness.', action: 'See my offers' },
 ] as const;
 
 // The match visual with no frame and no captions: the page is its background.

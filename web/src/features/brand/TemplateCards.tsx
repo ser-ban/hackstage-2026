@@ -27,6 +27,9 @@ const GLYPHS: Record<string, LucideIcon> = {
   song: Music,
   ambassador: BadgeCheck,
 };
+/** The grid of the tiles, also of their skeletons while the page loads. */
+export const TILES = 'grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-3 lg:max-[1100px]:grid-cols-[repeat(auto-fill,minmax(112px,1fr))] lg:max-[1100px]:gap-2';
+
 const glyphOf = (id: string): LucideIcon => GLYPHS[id.replace(/^t_/, '').replace(/_(ro|en)$/, '')] ?? FileText;
 
 /**
@@ -45,7 +48,8 @@ export function TemplateCards({ templates, samples, lang, text, onPick }: Templa
         {copy.templatesLabel}
       </Overline>
       {/* Keyed by language: the other set settles in, tile by tile. */}
-      <Stagger key={lang} className="grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-3">
+      {/* Five tiles stay in one row in the two-column layout of a 1024 px window: 112 px and an 8 px gap there. */}
+      <Stagger key={lang} className={TILES}>
         {shown.map((t) => {
           const Glyph = glyphOf(t.id);
           const sample = sampleForTemplate(t, samples);
