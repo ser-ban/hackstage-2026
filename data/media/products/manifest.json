@@ -1,0 +1,10 @@
+{
+  "products": [
+    {
+      "brand": "ZMEU Energy",
+      "file": "zmeu-energy.jpg",
+      "description": "a tall slim matte black 500 ml drink can with the word ZMEU in plain white capitals and one thin violet ring around it",
+      "madeWith": "Generated with the OpenAI image API for the example brand. In the product the brand uploads this photo."
+    }
+  ]
+}

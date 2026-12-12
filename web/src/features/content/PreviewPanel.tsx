@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ContentPreview } from '@shared/contracts';
 import { Button, Skeleton } from '@/ui';
 import { previewCopy as copy } from './copy';
+import { voiceLabel } from './preview';
 
 export interface PreviewPanelProps {
   preview: ContentPreview;
@@ -26,6 +27,26 @@ function Frame({ children }: { children: React.ReactNode }) {
 export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false }: PreviewPanelProps) {
   // One retry after a failure; a second failure leaves the message without a button.
   const [retried, setRetried] = useState(false);
+  // The spoken lines play only after a click on "Sound on": never on their own.
+  const [soundOn, setSoundOn] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const toggleSound = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (soundOn) {
+      audio.pause();
+      setSoundOn(false);
+      return;
+    }
+    // Start the lines and the clip together.
+    audio.currentTime = 0;
+    if (videoRef.current) videoRef.current.currentTime = 0;
+    void audio.play().then(
+      () => setSoundOn(true),
+      () => setSoundOn(false),
+    );
+  };
 
   if (preview.status === 'none') {
     if (!canStart) return null;
@@ -78,6 +99,7 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
       <Frame>
         {preview.url ? (
           <video
+            ref={videoRef}
             src={preview.url}
             poster={preview.posterUrl ?? undefined}
             muted
@@ -102,6 +124,16 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
       <div className="flex min-w-0 flex-col gap-1">
         <p className="m-0 text-body text-fg-1">{copy.label}</p>
         {preview.saved ? <p className="m-0 text-body text-fg-3">{copy.saved}</p> : null}
+        {preview.audioUrl && preview.voice ? (
+          <div className="mt-2 flex flex-col items-start gap-2" data-voice={preview.voice}>
+            {/* The video stays muted; the lines are a separate track that the viewer switches on. */}
+            <audio ref={audioRef} src={preview.audioUrl} preload="none" onEnded={() => setSoundOn(false)} />
+            <Button variant="ghost" size="sm" onClick={toggleSound} aria-pressed={soundOn}>
+              {soundOn ? copy.soundOff : copy.soundOn}
+            </Button>
+            <p className="m-0 text-body text-fg-3">{voiceLabel(preview)}</p>
+          </div>
+        ) : null}
       </div>
     </div>
   );

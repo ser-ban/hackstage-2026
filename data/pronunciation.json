@@ -1,0 +1,5 @@
+{
+  "note": "Applied only to the text sent to the voice model, never to the text on the card. Do not respell loanwords phonetically: they sound right as written.",
+  "entries": [{ "written": "ZMEU Energy", "spoken": "Zmeu Energy" }],
+  "acronyms": ["POV", "ASMR", "DIY", "GRWM", "UGC", "USB", "LED", "GPS", "SMS", "SUV", "ATM", "TV", "DJ", "MC", "OK"]
+}

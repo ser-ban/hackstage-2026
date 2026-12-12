@@ -28,11 +28,15 @@ import { previewAdaptersFromEnv, type ImageAdapter, type VideoAdapter } from "..
 import { MEDIA_ROUTE, NO_PREVIEW, PreviewRunner, type StartResult } from "../content/preview-runner";
 import type { SceneContext } from "../content/preview-scene";
 import { isMediaFileName, SavedClips } from "../content/saved-clips";
+import { ProductReferences, type ProductReference } from "../content/product-refs";
 import { savedRunKey, SavedRuns } from "../content/saved-runs";
 import { songInputFor, studioPlan, StudioPlanStore } from "../content/studio";
+import { loadPronunciation, voiceAdapterFromEnv, type VoiceAdapter } from "../content/voice";
+import { worldForDeal, worldForSong } from "../content/world";
 import { checked, HttpError, parseBody, type AppContext } from "../context";
 
 const RESET_PATH = "/api/admin/reset";
+const PRODUCT_ROUTE = "/api/media/product";
 
 export interface ContentRouteOptions {
   /** Folder that holds cache/content/ with the saved runs and media/ with the saved clips. Absent: none. */
@@ -47,6 +51,7 @@ export interface ContentRouteOptions {
   preview?: {
     image?: ImageAdapter | null;
     video?: VideoAdapter | null;
+    voice?: VoiceAdapter | null;
     pollMs?: number;
     capMs?: number;
     ceiling?: number;
@@ -63,11 +68,13 @@ const UNAVAILABLE: Record<Extract<StartResult, { ok: false }>["reason"], string>
   ceiling: "The limit of generated previews for this session is reached.",
 };
 
-/** What the footage is for, and the names that must not reach the image and video models. */
-function dealScene(input: ContentInput): SceneContext {
+/** What the footage is for, where it happens, and the names that must not reach the image and video models. */
+function dealScene(input: ContentInput, concept: Concept, product: ProductReference | null): SceneContext {
   return {
-    subject: `a short creator clip for a product. The brief: "${input.brief.title}". Show the product as a plain unlabelled item of that kind.`,
+    subject: `a short creator clip in which the product is used. The brief: "${input.brief.title}".`,
     never: [input.brandName, input.profile.name],
+    world: worldForDeal(input, concept),
+    product: product?.description ?? null,
   };
 }
 
@@ -75,12 +82,14 @@ function songScene(input: SongInput): SceneContext {
   return {
     subject: `a short clip a creator films while a song plays. The mood of the song: ${input.mood}.`,
     never: [input.artist, input.label, input.song],
+    world: worldForSong(input),
+    product: null,
   };
 }
 
 function sendMedia(reply: FastifyReply, file: string, range: string | undefined): FastifyReply {
   const size = statSync(file).size;
-  const type = file.endsWith(".mp4") ? "video/mp4" : "image/jpeg";
+  const type = file.endsWith(".mp4") ? "video/mp4" : file.endsWith(".mp3") ? "audio/mpeg" : "image/jpeg";
   reply.header("content-type", type).header("accept-ranges", "bytes").header("cache-control", "public, max-age=3600");
   const match = range ? /^bytes=(\d*)-(\d*)$/.exec(range.trim()) : null;
   if (match && (match[1] !== "" || match[2] !== "")) {
@@ -109,6 +118,7 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
 
   // Layer 2: saved clips, and live jobs when the keys and the two model variables exist.
   const savedClips = new SavedClips(useSaved ? (options.dataDir as string) : null);
+  const products = new ProductReferences(options.dataDir ?? null);
   const fromEnv = previewAdaptersFromEnv(options.env ?? {});
   const runtimeDir = options.preview?.runtimeDir ?? path.join(options.persistDir ?? os.tmpdir(), "preview-media");
   const runner = new PreviewRunner({
@@ -116,6 +126,9 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     image: options.preview?.image !== undefined ? options.preview.image : fromEnv.image,
     video: options.preview?.video !== undefined ? options.preview.video : fromEnv.video,
     saved: savedClips,
+    // The spoken lines as audio: off unless the three voice variables are set.
+    voice: options.preview?.voice !== undefined ? options.preview.voice : voiceAdapterFromEnv(options.env ?? {}),
+    pronunciation: loadPronunciation(options.dataDir ?? null),
     runtimeDir,
     pollMs: options.preview?.pollMs,
     capMs: options.preview?.capMs,
@@ -137,7 +150,8 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     const approved = plan.concepts.find((concept) => concept.id === plan.approvedConceptId);
     const idle = plan.preview.status === "none" || plan.preview.status === "failed";
     const available = plan.mediaPolicy === "preview_allowed" && idle && approved !== undefined && runner.available(plan.offerId, approved);
-    return { ...plan, preview: { ...plan.preview, available } };
+    const product = products.find(ctx.store.get(plan.offerId)?.brand.name ?? "");
+    return { ...plan, preview: { ...plan.preview, available }, productPhotoUrl: product ? `${PRODUCT_ROUTE}/${product.file}` : null };
   };
 
   const shownStudio = (plan: StudioPlan, input: SongInput): StudioPlan => {
@@ -212,7 +226,9 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
         planKey: id,
         savedKey: id,
         concept: approved,
-        context: dealScene(input),
+        context: dealScene(input, approved, products.find(input.brandName)),
+        productReference: products.find(input.brandName)?.image ?? null,
+        speak: { lang: input.lang },
         update: (preview) => plans.setPreview(id, plan.createdAt, preview),
       });
       if (!started.ok) throw new HttpError(409, "preview_unavailable", UNAVAILABLE[started.reason], { plan: shown(plan) });
@@ -283,6 +299,13 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     }
     const now = studioEntry(planId);
     return checked(ctx, StudioPlanSchema, shownStudio(now.plan, now.input), "POST /api/studio/plans/:planId/preview", true);
+  });
+
+  // The product photo a brand attached to its brief (the inputs row of the page).
+  app.get(`${PRODUCT_ROUTE}/:file`, async (request, reply) => {
+    const { file } = request.params as { file: string };
+    if (!products.has(file)) throw new HttpError(404, "not_found", "No such product photo.");
+    return sendMedia(reply, path.join(products.dir, file), request.headers.range);
   });
 
   // The clips and their stills: saved ones from data/media/, live ones from the runtime folder.

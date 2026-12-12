@@ -186,13 +186,41 @@ used.
 | Provider test, submit to downloaded clip | 97 s and 116 s |
 | Jobs through our endpoint, start to `ready` (11:28 to 11:37) | 178 s, 127 s, 128 s |
 | Of which scene description and still, before submitting | 55 s once, then 13.5 s and 14 s |
+| Second round, with the product photo as reference (11:50 to 12:00), start to `ready` | 107 s, 137 s, 125 s, 115 s; two more jobs hit the 180 s cap and were marked `failed` |
+| Scene description and still from the reference photo, before submitting | 12 s to 14 s |
+| Spoken lines, three short lines | 5.6 s of audio; 5.3 s after the 6% speed-up of a saved clip |
 | Cost of one clip | about 0.51 US dollars (0.50 for 5 s at 720p, 0.011 for the still) |
 | Raw clip size | 6 MB to 25 MB; a saved clip is re-encoded to under 5 MB |
+
+Two of nine real jobs did not finish inside the cap, so a live job can fail on a slow moment at
+the provider; the page then offers one retry.
 
 Variables, all four needed for a live job: `OPENAI_API_KEY`, `AI_IMAGE_MODEL`, `FAL_KEY`,
 `FAL_VIDEO_ENDPOINT`. With any of them missing a live preview is unavailable and only saved clips
 play. The scene description uses the text model of the content plan (`AI_CONTENT_MODEL`, else
 `AI_RERANK_MODEL`). No key and no model id is in the repository.
+
+**Review rule for a saved clip (12 Dec, after two clips were rejected).** A clip is kept only if
+all four hold. The reviewer extracts six frames across the clip, not three, and compares them:
+
+- (a) the place fits the creator and the concept (a musician in a rehearsal room, backstage or a
+  studio, never a living room);
+- (b) the product matches the brand's reference photo: shape, colour, lettering, ring;
+- (c) hands, ground and objects keep their shape from frame to frame;
+- (d) no face, no readable wrong text, no other brand.
+
+Up to three attempts per clip. If none passes, no saved clip is shipped for that concept.
+
+Applied on 12 Dec, six frames each:
+
+| Clip | Kept | Rejected before it |
+|---|---|---|
+| `off_demo_tavo` k1 (rehearsal room, the can, the set list) | attempt 3 | 1: the violet ring disappears after the second frame and the room behind the stand changes. 2: no clip inside the cap |
+| `off_demo_ada` k1 (packing the backpack) | attempt 2 | 1: no clip inside the cap |
+| `studio_en_morenito` k3 (steps on a city pavement, evening sun) | attempt 1 | |
+
+Known limits of the kept clips: in the TAVO clip the can is turned once and its back shows small
+print that cannot be read; in the Ada clip a phone appears on the folded clothes near the end.
 
 On stage the preview is always the saved run for the rehearsed example; a live job is offered to
 a juror only after the lead has seen it succeed three times on the demo URL.
@@ -413,3 +441,39 @@ line were compared by ear.
 3. For live previews on the server, pace cannot be fixed afterwards without an audio tool there;
    either accept the slower read or add one.
 4. A per-brand pronunciation entry is only needed for names in capitals or unusual spellings.
+17. **Real scenarios (12 Dec, 11:45 onward).**
+    - Product photo: `data/media/products/` with a manifest (brand, file, a description in
+      English). The example brand's photo is generated once and committed; in the product the
+      brand uploads it. A deal of a brand with a photo makes its still from it (the edit call of
+      the image API with the photo as reference) and the page shows an "Inputs" row: the photo
+      and "Product photo from {brand}." A brand with no photo gets a plain unlabelled product.
+      The plan carries `productPhotoUrl`; the photo is served from `/api/media/product/:file`.
+    - The creator's world: `server/content/world.ts` works out the place from the profile's kind,
+      niches, bio and captions and from the concept's hook and beats, in code, so it can be
+      tested. The scene request names the place, the final prompt opens with it, and sentences
+      the model wrote about a home are cut unless the place is a home (packing a bag is). A song
+      concept gets the place and light its mood line implies.
+    - With a product in frame the motion prompt holds the phone still and asks for the lettering
+      and the ring in every frame.
+18. **Voice (12 Dec, after the lead's listening tests).**
+    - Off unless `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` and `ELEVENLABS_MODEL` are all set.
+      Optional: `ELEVENLABS_VOICE_SETTINGS` (a JSON object passed through as `voice_settings`),
+      `ELEVENLABS_STYLE_TAG` (sent in square brackets before the text, not read aloud),
+      `ELEVENLABS_VOICE_CLONED` (`true` when the voice id is a clone of the creator's sample).
+    - The audio is the approved concept's `voiceover` lines, made once per preview while the clip
+      renders and stored beside it as mp3. A failed voice costs the audio, never the clip. It
+      follows the deal's media switch and is never made in the studio.
+    - Labels: "Voice cloned from a sample given with consent." only when
+      `ELEVENLABS_VOICE_CLONED` says so, and then the Inputs row adds "Voice sample from
+      {creator name}, given with consent." Otherwise "AI voice placeholder. The creator records
+      the real one." The page never claims consent for a stock voice.
+    - The page: the video stays muted and loops; "Sound on" starts the lines and the clip
+      together after a click; nothing with sound plays on its own.
+    - Pronunciation: `data/pronunciation.json`, applied only to the text sent to the voice model.
+      One rule: a word of three or more capitals that is not a listed acronym is sent in title
+      case ("ZMEU Energy" is sent as "Zmeu Energy"). Loanwords are sent as written.
+    - Spoken lines: at most 12 words each and 30 together (guarded); the prompt asks for three
+      beats: the moment, the brand with one fact from the brief, how the creator uses it. An
+      exclamation mark is allowed in a spoken line and nowhere else.
+    - A saved clip's mp3 is sped up by 6% with ffmpeg when it is filed (`save-clip.ts`); a live
+      preview plays the audio as returned, because the deployed server has no ffmpeg.

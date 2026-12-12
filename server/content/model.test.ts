@@ -145,6 +145,9 @@ describe("generateConcepts with a model", () => {
     ["a spoken line with a claim word", withSlot(1, { voiceover: ["E cea mai bună băutură, garantat."] })],
     ["a spoken line that is too long", withSlot(1, { voiceover: ["x".repeat(111)] })],
     ["no spoken line", withSlot(1, { voiceover: [] })],
+    ["a spoken line of more than 12 words", withSlot(1, { voiceover: ["Am luat băutura asta cu mine la fiecare repetiție din ultimele trei luni de zile."] })],
+    ["spoken lines of more than 30 words together", withSlot(1, { voiceover: ["Unu doi trei patru cinci șase șapte opt nouă zece unsprezece.", "Unu doi trei patru cinci șase șapte opt nouă zece unsprezece.", "Unu doi trei patru cinci șase șapte opt nouă."] })],
+    ["a question in a spoken line", withSlot(1, { voiceover: ["Știți ce beau înainte de repetiții?"] })],
     ["a spoken line with a name from outside the input", withSlot(1, { voiceover: ["O beau mereu după un show la Untold."] })],
   ];
   for (const [what, concepts] of replaced) {
@@ -182,6 +185,13 @@ describe("generateConcepts with a model", () => {
     const lying = good.map((concept) => ({ ...concept, previewable: concept.format === "get_ready" }));
     const result = await generateConcepts(tavo, { ai: liveAi([answer(lying)]).ai });
     expect(result.concepts.map((concept) => [concept.format, concept.previewable])).toEqual([["pov", true], ["get_ready", false], ["text_overlay", true]]);
+  });
+
+  it("an exclamation mark is kept in a spoken line and nowhere else", async () => {
+    const spoken = withSlot(1, { voiceover: ["Zece minute până urc pe scenă!", "ZMEU Energy, fără zahăr.", "E cu mine la fiecare repetiție."] });
+    const result = await generateConcepts(tavo, { ai: liveAi([answer(spoken)]).ai });
+    expect(result.concepts[1].voiceover[0]).toBe("Zece minute până urc pe scenă!");
+    expect(result.concepts[1].title).toBe(good[1].title);
   });
 
   it("two failed concepts give the whole template plan", async () => {

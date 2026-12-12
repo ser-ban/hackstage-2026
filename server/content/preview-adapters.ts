@@ -8,8 +8,11 @@
 // adapter does not exist and a live preview is unavailable.
 
 export interface ImageAdapter {
-  /** One vertical still for the prompt, as JPEG bytes. */
-  generate(input: { prompt: string; signal: AbortSignal }): Promise<Buffer>;
+  /**
+   * One vertical still for the prompt, as JPEG bytes. With `reference` (the brand's product
+   * photo, JPEG) the still is made from it, so the product in the frame is that product.
+   */
+  generate(input: { prompt: string; reference?: Buffer | null; signal: AbortSignal }): Promise<Buffer>;
 }
 
 export interface VideoJob {
@@ -49,13 +52,23 @@ async function readJson(res: Response, what: string): Promise<Record<string, unk
 export function createOpenAiImageAdapter(options: { apiKey: string; model: string; baseURL?: string }): ImageAdapter {
   const base = (options.baseURL ?? "https://api.openai.com/v1").replace(/\/+$/, "");
   return {
-    async generate({ prompt, signal }) {
-      const res = await fetch(`${base}/images/generations`, {
-        method: "POST",
-        signal,
-        headers: { authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
-        body: JSON.stringify({ model: options.model, prompt, size: STILL_SIZE, quality: "medium", output_format: "jpeg", output_compression: 85, n: 1 }),
-      });
+    async generate({ prompt, reference, signal }) {
+      const settings = { model: options.model, prompt, size: STILL_SIZE, quality: "medium", output_format: "jpeg", output_compression: "85", n: "1" };
+      let res: Response;
+      if (reference) {
+        // The edit call of the Image API takes the reference photo as `image[]` (multipart).
+        const form = new FormData();
+        for (const [name, value] of Object.entries(settings)) form.append(name, value);
+        form.append("image[]", new Blob([new Uint8Array(reference)], { type: "image/jpeg" }), "product.jpg");
+        res = await fetch(`${base}/images/edits`, { method: "POST", signal, headers: { authorization: `Bearer ${options.apiKey}` }, body: form });
+      } else {
+        res = await fetch(`${base}/images/generations`, {
+          method: "POST",
+          signal,
+          headers: { authorization: `Bearer ${options.apiKey}`, "content-type": "application/json" },
+          body: JSON.stringify({ ...settings, output_compression: 85, n: 1 }),
+        });
+      }
       const body = await readJson(res, "The image provider");
       const first = Array.isArray(body.data) ? (body.data[0] as { b64_json?: unknown } | undefined) : undefined;
       if (typeof first?.b64_json !== "string" || first.b64_json.length === 0) throw new Error("The image provider returned no image.");

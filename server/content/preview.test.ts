@@ -1,5 +1,5 @@
 // Layer 2 with scripted adapters: no network, short timings.
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -10,7 +10,12 @@ import { buildApp } from "../app";
 import type { ImageAdapter, VideoAdapter, VideoState } from "./preview-adapters";
 import { previewAdaptersFromEnv } from "./preview-adapters";
 import { PreviewRunner } from "./preview-runner";
-import { finishScene, SCENE_PROMPT_VERSION, SCENE_SYSTEM, sceneRequest } from "./preview-scene";
+import type { ContentInput, SongInput } from "./input";
+import { finishScene, SCENE_PROMPT_VERSION, SCENE_SYSTEM, sceneRequest, type SceneContext } from "./preview-scene";
+import { ProductReferences } from "./product-refs";
+import { createElevenLabsVoiceAdapter, loadPronunciation, spokenText, voiceAdapterFromEnv, type VoiceAdapter } from "./voice";
+import { HOME_TERMS, worldForDeal, worldForSong } from "./world";
+import { DEFAULT_DATA_DIR } from "../store/dataset";
 import { CONTENT_PROMPT_VERSION } from "./prompt";
 import { conceptHash, SavedClips } from "./saved-clips";
 
@@ -21,12 +26,22 @@ const SCENE: FakeStep = {
   data: { still: "A hand holds a plain matte can next to a set list on a rehearsal room table, one lamp on.", motion: "The hand opens the can and lifts it out of frame." },
 };
 
+const ANY_PLACE: SceneContext = { subject: "", never: [], world: { place: "a table", homeAllowed: true }, product: null };
+
 function fakes(states: VideoState[] = ["queued", "rendering", "completed"]) {
-  const calls = { image: [] as string[], submit: [] as string[], status: 0, download: 0 };
+  const calls = { image: [] as string[], references: [] as Array<Buffer | null>, submit: [] as string[], status: 0, download: 0, voice: [] as string[] };
   const image: ImageAdapter = {
-    async generate({ prompt }) {
+    async generate({ prompt, reference }) {
       calls.image.push(prompt);
+      calls.references.push(reference ?? null);
       return JPEG;
+    },
+  };
+  const voice: VoiceAdapter = {
+    kind: "placeholder",
+    async synthesize({ text }) {
+      calls.voice.push(text);
+      return Buffer.from("ID3-fake-mp3-bytes");
     },
   };
   const video: VideoAdapter = {
@@ -44,12 +59,12 @@ function fakes(states: VideoState[] = ["queued", "rendering", "completed"]) {
       return MP4;
     },
   };
-  return { image, video, calls };
+  return { image, video, voice, calls };
 }
 
 const tmp = () => mkdtempSync(path.join(os.tmpdir(), "preview-test-"));
 
-async function appWith(options: { states?: VideoState[]; capMs?: number; ceiling?: number; text?: FakeStep[]; noAdapters?: boolean } = {}) {
+async function appWith(options: { states?: VideoState[]; capMs?: number; ceiling?: number; text?: FakeStep[]; noAdapters?: boolean; voice?: boolean } = {}) {
   const f = fakes(options.states);
   const app = await buildApp({
     webDist: "/nonexistent",
@@ -58,7 +73,7 @@ async function appWith(options: { states?: VideoState[]; capMs?: number; ceiling
     // Plans are written from the templates (cache_only), so the scripted text model answers only
     // the scene description; `live()` switches the model step on before a preview is asked for.
     env: { ...FAKE_ENV, AI_MODE: "cache_only" },
-    preview: { image: options.noAdapters ? null : f.image, video: options.noAdapters ? null : f.video, pollMs: 10, capMs: options.capMs ?? 2_000, ceiling: options.ceiling, runtimeDir: tmp() },
+    preview: { image: options.noAdapters ? null : f.image, video: options.noAdapters ? null : f.video, voice: options.voice ? f.voice : null, pollMs: 10, capMs: options.capMs ?? 2_000, ceiling: options.ceiling, runtimeDir: tmp() },
   });
   const get = (url: string, headers?: Record<string, string>) => app.inject({ method: "GET", url, headers });
   const post = (url: string, payload?: unknown) => app.inject({ method: "POST", url, payload: payload as object | undefined });
@@ -90,7 +105,7 @@ describe("the scene description", () => {
   const concept = { id: "k1", format: "pov", previewable: true, title: "t", hook: "TAVO deschide doza", voiceover: ["v"], beats: ["a", "b", "c"], onScreenText: ["x"], caption: "c. #ad", sound: "s", whyItFits: "w" } as Concept;
 
   it("is asked for under the task preview, with the beats and the names to leave out", () => {
-    const request = sceneRequest(concept, { subject: "a product clip", never: ["ZMEU Energy", "TAVO"] });
+    const request = sceneRequest(concept, { ...ANY_PLACE, subject: "a product clip", never: ["ZMEU Energy", "TAVO"] });
     expect(request).toMatchObject({ task: "preview", system: SCENE_SYSTEM, timeoutMs: 8_000 });
     expect(request.user).toContain("beat 2: b");
     expect(request.user).toContain('"ZMEU Energy"');
@@ -100,7 +115,7 @@ describe("the scene description", () => {
   it("code removes forbidden names and always adds the fixed rules", () => {
     const scene = finishScene(
       { still: "TAVO's hand holds a ZMEU Energy can by a window in Bucharest.", motion: "The hand opens the zmeu energy can." },
-      { subject: "", never: ["ZMEU Energy", "TAVO"] },
+      { ...ANY_PLACE, never: ["ZMEU Energy", "TAVO"] },
     );
     expect(scene.still).not.toMatch(/zmeu|tavo/i);
     expect(scene.motion).not.toMatch(/zmeu/i);
@@ -108,8 +123,204 @@ describe("the scene description", () => {
       expect(scene.still).toContain(rule);
     }
     expect(scene.still).toContain("Vertical 9:16 phone photo");
+    expect(scene.still).toContain("Place: a table.");
     expect(scene.motion).toContain("Handheld phone footage");
     expect(scene.motion).toContain("No face");
+  });
+});
+
+describe("the creator's world", () => {
+  const tavo: ContentInput = {
+    offerId: "off_demo_tavo",
+    lang: "ro",
+    brief: { title: "Lansare băutură energizantă fără zahăr", text: "Lansăm o băutură energizantă fără zahăr." },
+    brandName: "ZMEU Energy",
+    deliverable: { type: "tiktok_video", qty: 1 },
+    profile: {
+      name: "TAVO",
+      kind: "artist",
+      niches: ["music"],
+      city: "București",
+      bio: "Artist trap din București. Concerte în cluburi și pe scenele mari de festival.",
+      captions: ["Repetiții pentru sezonul de festivaluri, setul nou e gata", "Backstage la concertul din Cluj, sala plină", "Piesa nouă iese vineri"],
+    },
+  };
+  const ada: ContentInput = {
+    ...tavo,
+    offerId: "off_demo_ada",
+    profile: { name: "Ada Solc", kind: "creator", niches: ["fitness", "lifestyle"], city: "Cluj", bio: "Antrenamente scurte înainte de cursuri.", captions: ["6 dimineața, sala goală"] },
+  };
+  const rehearsal = { hook: "TAVO deschide doza lângă notițele setului.", beats: ["TAVO răsfoiește notițele setului", "TAVO bea din doză", "TAVO încercuiește următoarea piesă"] };
+
+  it("TAVO is in a rehearsal room, backstage or a studio, by what the concept says, and never at home", () => {
+    expect(worldForDeal(tavo, rehearsal)).toMatchObject({ homeAllowed: false });
+    expect(worldForDeal(tavo, rehearsal).place).toMatch(/rehearsal room/);
+    expect(worldForDeal(tavo, { hook: "TAVO își ridică doza în culisele concertului.", beats: ["a", "b", "c"] }).place).toMatch(/backstage/);
+    expect(worldForDeal(tavo, { hook: "TAVO își așază căștile în studio.", beats: ["apasă butonul de înregistrare", "b", "c"] }).place).toMatch(/recording studio/);
+    // Nothing in the concept about a place: the profile's own captions decide.
+    expect(worldForDeal(tavo, { hook: "TAVO deschide doza.", beats: ["a", "b", "c"] }).place).toMatch(/rehearsal room|backstage/);
+    for (const hook of [rehearsal.hook, "TAVO deschide doza.", "TAVO bea pe canapea."]) {
+      expect(worldForDeal(tavo, { hook, beats: ["a", "b", "c"] }).place).not.toMatch(HOME_TERMS);
+    }
+  });
+
+  it("the TAVO scene text names the rehearsal room and drops whatever the model wrote about a home", () => {
+    const context: SceneContext = { subject: "", never: ["ZMEU Energy", "TAVO"], world: worldForDeal(tavo, rehearsal), product: "a matte black can" };
+    const scene = finishScene(
+      {
+        still: "A hand holds the can from the reference photo. The table stands in a bright living room with house plants on the windowsill. A set list lies next to an amplifier.",
+        motion: "The hand opens the can beside the sofa. It lifts the can out of frame.",
+      },
+      context,
+    );
+    expect(scene.still).toMatch(/rehearsal room/);
+    expect(scene.still).toMatch(/amplifiers|flight cases|microphone stand/);
+    expect(scene.still).toContain("A set list lies next to an amplifier.");
+    for (const text of [scene.still, scene.motion]) expect(text).not.toMatch(HOME_TERMS);
+    expect(scene.motion).toContain("It lifts the can out of frame.");
+    expect(scene.motion).toMatch(/keep their exact shape/);
+    // The request tells the model the place and that it is not a home.
+    const request = sceneRequest({ ...rehearsal, id: "k1", format: "pov" } as Concept, context);
+    expect(request.user).toMatch(/^Place: a band rehearsal room.* This is not a home\./);
+    expect(request.user).toContain("Product: the one in the reference photo (a matte black can).");
+  });
+
+  it("Ada Solc is in a gym, on campus, or packing at home when the concept packs a bag", () => {
+    expect(worldForDeal(ada, { hook: "Ada Solc deschide doza lângă banca de antrenament.", beats: ["a", "b", "c"] })).toMatchObject({ homeAllowed: false });
+    expect(worldForDeal(ada, { hook: "Ada Solc deschide doza lângă banca de antrenament.", beats: ["a", "b", "c"] }).place).toMatch(/^a gym/);
+    expect(worldForDeal(ada, { hook: "Ada Solc pune caietul pe banca din amfiteatru.", beats: ["a", "b", "c"] }).place).toMatch(/campus/);
+    const packing = worldForDeal(ada, { hook: "Ada Solc pune ZMEU Energy în rucsacul deschis.", beats: ["a", "b", "c"] });
+    expect(packing.homeAllowed).toBe(true);
+    expect(packing.place).toMatch(/backpack/);
+  });
+
+  it("a song concept gets the place and light its mood line implies", () => {
+    const song: SongInput = { kind: "song", lang: "en", artist: "INNA", label: "Global Records", song: "Morenito", mood: "Latin pop, summer" };
+    expect(worldForSong(song).place).toMatch(/city pavement on a summer evening/);
+    expect(worldForSong({ ...song, mood: "dark club night" }).place).toMatch(/at night/);
+    expect(worldForSong(song).homeAllowed).toBe(false);
+  });
+});
+
+describe("the product reference", () => {
+  it("the example brand has a committed photo; another brand has none", () => {
+    const products = new ProductReferences(DEFAULT_DATA_DIR);
+    const zmeu = products.find("zmeu energy");
+    expect(zmeu).toMatchObject({ brand: "ZMEU Energy", file: "zmeu-energy.jpg" });
+    expect(zmeu!.image.subarray(0, 2).equals(Buffer.from([0xff, 0xd8]))).toBe(true);
+    expect(zmeu!.description).toMatch(/matte black/);
+    expect(products.find("Brumela")).toBeNull();
+    expect(new ProductReferences(null).find("ZMEU Energy")).toBeNull();
+  });
+
+  it("with a reference the still keeps the product's marking; without one every surface is plain", () => {
+    const withProduct = finishScene({ still: "A hand holds the can from the reference photo by a mic stand.", motion: "The hand lifts it." }, { ...ANY_PLACE, product: "a matte black can" });
+    expect(withProduct.still).toContain("exactly the one in the reference photo");
+    expect(withProduct.still).not.toContain("plain and unmarked");
+    const plain = finishScene({ still: "A hand holds a can by a mic stand.", motion: "The hand lifts it." }, ANY_PLACE);
+    expect(plain.still).toContain("plain and unmarked");
+  });
+});
+
+describe("the voice", () => {
+  const table = loadPronunciation(DEFAULT_DATA_DIR);
+
+  it("the pronunciation table: capitals become title case, loanwords stay as written, acronyms stay", () => {
+    expect(table.entries).toEqual([{ written: "ZMEU Energy", spoken: "Zmeu Energy" }]);
+    expect(spokenText(["Am luat ZMEU Energy în pauza dintre repetiții.", "Acum verific ordinea pieselor."], table)).toBe(
+      "Am luat Zmeu Energy în pauza dintre repetiții. Acum verific ordinea pieselor.",
+    );
+    expect(spokenText(["TAVO face un challenge pe TikTok cu un outfit nou."], table)).toBe("Tavo face un challenge pe TikTok cu un outfit nou.");
+    expect(spokenText(["Un POV cu ȘTIRI și un DJ."], table)).toBe("Un POV cu Știri și un DJ.");
+    expect(spokenText(["ZMEU singur."], { entries: [], acronyms: [] })).toBe("Zmeu singur.");
+    expect(loadPronunciation(null)).toEqual({ entries: [], acronyms: [] });
+  });
+
+  it("the adapter exists only with the key, the voice id and the model; a clone is claimed only when the environment says so", () => {
+    expect(voiceAdapterFromEnv({})).toBeNull();
+    expect(voiceAdapterFromEnv({ ELEVENLABS_API_KEY: "k", ELEVENLABS_VOICE_ID: "v" })).toBeNull();
+    const env = { ELEVENLABS_API_KEY: "k", ELEVENLABS_VOICE_ID: "v", ELEVENLABS_MODEL: "m" };
+    expect(voiceAdapterFromEnv(env)?.kind).toBe("placeholder");
+    expect(voiceAdapterFromEnv({ ...env, ELEVENLABS_VOICE_CLONED: "true" })?.kind).toBe("cloned");
+    expect(voiceAdapterFromEnv({ ...env, ELEVENLABS_VOICE_SETTINGS: "not json" })?.kind).toBe("placeholder");
+  });
+
+  it("the request: the style tag in brackets before the text, the settings passed through, the key in xi-api-key", async () => {
+    const seen: Array<{ url: string; headers: Record<string, string>; body: Record<string, unknown> }> = [];
+    const original = globalThis.fetch;
+    globalThis.fetch = (async (url: string, init: { headers: Record<string, string>; body: string }) => {
+      seen.push({ url, headers: init.headers, body: JSON.parse(init.body) });
+      return new Response(Buffer.alloc(2000, 1), { status: 200 });
+    }) as unknown as typeof fetch;
+    try {
+      const adapter = createElevenLabsVoiceAdapter({ apiKey: "k", voiceId: "voice 1", model: "m", kind: "cloned", settings: { stability: 0.4 }, styleTag: "[calm]" });
+      const audio = await adapter.synthesize({ text: "Salut.", lang: "ro", signal: new AbortController().signal });
+      expect(audio).toHaveLength(2000);
+      expect(seen[0].url).toBe("https://api.elevenlabs.io/v1/text-to-speech/voice%201?output_format=mp3_44100_128");
+      expect(seen[0].headers["xi-api-key"]).toBe("k");
+      expect(seen[0].body).toEqual({ text: "[calm] Salut.", model_id: "m", language_code: "ro", voice_settings: { stability: 0.4 } });
+      const plain = createElevenLabsVoiceAdapter({ apiKey: "k", voiceId: "v", model: "m", kind: "placeholder" });
+      await plain.synthesize({ text: "Salut.", lang: "ro", signal: new AbortController().signal });
+      expect(seen[1].body).toEqual({ text: "Salut.", model_id: "m", language_code: "ro" });
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  it("a deal preview gets the lines as audio, made once, with the label kind; the card text is untouched", async () => {
+    const t = await appWith({ voice: true });
+    try {
+      const concept = await t.prepare("off_demo_tavo");
+      await t.post(`${t.planUrl("off_demo_tavo")}/preview`, { actor: "manager" });
+      const done = await t.until("off_demo_tavo", (preview) => preview.status === "ready");
+      expect(done.preview.voice).toBe("placeholder");
+      expect(done.preview.audioUrl).toMatch(/^\/api\/media\/preview\/off_demo_tavo-k\d-[A-Za-z0-9]+\.mp3$/);
+      const audio = await t.get(done.preview.audioUrl!);
+      expect(audio.statusCode).toBe(200);
+      expect(audio.headers["content-type"]).toBe("audio/mpeg");
+      expect(t.calls.voice).toEqual([spokenText(concept.voiceover, table)]);
+      expect(t.calls.voice[0]).toContain("Zmeu Energy");
+      expect(done.concepts.find((item) => item.id === concept.id)!.voiceover.join(" ")).toContain("ZMEU Energy");
+      // The example brand has a product photo: the still was made from it, and the page gets its address.
+      expect(t.calls.references[0]?.subarray(0, 2).equals(Buffer.from([0xff, 0xd8]))).toBe(true);
+      expect(t.calls.image[0]).toContain("exactly the one in the reference photo");
+      expect(t.calls.image[0]).toMatch(/Place: (a band rehearsal room|backstage|a small recording studio)/);
+      expect(done.productPhotoUrl).toBe("/api/media/product/zmeu-energy.jpg");
+      const photo = await t.get(done.productPhotoUrl!);
+      expect(photo.headers["content-type"]).toBe("image/jpeg");
+      expect((await t.get("/api/media/product/other.jpg")).statusCode).toBe(404);
+    } finally {
+      await t.app.close();
+    }
+  });
+
+  it("without a voice adapter the preview has no audio; the studio never makes a voice", async () => {
+    const silent = await appWith();
+    try {
+      await silent.prepare("off_demo_tavo");
+      await silent.post(`${silent.planUrl("off_demo_tavo")}/preview`, { actor: "manager" });
+      expect((await silent.until("off_demo_tavo", (preview) => preview.status === "ready")).preview).toMatchObject({ audioUrl: null, voice: null });
+    } finally {
+      await silent.app.close();
+    }
+    const t = await appWith({ voice: true });
+    try {
+      const made = StudioPlanSchema.parse((await t.post("/api/studio/plan", { song: "Morenito", mood: "Latin pop, summer", lang: "en", output: "preview_allowed" })).json());
+      await t.live();
+      const plan = StudioPlanSchema.parse((await t.get(`/api/studio/plans/${made.planId}`)).json());
+      await t.post(`/api/studio/plans/${plan.planId}/preview`, { conceptId: plan.previewAvailableFor![0] });
+      let now = plan;
+      for (let i = 0; i < 300 && now.preview?.status !== "ready"; i += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        now = StudioPlanSchema.parse((await t.get(`/api/studio/plans/${plan.planId}`)).json());
+      }
+      expect(now.preview).toMatchObject({ status: "ready", audioUrl: null, voice: null });
+      expect(t.calls.voice).toHaveLength(0);
+      expect(t.calls.references[0]).toBeNull();
+      expect(t.calls.image[0]).toMatch(/Place: a city pavement on a summer evening/);
+    } finally {
+      await t.app.close();
+    }
   });
 });
 
@@ -362,8 +573,8 @@ describe("saved clips", () => {
       const { runner, calls } = runnerWith(withManifest(), mode);
       const seen: ContentPreview[] = [];
       expect(runner.available("off_x", concept)).toBe(true);
-      const result = runner.start({ planKey: "off_x", savedKey: "off_x", concept, context: { subject: "", never: [] }, update: (preview) => seen.push(preview) > 0 });
-      expect(result).toEqual({ ok: true, preview: { status: "ready", kind: "video", url: "/api/media/preview/off_x-k1.mp4", posterUrl: "/api/media/preview/off_x-k1.jpg", saved: true, available: false } });
+      const result = runner.start({ planKey: "off_x", savedKey: "off_x", concept, context: ANY_PLACE, update: (preview) => seen.push(preview) > 0 });
+      expect(result).toEqual({ ok: true, preview: { status: "ready", kind: "video", url: "/api/media/preview/off_x-k1.mp4", posterUrl: "/api/media/preview/off_x-k1.jpg", saved: true, available: false, audioUrl: null, voice: null } });
       expect(seen).toHaveLength(1);
       expect(calls.image).toHaveLength(0);
       expect(runner.jobsStarted).toBe(0);
@@ -373,7 +584,7 @@ describe("saved clips", () => {
   it("with the kill switch on and no saved clip, nothing is available", () => {
     const { runner } = runnerWith(new SavedClips(null), "cache_only");
     expect(runner.available("off_x", concept)).toBe(false);
-    expect(runner.start({ planKey: "off_x", savedKey: "off_x", concept, context: { subject: "", never: [] }, update: () => true })).toEqual({ ok: false, reason: "switched_off" });
+    expect(runner.start({ planKey: "off_x", savedKey: "off_x", concept, context: ANY_PLACE, update: () => true })).toEqual({ ok: false, reason: "switched_off" });
   });
 
   it("a clip answers only for the concept and the prompts it was made with", () => {
@@ -389,37 +600,44 @@ describe("saved clips", () => {
 });
 
 describe("the committed clips of the stage examples", () => {
-  it("with no key at all: off_demo_tavo and the studio preset answer ready from data/media, under 5 MB each", async () => {
+  const manifest = JSON.parse(readFileSync(path.join(DEFAULT_DATA_DIR, "media", "manifest.json"), "utf8")) as {
+    clips: Array<{ key: string; conceptId: string; file: string; audio: string | null; voice: string | null }>;
+  };
+
+  it("with no key at all, every clip of the manifest answers ready for its concept, under 5 MB", async () => {
     const app = await buildApp({ webDist: "/nonexistent" });
     const get = (url: string) => app.inject({ method: "GET", url });
     const post = (url: string, payload?: unknown) => app.inject({ method: "POST", url, payload: payload as object | undefined });
     try {
-      const url = "/api/offers/off_demo_tavo/content-plan";
-      await post(`${url}/actions`, { actor: "manager", type: "set_media_policy", mediaPolicy: "preview_allowed" });
-      const plan = ContentPlanSchema.parse((await get(url)).json());
-      const pov = plan.concepts.find((concept) => concept.format === "pov")!;
-      await post(`${url}/actions`, { actor: "manager", type: "approve", conceptId: pov.id });
-      expect(ContentPlanSchema.parse((await get(url)).json()).preview.available).toBe(true);
-      const ready = ContentPlanSchema.parse((await post(`${url}/preview`, { actor: "brand" })).json());
-      expect(ready.preview).toMatchObject({ status: "ready", kind: "video", saved: true, url: `/api/media/preview/off_demo_tavo-${pov.id}.mp4` });
-      const clip = await get(ready.preview.url!);
-      expect(clip.statusCode).toBe(200);
-      expect(clip.headers["content-type"]).toBe("video/mp4");
-      expect(clip.rawPayload.length).toBeLessThan(5 * 1024 * 1024);
-      expect((await get(ready.preview.posterUrl!)).headers["content-type"]).toBe("image/jpeg");
-      // Another concept of the same plan has no saved clip and, with no provider, no preview.
-      await post("/api/admin/reset");
-      await post(`${url}/actions`, { actor: "manager", type: "set_media_policy", mediaPolicy: "preview_allowed" });
-      const other = plan.concepts.find((concept) => concept.id !== pov.id)!;
-      await post(`${url}/actions`, { actor: "manager", type: "approve", conceptId: other.id });
-      expect(ContentPlanSchema.parse((await get(url)).json()).preview.available).toBe(false);
-
-      expect((await get("/api/studio/preview")).json()).toEqual({ available: true });
-      const studio = StudioPlanSchema.parse((await post("/api/studio/plan", { song: "Morenito", mood: "Latin pop, summer", lang: "en", output: "preview_allowed" })).json());
-      expect(studio.previewAvailableFor).toHaveLength(1);
-      const shown = StudioPlanSchema.parse((await post(`/api/studio/plans/${studio.planId}/preview`, { conceptId: studio.previewAvailableFor![0] })).json());
-      expect(shown.preview).toMatchObject({ status: "ready", saved: true });
-      expect((await get(shown.preview!.url!)).rawPayload.length).toBeLessThan(5 * 1024 * 1024);
+      for (const clip of manifest.clips) {
+        let preview: ContentPreview | undefined;
+        if (clip.key.startsWith("off_")) {
+          const url = `/api/offers/${clip.key}/content-plan`;
+          await post(`${url}/actions`, { actor: "manager", type: "set_media_policy", mediaPolicy: "preview_allowed" });
+          await post(`${url}/actions`, { actor: "manager", type: "approve", conceptId: clip.conceptId });
+          const before = ContentPlanSchema.parse((await get(url)).json());
+          expect(before.preview.available, clip.file).toBe(true);
+          expect(before.productPhotoUrl).toBe("/api/media/product/zmeu-energy.jpg");
+          preview = ContentPlanSchema.parse((await post(`${url}/preview`, { actor: "brand" })).json()).preview;
+        } else {
+          const lang = clip.key.split("_")[1];
+          const studio = StudioPlanSchema.parse((await post("/api/studio/plan", { song: "Morenito", mood: "Latin pop, summer", lang, output: "preview_allowed" })).json());
+          expect(studio.previewAvailableFor, clip.file).toContain(clip.conceptId);
+          preview = StudioPlanSchema.parse((await post(`/api/studio/plans/${studio.planId}/preview`, { conceptId: clip.conceptId })).json()).preview;
+          expect(preview).toMatchObject({ audioUrl: null, voice: null });
+        }
+        expect(preview, clip.file).toMatchObject({ status: "ready", kind: "video", saved: true, url: `/api/media/preview/${clip.file}` });
+        const served = await get(preview!.url!);
+        expect(served.statusCode).toBe(200);
+        expect(served.headers["content-type"]).toBe("video/mp4");
+        expect(served.rawPayload.length).toBeLessThan(5 * 1024 * 1024);
+        expect((await get(preview!.posterUrl!)).headers["content-type"]).toBe("image/jpeg");
+        if (clip.audio) {
+          expect(preview).toMatchObject({ audioUrl: `/api/media/preview/${clip.audio}`, voice: clip.voice });
+          expect((await get(preview!.audioUrl!)).headers["content-type"]).toBe("audio/mpeg");
+        }
+      }
+      expect((await get("/api/studio/preview")).json()).toEqual({ available: manifest.clips.some((clip) => clip.key.startsWith("studio_")) });
     } finally {
       await app.close();
     }

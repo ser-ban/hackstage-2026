@@ -8,7 +8,7 @@ import { deliverableLabel } from "../../shared/format";
 import type { ModelRequest } from "../ai/types";
 import { isSongInput, type ConceptInput, type ContentInput, type SongInput } from "./input";
 
-export const CONTENT_PROMPT_VERSION = "2026-12-12.c3";
+export const CONTENT_PROMPT_VERSION = "2026-12-12.c4";
 export const CONTENT_TIMEOUT_MS = 8_000;
 const MAX_OUTPUT_TOKENS = 1_500;
 
@@ -49,7 +49,7 @@ export type ConceptsOutput = z.infer<typeof ConceptsOutputSchema>;
 // Asked for with a margin under the contract's limits, so a slightly long answer still fits.
 const LENGTHS = `- title: at most 45 characters. A label for the idea, no full stop.
 - hook: at most 90 characters. What a viewer sees in the first two seconds, written as an action in the present tense with a subject and a verb. Not a slogan and not a caption.
-- voiceover: 1 or 2 lines the creator says out loud, each at most 90 characters. First person, the way a person talks to their phone: short, everyday words. Not a slogan and not an advert. On a faceless concept the line is said off camera.
+- voiceover: 2 or 3 short lines the creator says out loud. Each line is at most 12 words and all of them together at most 30 words, about six seconds when spoken. First person, the way a person talks to their phone: everyday words, short sentences, a fragment is fine. Not a slogan and not an advert. This field alone may use one exclamation mark. On a faceless concept the lines are said off camera.
 - beats: exactly 3 shots in order, each at most 80 characters, each a thing a camera can film. The first beat does not repeat the hook.
 - onScreenText: 2 short texts shown on screen, each at most 30 characters, lower case unless a name.
 - caption: at most 140 characters, written in the first person as the creator would post it.
@@ -61,7 +61,7 @@ const LENGTHS = `- title: at most 45 characters. A label for the idea, no full s
 const COPY_RULES = `- Plain words a brand manager or a label manager would use. One idea per sentence. If a word can be cut without losing information, cut it.
 - Concrete over abstract: name the object, the place, the gesture or the number that is in front of you.
 - No hype words: seamless, effortless, powerful, unlock, elevate, supercharge, revolutionary, game-changing, cutting-edge, next-level, magic. No claims: trending, viral, top performing, guaranteed, best, official. The same holds for their Romanian forms (garantat, oficial, cel mai bun, revoluționar, magic, viral).
-- No exclamation marks, no emoji, no question marks.
+- No exclamation marks outside the voiceover, no emoji, no question marks.
 - Sentence case. A capital letter only at the start of a sentence and for the names given in the input. After a colon, continue in lower case.
 - Romanian is written as a Romanian writes it, with diacritics, not as translated English.
 - State the thing directly. No "not X, but Y" and no "not just X". No setup before the point, such as "what if", "think about it" or "the best part".
@@ -113,7 +113,7 @@ Mix: at least one faceless format and at least one format with the creator on ca
 Write the hook and the beats in the third person and name the profile as written in the input ("TAVO opens the can"), in all three concepts. Only the caption is in the first person.
 
 Field notes for this task:
-- voiceover: says the brand name once across the lines, and what the creator is doing with the product at that moment. No claim about the product that the brief does not make.
+- voiceover: three beats in this order. First the moment the creator is in, in their own world, said with some energy. Then a fragment of a few words: the brand name, said once, and one fact about the product that the brief states. Then how the product is part of what they do. The shape, as an English example for an unnamed brand: "Ten minutes until I go on stage! [Brand], no sugar. It comes with me to every rehearsal." Never a dictionary sentence such as "[Brand] is a drink without sugar". No line is shared between two concepts: each concept words the brand line differently. No claim about the product that the brief does not make.
 - sound: a direction for the music or the ambient sound, such as a genre, a tempo and a feel. Lower case. Never a title, never an artist.
 - caption: one full sentence that names the brand; ends with a full stop and then " #ad". No other hashtag.
 - whyItFits: say what in the input makes this concept suit this profile, and quote or paraphrase it: a post, the bio, a niche or a line of the brief. Name the profile as written. In Romanian a caption is "o postare" or "o descriere", never "caption".
@@ -136,7 +136,7 @@ Write the hook and the beats in the second person, as directions to the creator:
 The faceless concept is about the song too, seen through the creator's own eyes while they move to it: feet stepping on the beat filmed from above, hands tapping the rhythm on a table or a steering wheel, a walk cut to the beat. Not a still object.
 
 Field notes for this task:
-- voiceover: what the creator says or mouths to the phone while the song plays, such as what they are about to do. Never a lyric, never a quoted line of the song, never the artist.
+- voiceover: what the creator says to the phone before the music takes over, such as what they are about to do and where they are. It fits the place of the concept. Never a lyric, never a quoted line of the song, never the artist.
 - sound: which part of the song is used and for how long, such as "the chorus, first 15 seconds". Lower case. Do not write the song title or the artist in this field.
 - onScreenText: the song title or a few plain words about the moment. Never lyrics.
 - caption: one full sentence that names the song title; ends with a full stop and then " #ad". No other hashtag.

@@ -618,6 +618,10 @@ export const ContentPreviewSchema = z.object({
   // right now (media policy on, the concept previewable, a saved clip or a live provider). The
   // web renders the control "Generate preview" only then.
   available: z.boolean().default(false),
+  // The spoken lines as audio, when a voice is configured and the deal allows generated media.
+  // `voice` says what the page must label it as: cloned from a consented sample, or a placeholder.
+  audioUrl: z.string().nullable().default(null),
+  voice: z.enum(["cloned", "placeholder"]).nullable().default(null),
 });
 export type ContentPreview = z.infer<typeof ContentPreviewSchema>;
 
@@ -635,6 +639,8 @@ export const ContentPlanSchema = z
     approvedAt: isoDateTime.nullable(),
     // Generation is opt-in per deal: strategy only until the manager allows a preview.
     mediaPolicy: MediaPolicySchema.default("strategy_only"),
+    // The inputs row of the page: the product photo the brand attached, when there is one.
+    productPhotoUrl: z.string().nullable().default(null),
     preview: ContentPreviewSchema,
     createdAt: isoDateTime,
   })

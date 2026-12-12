@@ -7,7 +7,7 @@ import { briefWithoutMoney } from './brief';
 import { Switch } from './_local/Switch';
 import { ConceptCard } from './ConceptCard';
 import { copy, previewCopy } from './copy';
-import { previewOffered, previewShown } from './preview';
+import { inputLines, previewOffered, previewShown } from './preview';
 import { PreviewPanel } from './PreviewPanel';
 
 type Viewer = 'brand' | 'manager';
@@ -96,6 +96,19 @@ export function ContentPlanPage() {
       <div className="flex flex-col gap-4">
         {planQuery.isError ? <ErrorState compact title={copy.refetchError} onRetry={() => void planQuery.refetch()} /> : null}
         {plan.source === 'fallback' ? <Banner tone="info">{copy.fallbackBanner}</Banner> : null}
+        {plan.productPhotoUrl ? (
+          <div className="flex items-center gap-4" data-inputs="">
+            <span className="text-label text-fg-3">{copy.inputs}</span>
+            <img src={plan.productPhotoUrl} alt="" className="h-16 w-11 rounded-sm object-cover" />
+            <div className="flex flex-col">
+              {inputLines(plan, offer.brand.name, offer.creator.name).map((line) => (
+                <span key={line} className="text-body text-fg-2">
+                  {line}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
         {viewer === 'manager' ? (
           <div className="flex flex-col gap-1" data-media-policy={plan.mediaPolicy}>
             <Switch
