@@ -180,7 +180,9 @@ export function ComposerPage() {
       register={busy ? 'tool' : 'stage'}
       rail={<BrandRail page={busy ? 'match' : 'brief'} />}
       identity={{ name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact }}
-      className="[@media(max-height:640px)]:pt-4"
+      // A short window gives its room to the brief and the tiles: with the step rail above the page, the
+      // spacing here is tighter, so the tiles (the saved samples) stay whole above the fold at 1024 x 576.
+      className="[@media(max-height:640px)]:pt-3"
     >
       {/* Resting: the composer column and the globe, standing free, beside it from 980 px (one column below, globe last).
           Waiting: the Field takes the main column and the brief becomes the side column. */}
@@ -198,7 +200,7 @@ export function ComposerPage() {
         ) : (
           // The column starts a fixed step below the Field's top edge on a tall window, so a message that
           // appears in the composer never moves the headline.
-          <Stagger className="flex min-w-0 flex-col gap-5 lg:pt-[clamp(0px,calc((100vh-756px)*0.5),88px)] [@media(max-height:640px)]:gap-4">
+          <Stagger className="flex min-w-0 flex-col gap-5 lg:pt-[clamp(0px,calc((100vh-756px)*0.5),88px)] [@media(max-height:640px)]:gap-3">
             {/* Between the h1 size and the display size: about twice the h1 on a wide window. */}
             <h1 className="m-0 text-[clamp(36px,3.9vw,60px)] font-[700] uppercase leading-[0.95] tracking-[-0.015em] text-fg-1 [text-wrap:balance]">
               {copy.heading}
@@ -292,11 +294,11 @@ export function ComposerPage() {
               <ErrorState title={copy.pageDataError} onRetry={() => void meta.refetch()} />
             ) : meta.data ? (
               // A step lower than the column's own gap: the templates are a second thing, after the brief.
-              <div className="mt-5">
+              <div className="mt-5 [@media(max-height:640px)]:mt-0">
                 <TemplateCards templates={meta.data.briefTemplates} samples={meta.data.sampleBriefs} lang={lang} text={text} onPick={pickTemplate} />
               </div>
             ) : (
-              <div aria-hidden="true" className="mt-5 flex flex-col gap-3">
+              <div aria-hidden="true" className="mt-5 flex flex-col gap-3 [@media(max-height:640px)]:mt-0">
                 <Skeleton width={132} height={10} />
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-3">
                   {[0, 1, 2, 3, 4].map((i) => (
