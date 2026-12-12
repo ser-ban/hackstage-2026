@@ -23,8 +23,6 @@ export interface PageShellProps {
    * the studio header.
    */
   register?: 'stage' | 'tool';
-  /** Default true: the one-line demo note under the page. `false` on `/`, where Miriam took it out. */
-  footer?: boolean;
   children?: ReactNode;
   className?: string;
 }
@@ -37,8 +35,6 @@ const AREAS = [
 
 // Content 720 or 1120 px wide inside the 32 px outer margins; `wide` is full bleed.
 const widths = { narrow: 'w-col-narrow', default: 'w-col-content', wide: 'w-full' } as const;
-
-const FOOTER = 'Demo. Example roster of fictional profiles. No offer reaches a real person.';
 
 // The bar shows the first word of the product name; the style sets it in capitals, as it does the labels below.
 const SHORT_NAME = APP_NAME.split(' ')[0];
@@ -55,13 +51,13 @@ function Mark() {
 }
 
 /**
- * The frame of every route: the top navigation, the content column, the toast host, the footer.
+ * The frame of every route: the top navigation, the content column, the toast host.
  *
  * The navigation is a bar of full-height square cells (docs/07-design.md, "Top navigation"): the
  * mark and name, the three areas, who is acting, the connection, the call to action. Under 720 px
  * the areas move into a list under the bar, opened by the menu cell.
  */
-export function PageShell({ area, identity, actions, width = 'default', register = 'tool', footer = true, children, className }: PageShellProps) {
+export function PageShell({ area, identity, actions, width = 'default', register = 'tool', children, className }: PageShellProps) {
   const connection = useConnection();
   const reduced = useReducedMotion();
   const { pathname } = useLocation();
@@ -145,13 +141,6 @@ export function PageShell({ area, identity, actions, width = 'default', register
       </header>
 
       <main className={cn('route-in relative mx-auto flex-1 px-4 pb-10 pt-7 md:px-8', widths[width], className)}>{children}</main>
-
-      {footer ? (
-        <footer className={cn('relative mx-auto shrink-0 px-4 md:px-8', width === 'wide' ? 'w-full' : 'w-col-content')}>
-          <div aria-hidden="true" className="rule-fade" />
-          <p className="m-0 py-4 text-[12px] font-[420] leading-4 text-fg-3">{FOOTER}</p>
-        </footer>
-      ) : null}
 
       <div aria-hidden="true" className="tex-grain" />
       <ToastHost />

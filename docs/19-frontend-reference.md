@@ -82,7 +82,8 @@ of `onFocus` and `onResolved` and the reduced-motion path (level 0) are the same
 | The globe turning; the lens drifting over it at rest | Choreography. The lens only enlarges the dots under it. It never names or colours one | |
 | The lens going where the pointer is, at rest | It answers the person | pointer position |
 | The lens sweeping the globe while the brief is read | Choreography for "a request is in flight". It does not stop on a dot: nothing is known yet | `status` |
-| Candidates leaving the globe for the ring | Real: exactly the candidates of the parse response | `candidates` |
+| The find: when the candidates arrive, the whole face is under the lens for a moment and their dots light up | Real: exactly the candidates of the parse response. The moment is choreography | `candidates` |
+| Each candidate becoming a small circle with its monogram and being brought to the ring | The circle is the profile's own monogram, the one its card and avatar show. The order they leave in (the server's order, 320 ms from first to last) is choreography | `candidates` |
 | The lens resting on one candidate, with its handle in a tag | The handle is real; the order of the visits is choreography, as on levels 1 and 2 | `candidates`, in the server's order |
 | Winners in the accent, with their tags | Real | `winnerIds` |
 
@@ -99,9 +100,36 @@ reaches `main`; the other two are choices of look.
 3. The thinking core drawn from `thinking-orbs` is not used on level 3: the globe is the centre.
    Levels 1 and 2 still use the package.
 
+4. Section 7 allows monograms only for the candidate under attention and the winners. Here every
+   candidate on the ring is its monogram circle (the bitmaps are made once, when the candidates
+   arrive). Under 7 px of radius, on a crowded or small orbit, candidates are plain nodes again.
+
+**Faces were asked for and are not there.** Miriam asked for the circles to carry faces from
+thispersondoesnotexist.com. They carry the monogram instead: decision A5 and rule 9 of `CLAUDE.md`
+say avatars are monograms for everyone, and `08` section 10 says no photos in the Field. A
+photoreal face reads as the creator's own photo, and with the index lane on it would stand beside
+a real account's handle. The bitmap of a circle is made in one function (`makeSprite` in
+`field-renderer.ts`), so a different picture is a change in one place if the lead allows one.
+
 Checked on localhost in a browser: `/brand` at rest (pointer on and off the panel) and one full
-match from a sample brief; on `/lab/matchfield`, fields of 60, 520 and 3 000 profiles, both lanes,
-40 candidates, the error path, the 320 x 240 frame, and six matches of the soak in a visible tab
-(level 3, degrade step 0, no missed or doubled `onResolved`, script time 0.3 ms a frame on this
-laptop). `pnpm verify` is green. Not checked: the full 20-match soak in one go (the tab was
-navigated away twice while it ran), the demo laptop with a second display, 1024 x 576.
+match from a sample brief; `/` with the visual at rest; `/brand` and `/` in a 1024 x 576 frame;
+on `/lab/matchfield`, fields of 60, 520 and 3 000 profiles, both lanes, 40 candidates, the find,
+the error path, the 320 x 240 frame, and the soak of 20 matches in a visible tab before the find
+was added (20 calls of `onResolved`, none missed or doubled, level 3, degrade step 0, script time
+0.3 ms a frame on this laptop). `pnpm verify` is green. Not checked: the soak again with the find,
+the demo laptop with a second display.
+
+## 7. The demo note under the pages
+
+Miriam asked on Sat 12 Dec for the notes of this kind to go. On this branch the footer "Demo.
+Example roster of fictional profiles. No offer reaches a real person." is no longer under any
+page (`web/src/ui/PageShell.tsx`). `02-product.md` item 16 asks for it on every page, so this is
+for the lead to know. Profiles are still marked "Example. Fictional profile." where they appear.
+
+The notice in the song studio ("Demo with a Global Records artist, within the event's rules. INNA
+has not taken part. Nothing is published.") is still there. It is about a real artist, and
+`15-content-addon.md` (sections 3 and 10) makes it the condition for showing her name: only the
+lead can lift it. Also left as they are, each for its own reason: "Demo. Templates. Nothing is
+paid, signed or filed." on the documents, "AI-generated preview. Fictional example. Not
+published." and "Fictional person. Generated face." on generated pictures, and the line of the
+demo view in the inbox.

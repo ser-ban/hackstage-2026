@@ -92,3 +92,7 @@ Branch preview/field-globe only (worktree hackstage2026-field-globe, from fronte
 Sat 17:20 | Claude Code (Fable 5.2) | generated
 Branch frontend-reference only: web/src/app/EntryDoors.tsx, entry.css, RoleEntry.tsx, docs/19-frontend-reference.md: on the entry page, the match visual at rest beside the headline and a brief search that hands the text to the composer, as Miriam asked
 Human changes: none yet
+
+Sat 17:32 | Claude Code (Fable 5.2) | generated
+Branch preview/field-globe only, at Miriam's request: web/src/viz/field-renderer.ts, globe-layout.ts, globe-layout.test.ts (the find: candidates light up under the lens and are brought to the ring as monogram circles); web/src/ui/PageShell.tsx, web/src/app/RoleEntry.tsx (the demo note under the pages removed); docs/19-frontend-reference.md sections 6 and 7. Faces from thispersondoesnotexist.com were asked for and not used (decision A5, rule 9); the studio's notice about the artist was left in place
+Human changes: none yet
