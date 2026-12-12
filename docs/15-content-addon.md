@@ -376,3 +376,40 @@ shows no euro amount, and with the model off three template concepts still rende
     - The page: the player is muted, loops and has no controls; the concept's on-screen texts are
       HTML over it and never part of the clip; the fixed label is beside it. After a failure one
       "Try again" is offered.
+
+## 11. Voice-over: what the listening tests showed (12 Dec, judged by the lead)
+
+Kept so the tuning can be picked up later without repeating it. Fourteen samples of one Romanian
+line were compared by ear.
+
+**What ships**
+
+- ElevenLabs, model `eleven_v3`, an instant clone of a consenting person's voice,
+  `voice_settings` `{"stability": 0.0}`, style tag `casual, upbeat, talking to a phone camera`
+  in square brackets before the text (it is not read aloud).
+- Spoken lines of at most 12 words each, about 6 seconds in all. The line that tested best:
+  "Zece minute până urc pe scenă! Zmeu Energy, fără zahăr. E cu mine la fiecare repetiție."
+- Saved clips: the audio is sped up 6% after synthesis (`atempo=1.06`). 12% was a little too fast.
+
+**What we learned**
+
+| Finding | Detail |
+|---|---|
+| Provider | OpenAI `gpt-4o-mini-tts` in Romanian was judged much worse than any ElevenLabs sample |
+| Capitals | A word in capitals is read letter by letter: "ZMEU" came out as "zemeu". Title case ("Zmeu") is pronounced correctly. Send capitals as title case; show the original on the card |
+| English loanwords | On `eleven_v3` they are right as written ("challenge", "TikTok", "outfit", "bio", "Energy"). Phonetic respelling ("celăngi", "TicToc") made them worse and bent a neighbouring Romanian word ("filmat" to "firmat"). Do not respell |
+| Script length | A shorter, more spoken script improved delivery more than any setting |
+| Speed | `eleven_v3` ignores the `speed` setting (a request for 1.1 came back longer). Pace comes from the tag or from speeding the audio up afterwards. `eleven_multilingual_v2` honours `speed` and `style` and answers in about 0.5 s against about 2 s |
+| Tags | "[excited]" sounded artificial and almost sarcastic. A descriptive casual tag was the most natural |
+| v2 with style | Faster but judged "not it"; at mild style it sounded sad |
+| Ceiling | The clone carries the tone of the recording it was made from. This one came from a calm explainer read, so every take leans monotone |
+| Plan | Using an instant clone through the API needs the Starter plan or above; on pay-as-you-go the call is refused with `ivc_not_permitted` |
+
+**If we come back to it**
+
+1. Record a livelier one-minute sample (talking to a phone, not reading) and clone that: the most
+   likely single improvement.
+2. Try a stock creator-style voice for profiles with no sample, labelled as a placeholder.
+3. For live previews on the server, pace cannot be fixed afterwards without an audio tool there;
+   either accept the slower read or add one.
+4. A per-brand pronunciation entry is only needed for names in capitals or unusual spellings.
