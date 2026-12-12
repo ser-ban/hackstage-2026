@@ -1495,7 +1495,7 @@ silence detection):
   pass.
 - The saved runs and clips are filed against the new prompt versions (`c7`, `p4`): their text
   passes the new guards, and their pictures were looked at again.
-- The stage clip's picture was made a third time at 23:30 (QA finding Q4-37). In the second one
+- The stage clip's picture was made a third time at 23:20 (QA finding Q4-37). In the second one
   the can stayed in frame but turned shorter and wider in the third second, its label and ring
   moved down, and its tab was open before a finger pulled it. So the scene prompt (`p5`) now
   says, for every faceless clip, that nothing changes size or proportions, and for a product:

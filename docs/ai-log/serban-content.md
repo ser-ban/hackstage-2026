@@ -71,6 +71,6 @@ Sat 22:50 | Claude Code | generated
 The talking clip's recipe from the study of the same night: server/content/syllables.ts, spoken-line.ts, take-pick.ts, the eight takes and the picked one in preview-runner.ts, the repaired commas in voice.ts, the knees-up still and the motion styles in talk-scene.ts, the trimmed and padded voice in transcode.ts, the prompt rules for lines spoken on camera (prompt.ts) and their guard (guards.ts), tests, docs/15-content-addon.md section 21. The syllable counter and the five checks are ported from the study's scripts. Written by the tool, not model output: four Romanian template lines (templates.ts) rewritten as full sentences
 Human changes: none yet
 
-Sat 23:35 | Claude Code | generated
+Sat 23:25 | Claude Code | generated
 The stage clip's picture made again after QA finding Q4-37, and the rule that a product keeps its shape and proportions (server/content/preview-scene.ts, test, docs/15-content-addon.md section 20). Model output committed, not edited: data/media/off_demo_tavo-k1.mp4 and .jpg (image-to-video on fal from the still of the earlier remake, re-encoded with ffmpeg), its sound bed (video-to-audio model on fal) mixed under the kept voice with ffmpeg
 Human changes: none yet

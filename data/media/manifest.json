@@ -330,7 +330,7 @@
       "voice": "cloned",
       "savedAt": "2026-12-12T21:23:47.342Z",
       "madeWith": "A still from the OpenAI image API made from the product photo, then image-to-video on fal: faceless, seven seconds. The spoken lines from the ElevenLabs speech API; the sound bed from a video-to-audio model on fal.",
-      "note": "The picture was made a third time on 12 Dec, 23:30. In the first the can was lifted out of the frame for a sip a faceless clip cannot show; in the second it turned shorter and wider in the third second. In this one the can keeps its place and its proportions and a finger opens it. The voice is the accepted take, unchanged. Seven seconds, so the voice ends before the clip.",
+      "note": "The picture was made a third time on 12 Dec, 23:20. In the first the can was lifted out of the frame for a sip a faceless clip cannot show; in the second it turned shorter and wider in the third second. In this one the can keeps its place and its proportions and a finger opens it. The voice is the accepted take, unchanged. Seven seconds, so the voice ends before the clip.",
       "kind": "faceless",
       "voiceSeed": 7,
       "bed": "off_demo_tavo-k1-bed.mp3",
