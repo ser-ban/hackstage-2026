@@ -30,15 +30,14 @@ export const copy = {
     'Individual. Copyright-assignment contract. Income tax 10% of 60% = 6% withheld at source: {tax}. Receives {net}.',
   previewContract: 'Preview contract',
 
-  // The counters row. With no budget it ends after the tax.
-  counters: (creators: number, contracts: number, hasBudget: boolean) =>
-    [
-      creators === 1 ? '1 creator.' : `${formatCount(creators)} creators.`,
-      '1 invoice.',
-      contracts === 1 ? '1 contract.' : `${formatCount(contracts)} contracts.`,
-      '{tax} tax worked out.',
-      ...(hasBudget ? ['{used} of {budget} used, {left} left.'] : []),
-    ].join(' '),
+  // The counters row, one entry per sentence; the marks are filled with figures. With no budget it ends after the tax.
+  counters: (creators: number, contracts: number, hasBudget: boolean) => [
+    creators === 1 ? '{creators} creator.' : '{creators} creators.',
+    '{invoices} invoice.',
+    contracts === 1 ? '{contracts} contract.' : '{contracts} contracts.',
+    '{tax} tax worked out.',
+    ...(hasBudget ? ['{used} of {budget} used, {left} left.'] : []),
+  ],
 
   // The contract preview (Romanian titles with "(model)", body in English: decision B11)
   contractTitle: {

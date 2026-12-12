@@ -6,7 +6,8 @@ import { deliverableLabel, formatDate } from '@shared/format';
 import { allowedActions } from '@shared/offer-machine';
 import { priceVerdict } from '@shared/pricing';
 import { cn, useOffer, useOfferAction } from '@/lib';
-import { AiMark, Avatar, Button, ErrorState, EvidenceChips, FitTag, PlatformIcon, Quote, Skeleton, StatusPill } from '@/ui';
+import { AiMark, Avatar, Button, ErrorState, EvidenceChips, FitTag, PlatformIcon, Skeleton, StatusPill } from '@/ui';
+import { BriefQuote } from './_local/BriefQuote';
 import { breakdownModel } from './breakdown';
 import { copy } from './copy';
 import { MoneyBreakdown } from './MoneyBreakdown';
@@ -78,7 +79,9 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
   const check = priceVerdict(offer.currentPriceCents, offer.anchorCents);
   const model = breakdownModel(offer, draftCents);
   // "Suggested counter" is only said while the manager can still answer.
-  const showPriceCheck = check.verdict !== 'below' || allowedActions(offer, 'manager').includes('counter');
+  const allowed = allowedActions(offer, 'manager');
+  const canAct = allowed.length > 0;
+  const showPriceCheck = check.verdict !== 'below' || allowed.includes('counter');
 
   return (
     <article className="flex min-w-0 flex-col gap-6">
@@ -105,13 +108,13 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
       */}
       <div className="grid gap-6 min-[1240px]:grid-cols-[minmax(0,1fr)_400px] min-[1240px]:grid-rows-[auto_1fr] min-[1240px]:items-start min-[1240px]:gap-x-8">
         <section aria-labelledby="offer-brief" className="flex min-w-0 flex-col gap-3 min-[1240px]:col-start-1">
-          <h2 id="offer-brief" className="m-0 text-label text-fg-3">
+          <h2 id="offer-brief" className="m-0 text-body text-fg-3">
             {copy.briefHeading(offer.brand.name)}
           </h2>
-          <Quote>{offer.brief.text}</Quote>
+          <BriefQuote>{offer.brief.text}</BriefQuote>
           {message ? (
             <div className="mt-1 flex flex-col gap-1">
-              <h3 className="m-0 text-label text-fg-3">{copy.messageHeading(offer.brand.name)}</h3>
+              <h3 className="m-0 text-body text-fg-3">{copy.messageHeading(offer.brand.name)}</h3>
               <p className="m-0 whitespace-pre-wrap text-body-lg text-fg-1">{message}</p>
             </div>
           ) : null}
@@ -120,7 +123,14 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
         <div className="flex min-w-0 flex-col gap-4 min-[1240px]:col-start-2 min-[1240px]:row-span-2 min-[1240px]:row-start-1">
           <MoneyBreakdown model={model} name={creator.name} />
           {showPriceCheck ? <PriceCheck offer={offer} /> : null}
-          <div className="sticky bottom-0 z-sticky -mx-4 border-t border-rule-1 bg-surface-0 px-4 py-3 md:-mx-8 md:px-8 min-[900px]:mx-0 min-[900px]:px-0 min-[1240px]:border-t-0">
+          <div
+            className={cn(
+              // With buttons, the bar stays at the bottom edge of the window. A status line has nothing
+              // to keep in reach, so it stays in the flow and covers no amount.
+              canAct &&
+                'sticky bottom-0 z-sticky -mx-4 border-t border-rule-1 bg-surface-0 px-4 py-3 md:-mx-8 md:px-8 min-[900px]:mx-0 min-[900px]:px-0 min-[1240px]:border-t-0',
+            )}
+          >
             <OfferActions
               offer={offer}
               draftCents={draftCents}
@@ -132,7 +142,7 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
 
         <div className="flex min-w-0 flex-col gap-6 min-[1240px]:col-start-1">
           <section aria-labelledby="offer-terms" className="flex flex-col gap-3">
-            <h2 id="offer-terms" className="m-0 text-label text-fg-3">
+            <h2 id="offer-terms" className="m-0 text-body text-fg-3">
               {copy.termsHeading}
             </h2>
             <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1 text-body">
@@ -145,7 +155,7 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
 
           <section aria-labelledby="offer-fit" className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 id="offer-fit" className="m-0 text-label text-fg-3">
+              <h2 id="offer-fit" className="m-0 text-body text-fg-3">
                 {copy.fitHeading(creator.name)}
               </h2>
               <FitTag level={offer.fit.level} />

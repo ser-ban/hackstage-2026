@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Offer } from '@shared/contracts';
 import { groupOffers, inboxPath, offerPath, parseView, viewOfOffer, waitingCounts } from './view';
 
-const offer = (id: string, status: Offer['status']) => ({ id, status }) as Offer;
+const offer = (id: string, status: Offer['status'], createdAt = '2026-12-12T10:00:00.000Z') => ({ id, status, createdAt }) as Offer;
 
 describe('parseView', () => {
   it('accepts the three views and falls back to the label', () => {
@@ -43,7 +43,16 @@ describe('waitingCounts', () => {
 });
 
 describe('groupOffers', () => {
-  it('groups by status in the fixed order, keeps the server order, drops empty groups', () => {
+  it('orders a group by creation time, newest first, whatever order the server sent', () => {
+    const groups = groupOffers([
+      offer('old', 'viewed', '2026-12-12T09:00:00.000Z'),
+      offer('new', 'sent', '2026-12-12T11:00:00.000Z'),
+      offer('mid', 'sent', '2026-12-12T10:00:00.000Z'),
+    ]);
+    expect(groups[0].offers.map((o) => o.id)).toEqual(['new', 'mid', 'old']);
+  });
+
+  it('groups by status in the fixed order, drops empty groups', () => {
     const groups = groupOffers([
       offer('a', 'accepted'),
       offer('b', 'viewed'),
@@ -54,6 +63,7 @@ describe('groupOffers', () => {
     expect(groups.map((g) => g.key)).toEqual(['new', 'waiting', 'accepted']);
     expect(groups[0].offers.map((o) => o.id)).toEqual(['b', 'c']);
     expect(groups[2].offers.map((o) => o.id)).toEqual(['a', 'e']);
+    expect(groups[1].offers.map((o) => o.id)).toEqual(['d']);
   });
 
   it('returns nothing for no offers', () => {

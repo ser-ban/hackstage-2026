@@ -49,7 +49,11 @@ export interface OfferGroup {
   offers: Offer[];
 }
 
-/** New / Waiting on brand / Accepted / Declined. Empty groups are left out; inside a group the server's order is kept. */
+/**
+ * New / Waiting on brand / Accepted / Declined. Empty groups are left out. Inside a group the newest
+ * offer is first, by creation time: the server orders by last change, and opening an offer changes
+ * it, which would move the row under the cursor.
+ */
 export function groupOffers(offers: readonly Offer[]): OfferGroup[] {
   const byKey = new Map<GroupKey, Offer[]>();
   for (const offer of offers) {
@@ -60,6 +64,8 @@ export function groupOffers(offers: readonly Offer[]): OfferGroup[] {
   }
   return GROUP_ORDER.flatMap((key) => {
     const list = byKey.get(key);
-    return list ? [{ key, offers: list }] : [];
+    if (!list) return [];
+    list.sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : a.id < b.id ? -1 : 1));
+    return [{ key, offers: list }];
   });
 }

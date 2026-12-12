@@ -379,6 +379,7 @@ Purpose: the brief quote block: the brand's own words shown back, on the wait, o
 |---|---|---|
 | `children` | `ReactNode` | the quoted text, as written by the brand |
 | `attribution` | `string`, optional | who said it, e.g. the brand name; one line under the text in `label` type, `fg-3` |
+| `clamp` | `number \| false` | lines shown before the text is cut; default 4; `false` shows the whole text |
 
 A 2 px `rule-3` rule on the left, 16 px inset, text `body-lg` in `fg-1`, clamped to four lines with the full text in the title. No quotation-mark artwork, no fill. It is the brand's text, not model text, so it never carries an AiMark.
 
