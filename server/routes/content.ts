@@ -1,14 +1,18 @@
 // The content plan of an accepted offer (docs/15-content-addon.md section 3): read (created on
-// the first call), approve (the manager, once), preview (layer 2, not built: always unavailable).
+// the first call), the manager's actions (approve once, the media policy), preview (layer 2, not
+// built: refused or unavailable). And the song studio of section 10: POST /api/studio/plan.
 import type { FastifyInstance } from "fastify";
 import {
   ContentPlanActionRequestSchema,
   ContentPlanSchema,
   ContentPreviewRequestSchema,
+  StudioPlanRequestSchema,
+  StudioPlanSchema,
   type Offer,
 } from "../../shared/contracts";
 import { contentInputFor } from "../content/input";
 import { ContentPlanStore } from "../content/plans";
+import { clearStudioCache, studioPlan } from "../content/studio";
 import { checked, HttpError, parseBody, type AppContext } from "../context";
 
 const RESET_PATH = "/api/admin/reset";
@@ -27,7 +31,10 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, pla
   // Reset clears the plans with the offers. The plans live in this file's store, so the reset
   // is observed here rather than in the admin route.
   app.addHook("onResponse", async (request, reply) => {
-    if (request.method === "POST" && request.url.split("?")[0] === RESET_PATH && reply.statusCode === 200) plans.clear();
+    if (request.method === "POST" && request.url.split("?")[0] === RESET_PATH && reply.statusCode === 200) {
+      plans.clear();
+      clearStudioCache();
+    }
   });
 
   app.get("/api/offers/:id/content-plan", async (request) => {
@@ -73,5 +80,11 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, pla
       throw new HttpError(409, "not_approved", "A preview needs an approved concept.", { plan });
     }
     throw new HttpError(409, "preview_unavailable", "No preview is available for this content plan.", { plan });
+  });
+
+  // The song studio (section 10): a song in, three concepts for creators out. No offer involved.
+  app.post("/api/studio/plan", async (request) => {
+    const body = parseBody(StudioPlanRequestSchema, request.body);
+    return checked(ctx, StudioPlanSchema, await studioPlan(body), "POST /api/studio/plan", true);
   });
 }

@@ -626,3 +626,46 @@ export const ContentPreviewRequestSchema = z.object({
   actor: ActorSchema,
 });
 export type ContentPreviewRequest = z.infer<typeof ContentPreviewRequestSchema>;
+
+// ---------------------------------------------------------------------------
+// Song studio (docs/15-content-addon.md section 10). Additions only.
+// ---------------------------------------------------------------------------
+
+/** The one preset of the studio. The artist and the label are fixed; song and mood are editable. */
+export const STUDIO_PRESET = {
+  artist: "INNA",
+  label: "Global Records",
+  song: "Morenito",
+  mood: "Latin pop, summer",
+} as const;
+
+export const STUDIO_LIMITS = { song: 80, mood: 120 } as const;
+
+/** `POST /api/studio/plan`. */
+export const StudioPlanRequestSchema = z.object({
+  song: z.string().trim().min(1).max(STUDIO_LIMITS.song),
+  mood: z.string().trim().min(1).max(STUDIO_LIMITS.mood),
+  lang: langSchema,
+});
+export type StudioPlanRequest = z.infer<typeof StudioPlanRequestSchema>;
+
+/** Three concepts a creator can film with the song. No deal, no offer, no price. */
+export const StudioPlanSchema = z
+  .object({
+    artist: z.string().min(1),
+    label: z.string().min(1),
+    song: z.string().min(1).max(STUDIO_LIMITS.song),
+    mood: z.string().min(1).max(STUDIO_LIMITS.mood),
+    source: sourceSchema,
+    lang: langSchema,
+    concepts: z.array(ConceptSchema).length(3),
+  })
+  .superRefine((plan, ctx) => {
+    if (new Set(plan.concepts.map((concept) => concept.id)).size !== plan.concepts.length) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["concepts"], message: "concept ids are distinct" });
+    }
+    if (new Set(plan.concepts.map((concept) => concept.format)).size !== plan.concepts.length) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["concepts"], message: "three different formats" });
+    }
+  });
+export type StudioPlan = z.infer<typeof StudioPlanSchema>;
