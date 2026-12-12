@@ -1,0 +1,63 @@
+{
+  "key": "studio_en_morenito",
+  "promptVersion": "2026-12-12.c1",
+  "inputHash": "49a67984142fc5c9bf0466c46cf75fa2",
+  "savedAt": "2026-12-12T09:02:01.348Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "pov",
+      "title": "Cold glass on the balcony",
+      "hook": "A hand sets a glass of iced water on a sunlit balcony rail.",
+      "beats": [
+        "Fingers tap the glass as the beat starts",
+        "A hand turns the glass when the chorus begins",
+        "The glass leaves a wet ring on the rail"
+      ],
+      "onScreenText": [
+        "Morenito",
+        "summer in a glass"
+      ],
+      "caption": "I’m playing Morenito beside a cold glass in the summer sun. #ad",
+      "sound": "the chorus, first 15 seconds",
+      "whyItFits": "The Latin pop and summer mood suits a sunlit balcony, cold water and a glass turning on the chorus."
+    },
+    {
+      "id": "k2",
+      "format": "product_in_hand",
+      "title": "A fan in the garden",
+      "hook": "Two hands open a paper fan against a garden backdrop.",
+      "beats": [
+        "Hands spread the fan on the first beat",
+        "The fan folds shut as the chorus starts",
+        "Fingers trace its paper ribs in time"
+      ],
+      "onScreenText": [
+        "Morenito",
+        "garden breeze"
+      ],
+      "caption": "I’m opening a paper fan to Morenito in the garden. #ad",
+      "sound": "the chorus, first 15 seconds",
+      "whyItFits": "The Latin pop, summer mood fits a paper fan opening and closing in a garden."
+    },
+    {
+      "id": "k3",
+      "format": "before_after",
+      "title": "A bright table setting",
+      "hook": "A bare kitchen table sits in a square of afternoon light.",
+      "beats": [
+        "A hand places a yellow cloth on the table",
+        "A bowl of sliced citrus lands on the beat",
+        "The same frame shows the finished setting"
+      ],
+      "onScreenText": [
+        "Morenito",
+        "afternoon table"
+      ],
+      "caption": "I’m setting the kitchen table to Morenito in the afternoon light. #ad",
+      "sound": "the chorus, first 15 seconds",
+      "whyItFits": "The summer mood fits afternoon light, a yellow cloth and sliced citrus on a kitchen table."
+    }
+  ]
+}

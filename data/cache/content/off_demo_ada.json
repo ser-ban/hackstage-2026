@@ -1,0 +1,63 @@
+{
+  "key": "off_demo_ada",
+  "promptVersion": "2026-12-12.c1",
+  "inputHash": "62487a6cf8d841658fc0f5546c2e4bef",
+  "savedAt": "2026-12-12T09:01:58.179Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "pov",
+      "title": "Înainte de cursuri",
+      "hook": "Doza ZMEU Energy stă lângă saltea, înainte de antrenament.",
+      "beats": [
+        "Mâna așază prosopul lângă saltea",
+        "Deschid doza ZMEU Energy și o ridic",
+        "Pun doza lângă geanta de cursuri"
+      ],
+      "onScreenText": [
+        "antrenament înainte de cursuri",
+        "fără zahăr"
+      ],
+      "caption": "Îmi încep dimineața cu un antrenament scurt și ZMEU Energy. #ad",
+      "sound": "beat electronic lent, ritm constant",
+      "whyItFits": "Ada Solc spune în bio că face antrenamente scurte înainte de cursuri și merge la sală la 6 dimineața."
+    },
+    {
+      "id": "k2",
+      "format": "product_in_hand",
+      "title": "Pauză între cursuri",
+      "hook": "ZMEU Energy umple cadrul, ținută în mâini.",
+      "beats": [
+        "Rotește doza în palme, cu eticheta spre cameră",
+        "Deschide doza, apoi o ține nemișcată",
+        "Așază degetul pe eticheta fără zahăr"
+      ],
+      "onScreenText": [
+        "pauză de curs",
+        "fără zahăr"
+      ],
+      "caption": "În pauza dintre cursuri, aleg ZMEU Energy fără zahăr. #ad",
+      "sound": "ambient discret, ritm mediu, fără voce",
+      "whyItFits": "Bio-ul Adei Solc o descrie ca studentă la Cluj, iar nișa ei include lifestyle."
+    },
+    {
+      "id": "k3",
+      "format": "day_in_life",
+      "title": "În rucsacul de festival",
+      "hook": "Rucsacul deschis, cu ZMEU Energy lângă lucrurile de festival.",
+      "beats": [
+        "Mâna pune doza în buzunarul lateral al rucsacului",
+        "Împăturește un tricou și îl așază lângă doză",
+        "Închide rucsacul și îl ridică de pe podea"
+      ],
+      "onScreenText": [
+        "rucsac de festival",
+        "ZMEU Energy fără zahăr"
+      ],
+      "caption": "Îmi pregătesc rucsacul de festival și pun în el ZMEU Energy. #ad",
+      "sound": "pop electronic, tempo mediu, atmosferă de vară",
+      "whyItFits": "Ada Solc scrie în bio că vara merge la festivaluri și are o postare despre rucsacul pentru trei zile."
+    }
+  ]
+}
