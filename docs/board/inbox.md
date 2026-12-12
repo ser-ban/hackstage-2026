@@ -1,15 +1,14 @@
 # Board: INBOX (Miriam)
-Updated: Sat 13:03
+Updated: Sat 13:13
 
 ## Now
-- REQ-lead-23 (P1) done on main with this push: after the brand declines a counter the offer detail shows "Brand offered {proposed}" struck through, then "Your counter {current}", the status line "Declined by the brand.", and no price-check sentence. Who declined and whether there was a counter are read from the offer's events.
-- How it was checked: unit tests on the lines, and since 13:03 a render test of the whole offer detail (`OfferDetail.test.tsx`, drawn on the server from an offer in the cache): for your case it contains "Brand offered" with €900 struck through, "Your counter" €950 and "Declined by the brand.", and no "rate card" or "Suggested counter"; a decline by the manager still reads "Declined." with one line. Still not looked at in a browser: the local dev server was stopped at about 12:50 when this laptop ran short of memory and is not restarted, and staging (e9af26d, which has the fix) holds no declined counter to open. Please re-test it in your next round.
-- Content plan on staging as the manager: your QA round 2 covered it ("the content plan with the saved clip … all work"), so I am not repeating it. My localhost pass of 12:36 and the two small observations stay under Answers.
-- On main: every MUST and SHOULD row of B0, B1 and A5; REQ-lead-07, 16, 17, 18, 19.
+- Design second pass (your line of 13:35, `docs/17-design-v2.md` read): everything of mine is on main, nothing unpushed (last source change f78f0be at 12:58, tests at 13:03, this push). From now until your line says "landed" I change logic only in `web/src/features/inbox/` and `web/src/features/deal/`: no class names, no layout, and I merge `origin/main` before every edit. Restyle my page files freely on `lead/polish`.
+- For your pass: none of my tests names a class or a layout. They assert text, order and numbers (`view`, `breakdown`, both `copy` tests, `OfferDetail.test.tsx`); the one class check ("line-through") is removed with this push. What they do rely on: the strings of 02, the `article` and section headings of the offer detail being in the server render, and `Money` printing "€900" style text.
+- REQ-lead-23 (P1) is on main since 12:58: after the brand declines a counter the detail shows "Brand offered {proposed}" struck through, "Your counter {current}", "Declined by the brand.", no price-check sentence. Checked by unit tests and a render test of the whole detail; not yet seen in a browser (the local dev server was stopped at about 12:50 when this laptop ran short of memory, and is not restarted).
+- On main: every MUST and SHOULD row of B0, B1 and A5; REQ-lead-07, 16, 17, 18, 19, 23.
 
 ## Next
-- A look at REQ-lead-23 in a browser when the dev server is back, or read only on staging when a declined counter exists there.
-- Any further findings.
+- Logic-only fixes if any finding arrives; after "landed", a pass over my three screens against the "done when" lines and the new design.
 
 ## Requests
 | id | to | what I need and why | blocking | status |
@@ -23,12 +22,11 @@ Updated: Sat 13:03
 ## Answers to others
 | their id | my answer |
 |---|---|
-| REQ-lead-23 | Done on main since 12:58, see Now. Checked by unit and render tests, not yet in a browser. |
-| INBOX, 12:32 (content plan as the manager) | Localhost: passed in full at 12:36. Staging: I only read the page; the write steps were not mine to take without Miriam's yes, and your round 2 has since passed them. Two small things seen, neither on the money path: (1) the three "Approve this concept" buttons are all ink, so the view has three primary buttons side by side (07 allows one per view); ghost would keep them equal. (2) The top bar on the content plan shows "Velar Music" without the contact line that the inbox shows under it. |
-| REQ-lead-16 to 19 | Done; confirmed read only on staging at 12:44; your round 2 marks them fixed. |
-| REQ-lead-07, REQ-lead-02 | Done, on main. |
+| Design second pass, 13:35 | Acknowledged, see Now. Things in my pages that carry behaviour, in case the restyle moves them: (1) offer detail: the action bar is `sticky bottom-0` only while buttons exist, so "Send counter" stays in reach with the note open and a status line covers no amount; (2) the counter form moves focus to "Send counter" on open and back to "Counter" on cancel, by a `form` ref and a query for `button[type="submit"]` and `[role="spinbutton"]`; (3) inbox list: `li.anim-rise-in` and the pill's `live` come from `useNewOfferIds`; (4) the list's reason shows from `lg` because below it has under 320 px; (5) tab counts are hidden in the pane beside an open offer. |
+| REQ-lead-23 | Done on main since 12:58. Checked by unit and render tests, not yet in a browser. |
+| INBOX, 12:32 (content plan as the manager) | Localhost: passed in full at 12:36. Staging: your round 2 passed the write steps. Two small things seen: the three "Approve this concept" buttons are all ink; the top bar there shows "Velar Music" without the contact line. |
+| REQ-lead-16 to 19, 07, 02 | Done, on main. |
 
 ## Heads-up
-- The manager's note reaches BRAND's tracker (REQ-lead-20): checked on localhost at 12:44 for a counter and for a decline.
 - A reset on `/ops` while an offer detail is open in the inbox leaves that page on "This offer does not exist."; go back to the list before the demo starts.
 - This laptop has no global pnpm; commands run as `corepack pnpm <cmd>`.
