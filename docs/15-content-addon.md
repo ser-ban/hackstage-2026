@@ -1470,6 +1470,15 @@ shot list said "TAVO deschide doza și ia o gură" while the can drifted out of 
   the frame from the first frame to the last and is never brought towards a mouth. The fixed
   sentences no longer speak of "lettering and ring", which was true of the can only.
 
+**The video model's own prompt rewriting** is switched off (`promptExpansionFor` in
+`preview-adapters.ts`; `FAL_VIDEO_PROMPT_EXPANSION=on` brings it back). The provider rewrites a
+prompt before it renders, by default. Ours is already written out in full and carries rules that
+must hold. Two comparisons on 12 Dec, same still and same prompt, one clip each way: with the
+rewriting the camera moved from a wide view to a close one and the brand's name appeared on a
+bag, and a wristband moved to the other wrist; without it the camera stayed in place and the
+markings held. It does not stop every invention: in the second comparison a phone appeared on
+the table without it. Two pairs are a small sample.
+
 **The audit of what is saved** (12 Dec, 22:00; lengths by ffprobe, the end of the voice by
 silence detection):
 

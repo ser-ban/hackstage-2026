@@ -2,6 +2,8 @@
 // length that covers it. And the format guard: a faceless concept asks only for what hands and a
 // product can show. Scripted adapters; the mp3s are files of the repository.
 import { mkdtempSync, readFileSync } from "node:fs";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -15,7 +17,7 @@ import { CLIP_MAX_SECONDS, CLIP_TAIL_SECONDS, clipSecondsFor, holdSecondsFor } f
 import { faceOnlyInShot, faceOnlyInSpeech, formatFitProblem, repairForFormat, withoutFaceActions } from "./format-fit";
 import { conceptProblem, inspectConcepts, VOICEOVER_WORDS_FACELESS } from "./guards";
 import { contentInputFor } from "./input";
-import type { ImageAdapter, VideoAdapter } from "./preview-adapters";
+import { createFalVideoAdapter, previewAdaptersFromEnv, promptExpansionFor, type ImageAdapter, type VideoAdapter } from "./preview-adapters";
 import { finishScene, SCENE_SYSTEM } from "./preview-scene";
 import { CONTENT_SYSTEM } from "./prompt";
 import type { SoundAdapter } from "./sound";
@@ -240,6 +242,50 @@ describe("a faceless concept asks only for what hands and a product can show", (
     expect(scene.motion).toContain("The product stays inside the frame from the first frame to the last: it is never lifted out of the frame and never brought towards a mouth.");
     expect(scene.motion).not.toMatch(/to drink/);
     expect(scene.still).not.toMatch(/\bring\b/);
+  });
+});
+
+describe("the request to the video model", () => {
+  async function bodyOf(endpoint: string, options: { seconds?: number; promptExpansion?: boolean | null }, asked?: number) {
+    const seen: string[] = [];
+    const server = http.createServer((req, res) => {
+      const chunks: Buffer[] = [];
+      req.on("data", (chunk: Buffer) => chunks.push(chunk));
+      req.on("end", () => {
+        seen.push(Buffer.concat(chunks).toString("utf8"));
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ request_id: "r", status_url: "https://example.invalid/s", response_url: "https://example.invalid/r" }));
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    try {
+      const adapter = createFalVideoAdapter({ apiKey: "k", endpoint, baseURL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, ...options });
+      await adapter.submit({ prompt: "The hand opens the can.", still: JPEG, ...(asked ? { seconds: asked } : {}), signal: new AbortController().signal });
+      return JSON.parse(seen[0]) as Record<string, unknown>;
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  }
+
+  it("carries the length that covers the voice, else the configured one, else five seconds", async () => {
+    expect((await bodyOf("some/model", {}, 8)).duration).toBe(8);
+    expect((await bodyOf("some/model", { seconds: 7 })).duration).toBe(7);
+    expect((await bodyOf("some/model", { seconds: 7 }, 9)).duration).toBe(9);
+    expect((await bodyOf("some/model", {})).duration).toBe(5);
+  });
+
+  it("switches the model's own prompt rewriting off where the model has the switch: our prompt is written out in full and its rules must hold", async () => {
+    expect(promptExpansionFor("alibaba/wan-3.0/image-to-video", undefined)).toBe(false);
+    expect(promptExpansionFor("fal-ai/wan/v2.2/image-to-video", "")).toBe(false);
+    expect(promptExpansionFor("alibaba/wan-3.0/image-to-video", "on")).toBe(true);
+    expect(promptExpansionFor("some/other-model", undefined)).toBeNull();
+    expect(promptExpansionFor("some/other-model", "off")).toBe(false);
+    expect((await bodyOf("alibaba/wan-3.0/image-to-video", { promptExpansion: false })).enable_prompt_expansion).toBe(false);
+    expect((await bodyOf("alibaba/wan-3.0/image-to-video", { promptExpansion: true })).enable_prompt_expansion).toBe(true);
+    expect("enable_prompt_expansion" in (await bodyOf("some/other-model", { promptExpansion: null }))).toBe(false);
+    // From the environment: the family decides, the variable overrides.
+    const submitted = (env: Record<string, string>) => previewAdaptersFromEnv({ FAL_KEY: "k", ...env }).video !== null;
+    expect(submitted({ FAL_VIDEO_ENDPOINT: "alibaba/wan-3.0/image-to-video" })).toBe(true);
   });
 });
 
