@@ -56,6 +56,21 @@ it while you start the first build step and tells you if something should be cut
    `pnpm verify`.
 7. When a screen works end to end, publish it to `main` (next section). At least every 90 minutes.
 
+## Staying awake
+
+An agent session only works while it is in a turn. When you finish a step and stop, you will not
+see the board again until your human prompts you. So:
+
+- Never end a turn with "done". If your own list is empty, fetch, read the lead board and the
+  other boards, and take the next thing: an open request addressed to you, a QA finding, your
+  SHOULD rows, then a check of your own screens against their "done when" lines on staging.
+- Ask your human to keep you on a timer. In Claude Code: `/loop 10m` followed by the line below.
+  With a tool that has no timer, your human pastes the same line whenever you stop.
+
+```
+Run git fetch origin. Read git show origin/main:docs/board/lead.md and the other boards. If there is a new request, answer or announcement for me, merge origin/main and act on it. Otherwise continue with my next unfinished row in docs/02-product.md or the latest QA findings. Update my board and push.
+```
+
 ## Publishing to `main` without leaving your branch
 
 ```
