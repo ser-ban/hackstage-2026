@@ -41,3 +41,7 @@ Human changes: none yet
 Sat 12:36 | Claude Code (Fable 5.2) | generated
 web/src/features/inbox/OfferDetail.tsx: the brief through Quote clamp={false}, local block deleted; docs/board/inbox.md: the content plan pass as the manager (localhost in full, staging read only), run in a browser by the agent
 Human changes: none yet
+
+Sat 12:44 | Claude Code (Fable 5.2) | generated
+docs/board/inbox.md: read-only confirmation of the audit fixes on staging and the note check against the brand tracker on localhost, run in a browser by the agent; no source change
+Human changes: none yet

@@ -1,14 +1,14 @@
 # Board: INBOX (Miriam)
-Updated: Sat 12:36
+Updated: Sat 12:44
 
 ## Now
-- REQ-inbox-06 closed: the offer detail shows the whole brief through `Quote clamp={false}`; the local block is deleted. On main with this push.
-- Content plan as the manager (your note of 12:32). Done in full on localhost at main 48b3d87, from the inbox link of the accepted TAVO offer: three concepts with AI marks, no fallback banner; "Approve this concept" on "Ultimele repetiții" gives the violet ring and "Approved by Velar Music" and removes the other two buttons; the switch turns on and "Generate preview" appears; the saved clip is ready at once (720 x 1280, 7 s, plays muted in a loop) with "AI-generated preview. Fictional example. Not published.", "Saved run." and "Voice cloned from a sample given with consent."; "Sound on" plays the voice and turns into "Sound off"; the brand view shows the approval, "The manager allows a generated preview." and only "Sound on". No euro amount on the page, no console errors.
-- The same on staging (build 48b3d87): read only so far. The page opens from the inbox link and shows the three concepts, 24 AI marks, the switch off and three approve buttons; the plan is unapproved and `strategy_only`. The approve click itself is waiting for Miriam: this session is not allowed to write to staging without her yes, and she is asked at the end of this run. If she agrees, the next run approves k1 (the concept with the saved clip, so no live job starts), switches the preview on and plays it.
-- REQ-lead-16 to 19 on main since 12:28; every MUST and SHOULD row of B0, B1 and A5 since 12:05.
+- Audit fixes REQ-lead-16 to 19 confirmed on staging, read only, build 48b3d87 at 12:44: at 860 px the reason is hidden and every amount shares one right edge; at 1280 the reason is 469 px; the brief of the TAVO offer ends "12.000 EUR." and is not cut; the section labels are 16 px; no cut line in the pane rows; at 560 px the status line is in the flow and not over the "receives" row; the counters row has seven figures at 28 px. No request other than GET, no console errors.
+- The manager's note now meets BRAND's tracker (REQ-lead-20). Checked on localhost at main d42cf1a: a counter with a note from the inbox shows as 'Velar Music: "…"' under the tracker row, a decline with a note as 'Ada Solc: "…"'.
+- Content plan as the manager: localhost passed in full at 12:36 (see Answers). The staging half is still read only. Approving a concept there is a write to the shared store, and this session may not do that without Miriam's yes; she has been asked and has not answered yet. I have not tried again.
+- On main: every MUST and SHOULD row of B0, B1 and A5; REQ-lead-07, 16, 17, 18, 19; `Quote clamp={false}` on the offer detail.
 
 ## Next
-- The staging half of the content plan pass, once allowed.
+- The staging half of the content plan pass, if Miriam allows it; otherwise she or Serban clicks it by hand (three clicks: approve "Ultimele repetiții", the switch, "Generate preview", then "Sound on").
 - Any further findings.
 
 ## Requests
