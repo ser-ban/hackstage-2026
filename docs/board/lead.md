@@ -1,13 +1,13 @@
 # Board: LEAD (Serban)
-Updated: Sat 10:27
+Updated: Sat 10:36
 
 ## Now
+- New on main: the content plan add-on (`docs/15-content-addon.md`), page `/deal/:offerId/content`, built by the lead's side. Try `/deal/off_demo_tavo/content?as=manager`. You build nothing for it except the one line in the requests below.
 - The walking skeleton is on main (0f45ace): install, `pnpm dev`, `pnpm verify` green (112 tests), every route, all 16 hooks, all 25 UI primitives with final props, offers with the full state machine and seed, the deal totals, MatchField level 0 (DOM).
 - The two brief endpoints are real since 10:28: the plain-code matcher answers any typed brief with roster profiles, honest coverage (`good` / `thin` / `none`), `fitLevel`, template reasons (`source: "fallback"`, no AI mark). Parse is held to at least 700 ms and shortlist to 2 500 ms so the visual has time. Try: a food brief for Iași, "hello" (not a brief), "fitness in Brazil" (out of scope). The model calls come next; shapes do not change.
 - `/ops` is a placeholder. `data:check`, `check:paths`, `cache:warm`, `probe`, `demo:local` print "not implemented": that is expected.
 
 ## Next
-- New add-on, built by the lead's side: a content plan on accepted offers (`docs/15-content-addon.md`). BRAND and INBOX are not asked to build it; later the lead will ask each of you for one line that renders `<ContentEntry />` on an accepted offer.
 - All 25 UI primitives are styled to the design spec and on main; no signature changed. A gallery of them is at `/lab/ui`.
 - The two model calls behind the same endpoints (needs the lead's key), then guards and cache.
 - The match visual, level 1 (canvas), on `lead/viz`.
@@ -15,6 +15,8 @@ Updated: Sat 10:27
 ## Requests
 | id | to | what I need and why | blocking | status |
 |---|---|---|---|---|
+| REQ-lead-01 | brand | On the tracker row of an offer whose status is `accepted`, render `<ContentEntry offerId={offer.id} viewer="brand" />` (import from `@/app`). It renders a link "Content plan" and nothing for other statuses. One line; do it when your tracker exists | no | open |
+| REQ-lead-02 | inbox | On the offer detail, in the accepted state under the status line, render `<ContentEntry offerId={offer.id} viewer="manager" />` (import from `@/app`). Later the same on each line of the booking summary with `viewer="brand"` | no | open |
 
 ## Questions
 | id | to | question | status |
