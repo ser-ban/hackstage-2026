@@ -81,7 +81,8 @@ async function appWith(options: { states?: VideoState[]; capMs?: number; ceiling
   const live = async () => {
     await post("/api/admin/ai-mode", { mode: "live" });
   };
-  const plan = async (id: string) => ContentPlanSchema.parse((await get(planUrl(id))).json());
+  // The manager's view: the brand is given nothing of a preview before it is shared.
+  const plan = async (id: string) => ContentPlanSchema.parse((await get(`${planUrl(id)}?viewer=manager`)).json());
   /** Allows generated media and approves the first concept that is, or is not, previewable. */
   const prepare = async (id: string, previewable = true): Promise<Concept> => {
     await post(`${planUrl(id)}/actions`, { actor: "manager", type: "set_media_policy", mediaPolicy: "preview_allowed" });

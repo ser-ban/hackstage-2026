@@ -88,9 +88,9 @@ describe("GET /api/likeness and PATCH /api/likeness/:creatorId", () => {
     expect((await list()).json()).toEqual(before);
   });
 
-  it("an unknown creator, an independent one and another manager's creator answer 404 not_found", async () => {
+  it("an unknown creator, an independent one under a manager, a signed one as independent and another manager's creator answer 404 not_found", async () => {
     const agencyId = LikenessRosterSchema.parse((await list("?managerId=mgr_agency")).json()).creators[0].creatorId;
-    for (const [id, managerId] of [["tiktok:nobody", undefined], ["tiktok:ada.solc", undefined], [agencyId, "mgr_label"], [TAVO, "mgr_agency"]] as const) {
+    for (const [id, managerId] of [["tiktok:nobody", undefined], ["tiktok:ada.solc", undefined], ["tiktok:ada.solc", "mgr_agency"], [TAVO, "independent"], ["tiktok:nobody", "independent"], [agencyId, "mgr_label"], [TAVO, "mgr_agency"]] as const) {
       const res = await patch(id, { consent: "licensed" }, managerId);
       expect(res.statusCode, id).toBe(404);
       expect(res.json().error.code).toBe("not_found");
@@ -98,6 +98,20 @@ describe("GET /api/likeness and PATCH /api/likeness/:creatorId", () => {
     expect(LikenessRosterSchema.parse((await list()).json()).creators[0].consent).toBe("preview");
     // The agency sets the record of its own creator.
     expect((await patch(agencyId, { consent: "preview" }, "mgr_agency")).statusCode).toBe(200);
+  });
+
+  it("an independent creator sets their own record, and no list shows it", async () => {
+    const res = await patch("tiktok:ada.solc", { excluded: ["alcohol"], until: "2027-03-31" }, "independent");
+    expect(res.statusCode).toBe(200);
+    // Seeded at preview, with the generated portrait on file.
+    expect(LikenessRosterItemSchema.parse(res.json())).toMatchObject({ creatorId: "tiktok:ada.solc", name: "Ada Solc", consent: "preview", excluded: ["alcohol"], until: "2027-03-31", faceOnFile: true, faceKind: "fictional", voiceOnFile: false });
+    for (const query of ["?managerId=mgr_label", "?managerId=mgr_agency"]) {
+      expect(LikenessRosterSchema.parse((await list(query)).json()).creators.some((item) => item.creatorId === "tiktok:ada.solc")).toBe(false);
+    }
+    // The list answers for a manager's roster only.
+    const all = await list("?managerId=independent");
+    expect(all.statusCode).toBe(400);
+    expect(all.json().error.code).toBe("invalid_request");
   });
 
   it("the admin reset puts every record back to the seed", async () => {
@@ -158,7 +172,8 @@ async function gateApp() {
   });
   const post = (url: string, payload?: unknown) => app.inject({ method: "POST", url, payload: payload as object | undefined });
   const planUrl = (id: string) => `/api/offers/${id}/content-plan`;
-  const plan = async (id: string) => ContentPlanSchema.parse((await app.inject({ method: "GET", url: planUrl(id) })).json());
+  // The manager's view: the brand is given nothing of a preview before it is shared.
+  const plan = async (id: string) => ContentPlanSchema.parse((await app.inject({ method: "GET", url: `${planUrl(id)}?viewer=manager` })).json());
   /** Allows generated media, approves the first concept with (or without) the creator on camera, switches the model step on. */
   const prepare = async (id: string, onCamera: boolean): Promise<Concept> => {
     await post(`${planUrl(id)}/actions`, { actor: "manager", type: "set_media_policy", mediaPolicy: "preview_allowed" });
@@ -168,7 +183,7 @@ async function gateApp() {
     return concept;
   };
   const preview = (id: string) => post(`${planUrl(id)}/preview`, { actor: "manager" });
-  const consent = (creatorId: string, level: string) => app.inject({ method: "PATCH", url: patchUrl(creatorId), payload: { consent: level } });
+  const consent = (creatorId: string, level: string, managerId?: string) => app.inject({ method: "PATCH", url: patchUrl(creatorId, managerId), payload: { consent: level } });
   const settled = async (id: string) => {
     for (let i = 0; i < 400; i += 1) {
       const now = await plan(id);
@@ -185,8 +200,8 @@ describe("the gate: a talking preview needs a consent level above none", () => {
     const t = await gateApp();
     try {
       expect(await t.plan("off_demo_tavo")).toMatchObject({ faceReference: { kind: "fictional" }, likenessConsent: "preview" });
-      // An independent creator has no record: none, whatever is on file.
-      expect(await t.plan("off_demo_ada")).toMatchObject({ faceReference: { kind: "fictional" }, likenessConsent: "none" });
+      // An independent creator holds her own record: the seed has her at preview.
+      expect(await t.plan("off_demo_ada")).toMatchObject({ faceReference: { kind: "fictional" }, likenessConsent: "preview" });
       await t.consent(TAVO, "licensed");
       expect((await t.plan("off_demo_tavo")).likenessConsent).toBe("licensed");
     } finally {
@@ -239,15 +254,26 @@ describe("the gate: a talking preview needs a consent level above none", () => {
     }
   });
 
-  it("a creator with no record is refused: an independent creator with a face reference", async () => {
+  it("an independent creator's own record decides: refused once she sets none, started at her seeded level", async () => {
     const t = await gateApp();
     try {
+      // No manager sets her record; she does.
+      expect((await t.consent("tiktok:ada.solc", "none")).statusCode).toBe(404);
+      expect((await t.consent("tiktok:ada.solc", "none", "independent")).statusCode).toBe(200);
       await t.prepare("off_demo_ada", true);
-      expect((await t.plan("off_demo_ada")).preview.available).toBe(false);
+      expect(await t.plan("off_demo_ada")).toMatchObject({ likenessConsent: "none", preview: { available: false } });
       const res = await t.preview("off_demo_ada");
       expect(res.statusCode).toBe(409);
       expect(res.json().error.code).toBe("consent_required");
       expect(t.calls).toEqual({ image: 0, talk: 0, video: 0, voice: 0 });
+
+      // Back to the seed: preview.
+      expect((await t.app.inject({ method: "POST", url: "/api/admin/reset" })).statusCode).toBe(200);
+      await t.prepare("off_demo_ada", true);
+      expect(await t.plan("off_demo_ada")).toMatchObject({ likenessConsent: "preview", preview: { available: true } });
+      expect((await t.preview("off_demo_ada")).statusCode).toBe(200);
+      expect((await t.settled("off_demo_ada")).preview).toMatchObject({ status: "ready", clipKind: "talking", face: "fictional" });
+      expect(t.calls).toMatchObject({ talk: 1 });
     } finally {
       await t.app.close();
     }
@@ -257,6 +283,7 @@ describe("the gate: a talking preview needs a consent level above none", () => {
     const t = await gateApp();
     try {
       await t.consent(TAVO, "none");
+      await t.consent("tiktok:ada.solc", "none", "independent");
       for (const id of ["off_demo_tavo", "off_demo_ada"]) {
         const concept = await t.prepare(id, false);
         expect(concept.previewable).toBe(true);
@@ -292,7 +319,7 @@ describe("the gate and the saved talking clip of the stage example", () => {
     try {
       const post = (url: string, payload?: unknown) => app.inject({ method: "POST", url, payload: payload as object | undefined });
       const url = "/api/offers/off_demo_tavo/content-plan";
-      const plan = async () => ContentPlanSchema.parse((await app.inject({ method: "GET", url })).json());
+      const plan = async () => ContentPlanSchema.parse((await app.inject({ method: "GET", url: `${url}?viewer=manager` })).json());
       const talking = (await plan()).concepts.find((concept) => concept.format === "day_in_life")!;
       await post(`${url}/actions`, { actor: "manager", type: "set_media_policy", mediaPolicy: "preview_allowed" });
       await post(`${url}/actions`, { actor: "manager", type: "approve", conceptId: talking.id });

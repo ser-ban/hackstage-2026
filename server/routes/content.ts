@@ -11,6 +11,7 @@ import {
   ConsentedClipSchema,
   ContentPlanActionRequestSchema,
   ContentPlanSchema,
+  ContentPlanViewerSchema,
   ContentPreviewRequestSchema,
   StudioPlanRequestSchema,
   StudioPlanSchema,
@@ -18,6 +19,7 @@ import {
   StudioPreviewRequestSchema,
   STUDIO_PRESET,
   conceptPreviewKind,
+  type Actor,
   type Concept,
   type ContentPlan,
   type Offer,
@@ -186,8 +188,21 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   // Captions: saved cues from data/media/manifest.json, else timed over the mp3 beside the clip.
   const captionSource = new CaptionSource(useSaved ? savedClips.dir : null, [runtimeDir]);
 
-  /** The plan as it is sent: `preview.available` says whether the control may exist right now. */
-  const shown = (plan: ContentPlan): ContentPlan => {
+  /**
+   * The plan as it is sent: `preview.available` says whether the control may exist right now.
+   * The talent side sees a preview first: until the manager has shared it, the brand is given
+   * its status and nothing of the clip, and not the face reference it may have been made from.
+   * There is no sign-in, so the viewer is the one the request names; the media routes are open.
+   */
+  const shown = (plan: ContentPlan, viewer: Actor): ContentPlan => {
+    const full = shownInFull(plan);
+    const released = plan.preview.released === true;
+    if (viewer === "manager" || plan.preview.status === "none") return { ...full, preview: { ...full.preview, released } };
+    if (released) return { ...full, preview: { ...full.preview, released } };
+    return { ...full, faceReference: null, preview: { ...NO_PREVIEW, status: plan.preview.status, kind: plan.preview.kind, released: false } };
+  };
+
+  const shownInFull = (plan: ContentPlan): ContentPlan => {
     const approved = plan.concepts.find((concept) => concept.id === plan.approvedConceptId);
     const idle = plan.preview.status === "none" || plan.preview.status === "failed";
     const offer = ctx.store.get(plan.offerId);
@@ -247,9 +262,10 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
 
   app.get("/api/offers/:id/content-plan", async (request) => {
     const { id } = request.params as { id: string };
+    const { viewer } = parseBody(ContentPlanViewerSchema, request.query);
     const offer = acceptedOffer(id);
     const plan = await plans.getOrCreate(contentInputFor(offer, ctx.dataset));
-    return checked(ctx, ContentPlanSchema, shown(plan), "GET /api/offers/:id/content-plan", true);
+    return checked(ctx, ContentPlanSchema, shown(plan, viewer), "GET /api/offers/:id/content-plan", true);
   });
 
   app.post("/api/offers/:id/content-plan/actions", async (request) => {
@@ -259,18 +275,25 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     const current = await plans.getOrCreate(contentInputFor(offer, ctx.dataset));
     // The brand never acts on the plan, before or after the manager has.
     if (body.actor !== "manager") {
-      const message = body.type === "approve" ? "Only the manager approves a concept." : "Only the manager allows a generated preview.";
-      throw new HttpError(409, "not_your_turn", message, { plan: shown(current) });
+      const message =
+        body.type === "approve" ? "Only the manager approves a concept." : body.type === "release_preview" ? "Only the manager shares a preview." : "Only the manager allows a generated preview.";
+      throw new HttpError(409, "not_your_turn", message, { plan: shown(current, "brand") });
     }
     if (body.type === "set_media_policy") {
       const plan = plans.setMediaPolicy(id, body.mediaPolicy);
       if (plan === null) throw new HttpError(409, "invalid_transition", "The content plan was reset. Open it again.");
-      return checked(ctx, ContentPlanSchema, shown(plan), "POST /api/offers/:id/content-plan/actions", true);
+      return checked(ctx, ContentPlanSchema, shown(plan, "manager"), "POST /api/offers/:id/content-plan/actions", true);
+    }
+    if (body.type === "release_preview") {
+      const released = plans.releasePreview(id);
+      if (released === null) throw new HttpError(409, "invalid_transition", "The content plan was reset. Open it again.");
+      if (!released.ok) throw new HttpError(409, "preview_not_ready", "There is no finished preview to share.", { plan: shown(released.plan, "manager") });
+      return checked(ctx, ContentPlanSchema, shown(released.plan, "manager"), "POST /api/offers/:id/content-plan/actions", true);
     }
     const result = plans.approve(id, body.conceptId);
     if (result === null) throw new HttpError(409, "invalid_transition", "The content plan was reset. Open it again.");
-    if (!result.ok) throw new HttpError(409, result.code, result.message, { plan: shown(result.plan) });
-    return checked(ctx, ContentPlanSchema, shown(result.plan), "POST /api/offers/:id/content-plan/actions", true);
+    if (!result.ok) throw new HttpError(409, result.code, result.message, { plan: shown(result.plan, "manager") });
+    return checked(ctx, ContentPlanSchema, shown(result.plan, "manager"), "POST /api/offers/:id/content-plan/actions", true);
   });
 
   // Layer 2. Generation is opt-in: the endpoint refuses until the manager has allowed a preview.
@@ -287,24 +310,24 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     const plan = await plans.getOrCreate(input);
     // Only the manager starts a preview: it is their creator's likeness. The brand sees the result.
     if (body.actor !== "manager") {
-      throw new HttpError(409, "not_your_turn", "Only the manager starts a preview.", { plan: shown(plan) });
+      throw new HttpError(409, "not_your_turn", "Only the manager starts a preview.", { plan: shown(plan, "brand") });
     }
     if (plan.mediaPolicy !== "preview_allowed") {
-      throw new HttpError(409, "preview_not_allowed", "The manager has not allowed generated media for this deal.", { plan: shown(plan) });
+      throw new HttpError(409, "preview_not_allowed", "The manager has not allowed generated media for this deal.", { plan: shown(plan, "manager") });
     }
     if (plan.approvedConceptId === null) {
-      throw new HttpError(409, "not_approved", "A preview needs an approved concept.", { plan: shown(plan) });
+      throw new HttpError(409, "not_approved", "A preview needs an approved concept.", { plan: shown(plan, "manager") });
     }
     const approved = plan.concepts.find((concept) => concept.id === plan.approvedConceptId) as Concept;
     const face = faces.find(offer.creator.id);
     const kind = conceptPreviewKind(approved, face !== null);
     if (kind === null) {
-      throw new HttpError(409, "not_previewable", "The approved concept puts the creator on camera and this creator has no face reference.", { plan: shown(plan) });
+      throw new HttpError(409, "not_previewable", "The approved concept puts the creator on camera and this creator has no face reference.", { plan: shown(plan, "manager") });
     }
     // Likeness and consent: no talking clip is started while the creator's level is `none`. A
     // faceless clip uses no likeness and is not asked. A preview that exists keeps playing.
     if (kind === "talking" && ctx.likeness.inForce(offer.creator.id) === "none") {
-      throw new HttpError(409, "consent_required", "The consent on record for this creator allows no generated face or voice.", { plan: shown(plan) });
+      throw new HttpError(409, "consent_required", "The consent on record for this creator allows no generated face or voice.", { plan: shown(plan, "manager") });
     }
     // One job per plan at a time; a finished preview is not made twice.
     const busy = plan.preview.status === "queued" || plan.preview.status === "rendering" || runner.isRunning(id);
@@ -319,9 +342,9 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
         face,
         update: (preview) => plans.setPreview(id, plan.createdAt, preview),
       });
-      if (!started.ok) throw new HttpError(409, "preview_unavailable", UNAVAILABLE[started.reason], { plan: shown(plan) });
+      if (!started.ok) throw new HttpError(409, "preview_unavailable", UNAVAILABLE[started.reason], { plan: shown(plan, "manager") });
     }
-    return checked(ctx, ContentPlanSchema, shown(plans.get(id) ?? plan), "POST /api/offers/:id/content-plan/preview", true);
+    return checked(ctx, ContentPlanSchema, shown(plans.get(id) ?? plan, "manager"), "POST /api/offers/:id/content-plan/preview", true);
   });
 
   // The song studio (section 10): a song in, three concepts for creators out. No offer involved.

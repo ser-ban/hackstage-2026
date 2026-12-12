@@ -22,11 +22,16 @@ describe("the seed, data/likeness.json", () => {
   it("has one record for each of the 23 creators of the label's roster and for nobody else", () => {
     const label = dataset.roster.filter((profile) => profile.row.managerId === "mgr_label").map((profile) => profile.card.id);
     expect(label).toHaveLength(23);
-    expect(seed.map((row) => row.creatorId)).toEqual(label);
+    expect(seed.roster.map((row) => row.creatorId)).toEqual(label);
+  });
+
+  it("keeps the independent creators in a list of their own: the one with a face reference holds her own record, at preview", () => {
+    expect(seed.independent).toEqual([{ creatorId: "tiktok:ada.solc", consent: "preview", excluded: [], until: null, updatedAt: "2026-12-12T14:10:00.000Z" }]);
+    expect(dataset.byId.get("tiktok:ada.solc")?.row.managerId).toBeNull();
   });
 
   it("the creator with a face reference starts at preview, two at licensed until a day in 2027 with one category ruled out, the rest at none", () => {
-    const by = (consent: string) => seed.filter((row) => row.consent === consent);
+    const by = (consent: string) => seed.roster.filter((row) => row.consent === consent);
     expect(by("preview").map((row) => row.creatorId)).toEqual(["tiktok:tavo"]);
     expect(by("licensed").map((row) => row.creatorId)).toEqual(["instagram:kosmetika.diana.blu", "tiktok:ramasul.bun"]);
     for (const row of by("licensed")) {
@@ -37,10 +42,15 @@ describe("the seed, data/likeness.json", () => {
     for (const row of by("none")) expect(row).toMatchObject({ excluded: [], until: null });
   });
 
-  it("a seed row for someone who is not on a manager's roster stops the boot", () => {
+  it("a row in the wrong list, or for nobody, stops the boot", () => {
     const row = { creatorId: "tiktok:ada.solc", consent: "preview" as const, excluded: [], until: null, updatedAt: "2026-12-12T12:40:00.000Z" };
+    // An independent creator is not on a manager's roster, and a signed creator does not hold their own record.
     expect(() => new LikenessStore(dataset, [row])).toThrow(/tiktok:ada.solc/);
+    expect(() => new LikenessStore(dataset, { roster: [row], independent: [] })).toThrow(/tiktok:ada.solc/);
+    expect(() => new LikenessStore(dataset, { roster: [], independent: [{ ...row, creatorId: "tiktok:tavo" }] })).toThrow(/tiktok:tavo/);
     expect(() => new LikenessStore(dataset, [{ ...row, creatorId: "tiktok:nobody" }])).toThrow(/tiktok:nobody/);
+    expect(() => new LikenessStore(dataset, { roster: [], independent: [{ ...row, creatorId: "tiktok:nobody" }] })).toThrow(/tiktok:nobody/);
+    expect(new LikenessStore(dataset, { roster: [], independent: [row] }).inForce("tiktok:ada.solc")).toBe("preview");
   });
 });
 
@@ -67,15 +77,31 @@ describe("LikenessStore", () => {
     expect(list.filter((item) => item.voiceOnFile)).toHaveLength(1);
   });
 
-  it("anyone without a record reads as none: the other manager's roster, an independent creator, an unknown id", () => {
+  it("anyone without a record reads as none: the other manager's roster, an independent creator with none, an unknown id", () => {
     const s = store();
     const agency = s.roster("mgr_agency");
     expect(agency).toHaveLength(8);
     for (const item of agency) expect(item).toMatchObject({ consent: "none", excluded: [], until: null, updatedAt: null, faceOnFile: false, voiceOnFile: false });
-    // An independent creator with a face reference: the reference is on file, the consent is not.
-    expect(s.get("tiktok:ada.solc")).toEqual({ consent: "none", faceOnFile: true, faceKind: "fictional", voiceOnFile: false, excluded: [], until: null, updatedAt: null });
-    expect(s.inForce("tiktok:ada.solc")).toBe("none");
+    const other = dataset.roster.find((profile) => profile.row.managerId === null && profile.card.id !== "tiktok:ada.solc")!.card.id;
+    expect(s.get(other)).toEqual({ consent: "none", faceOnFile: false, faceKind: null, voiceOnFile: false, excluded: [], until: null, updatedAt: null });
+    expect(s.inForce(other)).toBe("none");
     expect(s.inForce("tiktok:nobody")).toBe("none");
+  });
+
+  it("an independent creator holds their own record: seeded at preview, set by themselves, on no manager's list", () => {
+    const s = store();
+    expect(s.get("tiktok:ada.solc")).toEqual({ consent: "preview", faceOnFile: true, faceKind: "fictional", voiceOnFile: false, excluded: [], until: null, updatedAt: "2026-12-12T14:10:00.000Z" });
+    expect(s.inForce("tiktok:ada.solc")).toBe("preview");
+    for (const managerId of ["mgr_label", "mgr_agency"]) expect(s.roster(managerId).some((item) => item.creatorId === "tiktok:ada.solc")).toBe(false);
+    // No manager sets it; she does (`managerId` null).
+    expect(s.patch("mgr_label", "tiktok:ada.solc", { consent: "none" })).toBeNull();
+    expect(s.patch(null, "tiktok:ada.solc", { consent: "none", excluded: ["gambling"] })).toMatchObject({ creatorId: "tiktok:ada.solc", consent: "none", excluded: ["gambling"] });
+    expect(s.inForce("tiktok:ada.solc")).toBe("none");
+    // A signed creator does not set their own.
+    expect(s.patch(null, "tiktok:tavo", { consent: "none" })).toBeNull();
+    expect(s.patch(null, "tiktok:nobody", { consent: "preview" })).toBeNull();
+    s.reset();
+    expect(s.inForce("tiktok:ada.solc")).toBe("preview");
   });
 
   it("a change sets only the fields it names and stamps the record", () => {
@@ -118,7 +144,7 @@ describe("LikenessStore", () => {
     s.patch("mgr_label", "tiktok:tavo", { consent: "none", excluded: ["politics"] });
     s.patch("mgr_agency", s.roster("mgr_agency")[0].creatorId, { consent: "licensed" });
     s.reset();
-    expect(s.size).toBe(23);
+    expect(s.size).toBe(24);
     expect(s.get("tiktok:tavo")).toMatchObject({ consent: "preview", excluded: [], updatedAt: "2026-12-12T12:40:00.000Z" });
     for (const item of s.roster("mgr_agency")) expect(item.consent).toBe("none");
   });
@@ -127,12 +153,23 @@ describe("LikenessStore", () => {
     const dir = tmp();
     const first = store({ persistDir: dir });
     first.patch("mgr_label", "tiktok:tavo", { consent: "licensed", until: "2027-01-31" });
-    expect(JSON.parse(readFileSync(path.join(dir, "likeness.json"), "utf8"))).toHaveLength(23);
+    expect(JSON.parse(readFileSync(path.join(dir, "likeness.json"), "utf8"))).toHaveLength(24);
 
     const second = store({ persistDir: dir });
     expect(second.get("tiktok:tavo")).toMatchObject({ consent: "licensed", until: "2027-01-31", updatedAt: "2026-12-12T13:00:00.000Z" });
     second.reset();
     expect(store({ persistDir: dir }).get("tiktok:tavo")).toMatchObject({ consent: "preview", until: null });
+  });
+
+  it("a stored file written before the seed gained a creator: what it holds stays, the new creator starts from the seed", () => {
+    const dir = tmp();
+    // As a server of the first version wrote it: the label's roster only, with one change.
+    const older = seed.roster.map((row) => (row.creatorId === "tiktok:tavo" ? { ...row, consent: "none", updatedAt: "2026-12-12T13:30:00.000Z" } : row));
+    writeFileSync(path.join(dir, "likeness.json"), JSON.stringify(older));
+    const s = store({ persistDir: dir });
+    expect(s.get("tiktok:tavo")).toMatchObject({ consent: "none", updatedAt: "2026-12-12T13:30:00.000Z" });
+    expect(s.inForce("tiktok:ada.solc")).toBe("preview");
+    expect(s.size).toBe(24);
   });
 
   it("a stored file that cannot be read is ignored: the records start from the seed", () => {
