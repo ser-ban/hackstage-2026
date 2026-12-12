@@ -24,9 +24,9 @@ const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
 };
 
 const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
-  sm: 'h-7 px-2.5 text-[12px] leading-4',
-  md: 'h-8 px-3 text-[13px] leading-[18px]',
-  lg: 'h-[38px] px-4 text-[14px] leading-5',
+  sm: 'h-8 px-3 text-[11px] leading-4',
+  md: 'h-10 px-4 text-[12px] leading-4',
+  lg: 'h-12 px-6 text-[13px] leading-[18px]',
 };
 
 const pillSizes: Record<NonNullable<ButtonProps['size']>, string> = { sm: 'px-3', md: 'px-3.5', lg: 'px-5' };
@@ -54,8 +54,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-variant={variant}
       onClick={loading ? (e) => e.preventDefault() : onClick}
       className={cn(
-        'hit-44 press group inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap font-[560] no-underline',
-        shape === 'pill' ? 'rounded-full' : size === 'sm' ? 'rounded-[8px]' : 'rounded-md',
+        'hit-44 press group inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-[700] uppercase tracking-[0.08em] no-underline',
         variants[variant],
         sizes[size],
         shape === 'pill' && pillSizes[size],

@@ -146,7 +146,6 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
                 <span>
                   <PlatformIcon platform={creator.platform} size={16} withLabel className="[&>svg]:h-[14px] [&>svg]:w-[14px]" />
                 </span>
-                <span>{copy.exampleTag}</span>
               </span>
             </p>
           </div>
@@ -166,7 +165,7 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
           {/* The three parts ease into place in order; solid, because they replace a skeleton or another offer. */}
           <div className="settle grid min-h-full lg:grid-cols-[minmax(0,1fr)_296px] lg:grid-rows-[auto_1fr] min-[1100px]:grid-cols-[minmax(0,1fr)_340px]" data-solid="">
             <section aria-labelledby="offer-brief" className="flex min-w-0 flex-col gap-3 px-5 pb-5 pt-[18px] lg:col-start-1 [@media(min-height:820px)]:pb-7 [@media(min-height:820px)]:pt-6 lg:[@media(max-height:640px)]:gap-2.5 lg:[@media(max-height:640px)]:px-4 lg:[@media(max-height:640px)]:pb-4 lg:[@media(max-height:640px)]:pt-3">
-              <SectionHead id="offer-brief">{copy.briefHeading(offer.brand.name)}</SectionHead>
+              <SectionHead id="offer-brief">{copy.briefHeading}</SectionHead>
               {/* Whole at every size but the short two-column one, where it shows four lines and its title holds the rest. */}
               <Quote clamp={4} className="max-w-[62ch] [&>blockquote]:![-webkit-line-clamp:unset] lg:[@media(max-height:640px)]:[&>blockquote]:![-webkit-line-clamp:4]">
                 {offer.brief.text}

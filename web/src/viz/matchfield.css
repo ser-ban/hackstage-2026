@@ -1,4 +1,4 @@
-/* Level 0 of the match visual: DOM only. Black, neutrals and violet; never gold. */
+/* Level 0 of the match visual: DOM only. Black, neutrals and the accent (a winner only). */
 .mf-root {
   position: relative;
   width: 100%;
@@ -145,7 +145,6 @@
   background: #000;
   box-shadow:
     0 0 0 1px var(--rule-2),
-    0 40px 80px -48px rgba(124, 106, 247, 0.4),
     0 18px 40px -24px rgba(0, 0, 0, 0.9);
   --mf-bg: transparent;
   --mf-caption-min: 44px;
@@ -168,13 +167,29 @@
   z-index: 1;
   border-radius: inherit;
   pointer-events: none;
-  background:
-    radial-gradient(120% 70% at 50% 0%, rgba(124, 106, 247, 0.09), transparent 62%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 120px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 120px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .mf-frame .mf-captions {
   z-index: 2;
+}
+
+/* The Field with no frame: the globe stands on the page itself, and the count line sits centred
+   under it as a quiet caption. Used at rest on `/brand`. */
+.mf-free {
+  position: relative;
+  --mf-bg: transparent;
+  --mf-caption-min: 40px;
+  --mf-caption-pad: 0 16px 6px;
+  --mf-caption-bg: none;
+  --mf-count-size: 13px;
+  --mf-count-line: 18px;
+  --mf-count-weight: 500;
+  --mf-count-color: var(--fg-3);
+}
+.mf-free .mf-captions {
+  align-items: center;
+  text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

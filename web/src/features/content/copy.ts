@@ -29,6 +29,9 @@ export const copy = {
   caption: 'Caption',
   sound: 'Sound',
   whyItFits: 'Why it fits',
+  // A card that opens: the title and the hook show first, the rest on request (the studio).
+  showDetails: 'Show details',
+  hideDetails: 'Hide details',
   backBrand: 'Open the campaign',
   backManager: 'Open the offer',
 } as const;
@@ -47,7 +50,7 @@ export const formatLabel: Record<ConceptFormat, string> = {
 
 // The song studio. Strings come verbatim from docs/15-content-addon.md section 10.
 export const studioCopy = {
-  title: 'Song studio',
+  title: 'AI studio',
   lead: 'Three clip concepts creators can film with one song.',
   notice:
     "Demo with a Global Records artist, within the event's rules. INNA has not taken part. Nothing is published.",
@@ -67,7 +70,6 @@ export const studioCopy = {
   resultTitle: (song: string) => `Concepts for ${song}`,
   resultNote: 'Creators film these with the song. No concept shows the artist.',
   rosterTitle: 'Creators on your roster who fit this song',
-  rosterNote: (manager: string) => `${manager}'s example roster stands in for your signed creators. No prices on this screen.`,
   rosterEmpty: 'No creator on the roster fits this mood yet.',
   rosterError: 'The roster could not be loaded.',
   followers: (count: string) => `${count} followers`,

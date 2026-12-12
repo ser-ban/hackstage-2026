@@ -15,7 +15,7 @@ describe('document title per route', () => {
       '/inbox': 'Inbox',
       '/inbox/o/off_demo_tavo': 'Offer',
       '/deal/off_demo_tavo/content': 'Content plan',
-      '/studio': 'Song studio',
+      '/studio': 'AI studio',
       '/ops': 'Ops',
       '/lab/matchfield': 'Match field lab',
       '/lab/ui': 'Primitives',

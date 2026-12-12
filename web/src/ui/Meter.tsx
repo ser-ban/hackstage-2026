@@ -5,7 +5,7 @@ export interface MeterProps {
   /** How much is filled, from 0 to `max`. */
   value: number;
   max?: number;
-  /** `neutral` ink, `match` violet (a fit), `money` gold (a budget in use). */
+  /** `neutral` ink, `match` (a fit) and `money` (a budget in use) the accent. */
   tone?: 'neutral' | 'match' | 'money';
   /** 4 px or 6 px high. */
   size?: 'sm' | 'md';

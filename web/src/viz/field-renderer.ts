@@ -1,9 +1,22 @@
 // The canvas painter of the Field, levels 1 and 2. One canvas, no shadowBlur, no layout reads inside
-// a frame. Paints black (transparent), neutrals and violet only; violet appears when winners lock.
+// a frame. Paints black (transparent), neutrals and the accent only; the accent appears when winners lock.
 //
 // Level 1: the field, candidates on the orbit, one handle label; the core is a DOM element drawn by
 //          the owner. Level 2 adds the drawn core, attention that visibly travels, several labels
 //          that never overlap, and the winner lock.
+// Level 3: the field is a globe. Every profile is one dot on a slowly turning sphere (its niche is
+//          a patch of the surface), a ring runs round it, and a round lens travels over the dots and
+//          enlarges what is under it. While ranking the candidates leave the globe for the ring, and
+//          the lens is the attention: it rests on one candidate at a time and names it in a tag.
+//          The find: when the candidates arrive the whole face is under the lens for a moment, their
+//          dots light up, and one after another each becomes its monogram circle and is brought to
+//          the ring. Every circle is a real candidate; the order they leave in is choreography.
+//          The lens only enlarges; it never marks a dot as found. No text is drawn on the sphere.
+//          Geometry in globe-layout.ts, from the public mathematics only; levels 1 and 2 are unchanged.
+//          The globe is drawn as a solid ball: a body lit from the upper left, a shadow under it,
+//          the far dots behind the body and the near ones on it, larger towards the viewer, and a
+//          ring in the plane of its equator that passes behind and in front. Both the body and the
+//          shadow are bitmaps made when the size changes, never in a frame.
 //
 // thinking-orbs/engine, confirmed on the installed 0.3.2 by reading its type declarations and by
 // running the geometry functions (probe at size 64 and 180, 12 Dec):
@@ -33,6 +46,8 @@ import {
   type FieldLayout,
   type StageGeometry,
 } from './field-layout';
+import { assignFaces, FACE_CELL, FACE_COLS, facesAtlas, loadFaces } from './faces';
+import { avatarRadius, GLOBE_LEAN, GLOBE_TILT, globeMatrix, globeRadii, layoutGlobe, lensWarp, RING_GAP, type GlobeLayout } from './globe-layout';
 import type { MatchFieldStatus } from './match-run';
 
 export interface FieldScene {
@@ -50,6 +65,8 @@ export interface FieldColors {
   quiet: string;
   /** Winners only. */
   match: string;
+  /** Corner radius of a handle tag (level 3), CSS px: the look's small radius. */
+  tagRadius?: number;
 }
 
 interface Bucket {
@@ -81,6 +98,12 @@ interface NodeState {
   /** A non-winner that has returned to its place in the field. */
   back: boolean;
   sprite: HTMLCanvasElement | null;
+  /** Level 3 trial: its cell in the atlas of faces, or -1 for the monogram. */
+  face: number;
+  /** Level 3: when this candidate leaves the globe, ms after the candidates arrive. */
+  delay: number;
+  /** How far it is from its dot (0) to its place on the orbit (1), in this frame. */
+  k: number;
 }
 
 const TAU = Math.PI * 2;
@@ -94,10 +117,11 @@ const PULSE_MS = 1200;
 const PULSE_BAND = 18;
 const FOCUS_R = 15;
 const WINNER_R = 12;
-const SPRITE_R = 16;
+const SPRITE_R = 20;
 const ALPHA_STEPS = [0.58, 0.66, 0.74, 0.8];
 const DIM_ALPHA = 0.3;
-const FONT = '"Mona Sans Variable", system-ui, sans-serif';
+// The canvas uses the page's one typeface, read from the token (tokens.css names it, nothing else does).
+const FONT = (typeof document !== 'undefined' && getComputedStyle(document.documentElement).getPropertyValue('--font-sans').trim()) || 'sans-serif';
 const LABEL_FONT = `520 16px ${FONT}`;
 const LABEL_H = 22;
 const LABEL_GAP = 6;
@@ -112,7 +136,40 @@ const CORE_FADE_MS = 300;
 const CORE_DOT_SCALE = 1.4;
 const CORE_ALPHA_STEPS = 6;
 
+// Level 3: the globe and the lens.
+const SPIN_W = TAU / 76_000; // radians per ms at rest: one turn in 76 s
+const PERSPECTIVE = 0.15;
+const DEPTH_STEPS = 5;
+/** Steps 0 and 1 are the far side: they are drawn first and the body goes over them. */
+const FAR_STEPS = 2;
+const DEPTH_ALPHA = [0.5, 0.62, 0.5, 0.8, 1];
+const DEPTH_SCALE = [0.7, 0.8, 0.92, 1.1, 1.3];
+/** How much of the far side the body lets through. */
+const BODY_ALPHA = 0.84;
+const RING_SEGMENTS = 48;
+const RING_OUT = 8;
+const LENS_MAX = 2048;
+// The find: the candidates leave the globe one after another, in the server's order.
+const FOUND_STAGGER_MS = 320;
+const FOUND_FLIGHT_MS = 380;
+const LENS_ZOOM = 1.6;
+const LENS_GROW = 0.9;
+const LENS_NODE_R = 26;
+/** Level 3: the candidate under the lens, larger than a circle on the ring. */
+const GLOBE_FOCUS_R = 18;
+const SWEEP_MS = 2_400;
+const TAG_H = 28;
+const TAG_PAD = 9;
+/** A quiet dot at alpha 1 is about as light as a bright one at this alpha. */
+const QUIET_AS_BRIGHT = 0.56;
+
 type CoreMode = 'still' | 'searching' | 'connecting';
+
+interface DotGroup {
+  r: number;
+  hollow: boolean;
+  idx: Uint32Array;
+}
 
 export class FieldRenderer {
   private ctx: CanvasRenderingContext2D;
@@ -177,6 +234,43 @@ export class FieldRenderer {
   private coreT = 3;
   private coreSize = 0;
 
+  // The globe and the lens (level 3).
+  private globe: GlobeLayout | null = null;
+  private globeFor: readonly FieldTuple[] | undefined;
+  private groups: DotGroup[] = [];
+  private gx = new Float32Array(0);
+  private gy = new Float32Array(0);
+  private depth = new Uint8Array(0);
+  private matrix = new Float32Array(9);
+  private rot = 0.9;
+  private restR = 0;
+  private gatheredR = 0;
+  private globeR = 0;
+  /** 0 the globe at rest, 1 gathered inside the orbit. */
+  private gather = 0;
+  private turn = 1;
+  private lensCount = 0;
+  private lensX = 0;
+  private lensY = 0;
+  private lensR = 0;
+  private lensA = 0;
+  private lensSet = false;
+  private lensIdx = new Uint32Array(LENS_MAX);
+  /** The ball itself, lit from the upper left, and the shadow under it: bitmaps, made with the size. */
+  private body: HTMLCanvasElement | null = null;
+  private bodyFor = 0;
+  private shade: HTMLCanvasElement | null = null;
+  private pointerX = 0;
+  private pointerY = 0;
+  private pointerOn = false;
+  private labelH = LABEL_H;
+  /** Radius of a candidate's circle on the orbit; 0 when candidates are plain nodes. */
+  private avatarR = 0;
+  private focusR = FOCUS_R;
+  private winnerR = WINNER_R;
+  /** Withdraws the wait for the atlas of faces, if one is pending. */
+  private offFaces: (() => void) | null = null;
+
   constructor(
     private canvas: HTMLCanvasElement,
     private colors: FieldColors,
@@ -196,8 +290,17 @@ export class FieldRenderer {
     this.level = level;
     this.coreFrame = null;
     this.corePrev = null;
-    this.nodesKey = '';
-    this.buildNodes();
+    this.lensSet = false;
+    this.relayout(); // the flat field and the globe keep different layouts
+  }
+
+  /** Where the pointer is over the Field, CSS px, or null when it has left. At rest the lens follows it. */
+  setPointer(at: { x: number; y: number } | null): void {
+    this.pointerOn = at !== null;
+    if (at) {
+      this.pointerX = at.x;
+      this.pointerY = at.y;
+    }
   }
 
   /** Height the captions take at the bottom of the box; the orbit and the labels stay above it. */
@@ -232,12 +335,19 @@ export class FieldRenderer {
     const geo = stageGeometry(this.width, this.height, this.reserve);
     this.geo = geo;
     this.orbit = orbitTable(geo.rx, geo.ry);
+    const globeLevel = this.level >= 3;
     const layout =
       // Laid out inside the stage, so no profile's dot lies under the captions.
-      this.field && this.field.length > 0 ? layoutField(this.field, this.width, geo.stageH) : null;
+      !globeLevel && this.field && this.field.length > 0 ? layoutField(this.field, this.width, geo.stageH) : null;
     this.layout = layout;
     this.buckets = [];
-    this.isCand = new Uint8Array(layout ? layout.count : 0);
+    this.labelH = globeLevel ? TAG_H : LABEL_H;
+    if (globeLevel) this.layoutGlobe();
+    else this.globe = null;
+    // The trial with faces: the pictures are asked for as soon as the globe is on screen, long
+    // before a match. Circles made before they arrive are monograms and are made again then.
+    if (globeLevel && !this.offFaces) this.offFaces = loadFaces(() => this.remakeSprites());
+    this.isCand = new Uint8Array(layout ? layout.count : this.globe ? this.globe.count : 0);
     this.sortedDist = new Float32Array(layout ? layout.count : 0);
     this.maxDist = Math.hypot(this.width, geo.stageH) / 2 + 40;
     if (layout) {
@@ -264,6 +374,43 @@ export class FieldRenderer {
     this.buildNodes();
   }
 
+  /** The globe does not depend on the box: it is laid out once per field and only its radius follows the size. */
+  private layoutGlobe(): void {
+    const radii = globeRadii(this.geo, this.width);
+    this.restR = radii.rest;
+    this.gatheredR = radii.gathered;
+    const bodyKey = Math.round(radii.rest * this.dpr);
+    if (bodyKey !== this.bodyFor) {
+      this.bodyFor = bodyKey;
+      this.body = this.makeBody(radii.rest);
+    }
+    if (!this.shade) this.shade = this.makeShade();
+    if (this.globe && this.globeFor === this.field) return;
+    this.globeFor = this.field;
+    const globe = this.field && this.field.length > 0 ? layoutGlobe(this.field) : null;
+    this.globe = globe;
+    this.groups = [];
+    const count = globe ? globe.count : 0;
+    this.gx = new Float32Array(count);
+    this.gy = new Float32Array(count);
+    this.depth = new Uint8Array(count);
+    if (!globe) return;
+    const lists = new Map<string, number[]>();
+    for (let i = 0; i < count; i += 1) {
+      const key = `${globe.r[i]}|${globe.hollow[i]}`;
+      let list = lists.get(key);
+      if (!list) {
+        list = [];
+        lists.set(key, list);
+      }
+      list.push(i);
+    }
+    for (const [key, list] of lists) {
+      const [r, hollow] = key.split('|');
+      this.groups.push({ r: Number(r), hollow: hollow === '1', idx: Uint32Array.from(list) });
+    }
+  }
+
   setScene(scene: FieldScene, now: number): void {
     const prev = this.scene;
     this.scene = scene;
@@ -276,7 +423,7 @@ export class FieldRenderer {
       }
       if (scene.status === 'resolved') {
         // Props may arrive in any order: resolved without a ranking phase shows the nodes already gathered.
-        if (prev.status !== 'ranking') this.rankAt = now - ARRIVE_MS;
+        if (prev.status !== 'ranking') this.rankAt = now - ARRIVE_MS - FOUND_STAGGER_MS;
         this.resolveAt = now;
       }
       // An error (or a cancel) in the middle of ranking: the candidates travel back, they do not vanish.
@@ -327,7 +474,7 @@ export class FieldRenderer {
 
   private buildNodes(): void {
     const list = this.scene.nodes;
-    let key = `${this.level}:${this.width}x${this.height}:${this.reserve}:${this.layout ? this.layout.count : 0}:`;
+    let key = `${this.level}:${this.width}x${this.height}:${this.reserve}:${this.isCand.length}:`;
     for (const c of list) key += `${c.id}\u0000`;
     if (key === this.nodesKey) return;
     this.nodesKey = key;
@@ -337,23 +484,31 @@ export class FieldRenderer {
     this.trail.fill(null);
     this.focus = null;
     const layout = this.layout;
+    const globe = this.globe;
+    const pad = this.level >= 3 ? TAG_PAD * 2 : 0;
     const { cx, cy } = this.geo;
     this.ctx.font = LABEL_FONT;
     // From level 2 consecutive candidates sit far apart on the orbit; level 1 keeps them side by side.
     const stride = this.level >= 2 ? orbitStride(list.length) : 1;
+    this.avatarR = this.level >= 3 ? avatarRadius(list.length, this.geo.rx, this.geo.ry) : 0;
+    this.focusR = this.level >= 3 ? GLOBE_FOCUS_R : FOCUS_R;
+    this.winnerR = Math.max(WINNER_R, this.avatarR);
+    const faces = this.level >= 3 ? assignFaces(list) : null;
+    const stagger = this.level >= 3 && list.length > 1 ? FOUND_STAGGER_MS / (list.length - 1) : 0;
     this.nodes = list.map((c, i) => {
-      const fi = layout ? (layout.index.get(c.id) ?? -1) : -1;
+      const fi = layout ? (layout.index.get(c.id) ?? -1) : globe ? (globe.index.get(c.id) ?? -1) : -1;
       if (fi >= 0) this.isCand[fi] = 1;
       const handle = `@${c.handle}`;
       const node: NodeState = {
         id: c.id,
         index: i,
         handle,
-        labelW: this.ctx.measureText(handle).width,
+        labelW: this.ctx.measureText(handle).width + pad,
         fi,
+        // On the globe a dot's place turns with it: sx, sy and the rest look are read again in every frame.
         sx: fi >= 0 && layout ? layout.x[fi] : cx,
         sy: fi >= 0 && layout ? layout.y[fi] : cy,
-        restR: fi >= 0 && layout ? layout.r[fi] : 0,
+        restR: fi >= 0 ? (layout ? layout.r[fi] : globe ? globe.r[fi] : 0) : 0,
         restAlpha: fi >= 0 && layout ? layout.alpha[fi] : 0,
         nodeR: nodeRadius(c.followers),
         slot: list.length > 0 ? ((i * stride) % list.length) / list.length : 0,
@@ -361,7 +516,10 @@ export class FieldRenderer {
         y: cy,
         order: -1,
         back: false,
-        sprite: this.makeSprite(c),
+        sprite: this.makeSprite(c, faces ? faces[i] : -1),
+        face: faces ? faces[i] : -1,
+        delay: i * stagger,
+        k: 0,
       };
       if (!this.byId.has(c.id)) this.byId.set(c.id, node);
       return node;
@@ -371,8 +529,119 @@ export class FieldRenderer {
     this.focus = this.scene.focusId ? (this.byId.get(this.scene.focusId) ?? null) : null;
   }
 
-  /** Monogram bitmap, prepared when the candidates arrive, never during a transition. */
-  private makeSprite(c: CreatorCard): HTMLCanvasElement | null {
+  /** The faces have arrived: the circles of the candidates on screen are made again. */
+  private remakeSprites(): void {
+    for (const node of this.nodes) {
+      const c = this.scene.nodes[node.index];
+      if (c && node.face >= 0) node.sprite = this.makeSprite(c, node.face);
+    }
+  }
+
+  /** The ball: dark, lit from the upper left, with a thin lit edge and a soft highlight. Neutral greys only. */
+  private makeBody(radius: number): HTMLCanvasElement | null {
+    try {
+      const px = Math.max(8, Math.round(radius * 2 * Math.max(1, this.dpr)));
+      const el = document.createElement('canvas');
+      el.width = px;
+      el.height = px;
+      const g = el.getContext('2d');
+      if (!g) return null;
+      const c = px / 2;
+      g.beginPath();
+      g.arc(c, c, c, 0, TAU);
+      g.clip();
+      const light = g.createRadialGradient(c - 0.36 * c, c - 0.42 * c, c * 0.05, c, c, c * 1.16);
+      light.addColorStop(0, '#3c3c42');
+      light.addColorStop(0.3, '#242428');
+      light.addColorStop(0.66, '#141416');
+      light.addColorStop(1, '#060607');
+      g.fillStyle = light;
+      g.fillRect(0, 0, px, px);
+      const gloss = g.createRadialGradient(c - 0.4 * c, c - 0.46 * c, 0, c - 0.4 * c, c - 0.46 * c, c * 0.46);
+      gloss.addColorStop(0, 'rgba(255, 255, 255, 0.15)');
+      gloss.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      g.fillStyle = gloss;
+      g.fillRect(0, 0, px, px);
+      const edge = g.createLinearGradient(0, 0, px, px);
+      edge.addColorStop(0, 'rgba(255, 255, 255, 0.26)');
+      edge.addColorStop(0.5, 'rgba(255, 255, 255, 0.07)');
+      edge.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
+      const line = Math.max(1, px / 240);
+      g.strokeStyle = edge;
+      g.lineWidth = line;
+      g.beginPath();
+      g.arc(c, c, c - line / 2, 0, TAU);
+      g.stroke();
+      return el;
+    } catch {
+      return null;
+    }
+  }
+
+  /** The shadow the ball casts on the page under it: one soft black ellipse. */
+  private makeShade(): HTMLCanvasElement | null {
+    try {
+      const el = document.createElement('canvas');
+      el.width = 256;
+      el.height = 64;
+      const g = el.getContext('2d');
+      if (!g) return null;
+      g.translate(128, 32);
+      g.scale(1, 0.25);
+      const soft = g.createRadialGradient(0, 0, 0, 0, 0, 128);
+      soft.addColorStop(0, 'rgba(0, 0, 0, 0.78)');
+      soft.addColorStop(0.55, 'rgba(0, 0, 0, 0.34)');
+      soft.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      g.fillStyle = soft;
+      g.beginPath();
+      g.arc(0, 0, 128, 0, TAU);
+      g.fill();
+      return el;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Half of the ring. At rest it lies in the plane of the globe's equator, so it is an ellipse that
+   * leans with the globe: the far half goes behind the ball and the near half in front of it. As
+   * the candidates gather it opens into their orbit.
+   */
+  private strokeRing(near: boolean): void {
+    const ctx = this.ctx;
+    const { cx, cy, rx, ry } = this.geo;
+    const k = this.gather;
+    const reach = this.restR + RING_GAP + RING_OUT;
+    const st = Math.sin(GLOBE_TILT);
+    const cl = Math.cos(GLOBE_LEAN);
+    const sl = Math.sin(GLOBE_LEAN);
+    const from = near ? 0 : Math.PI;
+    ctx.beginPath();
+    for (let i = 0; i <= RING_SEGMENTS; i += 1) {
+      const phi = from + (i / RING_SEGMENTS) * Math.PI;
+      const c = Math.cos(phi);
+      const s = Math.sin(phi);
+      const tx = cx + reach * (cl * c + st * sl * s);
+      const ty = cy - reach * (sl * c - st * cl * s);
+      const x = tx + (cx + rx * c - tx) * k;
+      const y = ty + (cy + ry * s - ty) * k;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  /** Called by the owner when the canvas goes away. */
+  dispose(): void {
+    this.offFaces?.();
+    this.offFaces = null;
+  }
+
+  /**
+   * The bitmap of a candidate's circle, prepared when the candidates arrive, never during a
+   * transition: the monogram, or (level 3 trial, `face` >= 0) a face from the atlas.
+   */
+  private makeSprite(c: CreatorCard, face: number): HTMLCanvasElement | null {
     try {
       const m = monogram(c.id, c.name);
       const px = Math.round(SPRITE_R * 2 * Math.max(1, this.dpr));
@@ -381,6 +650,23 @@ export class FieldRenderer {
       el.height = px;
       const g = el.getContext('2d');
       if (!g) return null;
+      const atlas = face >= 0 ? facesAtlas() : null;
+      if (atlas) {
+        g.save();
+        g.beginPath();
+        g.arc(px / 2, px / 2, px / 2, 0, TAU);
+        g.clip();
+        g.drawImage(atlas, (face % FACE_COLS) * FACE_CELL, Math.floor(face / FACE_COLS) * FACE_CELL, FACE_CELL, FACE_CELL, 0, 0, px, px);
+        g.restore();
+        // A hairline, so a dark picture still reads as a circle on black.
+        const line = Math.max(1, px / 36);
+        g.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+        g.lineWidth = line;
+        g.beginPath();
+        g.arc(px / 2, px / 2, px / 2 - line / 2, 0, TAU);
+        g.stroke();
+        return el;
+      }
       g.fillStyle = m.fill;
       g.beginPath();
       g.arc(px / 2, px / 2, px / 2, 0, TAU);
@@ -401,7 +687,7 @@ export class FieldRenderer {
     const node = this.byId.get(id);
     if (!node || this.width <= 0) return null;
     const a = orbitAngleAt(this.orbit, node.slot + this.spin);
-    return { x: this.geo.cx + Math.cos(a) * this.geo.rx, y: this.geo.cy + Math.sin(a) * this.geo.ry, size: WINNER_R * 2 };
+    return { x: this.geo.cx + Math.cos(a) * this.geo.rx, y: this.geo.cy + Math.sin(a) * this.geo.ry, size: this.winnerR * 2 };
   }
 
   /** True when nothing will change any more until the scene does: the loop may stop. */
@@ -426,9 +712,12 @@ export class FieldRenderer {
     this.speed += (speedTarget - this.speed) * ease;
     this.drift += dt * this.speed;
     if (scene.status === 'ranking') this.spin += dt * ORBIT_SPIN;
+    const globeLevel = this.level >= 3;
+    if (globeLevel) this.stepGlobe(now, dt, active && !leaving, ease);
 
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
+    if (globeLevel) this.paintGlobe(active);
     const cx = geo.cx;
     const cy = geo.cy;
     const t1 = this.drift * DRIFT_W1;
@@ -484,10 +773,11 @@ export class FieldRenderer {
       }
     }
 
-    // 3. The drawn core (level 2). Neutral; never violet.
-    if (this.level >= 2) this.paintCore(now, dt);
+    // 3. The drawn core (level 2). Neutral; never the accent. On level 3 the globe is the centre.
+    if (this.level === 2) this.paintCore(now, dt);
 
     if (!active) {
+      if (globeLevel) this.paintLens();
       ctx.globalAlpha = 1;
       return;
     }
@@ -495,7 +785,9 @@ export class FieldRenderer {
     // 4. Candidates: from their dots to the orbit; the ones not chosen go back after resolve, all of them after an error.
     const rx = geo.rx;
     const ry = geo.ry;
-    const clear = this.level >= 2 ? geo.coreD / 2 + 8 : 40;
+    const clear = globeLevel ? this.globeR + 8 : this.level >= 2 ? geo.coreD / 2 + 8 : 40;
+    // What a candidate looks like once it is an ordinary dot again.
+    const restDim = globeLevel ? 1 - 0.45 * this.dim : 1;
     const kIn = easeStage((now - this.rankAt) / ARRIVE_MS);
     const resolved = scene.status === 'resolved' && !leaving;
     const kOut = resolved ? easeStage((now - this.resolveAt) / ARRIVE_MS) : 0;
@@ -504,12 +796,23 @@ export class FieldRenderer {
 
     for (let n = 0; n < this.nodes.length; n += 1) {
       const node = this.nodes[n];
+      if (globeLevel && node.fi >= 0) {
+        // Its dot turns with the globe: it leaves from, and goes back to, where that dot is now.
+        const level = this.depth[node.fi] & 7;
+        node.sx = this.gx[node.fi];
+        node.sy = this.gy[node.fi];
+        node.restR = (this.globe ? this.globe.r[node.fi] : 0) * DEPTH_SCALE[level];
+        node.restAlpha = DEPTH_ALPHA[level] * QUIET_AS_BRIGHT;
+      }
+      // Level 3: each candidate leaves in its turn. Levels 1 and 2: all together.
+      const kin = globeLevel ? easeStage((now - this.rankAt - node.delay) / FOUND_FLIGHT_MS) : kIn;
+      node.k = kin;
       const a = orbitAngleAt(this.orbit, node.slot + this.spin);
       const ox = cx + Math.cos(a) * rx;
       const oy = cy + Math.sin(a) * ry;
       if (leaving) {
-        const hx = node.sx + (ox - node.sx) * kIn;
-        const hy = node.sy + (oy - node.sy) * kIn;
+        const hx = node.sx + (ox - node.sx) * kin;
+        const hy = node.sy + (oy - node.sy) * kin;
         node.x = hx + (node.sx - hx) * kLeave;
         node.y = hy + (node.sy - hy) * kLeave;
       } else if (resolved && node.order < 0) {
@@ -520,8 +823,8 @@ export class FieldRenderer {
           if (node.fi >= 0) this.isCand[node.fi] = 0; // an ordinary dot again
         }
       } else {
-        node.x = node.sx + (ox - node.sx) * kIn;
-        node.y = node.sy + (oy - node.sy) * kIn;
+        node.x = node.sx + (ox - node.sx) * kin;
+        node.y = node.sy + (oy - node.sy) * kin;
       }
     }
 
@@ -544,7 +847,8 @@ export class FieldRenderer {
         this.link(cx, cy, focus.x, focus.y, clear);
         ctx.stroke();
         // Attention arrives: a bright packet runs from the core to the node it now rests on.
-        if (this.level >= 2) {
+        // (On level 3 the lens itself travels to the node.)
+        if (this.level === 2) {
           const p = (now - this.focusAt) / TRAVEL_MS;
           if (p < 1) this.packet(cx, cy, focus.x, focus.y, clear, easeStage(p));
         }
@@ -564,7 +868,10 @@ export class FieldRenderer {
       }
     }
 
-    // Plain candidate nodes, bright.
+    // Plain candidate nodes, bright. On level 3 each is its monogram: a small circle, found on the
+    // globe and brought to the ring.
+    const avatarR = this.avatarR;
+    const winnerR = this.winnerR;
     ctx.fillStyle = this.colors.bright;
     for (let n = 0; n < this.nodes.length; n += 1) {
       const node = this.nodes[n];
@@ -572,21 +879,30 @@ export class FieldRenderer {
       // Once the result is in, a winner is never a plain dot: it is drawn with the winners below.
       const isWinner = resolved && node.order >= 0;
       if (isWinner) continue;
-      let r = node.restR + (node.nodeR - node.restR) * kIn;
+      const full = avatarR > 0 ? avatarR : node.nodeR;
+      let r = node.restR + (full - node.restR) * node.k;
       let alpha = 1;
       if (leaving) {
         r += (node.restR - r) * kLeave;
-        alpha = node.fi >= 0 ? 1 + (node.restAlpha - 1) * kLeave : 1 - kLeave;
+        alpha = node.fi >= 0 ? 1 + (node.restAlpha * restDim - 1) * kLeave : 1 - kLeave;
       } else if (resolved) {
-        r = node.nodeR + (node.restR - node.nodeR) * kOut;
-        alpha = node.fi >= 0 ? 1 + (DIM_ALPHA - 1) * kOut : 1 - kOut; // not a dot of the field: it leaves
+        r = full + (node.restR - full) * kOut;
+        const rest = globeLevel ? node.restAlpha * restDim : DIM_ALPHA;
+        alpha = node.fi >= 0 ? 1 + (rest - 1) * kOut : 1 - kOut; // not a dot of the field: it leaves
       }
       if (r <= 0 || alpha <= 0) continue;
       ctx.globalAlpha = alpha;
+      if (avatarR > 0 && node.sprite && r >= 4) {
+        ctx.drawImage(node.sprite, node.x - r, node.y - r, r * 2, r * 2);
+        continue;
+      }
       ctx.beginPath();
       ctx.arc(node.x, node.y, r, 0, TAU);
       ctx.fill();
     }
+
+    // The lens: over the dots and the plain nodes, under the candidate it rests on and under every tag.
+    if (globeLevel) this.paintLens();
 
     this.rectCount = 0;
     this.discCount = 0;
@@ -597,19 +913,24 @@ export class FieldRenderer {
       ctx.textAlign = 'left';
     }
 
-    // The candidate under attention: monogram, white ring, handle. Never violet.
+    // The candidate under attention: monogram, white ring, handle. Never the accent.
     if (focus) {
       const g = easeStage((now - this.focusAt) / 150);
-      const r = focus.nodeR + (FOCUS_R - focus.nodeR) * g;
+      const from = avatarR > 0 ? avatarR : focus.nodeR;
+      const r = from + (this.focusR - from) * g;
       ctx.globalAlpha = 1;
       this.disc(focus, r);
-      ctx.strokeStyle = this.colors.bright;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(focus.x, focus.y, r + 3, 0, TAU);
-      ctx.stroke();
-      if (labels && this.placeLabel(focus, FOCUS_R + 3, true)) this.drawLabel(focus, 1);
-      this.keepClear(focus.index, focus.x, focus.y, FOCUS_R + 3);
+      // Level 3: the lens is the ring round the candidate under attention.
+      const reach = globeLevel ? LENS_NODE_R : this.focusR + 3;
+      if (!globeLevel) {
+        ctx.strokeStyle = this.colors.bright;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(focus.x, focus.y, r + 3, 0, TAU);
+        ctx.stroke();
+      }
+      if (labels && this.placeLabel(focus, reach, true)) this.drawLabel(focus, 1);
+      this.keepClear(focus.index, focus.x, focus.y, reach);
 
       // The few candidates attention visited just before keep their handle, so several are named at once.
       if (labels && this.level >= 2) {
@@ -621,7 +942,7 @@ export class FieldRenderer {
             this.trail[k] = null;
             continue;
           }
-          if (!this.placeLabel(node, node.nodeR + 2, false)) {
+          if (!this.placeLabel(node, (avatarR > 0 ? avatarR : node.nodeR) + 2, false)) {
             this.trail[k] = null; // it would overlap: it goes, and does not come back
             continue;
           }
@@ -632,7 +953,7 @@ export class FieldRenderer {
       }
     }
 
-    // Winners: the first and only violet. They lock in order and are gone once handed off.
+    // Winners: the first and only accent. They lock in order and are gone once handed off.
     if (resolved && !scene.handedOff) {
       const strong = this.level >= 2;
       for (let n = 0; n < this.nodes.length; n += 1) {
@@ -640,9 +961,10 @@ export class FieldRenderer {
         if (node.order < 0) continue;
         const since = now - (this.resolveAt + lockDelay(node.order, winnerCount));
         if (resolvedRole(node.order, winnerCount, now - this.resolveAt) === 'chosen') {
-          // Chosen, not yet locked: already its monogram, with a neutral ring and link. Violet comes with the lock.
+          // Chosen, not yet locked: already its monogram, with a neutral ring and link. The accent comes with the lock.
           const g = easeStage((now - this.resolveAt) / 150);
-          const rc = node.nodeR + (WINNER_R - node.nodeR) * g;
+          const from = avatarR > 0 ? avatarR : node.nodeR;
+          const rc = from + (winnerR - from) * g;
           ctx.strokeStyle = this.colors.bright;
           if (this.step < 2) {
             ctx.globalAlpha = 0.4;
@@ -661,7 +983,7 @@ export class FieldRenderer {
           continue;
         }
         const bump = since < LOCK_PULSE_MS ? Math.sin((since / LOCK_PULSE_MS) * Math.PI) * 0.35 : 0;
-        const r = WINNER_R * (1 + bump);
+        const r = winnerR * (1 + bump);
         if (this.step < 2) {
           ctx.globalAlpha = 0.9;
           ctx.strokeStyle = this.colors.match;
@@ -671,13 +993,13 @@ export class FieldRenderer {
           ctx.stroke();
         }
         if (strong && since < RIPPLE_MS) {
-          // The lock: one violet ring opens from the node and is gone.
+          // The lock: one accent ring opens from the node and is gone.
           const e = since / RIPPLE_MS;
           ctx.globalAlpha = 1 - e;
           ctx.strokeStyle = this.colors.match;
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(node.x, node.y, WINNER_R + 4 + 26 * easeStage(e), 0, TAU);
+          ctx.arc(node.x, node.y, winnerR + 4 + 26 * easeStage(e), 0, TAU);
           ctx.stroke();
         }
         ctx.globalAlpha = 1;
@@ -691,7 +1013,7 @@ export class FieldRenderer {
       if (strong && labels) {
         for (let n = 0; n < this.nodes.length; n += 1) {
           const node = this.nodes[n];
-          if (node.order >= 0) this.keepClear(node.index, node.x, node.y, WINNER_R + 3);
+          if (node.order >= 0) this.keepClear(node.index, node.x, node.y, winnerR + 3);
         }
         // Their handles, in winner order, as many as fit without touching each other or a winner.
         for (let i = 0; i < winnerCount && this.rectCount < MAX_LABELS; i += 1) {
@@ -699,7 +1021,7 @@ export class FieldRenderer {
           if (!node || node.order !== i) continue;
           const since = now - (this.resolveAt + lockDelay(i, winnerCount));
           if (since < 0) continue;
-          if (this.placeLabel(node, WINNER_R + 3, false)) this.drawLabel(node, Math.min(1, since / 150));
+          if (this.placeLabel(node, winnerR + 3, false)) this.drawLabel(node, Math.min(1, since / 150), true);
         }
       }
     }
@@ -799,6 +1121,7 @@ export class FieldRenderer {
   private placeLabel(node: NodeState, r: number, force: boolean): boolean {
     if (this.rectCount >= MAX_LABELS) return false;
     const geo = this.geo;
+    const h = this.labelH;
     const w = node.labelW;
     const dx = node.x - geo.cx;
     const dy = node.y - geo.cy;
@@ -806,12 +1129,12 @@ export class FieldRenderer {
     const nx = dx / d;
     const ny = dy / d;
     const ax = node.x + nx * (r + 10);
-    const mid = node.y + ny * (r + 10) + ny * (LABEL_H / 2 + 2);
+    const mid = node.y + ny * (r + 10) + ny * (h / 2 + 2);
     let x = nx > 0.35 ? ax : nx < -0.35 ? ax - w : ax - w / 2;
-    const y = mid - LABEL_H / 2;
+    const y = mid - h / 2;
     if (force) x = Math.min(this.width - 4 - w, Math.max(4, x));
     if (!force) {
-      if (x < 4 || x + w > this.width - 4 || y < 2 || y + LABEL_H > geo.stageH - 2) return false;
+      if (x < 4 || x + w > this.width - 4 || y < 2 || y + h > geo.stageH - 2) return false;
       const rects = this.rects;
       for (let k = 0; k < this.rectCount; k += 1) {
         const o = k * 4;
@@ -819,7 +1142,7 @@ export class FieldRenderer {
           x < rects[o] + rects[o + 2] + LABEL_GAP &&
           x + w + LABEL_GAP > rects[o] &&
           y < rects[o + 1] + rects[o + 3] + LABEL_GAP &&
-          y + LABEL_H + LABEL_GAP > rects[o + 1]
+          y + h + LABEL_GAP > rects[o + 1]
         ) {
           return false;
         }
@@ -829,7 +1152,7 @@ export class FieldRenderer {
         const o = k * 3;
         if (this.discOwner[k] === node.index) continue; // its own disc: the handle starts beside it
         const reach = discs[o + 2] + 4;
-        if (x < discs[o] + reach && x + w > discs[o] - reach && y < discs[o + 1] + reach && y + LABEL_H > discs[o + 1] - reach) return false;
+        if (x < discs[o] + reach && x + w > discs[o] - reach && y < discs[o + 1] + reach && y + h > discs[o + 1] - reach) return false;
       }
     }
     this.labelX = x;
@@ -838,7 +1161,7 @@ export class FieldRenderer {
     this.rects[o] = x;
     this.rects[o + 1] = y;
     this.rects[o + 2] = w;
-    this.rects[o + 3] = LABEL_H;
+    this.rects[o + 3] = h;
     this.rectCount += 1;
     return true;
   }
@@ -854,12 +1177,285 @@ export class FieldRenderer {
     this.discCount += 1;
   }
 
-  /** Draws the handle at the place `placeLabel` just found. */
-  private drawLabel(node: NodeState, alpha: number): void {
+  /** Draws the handle at the place `placeLabel` just found. On level 3 it is a tag: a black plate with a hairline, the accent for a winner. */
+  private drawLabel(node: NodeState, alpha: number, chosen = false): void {
     const ctx = this.ctx;
+    if (this.level >= 3) {
+      const x = this.labelX;
+      const y = this.labelY - TAG_H / 2;
+      ctx.globalAlpha = 0.9 * alpha;
+      ctx.fillStyle = '#000';
+      this.tagPath(x, y, node.labelW, TAG_H);
+      ctx.fill();
+      ctx.globalAlpha = (chosen ? 1 : 0.34) * alpha;
+      ctx.strokeStyle = chosen ? this.colors.match : this.colors.bright;
+      ctx.lineWidth = chosen ? 1.5 : 1;
+      this.tagPath(x + 0.5, y + 0.5, node.labelW - 1, TAG_H - 1);
+      ctx.stroke();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = this.colors.bright;
+      ctx.fillText(node.handle, x + TAG_PAD, this.labelY + 1);
+      return;
+    }
     ctx.globalAlpha = alpha;
     ctx.fillStyle = this.colors.bright;
     ctx.fillText(node.handle, this.labelX, this.labelY);
+  }
+
+  private tagPath(x: number, y: number, w: number, h: number): void {
+    const ctx = this.ctx;
+    const radius = Math.min(this.colors.tagRadius ?? 0, h / 2);
+    ctx.beginPath();
+    if (radius > 0 && typeof ctx.roundRect === 'function') ctx.roundRect(x, y, w, h, radius);
+    else ctx.rect(x, y, w, h);
+  }
+
+  /** Level 3 dynamics: the spin, the globe's size, and where the lens is heading. */
+  private stepGlobe(now: number, dt: number, gathered: boolean, ease: number): void {
+    const status = this.scene.status;
+    const { cx, cy } = this.geo;
+    // The globe turns faster while the brief is read and almost rests while candidates are compared.
+    const turnTarget = status === 'parsing' ? 2.4 : status === 'ranking' ? 0.4 : status === 'resolved' ? 0.25 : 1;
+    this.turn += (turnTarget - this.turn) * ease;
+    this.rot += dt * SPIN_W * this.turn;
+    this.gather += ((gathered ? 1 : 0) - this.gather) * ease;
+    const R = this.restR + (this.gatheredR - this.restR) * this.gather;
+    this.globeR = R;
+
+    const roam = Math.min(78, Math.max(28, R * 0.42));
+    const focus = status === 'ranking' && this.leaveAt === 0 ? this.focus : null;
+    let tx = cx;
+    let ty = cy;
+    let tr = roam;
+    let ta = 1;
+    let tau = 260;
+    if (status === 'resolved') {
+      // The result is in: attention ends, the lens goes.
+      tx = this.lensX;
+      ty = this.lensY;
+      tr = this.lensR;
+      ta = 0;
+    } else if (focus) {
+      tx = focus.x;
+      ty = focus.y;
+      tr = LENS_NODE_R;
+      tau = 55;
+    } else if (status === 'ranking' && this.nodes.length > 0 && now - this.rankAt < ARRIVE_MS) {
+      // The find: for a moment the whole face is under the lens, and the candidates leave from under it.
+      tr = R + 8;
+      tau = 90;
+    } else if (status === 'parsing') {
+      // The search: a steady sweep over the whole face. It never dwells on a dot: nothing is known yet.
+      const a = ((now - this.parseAt) / SWEEP_MS) * TAU - Math.PI / 2;
+      const reach = R * (0.44 + 0.2 * Math.sin(a * 1.7));
+      tx = cx + Math.cos(a) * reach;
+      ty = cy + Math.sin(a) * reach;
+      tau = 110;
+    } else if ((status === 'idle' || status === 'error') && this.pointerOn && this.pointerY < this.geo.stageH) {
+      // At rest the lens answers the pointer.
+      tx = this.pointerX;
+      ty = this.pointerY;
+      tau = 80;
+    } else {
+      const a = this.drift * 0.00042;
+      tx = cx + R * (0.46 * Math.sin(a) + 0.14 * Math.sin(a * 2.7 + 1));
+      ty = cy + R * (0.4 * Math.cos(a * 0.83 + 0.4) + 0.12 * Math.sin(a * 2.1));
+    }
+    if (!this.lensSet) {
+      this.lensSet = true;
+      this.lensX = tx;
+      this.lensY = ty;
+      this.lensR = tr;
+      this.lensA = 0;
+    }
+    const k = 1 - Math.exp(-dt / tau);
+    this.lensX += (tx - this.lensX) * k;
+    this.lensY += (ty - this.lensY) * k;
+    this.lensR += (tr - this.lensR) * (1 - Math.exp(-dt / 120));
+    this.lensA += (ta - this.lensA) * (1 - Math.exp(-dt / 140));
+  }
+
+  /**
+   * Level 3: the ring, then every profile as a dot on the sphere, far side first. The dots under the
+   * lens are left out here and drawn enlarged, spread from the lens centre.
+   */
+  private paintGlobe(active: boolean): void {
+    const ctx = this.ctx;
+    const { cx, cy } = this.geo;
+    const R = this.globeR;
+
+    // Under everything: the shadow the ball casts, then the far half of the ring.
+    if (this.shade) {
+      ctx.globalAlpha = 1 - 0.5 * this.gather;
+      ctx.drawImage(this.shade, cx - R * 0.86, cy + R * 0.94, R * 1.72, R * 0.3);
+    }
+    ctx.strokeStyle = this.colors.bright;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.12 + 0.04 * this.gather;
+    this.strokeRing(false);
+
+    const globe = this.globe;
+    this.lensCount = 0;
+    if (!globe) {
+      this.paintBody();
+      ctx.globalAlpha = 0.22;
+      this.strokeRing(true);
+      return;
+    }
+    const { ux, uy, uz, keep } = globe;
+    const { gx, gy, depth, isCand, lensIdx } = this;
+    const m = globeMatrix(this.rot, this.matrix);
+    const m0 = m[0];
+    const m1 = m[1];
+    const m2 = m[2];
+    const m3 = m[3];
+    const m4 = m[4];
+    const m5 = m[5];
+    const m6 = m[6];
+    const m7 = m[7];
+    const m8 = m[8];
+    const lensOn = this.lensA > 0.02;
+    const lx = this.lensX;
+    const ly = this.lensY;
+    const lr = this.lensR;
+    const lr2 = lr * lr;
+    const half = this.step >= 3;
+    let lc = 0;
+    for (let i = 0; i < globe.count; i += 1) {
+      const x = ux[i];
+      const y = uy[i];
+      const z = uz[i];
+      const dz = m6 * x + m7 * y + m8 * z;
+      const reach = R * (1 + PERSPECTIVE * dz);
+      const px = cx + (m0 * x + m1 * y + m2 * z) * reach;
+      const py = cy - (m3 * x + m4 * y + m5 * z) * reach;
+      gx[i] = px;
+      gy[i] = py;
+      const level = dz < -0.45 ? 0 : dz < -0.05 ? 1 : dz < 0.32 ? 2 : dz < 0.7 ? 3 : 4;
+      // Bit 3: not drawn in the plain passes (a candidate away on the orbit, a dropped half, a dot under the lens).
+      if ((active && isCand[i] === 1) || (half && keep[i] === 0)) {
+        depth[i] = level | 8;
+        continue;
+      }
+      if (lensOn && dz > 0 && lc < LENS_MAX) {
+        const dx = px - lx;
+        const dy = py - ly;
+        if (dx * dx + dy * dy < lr2) {
+          lensIdx[lc] = i;
+          lc += 1;
+          depth[i] = level | 8;
+          continue;
+        }
+      }
+      depth[i] = level;
+    }
+    this.lensCount = lc;
+
+    const dimmed = 1 - 0.45 * this.dim;
+    ctx.fillStyle = this.colors.quiet;
+    ctx.strokeStyle = this.colors.quiet;
+    ctx.lineWidth = 1;
+    for (let level = 0; level < DEPTH_STEPS; level += 1) {
+      // The far side is done: the ball goes over it, and the near side is drawn on the ball.
+      if (level === FAR_STEPS) {
+        this.paintBody();
+        ctx.fillStyle = this.colors.quiet;
+        ctx.strokeStyle = this.colors.quiet;
+        ctx.lineWidth = 1;
+      }
+      ctx.globalAlpha = DEPTH_ALPHA[level] * dimmed;
+      const scale = DEPTH_SCALE[level];
+      for (let g = 0; g < this.groups.length; g += 1) {
+        const group = this.groups[g];
+        const r = group.r * scale;
+        const idx = group.idx;
+        ctx.beginPath();
+        for (let k = 0; k < idx.length; k += 1) {
+          const i = idx[k];
+          if (depth[i] !== level) continue;
+          ctx.moveTo(gx[i] + r, gy[i]);
+          ctx.arc(gx[i], gy[i], r, 0, TAU);
+        }
+        if (group.hollow) ctx.stroke();
+        else ctx.fill();
+      }
+    }
+
+    if (lc > 0) this.paintLensDots(globe, lc);
+
+    // The near half of the ring passes in front of the ball.
+    ctx.strokeStyle = this.colors.bright;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.26 - 0.1 * this.gather;
+    this.strokeRing(true);
+  }
+
+  private paintBody(): void {
+    if (!this.body) return;
+    const R = this.globeR;
+    this.ctx.globalAlpha = BODY_ALPHA;
+    this.ctx.drawImage(this.body, this.geo.cx - R, this.geo.cy - R, R * 2, R * 2);
+  }
+
+  /** Under the lens: larger and lighter towards its centre, in three steps so nothing pops at the rim. */
+  private paintLensDots(globe: GlobeLayout, lc: number): void {
+    const ctx = this.ctx;
+    const { gx, gy, depth, lensIdx } = this;
+    const { hollow } = globe;
+    const lx = this.lensX;
+    const ly = this.lensY;
+    const lr = this.lensR;
+    const a = this.lensA;
+    const zoom = 1 + (LENS_ZOOM - 1) * a;
+    ctx.fillStyle = this.colors.bright;
+    ctx.strokeStyle = this.colors.bright;
+    for (let band = 0; band < 3; band += 1) {
+      const from = band === 0 ? 0.8 : band === 1 ? 0.5 : 0;
+      const to = band === 0 ? 1.01 : band === 1 ? 0.8 : 0.5;
+      ctx.globalAlpha = (band === 0 ? 0.58 : band === 1 ? 0.78 : 0.96) * (0.7 + 0.3 * a);
+      for (let pass = 0; pass < 2; pass += 1) {
+        if (pass === 1 && !globe.bothLanes) break;
+        let any = false;
+        ctx.beginPath();
+        for (let k = 0; k < lc; k += 1) {
+          const i = lensIdx[k];
+          if (hollow[i] !== pass) continue;
+          const dx = gx[i] - lx;
+          const dy = gy[i] - ly;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          const u = d / lr;
+          if (u < from || u >= to) continue;
+          const w = d > 0.001 ? (lensWarp(u, zoom) * lr) / d : 1;
+          const px = lx + dx * w;
+          const py = ly + dy * w;
+          const r = globe.r[i] * DEPTH_SCALE[depth[i] & 7] * (1 + LENS_GROW * a * (1 - u * u));
+          ctx.moveTo(px + r, py);
+          ctx.arc(px, py, r, 0, TAU);
+          any = true;
+        }
+        if (!any) continue;
+        if (pass === 1) ctx.stroke();
+        else ctx.fill();
+      }
+    }
+  }
+
+  /** The lens itself: a thin circle with the faintest glass in it. */
+  private paintLens(): void {
+    const a = this.lensA;
+    if (a <= 0.02) return;
+    const ctx = this.ctx;
+    ctx.fillStyle = this.colors.bright;
+    ctx.globalAlpha = 0.035 * a;
+    ctx.beginPath();
+    ctx.arc(this.lensX, this.lensY, this.lensR, 0, TAU);
+    ctx.fill();
+    ctx.globalAlpha = 0.62 * a;
+    ctx.strokeStyle = this.colors.bright;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.arc(this.lensX, this.lensY, this.lensR, 0, TAU);
+    ctx.stroke();
   }
 
   private disc(node: NodeState, r: number): void {

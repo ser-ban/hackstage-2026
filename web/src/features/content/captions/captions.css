@@ -1,6 +1,6 @@
 /*
  * Captions drawn over a preview clip. Content inside the clip: white, black and grey only, never
- * the product's violet or gold. Every size is a share of the player's width (cqw), so a chunk
+ * the product's accent. Every size is a share of the player's width (cqw), so a chunk
  * reads the same in a 200 px player and in a larger one: the smallest text is 8 % of the width,
  * 16 px in the 200 px player. The chunk sits in the lower third; the fixed label "AI-generated
  * preview" is beside the player, outside this layer.
@@ -53,7 +53,7 @@
 /* bold: heavy capitals with a dark outline, one word emphasised at a time. */
 .cap-layer[data-captions='bold'] .cap-chunk {
   font-size: 10.5cqw;
-  font-weight: 820;
+  font-weight: 700;
   line-height: 1.1;
   text-transform: uppercase;
   color: #b4b4b4;

@@ -19,7 +19,7 @@ export function IndexCard({ item, origin, index, onOpen }: IndexCardProps) {
     <LightCard padding="none" onClick={openFromCard(() => onOpen(c.id))} className="group flex h-full flex-col">
       <div className="flex items-start gap-3 px-4 pt-4">
         <FlyIn origin={origin} delayMs={Math.min(index, 7) * 40}>
-          <Avatar id={c.id} name={c.name} size="md" />
+          <Avatar id={c.id} name={c.name} size="md" photo={false} />
         </FlyIn>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex min-w-0 items-start gap-1.5 text-h3 text-fg-1">

@@ -20,8 +20,10 @@ const sizes = {
 } as const;
 
 /**
- * A profile's Authority score as a small ring: the number in neutral ink, the arc in violet. The arc
- * fills once when the ring appears (the meter's timing) and stands still under reduced motion.
+ * A profile's Authority score as a small ring: the number and the arc in neutral ink. The accent is
+ * kept for a fit, a choice and money (docs/07-design.md, the Accent rule), and a card already
+ * carries those, so the score is white. The arc fills once when the ring appears, in `dur-long`
+ * (the ceiling of section 8), and stands still under reduced motion.
  */
 export function AuthorityRing({ value, size = 'sm', caption, className }: AuthorityRingProps) {
   const { px, stroke, text } = sizes[size];
@@ -52,12 +54,12 @@ export function AuthorityRing({ value, size = 'sm', caption, className }: Author
               cy={px / 2}
               r={r}
               pathLength={100}
-              stroke="var(--match)"
+              stroke="var(--fg-1)"
               strokeWidth={stroke}
               strokeLinecap="round"
               strokeDasharray="100 100"
               strokeDashoffset={drawn ? 100 - shown : 100}
-              style={reduced ? undefined : { transition: 'stroke-dashoffset 700ms var(--ease-stage) 120ms' }}
+              style={reduced ? undefined : { transition: 'stroke-dashoffset var(--dur-long) var(--ease)' }}
             />
           ) : null}
         </svg>

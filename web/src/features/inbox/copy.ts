@@ -2,7 +2,7 @@
 // Marks such as {diff} are filled with `Money` components by `fill()`.
 import { APP_NAME } from '@shared/constants';
 import { formatCount } from '@shared/format';
-import type { GroupKey } from './view';
+import type { GroupKey, ListFilter } from './view';
 
 export const copy = {
   // B0, the list
@@ -24,13 +24,20 @@ export const copy = {
   } satisfies Record<GroupKey, string>,
   empty: 'No offers yet. They appear here the moment a brand sends one.',
   unread: 'Unread',
-  /** The detail pane while no offer is open. */
-  noSelection: 'Select an offer to read it.',
+  // The list while no offer is open (docs/07-design.md section 9). The style sets the title, the
+  // filters and the chips in capitals.
+  title: 'Inbox',
+  /** The small question beside the title: whose inbox this is. Its answers are the three views. */
+  whoAreYou: 'Who are you?',
+  filterGroup: 'Filter by status',
+  filters: { all: 'All', new: 'New', accepted: 'Accepted', declined: 'Declined' } satisfies Record<ListFilter, string>,
+  /** The chip on a row. A countered offer keeps the word the status pill already uses. */
+  chips: { new: 'New', waiting: 'Countered', accepted: 'Accepted', declined: 'Declined' } satisfies Record<GroupKey, string>,
+  emptyList: 'No offers here yet.',
 
   // B1, the offer detail
   back: 'Back to the inbox',
-  exampleTag: 'Example. Fictional profile.',
-  briefHeading: (brand: string) => `The brief, as ${brand} wrote it`,
+  briefHeading: 'The brief',
   messageHeading: (brand: string) => `Message from ${brand}`,
   termsHeading: 'Terms',
   termsDeliverable: 'Deliverable',
@@ -42,7 +49,7 @@ export const copy = {
     brand_offered: 'Brand offered',
     your_counter: 'Your counter',
     agreed: 'Agreed',
-    commission: (pct: number) => `Your commission ${pct}% (set by you)`,
+    commission: (pct: number) => `Your commission is ${pct}%`,
     tax: (pct: number) => `Income tax withheld at source (${pct}%)`,
     receives: (name: string) => `${name} receives`,
     noteCompany: 'Invoiced through your company. No withholding.',

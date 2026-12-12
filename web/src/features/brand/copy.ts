@@ -8,7 +8,6 @@ export const copy = {
   textPlaceholder: 'What are you promoting, to whom, on which platform, in which cities, and roughly what can you spend?',
   submit: 'Find who fits',
   submitHint: 'A sentence or two is enough.',
-  samplesLabel: 'Sample briefs',
   templatesLabel: 'Start from a template',
   templateLang: 'Template language',
   fillBrackets: 'Fill in the brackets.',

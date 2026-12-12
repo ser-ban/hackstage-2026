@@ -29,9 +29,15 @@ event's rules. `docs/00-decisions.md` is the source of truth when documents disa
 9. **People.** No photo, voice or likeness of a real person. Avatars are the `<Avatar>` monogram.
    One exception, decided by Serban on Sat 12 Dec: his own face and voice, from samples he gave, in the
    one saved clip `data/media/consented-serban.mp4` (face reference row `kind: "consented"`). Nobody else.
+   A trial on the branch `preview/field-globe`, asked by Miriam on Sat 12 Dec, seen by the lead and told to Serban at 19:30, on `main` since the merge of that branch:
+   every profile of the example roster, the example brand and the two managers show a generated face
+   of a person who does not exist in place of the monogram, in `<Avatar>` and in the match visual
+   (`web/src/ui/faces/`, one switch: `FACES_ON`). A profile of the `index` lane is a real account, and
+   so is a team member: they keep the monogram, always. Where a card may hold a real account, pass
+   `photo={false}` to `<Avatar>`.
 10. **AI mark.** Every sentence written by a model at run time is shown with `<AiMark>`.
 11. **No dead controls.** Nothing clickable that does nothing. What is not built is not rendered.
-12. **Colour.** Violet only for matched, live or the active choice. Gold only for money.
+12. **Colour.** Black and white with one accent, gold, used as `docs/07-design.md` says (Miriam's rules, 12 Dec). No violet anywhere.
 13. **Git.** One agent session per working tree: never run in a checkout another session is
     using. Before your first commit run `git branch --show-current`; if it is not your branch,
     stop and tell your human. Commit small and often, staging only your own paths. Never

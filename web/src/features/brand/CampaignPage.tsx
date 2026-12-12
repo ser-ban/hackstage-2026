@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { offerTotals } from '@shared/money';
 import { EXAMPLE_BRAND } from '@/app/example-brand';
-import { useCampaignStore, useOffers, useShortlist } from '@/lib';
+import { navHeight, useCampaignStore, useOffers, useShortlist } from '@/lib';
 import { newId } from '@/lib/ids';
 import { cn } from '@/lib/cn';
 import { AnchorLabel, Button, ErrorState, PageShell, Skeleton, Stagger, Surface, Tabs } from '@/ui';
@@ -29,7 +29,7 @@ function focusWhenReady(id: string, tries = 20) {
     const panel = el.closest('section') ?? el;
     const top = panel.getBoundingClientRect().top;
     // Already in the upper part of the window: nothing moves.
-    if (top < 56 || top > window.innerHeight * 0.3) panel.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+    if (top < navHeight() || top > window.innerHeight * 0.3) panel.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
   } else if (tries > 0) window.setTimeout(() => focusWhenReady(id, tries - 1), 100);
 }
 
@@ -38,7 +38,7 @@ type Origin = { x: number; y: number; size: number };
 // The page: a main column and a side column of 300 to 360 px from 980 px. Below that the side column is a strip on top.
 const PAGE = 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_clamp(300px,28vw,360px)] lg:items-start';
 // The side column stays in view while the list scrolls. The pixel of padding keeps the panels' rings inside the scroll box.
-const SIDE = 'flex min-w-0 flex-col gap-4 lg:sticky lg:top-16 lg:-m-px lg:max-h-[calc(100dvh-80px)] lg:overflow-y-auto lg:p-px';
+const SIDE = 'flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--nav-h)_+_8px)] lg:-m-px lg:max-h-[calc(100dvh_-_var(--nav-h)_-_24px)] lg:overflow-y-auto lg:p-px';
 // A short window (the stage at 125% zoom is 1024 x 576) gives up 12 px above the page.
 const SHORT_TOP = '[@media(max-height:640px)]:pt-4';
 // The AI mark is drawn at 10 px by the primitive; on these pages nothing is smaller than `micro` (11 px).

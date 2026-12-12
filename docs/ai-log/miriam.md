@@ -74,6 +74,57 @@ Sat 15:41 | Claude Code (Fable 5.2) | generated
 docs/board/inbox.md: the row title published to main after the content test got its timeout; no source change in this entry
 Human changes: none yet
 
+Sat 15:57 | Claude Code (Fable 5.2) | generated
+Branch frontend-reference only: docs/19-frontend-reference.md, web/src/styles/tokens.css, tailwind.config.ts, web/src/ui/ (Button, Segmented, StatusPill, PageShell), web/src/app/RoleEntry.tsx, web/src/features/inbox/MoneyBreakdown.tsx: a preview restyle with the About page of globalrecords.com as the visual reference, at Miriam's request. The page was looked at in a browser; no code, font, image, logo or text was taken from it
+Human changes: none yet
+
 Sat 16:04 | Claude Code (Fable 5.2) | generated
 docs/board/inbox.md: acknowledgement of the design authority line and where the restyle preview stands; no source change
 Human changes: none yet
+
+Sat 16:14 | Claude Code (Fable 5.2) | generated
+Branch frontend-reference only: web/src/app/RoleEntry.tsx, docs/19-frontend-reference.md: the entry page as one laptop screen, a temporary video placeholder at the top and the headline, actions and the three ways in under it, as Miriam asked
+Human changes: none yet
+
+Sat 17:11 | Claude Code (Fable 5.2) | generated
+Branch frontend-reference only, at Miriam's request: one gold accent in place of every purple (web/src/styles/tokens.css, tailwind.config.ts, web/index.html, web/src/ui/, web/src/viz/, colour lines in brand, content and inbox); the top navigation as a grid bar (web/src/ui/PageShell.tsx); Instrument Sans in place of Mona Sans (web/src/styles/fonts/, fetched from Google Fonts; web/src/main.tsx); rounded raised panels with shadows and the motion rules (tokens.css, Button, Surface, Segmented, StatusPill, Tabs, Money, toast, Switch, RosterCard, OfferRow); the entry page under the film as three role cards (web/src/app/EntryDoors.tsx, entry.css, RoleEntry.tsx); docs/07-design.md, docs/19-frontend-reference.md, one line each in docs/03 and docs/17. developer.apple.com/design and a picture Miriam supplied were looked at for the look only; nothing was copied
+Human changes: none yet
+
+Sat 17:16 | Claude Code (Fable 5.2) | generated
+Branch preview/field-globe only (worktree hackstage2026-field-globe, from frontend-reference), at Miriam's request: web/src/viz/globe-layout.ts and globe-layout.test.ts (new), web/src/viz/field-renderer.ts, FieldCanvas.tsx, MatchField.tsx, docs/19-frontend-reference.md section 6: level 3 of the match visual, a globe of profile dots with a search lens. lyren.io and scoutnext.io were looked at in a browser for the look only; no code, text, image or data was taken, and the Lyren repository was not opened
+
+Sat 17:20 | Claude Code (Fable 5.2) | generated
+Branch frontend-reference only: web/src/app/EntryDoors.tsx, entry.css, RoleEntry.tsx, docs/19-frontend-reference.md: on the entry page, the match visual at rest beside the headline and a brief search that hands the text to the composer, as Miriam asked
+Human changes: none yet
+
+Sat 17:32 | Claude Code (Fable 5.2) | generated
+Branch preview/field-globe only, at Miriam's request: web/src/viz/field-renderer.ts, globe-layout.ts, globe-layout.test.ts (the find: candidates light up under the lens and are brought to the ring as monogram circles); web/src/ui/PageShell.tsx, web/src/app/RoleEntry.tsx (the demo note under the pages removed); docs/19-frontend-reference.md sections 6 and 7. Faces from thispersondoesnotexist.com were asked for and not used (decision A5, rule 9); the studio's notice about the artist was left in place
+Human changes: none yet
+
+Sat 18:20 | Claude Code (Fable 5.2) | generated
+Branch preview/field-globe only, a trial Miriam asked for: web/src/viz/faces.ts, faces.test.ts, faces/faces.jpeg, faces/README.md, field-renderer.ts, FieldCanvas.tsx, globe-layout.ts (candidates of the example roster drawn with faces in the match visual); CLAUDE.md rule 9 (the trial is named there, at her request); docs/19-frontend-reference.md section 6. faces.jpeg is not AI-written code: 62 faces were fetched from thispersondoesnotexist.com (a third-party face generator, no licence stated) and two are the portraits already in data/media/people; they were chosen by looking at them and redrawn at 96 px
+Human changes: none yet
+
+Sat 18:44 | Claude Code (Fable 5.2) | generated
+Branch preview/field-globe only, from a specification Miriam pasted: web/src/features/inbox/InboxIndex.tsx, inbox-list.css, InboxIndex.test.tsx (new), InboxLayout.tsx, view.ts, view.test.ts, copy.ts, EmptySelection.tsx (removed); web/src/styles/tokens.css (nine tokens); web/src/ui/Avatar.tsx (a size in px); docs/07-design.md section 9: the inbox while no offer is open, as one full-width list with a roster switcher and a status filter
+Human changes: none yet
+
+Sat 18:48 | Claude Code (Fable 5.2) | generated
+Branch preview/field-globe only, a trial Miriam asked for ("every user everywhere a picture, not initials"): web/src/ui/Avatar.tsx, Avatar.test.ts, index.ts, web/src/ui/faces/ (index.ts, map.ts, faces.jpeg, README.md), web/src/viz/faces.ts, faces.test.ts, MatchField.tsx, web/src/features/brand/IndexCard.tsx, ProfileSheet.tsx, CLAUDE.md rule 9, docs/19-frontend-reference.md section 6. faces.jpeg is not AI-written code: 330 faces were fetched from thispersondoesnotexist.com (a third-party face generator, no licence stated) and two are the portraits already in data/media/people; each was looked at, children were left out, and each was matched by hand-read tags to a first name of the example roster (map.ts)
+Human changes: none yet
+
+Sat 18:51 | Claude Code (Fable 5.2) | generated
+Branch preview/field-globe only, asked by Miriam: web/src/features/inbox/InboxIndex.tsx, inbox-list.css, InboxIndex.test.tsx, copy.ts, docs/07-design.md section 9: in the inbox list, a small "Who are you?" that sets the point of view, in place of the row of three roster buttons
+Human changes: none yet
+
+Sat 19:05 | Claude Code (Fable 5.2) | generated
+Branch preview/field-globe only, asked by Miriam: web/src/app/EntryDoors.tsx, entry.css (the brief search removed from the first page); web/src/features/brand/ComposerPage.tsx, TemplateCards.tsx (was TemplateChips.tsx), copy.ts, SampleChips.tsx removed (a smaller heading, the templates as large tiles, no sample briefs); web/src/viz/field-renderer.ts, globe-layout.ts, matchfield.css (the globe out of its frame at rest and drawn as a lit ball with a shadow and an equatorial ring); web/src/features/inbox/InboxIndex.tsx, inbox-list.css, InboxIndex.test.tsx (no roster line under the title); docs/07-design.md section 9, docs/19-frontend-reference.md section 8. The tile sizes follow Apple guidance read from a local copy of the Human Interface Guidelines
+Human changes: none yet
+
+Sat 19:09 | Claude Code (Fable 5.2) | generated
+Branch preview/field-globe only, asked by Miriam: web/src/features/brand/ComposerPage.tsx (the heading at about twice the size); web/src/features/inbox/OfferDetail.tsx, copy.ts (three strings of the opened offer); web/src/features/content/StudioPage.tsx, copy.ts, content.css, web/src/app/page-title.ts and its test (the page named AI studio, no empty concept columns, the strategy bar as a raised panel, the roster note removed); docs/19-frontend-reference.md section 8
+Human changes: none yet
+
+Sat 19:22 | Claude Code (Fable 5.2) | generated
+Branch preview/field-globe only, asked by Miriam: web/src/features/content/ConceptCard.tsx, ConceptCard.test.tsx, StudioPage.tsx, content.css, copy.ts (concept cards that open, labels of the strategy bar); web/src/features/brand/ComposerPage.tsx (templates lower); web/src/ui/PageShell.tsx, web/index.html (the mark and the favicon, drawn from the logo file she supplied); web/src/app/entry.css (the part under the film one screen tall); web/src/viz/FieldCanvas.tsx, faces.ts (the slow-frame ladder ignores load-time hitches); docs/07-design.md, docs/19-frontend-reference.md section 8
+Human changes: the logo file is hers

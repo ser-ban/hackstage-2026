@@ -42,8 +42,8 @@ export const CHECKBOX =
 
 export function Tick() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 scale-75 text-white opacity-0 transition-[opacity,transform] duration-press ease-stage peer-checked:scale-100 peer-checked:opacity-100">
-      <path d="M4 8.4l2.6 2.6L12 5.4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-on-accent [stroke-dasharray:1] [stroke-dashoffset:1] transition-[stroke-dashoffset] duration-quick ease-stage peer-checked:[stroke-dashoffset:0] motion-reduce:transition-none">
+      <path pathLength={1} d="M4 8.4l2.6 2.6L12 5.4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

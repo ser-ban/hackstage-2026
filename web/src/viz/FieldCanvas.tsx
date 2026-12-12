@@ -1,6 +1,7 @@
 // The canvas levels. Lazy-loaded; level 0 renders while this chunk loads and whenever anything in
-// here fails. Level 1 keeps the orb component as a DOM core over the canvas; from level 2 the core is
-// drawn into the canvas by the renderer.
+// here fails. Level 1 keeps the orb component as a DOM core over the canvas; on level 2 the core is
+// drawn into the canvas by the renderer; on level 3 the field is a globe with a lens, and at rest the
+// lens follows the pointer.
 //
 // From the installed thinking-orbs 0.3.2 (README and type declarations only): `ThinkingOrb` takes
 // `state`, `size` (64, 32 or 20), `theme`, `paused` and passes other canvas attributes through. That
@@ -17,7 +18,7 @@ export interface FieldCanvasProps {
   field?: FieldTuple[];
   /** Called once when this level cannot go on (an error, or the last degrade step): the DOM level takes over. */
   onFail: () => void;
-  /** 1 or 2: which canvas level draws. */
+  /** 1, 2 or 3: which canvas level draws. */
   level: number;
   /** Height the captions take at the bottom of the box, CSS px. */
   reserve: number;
@@ -28,6 +29,12 @@ export interface FieldCanvasProps {
 const WINDOW = 30;
 const SLOW_MS = 20;
 const LAST_CANVAS_STEP = 3;
+// The ladder is for slowness that lasts, not for a page that is still loading. Frames in the first
+// seconds after the loop starts (a page opening, a tab coming back) are not judged, and one long
+// frame counts as this much at most: on a 60 Hz screen two dropped frames in half a second would
+// otherwise be enough to step down, and four such half seconds to leave the canvas for good.
+const WARM_MS = 3_000;
+const HITCH_MS = 50;
 
 const CORE_STATE: Record<MatchFieldStatus, { state: OrbState; paused: boolean }> = {
   idle: { state: 'breathing', paused: true },
@@ -59,6 +66,8 @@ export default function FieldCanvas({ run, field, level, reserve, onFail, chunkM
     running: false,
     visible: true,
     last: 0,
+    /** Frames before this time are drawn but not judged. */
+    warmUntil: 0,
     win: new Float32Array(WINDOW),
     n: 0,
     sum: 0,
@@ -79,9 +88,11 @@ export default function FieldCanvas({ run, field, level, reserve, onFail, chunkM
     try {
       const cs = getComputedStyle(wrap);
       renderer = new FieldRenderer(canvas, {
-        bright: cs.getPropertyValue('--fg-1').trim() || '#f4f3f7',
-        quiet: cs.getPropertyValue('--fg-3').trim() || '#9a98a6',
-        match: cs.getPropertyValue('--match').trim() || '#7c6af7',
+        bright: cs.getPropertyValue('--fg-1').trim() || '#fdfdfd',
+        quiet: cs.getPropertyValue('--fg-3').trim() || '#9c9c9c',
+        // The winners' colour is the accent, read from the token; white if the token is missing.
+        match: cs.getPropertyValue('--accent').trim() || '#ffffff',
+        tagRadius: Number.parseFloat(cs.getPropertyValue('--radius-sm')) || 0,
       });
     } catch {
       onFailRef.current();
@@ -126,10 +137,11 @@ export default function FieldCanvas({ run, field, level, reserve, onFail, chunkM
       const interval = loop.last ? now - loop.last : 0;
       loop.last = now;
       const d = debugRef.current;
-      if (interval > 0 && interval < 250) {
+      if (interval > 0 && interval < 250 && now >= loop.warmUntil) {
+        const counted = Math.min(interval, HITCH_MS);
         const slot = loop.n % WINDOW;
-        loop.sum += interval - loop.win[slot];
-        loop.win[slot] = interval;
+        loop.sum += counted - loop.win[slot];
+        loop.win[slot] = counted;
         loop.n += 1;
         // The ladder: a rolling 30-frame average over 20 ms steps down once and stays there.
         if (d?.autoDegrade !== false && loop.n >= WINDOW && loop.sum / WINDOW > SLOW_MS) {
@@ -156,6 +168,7 @@ export default function FieldCanvas({ run, field, level, reserve, onFail, chunkM
       if (dead || loop.running || !loop.visible || document.hidden) return;
       loop.running = true;
       loop.last = 0;
+      loop.warmUntil = performance.now() + WARM_MS;
       loop.raf = requestAnimationFrame(tick);
     };
 
@@ -212,6 +225,19 @@ export default function FieldCanvas({ run, field, level, reserve, onFail, chunkM
       else kick();
     };
     document.addEventListener('visibilitychange', onVisibility);
+    // Level 3: at rest the lens goes where the pointer is. A finger is not a pointer that hovers.
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      renderer.setPointer({
+        x: ((e.clientX - rect.left) / rect.width) * wrap.clientWidth,
+        y: ((e.clientY - rect.top) / rect.height) * wrap.clientHeight,
+      });
+    };
+    const onPointerLeave = () => renderer.setPointer(null);
+    wrap.addEventListener('pointermove', onPointerMove);
+    wrap.addEventListener('pointerleave', onPointerLeave);
     debugRef.current?.onChunk?.(chunkRef.current());
     debugRef.current?.onLevel?.(latest.current.level);
 
@@ -221,6 +247,9 @@ export default function FieldCanvas({ run, field, level, reserve, onFail, chunkM
       ro.disconnect();
       io.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
+      wrap.removeEventListener('pointermove', onPointerMove);
+      wrap.removeEventListener('pointerleave', onPointerLeave);
+      renderer.dispose();
       rendererRef.current = null;
       loop.size = null;
       loop.kick = null;

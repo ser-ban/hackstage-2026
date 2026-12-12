@@ -4,24 +4,29 @@
 > differ: the type scale, radii, control sizes, the figure rule (no tabular figures), texture, motion,
 > the top bar and the page layouts. Token names, Tailwind keys and the props of the primitives below
 > are unchanged; `17`, section 9 lists what was added and the values that moved.
+>
+> **Third pass (Sat 12 Dec, Miriam, who decides the look).** Colour, typeface, depth, the top
+> navigation and motion are as written in this file: section 1, 2.2, 2.6, 3, the Accent rule in
+> section 5, and sections 7 (Top navigation) and 8 (Motion). Where `17` says otherwise on those
+> points, this file wins. `19-frontend-reference.md` tells how it got here.
 
 Purpose: the one visual language of the app, stated as exact values and fixed component signatures, so three people and their agents produce screens that look like one product on a venue projector.
 
 Read by: the lead (types the tokens into `web/src/styles/` and the Tailwind theme, builds `web/src/ui/`), BRAND and INBOX (use the primitives and never restyle them), VIZ (colours, type and motion of the Field). Where this file and `00-decisions.md` disagree, `00-decisions.md` wins.
 
-Originality (A2): the direction is the captain's (true black, one typeface, violet and gold with strict meanings). Every name, value and sentence here was written for this project. No stylesheet, class name or component from any earlier codebase is used or opened.
+Originality (A2): the direction is the captain's (near black, one typeface, one accent with strict uses). Every name, value and sentence here was written for this project. No stylesheet, class name or component from any earlier codebase is used or opened.
 
 ## 1. Direction in five lines
 
-1. True black page. Depth comes from three grey steps and hairlines, not from shadows or glows.
-2. One typeface, Mona Sans Variable, bundled with `@fontsource-variable/mona-sans`. No CDN, no second family, no monospace.
-3. Violet means matched, live, or the active choice. Gold means a money moment. Everything else is neutral.
-4. Buttons are "ink": a light pill with black text for the primary action, a hairline pill for the rest.
-5. One easing, three durations. Screens with money on them do not move.
+1. Near-black page (`#0F0F0F`). Depth comes from three raised grey steps, rounded corners and soft black shadows. No glow, no blur, no tinted shadow.
+2. One typeface, Instrument Sans, weights 400 to 700, served from `web/src/styles/fonts/` and named once, in the token `--font-sans`. No CDN, no second family, no monospace.
+3. Black and white with one accent, gold `#C9B37E`. Gold marks the primary action of a view, the active or selected state, a fit, a money amount and keyboard focus. Everything else is white and grey.
+4. The primary button is the accent with dark text (`#0F0F0F`, never white); every other button is a hairline pill.
+5. One curve, four durations (section 8). Money does not move.
 
 ## 2. Tokens
 
-How tokens exist in code (described, not coded): each row is one CSS custom property declared on `:root` in `web/src/styles/tokens.css`, named `--<token>`. The Tailwind 3.4 theme references the variables, so a class and a variable always agree. The theme **replaces** Tailwind's default colour palette (only `transparent`, `current`, `black`, `white` and the tokens below exist), so a class such as a default violet or amber cannot be used by accident. Opacity modifiers on token colours are not supported and not used: every wash and hairline is its own token. Spacing keeps Tailwind's default 4 px scale. Tailwind key names are given in the last column.
+How tokens exist in code (described, not coded): each row is one CSS custom property declared on `:root` in `web/src/styles/tokens.css`, named `--<token>`. The Tailwind 3.4 theme references the variables, so a class and a variable always agree. The theme **replaces** Tailwind's default colour palette (only `transparent`, `current`, `black`, `white` and the tokens below exist), so a default palette class (a stock purple or amber) cannot be used by accident. Opacity modifiers on token colours are not supported and not used: every wash and hairline is its own token. Spacing keeps Tailwind's default 4 px scale. Tailwind key names are given in the last column.
 
 ### 2.1 Surfaces, text, lines
 
@@ -41,22 +46,25 @@ How tokens exist in code (described, not coded): each row is one CSS custom prop
 | `focus` | `#f4f3f7` | the focus ring (2 px, 2 px offset). Neutral on purpose: focus is not a match | `colors.focus` |
 | `scrim` | `rgba(0,0,0,0.72)` | behind Sheet and Dialog | `colors.scrim` |
 
-### 2.2 Violet set (matched / live / active choice only)
+### 2.2 The accent (gold)
+
+One accent, written once in `web/src/styles/tokens.css`. No component writes the hex.
 
 | Token | Value | Used for | Tailwind key |
 |---|---|---|---|
-| `match` | `#7c6af7` | graphics: winner ring, live dot, selected border, winner links in the Field | `colors.match.DEFAULT` |
-| `match-fg` | `#a99fff` | violet text (9:1 on black). Text is never set in `match` itself | `colors.match.fg` |
-| `match-wash` | `rgba(124,106,247,0.14)` | fill of a selected chip or selected card | `colors.match.wash` |
-| `match-rule` | `rgba(124,106,247,0.45)` | border of a selected chip or selected card | `colors.match.rule` |
+| `accent` | `#C9B37E` | the fill of the primary button and of the navigation's call to action; accent text, lines, the active marker, the focus ring | `colors.accent.DEFAULT` |
+| `accent-hover` | `#D6C293` | the accent fill under the pointer | `colors.accent.hover` |
+| `accent-pressed` | `#B39E6C` | the accent fill while pressed | `colors.accent.pressed` |
+| `accent-soft` | `rgba(201,179,126,0.14)` | the tint behind a selected card, chip or row | `colors.accent.soft` |
+| `on-accent` | `#0F0F0F` | text and icons on the accent. White on gold is about 2:1 and is never used | `colors['on-accent']` |
 
-### 2.3 Gold set (money moments only)
+Two families of older names point at the same colour, by meaning, so screens need no change: `match`, `match-fg`, `match-rule` (a fit, the active choice) are `accent`; `match-wash` is `accent-soft`; `money` and `money-rule` are `accent`; `money-wash` is `accent-soft`. `focus` is `accent`. On Paper (a light surface) amounts and the focus ring are `doc-fg`: gold is too light to read on white.
 
-| Token | Value | Used for | Tailwind key |
-|---|---|---|---|
-| `money` | `#e8b84c` | the decisive amount: `Money` with `tone="gold"` (11:1 on black) | `colors.money.DEFAULT` |
-| `money-wash` | `rgba(232,184,76,0.14)` | fill behind the one result row of a breakdown | `colors.money.wash` |
-| `money-rule` | `rgba(232,184,76,0.40)` | the rule above a total | `colors.money.rule` |
+There is no purple, violet or lilac anywhere: no value, no token, no class.
+
+### 2.3 Top navigation tokens
+
+`nav-h` 64 px; `nav-bg` `#0F0F0F`; `nav-hover` `#161618`; `nav-active` `#1C1C1F`; `nav-pressed` `#121214`; `nav-rule` `#272727`; `nav-fg` `#C9C9D1`; `nav-fg-strong` `#FFFFFF`; `nav-live` is `state-ok` (`#4CCB8F`). Rules in section 7.
 
 ### 2.4 Offer status colours
 
@@ -93,13 +101,15 @@ Status is never carried by colour alone: every pill has a fixed word and a fixed
 | `radius-full` | 999 px | buttons, chips, pills, avatars |
 | `radius-doc` | 3 px | Paper (documents are nearly square) |
 | spacing | 4 px unit; allowed steps 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80 | gap inside a card 12 or 16; card padding 20 (24 from 1440 wide); gap between cards 24; section gap 40 or 48 |
-| `lift-1` | fill `surface-1`; ring 1 px `rule-1`; inner top highlight 1 px `rgba(255,255,255,0.04)` | a flush panel on the page |
-| `lift-2` | fill `surface-2`; ring 1 px `rule-2`; inner top highlight `rgba(255,255,255,0.06)`; drop `0 18px 40px -24px rgba(0,0,0,0.9)` | a card on a panel or on the page |
-| `lift-3` | fill `surface-2`; ring 1 px `rule-2`; inner top highlight `rgba(255,255,255,0.08)`; drop `0 40px 80px -30px rgba(0,0,0,0.95)` | sheet, dialog, toast, sticky offer tray |
-| `ease-stage` | `cubic-bezier(0.16, 1, 0.3, 1)` | every transition and animation |
-| `dur-press` | 150 ms | hover, press, focus, toggle, pill colour change |
-| `dur-move` | 400 ms | enter and exit of cards, sheet, dialog, toast; height changes |
-| `dur-travel` | 900 ms | FlyIn, the Field's phase changes |
+| `lift-1` | fill `surface-1` (`#161618`); a hairline at 6% white; a lit top edge; a soft black shadow | a panel on the page |
+| `lift-2` | fill `surface-2` (`#1C1C1F`); the same, with a deeper shadow | a card on a panel or on the page; a clickable `lift-1` under the pointer |
+| `lift-3` | fill `surface-2`; the deepest shadow | sheet, dialog, toast, sticky offer tray |
+| `ease` (also `ease-stage`) | `cubic-bezier(0.16, 1, 0.3, 1)` | every transition and animation |
+| `dur-press` | 120 ms | press down, the focus ring, exits |
+| `dur-quick` | 180 ms | hover, colour, small state changes, menus opening |
+| `dur-move` | 240 ms | release after a press, selection, route content |
+| `dur-panel` | 320 ms | panels, sheets, accordions, the sliding marker |
+| `dur-long` (also `dur-travel`) | 480 ms | the ceiling: a bar filling from zero, once |
 | `layer-sticky` | 10 | top bar, sticky offer tray |
 | `layer-fly` | 20 | FlyIn while travelling |
 | `layer-scrim` | 40 | scrim |
@@ -107,11 +117,11 @@ Status is never carried by colour alone: every pill has a fixed word and a fixed
 | `layer-dialog` | 60 | Dialog |
 | `layer-toast` | 70 | Toast |
 
-Elevation is three levels and no more. No shadow or ring is ever tinted violet or gold. On black the drop shadows are nearly invisible; the fill step and the ring do the work, which is also what survives a projector.
+Elevation is three levels and no more. Shadows are black, never tinted, and never a glow. A clickable panel takes the next level's shadow under the pointer.
 
 ## 3. Type
 
-Family: `"Mona Sans Variable", system-ui, sans-serif`. Import the package's `wdth.css` stylesheet (confirmed in version 5.3.1: it carries both the weight and the width axis; the default `index.css` carries weight only), because figures are set slightly condensed and the display style slightly expanded. Weights are variable-axis values, not the usual hundreds.
+Family: the token `--font-sans`, which is `"Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`. Two woff2 files (Latin and extended Latin, for ă, ș, ț) in `web/src/styles/fonts/`, loaded by two `@font-face` rules at the top of `tokens.css`; `fonts/README.md` has the source and the licence. The typeface has one axis, weight, from 400 to 700: body text is 400, labels 500, titles 600 or 700. Nothing is set above 700 or below 400, and there is no width axis (no `font-stretch`). Sizes are in `tailwind.config.ts`; the weight and width columns of the table below are superseded by this paragraph. Titles stay in capitals.
 
 | Style | Size / line height | Weight | Width | Tracking | Used for |
 |---|---|---|---|---|---|
@@ -180,7 +190,7 @@ Purpose: every action. Renders a native button (or its child when `asChild`).
 | `asChild` | `boolean` | render the child element with button styling (links) |
 | native button attributes | | `type`, `disabled`, `onClick`, ... |
 
-States: rest; hover (`ink` goes to `#ffffff`, `ghost` fills `surface-2`); press (scale 0.98, `dur-press`); focus (ring); disabled (fill `surface-3`, text `fg-4`); loading. No violet or gold button exists.
+States: rest; hover (`ink`, the accent fill, goes to `accent-hover`; `ghost`'s hairline goes to white); press (scale 0.97 from pointer down, `ink` goes to `accent-pressed`); focus (the 2 px accent ring); disabled (no fill, text `fg-4`); loading. One `ink` button per view.
 
 ### Surface
 Purpose: the three elevations.
@@ -202,10 +212,10 @@ Purpose: the only picture of a person or company: a generated monogram. There is
 |---|---|---|
 | `id` | `string` | hashed to pick the colour; same id, same colour, everywhere |
 | `name` | `string` | initials: first letters of the first two words; one word gives its first two letters; uppercase |
-| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`, default `'md'` | 24, 32, 40, 56, 72 px circle |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` or a number, default `'md'` | 24, 32, 40, 56, 72 px circle; a number is a diameter in px, for a screen whose own rules give one (the inbox list: 44) |
 | `ring` | `'none' \| 'example' \| 'match'`, default `'none'` | `example`: 1.5 px dashed `fg-3` ring (roster-lane profiles). `match`: 2 px solid `match` ring (a winner, a selected profile) |
 
-Colour rule: FNV-1a 32-bit hash of `id`, modulo 10, into ten fixed hues: 0, 18, 95, 140, 165, 190, 210, 225, 310, 335 degrees; fill `hsl(h 32% 22%)`, initials `hsl(h 60% 84%)`, weight 600. The palette skips the violet and gold bands on purpose, so an avatar can never read as "matched" or "money". The same file exports `monogram(id, name)` returning `{ initials, fill, text }` so the Field can draw identical monograms on canvas.
+Colour rule: FNV-1a 32-bit hash of `id`, modulo 10, into ten fixed hues: 0, 18, 95, 140, 165, 190, 210, 225, 75, 350 degrees; fill `hsl(h 32% 22%)`, initials `hsl(h 60% 84%)`, weight 600. The palette has no hue between blue and red (no purple, magenta or pink) and none near the accent's gold, so an avatar can never read as "matched" or "money". The same file exports `monogram(id, name)` returning `{ initials, fill, text }` so the Field can draw identical monograms on canvas.
 
 ### Chip
 Purpose: a small fact (niche, city, tier, parsed brief field, quoted evidence, a sample brief's label) or a toggle.
@@ -214,7 +224,7 @@ Purpose: a small fact (niche, city, tier, parsed brief field, quoted evidence, a
 |---|---|---|
 | `tone` | `'neutral' \| 'match' \| 'evidence'`, default `'neutral'` | `neutral`: `surface-3`, `fg-2`. `match`: `match-wash`, `match-fg` (a parsed field that drove the match). `evidence`: hairline border, text in quotation marks |
 | `icon` | `ReactNode` | optional 14 px glyph |
-| `selected` | `boolean` | only with `onClick`: the active choice, violet |
+| `selected` | `boolean` | only with `onClick`: the active choice, the accent |
 | `onClick` | `() => void` | makes it a toggle button with `aria-pressed` |
 | `size` | `'md' \| 'lg'`, default `'md'` | `md`: 28 px high, `label` type (14 px). `lg`: 36 px high, `body` type (16 px), for the parsed brief chips, which are read on stage |
 
@@ -273,7 +283,7 @@ Purpose: how well a profile fits the brief, in a word, never a number or a perce
 |---|---|---|
 | `level` | `'strong' \| 'partial' \| 'loose'` | the item's contract field `fitLevel` (computed by server code, not by the model), passed straight through. Renders "Strong", "Partial" or "Loose" with a three-bar glyph (3, 2 or 1 bars filled) |
 
-`strong`: text `match-fg`, bars `match` (a strong fit is a match, so violet is allowed). `partial`: `fg-1`. `loose`: `fg-3`. No fill, `label` type, 24 px high. Static.
+`strong`: text `match-fg`, bars `match` (a strong fit is a match, so the accent is allowed). `partial`: `fg-1`. `loose`: `fg-3`. No fill, `label` type, 24 px high. Static.
 
 ### AiMark
 Purpose: the "AI" label that sits on every sentence a model wrote at run time (A6).
@@ -283,7 +293,7 @@ Purpose: the "AI" label that sits on every sentence a model wrote at run time (A
 | `children` | `ReactNode` | optional: the model-written sentence. Rendered right after the badge, on the same baseline: the badge leads the sentence, so a line clamp on the parent can never cut it off and the two cannot be cropped apart |
 | `source` | `'ai' \| 'template'`, default `'ai'` | pass the item's `reasonSource` straight through; `template` renders the children with no badge |
 
-The badge: the letters "AI" in `micro` type, `fg-2` on `surface-3`, 20 px high, `radius-sm`, with the title "Written by an AI model from public profile data. Can be wrong." Neutral, never violet.
+The badge: the letters "AI" in `micro` type, `fg-2` on `surface-3`, 20 px high, `radius-sm`, with the title "Written by an AI model from public profile data. Can be wrong." Neutral, never the accent.
 
 ### Skeleton
 Purpose: the loading look. Spinners do not exist in this app.
@@ -408,7 +418,7 @@ Purpose: a notice that belongs to the whole view: thin or no coverage, ranked by
 | `action` | `ReactNode` | optional single ghost Button at the right ("Retry") |
 | `children` | `ReactNode` | one or two sentences, `body` type |
 
-Neutral ink in both tones: never red, never gold, never violet. Full width of the content column, `radius-md`, `role="status"`. It does not dismiss itself and does not animate beyond the standard entrance.
+Neutral ink in both tones: never red, never the accent. Full width of the content column, `radius-md`, `role="status"`. It does not dismiss itself and does not animate beyond the standard entrance.
 
 ### Paper
 Purpose: the light document sheet for the contract and the invoice. The only light surface.
@@ -436,7 +446,7 @@ Purpose: moves its child from a point in the viewport to the child's own layout 
 Travel: transform only (translate and scale), `dur-travel`, `ease-stage`, on `layer-fly`. Standard entrance (no origin, or reduced motion): opacity 0 to 1 and 8 px rise in `dur-move`.
 
 ### PageShell
-Purpose: the frame of every route: top bar (56 px) with `APP_NAME`, content column, toast host, the corner switch between the two surfaces, and a one-line footer for the demo disclaimer.
+Purpose: the frame of every route: the top navigation (64 px, section 7), content column, toast host, the corner switch between the two surfaces, and a one-line footer for the demo disclaimer.
 
 | Prop | Type | Meaning |
 |---|---|---|
@@ -444,18 +454,17 @@ Purpose: the frame of every route: top bar (56 px) with `APP_NAME`, content colu
 | `identity` | `{ name: string; detail?: string }` | who the viewer is, right side of the bar ("ZMEU Energy", "Ilinca Pop, Brand Manager") |
 | `actions` | `ReactNode` | optional controls in the bar |
 | `width` | `'narrow' \| 'default' \| 'wide'`, default `'default'` | content max width 720, 1216, or full bleed |
+| `footer` | `boolean`, default `true` | the demo note under the page; `false` on `/` |
 | `children` | `ReactNode` | |
 
 ### toast()
-Purpose: a brief notice. Not a component: an imperative function exported from `@/ui`, `toast({ title, body?, tone?, durationMs? })`, where `tone` is `'neutral' | 'live' | 'error'` (default neutral; `live` carries the violet dot: an answer or a counter just arrived for the viewer; an offer arriving in the inbox list is shown by the row's "Live" marker, not by a toast) and `durationMs` defaults to 4 000. The host is mounted once by PageShell. Bottom-right, `lift-3`, at most three stacked, `role="status"`. Money amounts inside a toast use `Money`.
+Purpose: a brief notice. Not a component: an imperative function exported from `@/ui`, `toast({ title, body?, tone?, durationMs? })`, where `tone` is `'neutral' | 'live' | 'error'` (default neutral; `live` carries a white dot: an answer or a counter just arrived for the viewer; an offer arriving in the inbox list is shown by the row's "Live" marker, not by a toast) and `durationMs` defaults to 4 000. The host is mounted once by PageShell. Bottom-right, `lift-3`, at most three stacked, `role="status"`. Money amounts inside a toast use `Money`.
 
 ## 5. Rules
 
-**Violet.** Allowed: a winner (ring, link, lock pulse in the Field); a `FitTag` at `strong`; a selected card or chip; a parsed brief field that drove the match; the live dot and the word "Live" on something that just arrived or changed; the active tab's underline; the current step of a flow. Not allowed: buttons, headings, links, focus rings, icons for decoration, gradients, glows, candidates that have not won (they are bright `fg-1`).
+**Accent.** The platform is black and white with one accent, gold `#C9B37E`. Gold is an accent, not a theme. It is used only for: the one primary action in a view; the active or selected state (a selected card, chip or row, the active tab's marker, the active navigation cell's edge, a switch that is on, a checked box); a fit (the `FitTag` at `strong`, a fit meter, a winner in the Field); a money amount (`Money tone="gold"`: the one decisive amount of a card or screen, and a budget meter); the keyboard focus ring. Headings, body text, secondary buttons, cards, panels, borders and icons stay white and grey. No large gold surface, no gold gradient, no gold glow. If a screen ends up with more than a few gold elements, the less important ones turn white (this is why the word "Live" on something that just arrived, and the dot of a live toast, are white). Text on gold is `#0F0F0F`. On a light surface (Paper) gold is not used for text.
 
-**Gold.** Allowed, through `Money tone="gold"` and the two gold tokens only, on these figures and no others: the `{total}` at the end of the offer drawer's totals line (the first gold in the product; the sum and the fee beside it stay plain ink); the "receives" row of a money breakdown (exactly one gold amount per breakdown); the agreed price of an accepted offer; the invoice total on the booking summary and on the invoice. At most one gold figure per card and three per screen. Not allowed: rate cards and estimates on shortlist cards (plain ink), amounts in inbox rows, the platform fee or the commission on their own, tax lines, buttons, status, the Field, anything that is not an amount. No gold appears before the offer drawer.
-
-**Motion.** Only `ease-stage` with the three durations. Animate opacity and transform only; height changes use `dur-move`. Lists enter with a 40 ms stagger, capped at 8 items. Money screens (offer detail, breakdown, booking summary, documents) are still: values cross-fade, nothing slides. With `prefers-reduced-motion: reduce`: no travel, no stagger, no pulse; everything cross-fades in `dur-press`; FlyIn uses the standard fade; the Field runs its DOM level.
+**Motion.** Section 8.
 
 **Layout at 1280 x 720.** Top bar 56 px, leaving 664 px. Twelve columns, 24 px gutters, 32 px outer margins: content 1216 px. The primary action of every view is visible without scrolling, at least 24 px above the bottom edge. Shortlist cards are three columns at 1280 px (from 1150 wide), two at 860, one below. The composer at 1100 px and wider is two columns: the composer on the left, the Field on the right, filling the height with its count line in view; below 1100 px the Field sits under the composer. Breakpoints (Tailwind `screens`, replacing the defaults): `sm` 560, `md` 860, `lg` 1150, `xl` 1440. At 1920 x 1080 the content column stays 1216 px, centred; type does not grow (the presenter zooms the browser to 125% instead).
 
@@ -469,12 +478,109 @@ Purpose: a brief notice. Not a component: an imperative function exported from `
 
 **Composer.** At 1100 px and wider two columns: the composer on the left, the Field at rest on the right, with its count line as the only count on the screen. One `display` headline; one large `TextArea` and a single ink button, "Find who fits". All sample briefs are shown as neutral chips, wrapping to two rows at most. Nothing else: no sidebar, no settings. From two metres a passer-by sees dots, a sentence and a button.
 
-**Shortlist card.** `lift-2`. Top row: Avatar (56 px), name in `h2`, `@handle` and PlatformIcon with label in `fg-3`. Second row: niche chips and followers as `figure-md`. Then `FitTag` on its own line; under it the one-sentence reason in `body-lg`, at most three lines, wrapped in AiMark (the "AI" badge leads the sentence, so the clamp cannot hide it); the optional caveat as one muted line under the reason; `EvidenceChips` with `max={2}`. Roster card, in addition: dashed-ring avatar and the tag "Example. Fictional profile."; the manager line ("Managed by {manager}" or "Independent"); the anchor in plain ink with `AnchorLabel` in its `short` form ("Rate card, from" before a rate; "Estimate. Not a quote." under an estimate range); the checkbox "Add to offer", which turns the card's ring violet when ticked. Index card, in addition: the status line "Public profile. Not on {APP_NAME} yet. Not contacted." and nothing else: **no amount, no estimate, no Money component, no AnchorLabel, no checkbox, no button anywhere on the card**. All cards in a row are the same height; the reason clamps, the card never grows.
+**Shortlist card.** `lift-2`. Top row: Avatar (56 px), name in `h2`, `@handle` and PlatformIcon with label in `fg-3`. Second row: niche chips and followers as `figure-md`. Then `FitTag` on its own line; under it the one-sentence reason in `body-lg`, at most three lines, wrapped in AiMark (the "AI" badge leads the sentence, so the clamp cannot hide it); the optional caveat as one muted line under the reason; `EvidenceChips` with `max={2}`. Roster card, in addition: dashed-ring avatar and the tag "Example. Fictional profile."; the manager line ("Managed by {manager}" or "Independent"); the anchor in plain ink with `AnchorLabel` in its `short` form ("Rate card, from" before a rate; "Estimate. Not a quote." under an estimate range); the checkbox "Add to offer", which turns the card's ring to the accent when ticked. Index card, in addition: the status line "Public profile. Not on {APP_NAME} yet. Not contacted." and nothing else: **no amount, no estimate, no Money component, no AnchorLabel, no checkbox, no button anywhere on the card**. All cards in a row are the same height; the reason clamps, the card never grows.
 
-**Inbox row.** One row per offer on `surface-1`, 72 px high: Avatar and name of the profile, brand name, deliverable, current amount in plain ink, StatusPill, relative time of creation, unread dot while `sent` (8 px, `fg-1`, at the row's left edge). The one-line reason (truncated, with AiMark when the reason source is `ai`) appears only at 860 px and wider. Arrival: the row rises in once (`dur-move`) and its StatusPill is `live` (violet dot plus the word "Live") for 10 s; no toast. The selected row has the violet ring. Rows never reorder under the cursor.
+**Inbox row.** One row per offer on `surface-1`, 72 px high: Avatar and name of the profile, brand name, deliverable, current amount in plain ink, StatusPill, relative time of creation, unread dot while `sent` (8 px, `fg-1`, at the row's left edge). The one-line reason (truncated, with AiMark when the reason source is `ai`) appears only at 860 px and wider. Arrival: the row rises in once (`dur-move`) and its StatusPill is `live` (a white dot plus the word "Live") for 10 s; no toast. The selected row has the accent ring. Rows never reorder under the cursor.
 
 **Money breakdown.** A still panel, `lift-2`, read top to bottom like a receipt. Each line: a plain-words label in `body` on the left, a `figure-sm` or `figure-md` amount right-aligned in a tabular column; deductions carry the true minus. One hairline, then the "receives" row with `money-wash` behind it, its label in `h3` and its amount in gold at `figure-xl`. That is the only gold amount in the breakdown. Worked example, managed profile: brand offers €3,500, your commission 20% −€700, TAVO receives €2,800, with the neutral note that this is €500 under the rate card and the suggested counter is €4,000; at €4,000: commission −€800, receives €3,200. Independent: brand offers €1,500, income tax withheld at source (6%) −€90, Ada Solc receives €1,410. Arithmetic is visible: a juror can add the lines up.
 
 **Document on paper.** A Paper sheet centred on black with 40 px of black around it: title at `h1` in `doc-fg`, a meta block top right, body at 16 / 26 px, tables with `doc-rule` lines and a `doc-band` header, amounts right-aligned in tabular figures, the total row marked by a 2 px `doc-money` rule and the words "+ VAT where applicable". The footnote is always printed. The contract preview is one `Dialog` at `size="md"` holding one `Paper` with `watermark="MODEL"`; nothing else is in the dialog but a close control. It must look like something a finance team would accept as a draft, not like a dark-mode card turned white.
 
 **The crop test (B4), applied to design.** No rectangle that could be cropped from any screen contains both a real handle and a euro amount. Index-lane cards have no money at all. When the index lane is on, it is a separate tab of the shortlist, built with `Tabs`: "Bookable now" and "Also fits, from the open index". While the index tab is open, no budget line, tray, tracker, roster card or euro amount is rendered anywhere on the screen, so no crop of that screen can hold both. With the lane off (the default) there are no tabs and no real handles. A toast with an amount never names an index profile.
+
+## 7. Top navigation
+
+A "grid bar": one row of full-height square cells, in `PageShell`. Styles are the `nav-*` classes in `tokens.css`; colours are the `nav-*` tokens (section 2.3).
+
+- **Bar.** 64 px high, solid `#0F0F0F` (never transparent: it sits above a film), a 1 px `#272727` line and a soft black shadow under it, sticky at the top, above the page in z-order. No radius anywhere in it.
+- **Cells, left to right.** The mark and the name (a ring of twelve gold dots, 32 px, from faint at the top to full after one turn, as in the logo Miriam supplied on 12 Dec; the first word of `APP_NAME` at 20 px, weight 700, tracking 0.04em; links to `/`). Brand, Inbox, Studio: one cell each, padding 0 32 px, a 1 px line at the right. Then who is acting (monogram; name and detail from 1024 px), not a control. Then the connection: an 8 px green square and "Live" while the polls answer, a grey pulsing square and "Reconnecting." while they do not. Last, the call to action "Write a brief": the accent fill, dark text, to `/brand`.
+- **Text.** 13 px, weight 700, capitals, tracking 0.08em.
+- **States.** Rest: no fill, text `#C9C9D1`. Hover: fill `#161618`, text white. Active route: fill `#1C1C1F`, text white, a 3 px gold top edge, `aria-current="page"`; the edge is one element that slides from the old cell to the new one (`dur-panel`). Pressed: scale 0.97 and a darker fill. Keyboard focus: a 2 px gold ring set 2 px in; on the call to action the ring is dark, because gold on gold does not show.
+- **Gold in the bar.** Four places only: the dots of the mark, the active cell's edge, the call to action, the focus ring.
+- **Accessibility.** A `nav` named "Main" with real links; every cell at least 44 px each way; the active cell is marked by its edge and its fill, not by colour alone.
+- **Width.** From 720 to 899 px the cells' padding is 20 px and the connection keeps its square only. Under 720 px the bar shows the mark, a 64 x 64 "Menu" cell and the call to action; "Menu" opens a full-width list under the bar, one 64 px cell per area, 1 px lines between them, same states. Escape closes it; so does a route change.
+
+## 8. Motion
+
+Calm and quick: things respond at once and settle softly. No bounce, no overshoot, no glow, no blur.
+
+- **One curve, four durations**, as tokens (section 2.6): `ease` `cubic-bezier(0.16, 1, 0.3, 1)`; `dur-press` 120 ms; `dur-quick` 180 ms; `dur-move` 240 ms; `dur-panel` 320 ms. Nothing runs longer than 480 ms (`dur-long`). A component does not write a duration or a curve by hand.
+- **What moves.** Transform and opacity; on small elements also fill, colour, border colour and shadow. Never width, height, position, margin or padding. Nothing shifts the layout around it.
+- **Every clickable thing has three states**, from the shared classes: hover (fill or colour, `dur-quick`); press (`press`: scale 0.97 from pointer down in `dur-press`, back in `dur-move`; `press-soft`: 0.99 for a large card or a row); keyboard focus (the 2 px gold ring, in `dur-press`).
+- **Named moves.** The active marker of the navigation, Tabs and Segmented is one element that slides (`dur-panel`). A role card or a list row (`hover-edge`): the gold top edge wipes in from the left (`dur-move`), the fill goes to `#161618`, the arrow (`nudge`) moves 6 px. Selecting: the tint fades in (`dur-quick`), the tick draws itself, a fit or budget bar fills from zero once (480 ms). A switch's thumb and a box's tick: `dur-quick`. The menu under the bar: opacity and 6 px, `dur-quick` in, `dur-press` out. Dialog and sheet: the backdrop fades in `dur-quick`, the panel comes in `dur-panel`, out in `dur-quick`. A toast comes up 12 px in `dur-move`, leaves in `dur-quick`. A new page's content fades in and rises 8 px in `dur-move`; the bar does not animate.
+- **What stays still.** Money never animates: amounts, fees and totals change at once, no counting, no sliding digits. Body text does not move after the page has entered. No scroll-driven effect, parallax or decorative loop. (A skeleton's shimmer and a "working" pulse are loading indicators, not decoration; the match visual is the product's own picture and keeps its sequence.)
+- **Reduced motion.** With `prefers-reduced-motion: reduce` nothing moves or scales; short opacity and colour changes stay.
+
+## 9. Inbox list
+
+The inbox while no offer is open: one list of offers across the content width, no empty pane and
+no block per status. Built in `web/src/features/inbox/InboxIndex.tsx` with the classes of
+`inbox-list.css`. With an offer open the screen is as before (the tabs, the list as a pane, the
+offer beside it); nothing in the opened offer changed.
+
+**Tokens.** Page `surface-0` `#0F0F0F`, panel `surface-1` `#161618`, hover `surface-2` `#1C1C1F`.
+Lines `line-1` `#272727`, `line-2` `#2A2A2D`, `line-3` `#3A3A3A`. Text `text-1` `#FFFFFF`,
+`text-2` `#C9C9D1`, `text-3` `#A1A1AA`. Gold `accent`, text on it `on-accent`. Green `state-ok`
+`#4CCB8F` with `ok-line` (50%), red `no` `#FF6166` with `no-line` (50%). No colour is written in
+the feature's own files.
+
+**Page.** A column of at most 1040 px, centred, padding 40 px 48 px, 28 px between blocks. Under
+720 px the padding is 24 px 16 px. In a window shorter than 640 px the top and bottom padding is
+24 px and the gap 20 px, so the four example offers fit a 1024 x 576 screen without scrolling.
+
+1. **Header row**, wraps, centred on its line. Left: the title "Inbox" (40 px, weight 700,
+   line-height 1, tracking -0.01em, capitals by style), alone: the roster line that stood under it
+   was taken out (Miriam: it crowded the page). Right: a small question, "Who are you?" (14 px, `text-3`), and
+   one button that answers it with the point of view in use: 44 px high, radius 999 px, a 1 px
+   `line-2` border, a 28 px avatar, the name (14 px, weight 600, `text-1`) and a chevron. Hover
+   and open: `surface-2`, a `line-3` border; open turns the chevron over. It opens a short list
+   under it (`surface-1`, a `line-2` border, radius 16 px, a black shadow), a `role="group"` named
+   by the question, with one button per point of view: Velar Music, Vireo Talent, Independents,
+   each 44 px high with its avatar, its name, the number of offers waiting for an answer (12 px,
+   weight 700, `text-3`, tabular figures) and a tick on the one in use (`aria-pressed`). Choosing
+   one closes the list and puts focus back on the button; so do Escape, a click outside and focus
+   leaving. Under 720 px the question sits under the title and the list opens from the left.
+2. **Status filter** (`role="group"`, named "Filter by status"): All, New, Accepted, Declined, each
+   with its count for the selected roster, over a 1 px `line-2` bottom line. A button is 44 px
+   high, padding 0 16 px, no fill, 13 px, weight 700, capitals, tracking 0.08em, `text-2`, the
+   count in `text-3`. Selected: `text-1` and a 2 px gold bottom edge, `aria-pressed="true"`. All
+   is the default; another point of view starts from All again; coming back from an offer keeps the
+   filter.
+3. **The list**: one panel, `surface-1`, a 1 px `line-1` border, radius 16 px, one row per offer
+   with a 1 px `line-1` line between rows. Order: New, then countered, Accepted, Declined; inside
+   each, newest first, as before.
+
+**Row.** The whole row is the link to the offer. 76 px high, padding 0 24 px, 16 px between its
+parts. Left to right: the avatar, 44 px (hidden from assistive technology); the name (16 px,
+weight 700 while the offer is New, 500 otherwise) over "Brand · deliverable" (14 px, `text-3`),
+each on one line with an ellipsis; the amount, in a 96 px column, right-aligned, 18 px, weight 700,
+tabular figures, through `Money`; the status chip, right-aligned in a 128 px column; a chevron,
+18 px, `text-3`. Hover: `surface-2`, and the chevron moves 4 px to the right and turns gold.
+Pressed: scale 0.985. Focus: a 2 px gold outline. The row's name, as read aloud, is the name, the
+brand, the deliverable, the amount and the status. Under 720 px the chevron is hidden, the amount
+sits above the chip, and the row may grow.
+
+**Status chip.** 28 px high, padding 0 10 px, radius 999 px, 12 px, weight 700, tracking 0.06em,
+capitals, a 14 px icon and the word, never colour alone.
+
+| Offer | Chip |
+|---|---|
+| sent, viewed | "New": gold fill, `on-accent` text, a filled dot |
+| countered | "Countered": no fill, a `line-3` border, `text-2`, two arrows. The word is the status pill's own; the filter has no button for it, so it shows under All |
+| accepted | "Accepted": no fill, an `ok-line` border, `state-ok`, a check |
+| declined | "Declined": no fill, a `no-line` border, `no`, an x |
+
+**Gold on this screen**: the New chip, the selected filter's edge, the focus ring and the chevron of
+the row under the pointer. The tick in "Who are you?" is white.
+
+**Empty.** A roster or filter with no offers shows one box in place of the panel: padding
+28 px 24 px, a 1 px dashed `line-3` border, radius 16 px, 15 px, `text-2`, "No offers here yet."
+Loading shows three still rows; an error shows the retry in the panel's place.
+
+**Motion.** Fill, border colour and transform on the one curve: 120 ms for the press, 180 ms for
+hover and colour, 240 ms for the chevron. An offer that arrives while the list is open rises in
+(`rise`). Amounts never move. With reduced motion every transition is off.
+
+**Left out on this screen**, by the requests that shaped it: the roster line under the title, the
+dashed "example" ring round the avatar, the unread dot (the New chip and the heavier name say it)
+and the time of the offer.

@@ -29,7 +29,7 @@ needs CORS, an API base variable and two URLs. One origin removes all of that.
 | Styling | Tailwind **3.4.17**, `postcss` 8, `autoprefixer` 10, CSS variables for tokens | a bare `pnpm add tailwindcss` installs v4, which is set up differently |
 | Motion, state, data | framer-motion 12, zustand 5 with `persist`, @tanstack/react-query 5 | |
 | UI helpers | `clsx` 2, `tailwind-merge` 2.6, `class-variance-authority` 0.7, `@radix-ui/react-dialog` 1, `@radix-ui/react-slot` 1, `lucide-react` 1 | dialog and drawer focus handling is not hand-rolled |
-| Font | `@fontsource-variable/mona-sans` 5, bundled | nothing on the demo path loads from a third-party host |
+| Font | Instrument Sans, two woff2 files in `web/src/styles/fonts/` (branch `frontend-reference`) | nothing on the demo path loads from a third-party host. The earlier font package is still listed in `package.json`, unused, until the lead removes it |
 | Server | Fastify 5, @fastify/static 8, @fastify/rate-limit 10, `zod` 3.25 | zod 3, not 4 |
 | Server run | `tsx` 4: `tsx server/index.ts` in production too; `moduleResolution: Bundler` | no server build step, no `.js`-extension import errors |
 | Model SDKs | `openai` 6.x; `@anthropic-ai/sdk` 1, installed, used only if a key exists | |

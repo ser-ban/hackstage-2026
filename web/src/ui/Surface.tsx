@@ -6,9 +6,9 @@ export interface SurfaceProps extends HTMLAttributes<HTMLElement> {
   level?: 1 | 2 | 3;
   /** 0, 12, 16 and 20 px. `lg` is for a hero panel. */
   padding?: 'none' | 'sm' | 'md' | 'lg';
-  /** Hover raises the fill and the ring; gives under the pointer. */
+  /** Hover raises the fill, the ring and the shadow; gives a little under the pointer (0.99). */
   interactive?: boolean;
-  /** The active choice: violet ring and wash. */
+  /** The active choice: accent ring and wash. */
   selected?: boolean;
   /** Pointer light: a soft wash and a lit edge that follow the pointer. For clickable cards. */
   light?: boolean;
@@ -34,7 +34,7 @@ export const Surface = forwardRef<HTMLElement, SurfaceProps>(function Surface(
       levels[level],
       paddings[padding],
       light && 'light-card',
-      interactive ? 'press cursor-pointer' : 'transition-shadow duration-press ease-stage',
+      interactive ? 'press press-soft cursor-pointer' : 'transition-shadow duration-quick ease-stage',
       interactive && !selected && 'hover:[--lift-ring:var(--rule-3)]',
       interactive && !selected && hoverFill[level],
       selected && '[--lift-ring:var(--match-rule)]',

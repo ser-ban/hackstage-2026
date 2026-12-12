@@ -220,7 +220,7 @@ export function easeStage(t: number): number {
 
 /**
  * What a candidate is once the result is in, `sinceMs` after resolve. A winner is set apart from the
- * first frame (`chosen`: its monogram, still neutral) and turns violet at its lock time (`locked`);
+ * first frame (`chosen`: its monogram, still neutral) and takes the accent at its lock time (`locked`);
  * everything else is on its way back (`returning`) and is an ordinary dot again after 600 ms (`rest`).
  * No candidate that did not win stays lit.
  */

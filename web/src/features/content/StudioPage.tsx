@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { STUDIO_LIMITS, STUDIO_PRESET, type BriefTemplate, type ConceptId, type ContentPreview, type LikenessRosterItem, type MediaPolicy, type Platform } from '@shared/contracts';
 import { compactFollowers } from '@shared/format';
 import { briefPrefillPath } from '@/app/brief-prefill';
-import { useLikenessRoster, useMeta, useStudioPlan, useStudioPlanById, useStudioPreview, useStudioPreviewAvailable, useStudioRosterFits } from '@/lib';
+import { cn, useLikenessRoster, useMeta, useStudioPlan, useStudioPlanById, useStudioPreview, useStudioPreviewAvailable, useStudioRosterFits } from '@/lib';
 import { AuthorityRing, Avatar, Banner, Button, Chip, CountUp, EmptyState, ErrorState, LightCard, Overline, PageShell, PlatformIcon, Segmented, Sheen, Skeleton, Stagger, Surface, TextArea, toast } from '@/ui';
 import { ConceptCard } from './ConceptCard';
 import { ConsentedClip } from './ConsentedClip';
@@ -79,7 +79,7 @@ function NowPlaying({ song, mood, playing }: { song: string; mood: string; playi
         <span aria-hidden="true" className="disc h-[68px] w-[68px] [@media(max-height:640px)]:h-11 [@media(max-height:640px)]:w-11" data-playing={playing} />
         <dl className="m-0 flex min-w-0 flex-1 flex-col gap-0.5">
           <Overline as="dt">{copy.artist}</Overline>
-          <dd className="m-0 truncate text-[30px] font-[640] leading-9 tracking-[-0.03em] text-fg-1 [font-stretch:108%] [@media(max-height:640px)]:text-[24px] [@media(max-height:640px)]:leading-7">{STUDIO_PRESET.artist}</dd>
+          <dd className="m-0 truncate text-[30px] font-[640] leading-9 tracking-[-0.03em] text-fg-1 [@media(max-height:640px)]:text-[24px] [@media(max-height:640px)]:leading-7">{STUDIO_PRESET.artist}</dd>
         </dl>
         <span aria-hidden="true" className="eq" data-playing={playing}>
           {EQ_BARS.map((style, i) => (
@@ -96,42 +96,22 @@ function NowPlaying({ song, mood, playing }: { song: string; mood: string; playi
   );
 }
 
-/** The three concept columns before the strategy is written, and while it is being written. */
-function ConceptSlots({ pending }: { pending: boolean }) {
+/** The three concept columns while the strategy is being written. Before that the page shows none. */
+function ConceptsLoading() {
   return (
-    <div aria-busy={pending || undefined} className="flex flex-col gap-3">
-      {pending ? (
-        <p className="m-0 flex">
-          <Sheen className="text-label">{copy.loading}</Sheen>
-        </p>
-      ) : null}
-      <div className="grid gap-3 md:grid-cols-3" aria-hidden={pending ? undefined : true}>
-        {[1, 2, 3].map((n) =>
-          pending ? (
-            <Surface key={n} level={1} className="flex min-h-[120px] flex-col gap-4 md:min-h-[208px]">
-              <Skeleton width={96} height={24} />
-              <Skeleton width="62%" height={20} />
-              <Skeleton lines={2} />
-              <Skeleton lines={3} />
-            </Surface>
-          ) : (
-            <div key={n} className="concept-slot flex min-h-[120px] flex-col gap-4 p-4 md:min-h-[208px]">
-              <div className="flex items-center justify-between">
-                <span className="h-6 w-24 rounded-sm bg-tint-1" />
-                <span className="text-figure-sm text-fg-4">0{n}</span>
-              </div>
-              <span className="h-4 w-3/5 rounded-[4px] bg-tint-2" />
-              <span className="flex flex-col gap-2">
-                <span className="h-2.5 w-full rounded-[4px] bg-tint-1" />
-                <span className="h-2.5 w-4/5 rounded-[4px] bg-tint-1" />
-              </span>
-              <span className="mt-auto flex flex-col gap-2">
-                <span className="h-2.5 w-full rounded-[4px] bg-tint-1" />
-                <span className="h-2.5 w-2/5 rounded-[4px] bg-tint-1" />
-              </span>
-            </div>
-          ),
-        )}
+    <div aria-busy="true" className="flex flex-col gap-3">
+      <p className="m-0 flex">
+        <Sheen className="text-label">{copy.loading}</Sheen>
+      </p>
+      <div className="grid gap-3 md:grid-cols-3">
+        {[1, 2, 3].map((n) => (
+          <Surface key={n} level={1} className="flex min-h-[120px] flex-col gap-4 md:min-h-[208px]">
+            <Skeleton width={96} height={24} />
+            <Skeleton width="62%" height={20} />
+            <Skeleton lines={2} />
+            <Skeleton lines={3} />
+          </Surface>
+        ))}
       </div>
     </div>
   );
@@ -169,7 +149,7 @@ function CardHead({ id, name, handle, tier, platform, authority }: { id: string;
  * Every card carries the creator's consent level and opens the record where the label sets it
  * (docs/15-content-addon.md section 15); the row above the cards counts the levels of the roster.
  */
-function RosterFits({ mood, manager, action }: { mood: string; manager: string | undefined; action?: ReactNode }) {
+function RosterFits({ mood, action }: { mood: string; action?: ReactNode }) {
   const fits = useStudioRosterFits(mood);
   const list = fits.data?.fits;
   const likeness = useLikenessRoster();
@@ -200,10 +180,7 @@ function RosterFits({ mood, manager, action }: { mood: string; manager: string |
   return (
     <section className="flex flex-col gap-3" data-roster-fits="" data-roster={whole ? 'all' : 'fits'}>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h2 className="m-0 text-h2 text-fg-1">{whole ? likenessCopy.rosterTitleAll : copy.rosterTitle}</h2>
-          {manager ? <p className="m-0 text-label text-fg-3">{copy.rosterNote(manager)}</p> : null}
-        </div>
+        <h2 className="m-0 min-w-0 text-h2 text-fg-1">{whole ? likenessCopy.rosterTitleAll : copy.rosterTitle}</h2>
         {action}
       </div>
 
@@ -340,6 +317,19 @@ export function StudioPage() {
   useEffect(() => {
     if (stagedId) stageRef.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
   }, [stagedId, reduced]);
+  // Which concept cards are open. A card shows its title and hook; the rest opens on request.
+  // A new strategy starts with every card closed.
+  const [openCards, setOpenCards] = useState<ReadonlySet<ConceptId>>(() => new Set());
+  const shownPlan = result?.planId;
+  useEffect(() => setOpenCards(new Set()), [shownPlan]);
+  const toggleCard = (id: ConceptId) =>
+    setOpenCards((was) => {
+      const next = new Set(was);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
   // The strategy arrives under the form: its concepts come to the top of the window, under the bar
   // (a jump under reduced motion), so the page visibly changes at any window height.
   const resultRef = useRef<HTMLDivElement>(null);
@@ -384,6 +374,7 @@ export function StudioPage() {
         approvedBy=""
         preview={onStage ? undefined : panel()}
         stage={onStage ? ({ header, text }) => panel({ size: 'stage', header, children: text }) : undefined}
+        details={onStage ? undefined : { open: openCards.has(concept.id), onToggle: () => toggleCard(concept.id) }}
       />
     );
   };
@@ -395,7 +386,7 @@ export function StudioPage() {
   ) : null;
 
   // One label style for the whole form row: the field's own label and counter, drawn as an overline with the count at its end.
-  const field = 'relative [&>label]:text-micro [&>label]:text-fg-3 [&>span]:absolute [&>span]:right-0 [&>span]:top-0 [&>span]:!leading-[14px] [&>textarea]:!py-2';
+  const field = 'relative gap-2 [&>label]:text-micro [&>label]:text-fg-3 [&>span]:absolute [&>span]:right-0 [&>span]:top-0 [&>span]:!leading-[14px] [&>textarea]:!py-2.5';
 
   return (
     // In a short window (the stage at 125 % zoom is 1024 x 576) the header is compact, so the form and
@@ -414,59 +405,59 @@ export function StudioPage() {
           <NowPlaying song={song} mood={mood} playing={musicPlaying} />
         </header>
 
-        <Surface level={2} padding="none" className="flex flex-wrap items-end gap-x-3 gap-y-3 p-3">
-          <TextArea label={copy.song} value={song} onChange={(value) => setSong(oneLine(value))} maxLength={STUDIO_LIMITS.song} rows={1} onSubmit={submit} className={`${field} w-full sm:w-[180px]`} />
-          <TextArea label={copy.mood} value={mood} onChange={(value) => setMood(oneLine(value))} maxLength={STUDIO_LIMITS.mood} rows={1} onSubmit={submit} className={`${field} min-w-[160px] flex-1`} />
-          <div className="flex flex-col gap-1.5">
-            <Overline as="span">{copy.language}</Overline>
-            <div className="flex h-[38px] items-center">
+        {/*
+          The bar that makes the strategy, built like the brief composer on `/brand`: one raised panel
+          with a soft black shadow, the song and its mood on top, and a footer bar with the two choices
+          and the one button. The panel takes the accent edge while a field in it has focus.
+        */}
+        <div className="studio-maker lift-3 overflow-hidden rounded-[20px] transition-shadow duration-press ease-stage has-[textarea:focus]:shadow-[0_0_0_2px_var(--accent),var(--lift-3-shadow)]">
+          <div className="grid gap-x-5 gap-y-4 px-5 pb-5 pt-[18px] sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)]">
+            <TextArea label={copy.song} value={song} onChange={(value) => setSong(oneLine(value))} maxLength={STUDIO_LIMITS.song} rows={1} size="lg" onSubmit={submit} className={field} />
+            <TextArea label={copy.mood} value={mood} onChange={(value) => setMood(oneLine(value))} maxLength={STUDIO_LIMITS.mood} rows={1} size="lg" onSubmit={submit} className={field} />
+          </div>
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-rule-1 bg-tint-1 py-3 pl-5 pr-3">
+            {/* A category is a plain label; its options sit together in a well, so the two never look alike. */}
+            <div className="flex items-center gap-3">
+              <span className="studio-maker-label">{copy.language}</span>
               <Segmented label={copy.language} size="md" value={lang} onChange={setLang} items={LANG_ITEMS} />
             </div>
-          </div>
-          <div className="flex flex-col gap-1.5 max-sm:w-full">
-            <Overline as="span">{copy.output}</Overline>
-            <div className="flex min-h-[38px] items-center">
-              {/* The second option, with a generated preview, is rendered only when a preview is available.
-                  In a narrow window the two options stand one above the other: nothing is clipped. */}
-              {previewAvailable ? (
-                <Segmented label={copy.output} size="md" value={output} onChange={setOutput} items={OUTPUT_ITEMS} className="max-sm:w-full max-sm:flex-col max-sm:items-stretch" />
-              ) : (
-                <Chip tone="match">{copy.strategyOnly}</Chip>
-              )}
+            <div className="flex max-w-full items-center gap-3 overflow-x-auto">
+              <span className="studio-maker-label">{copy.output}</span>
+              {/* The second option, with a generated preview, is rendered only when a preview is available. */}
+              {previewAvailable ? <Segmented label={copy.output} size="md" value={output} onChange={setOutput} items={OUTPUT_ITEMS} /> : <Chip>{copy.strategyOnly}</Chip>}
             </div>
+            <Button size="lg" shape="pill" onClick={submit} loading={plan.isPending} disabled={!ready} className="ml-auto" iconRight={<ArrowRight aria-hidden="true" />}>
+              {copy.submit}
+            </Button>
           </div>
-          <Button size="lg" onClick={submit} loading={plan.isPending} disabled={!ready} className="ml-auto">
-            {copy.submit}
-          </Button>
-        </Surface>
+        </div>
 
         <section aria-live="polite">
           {plan.isPending ? (
-            <ConceptSlots pending />
+            <ConceptsLoading />
           ) : plan.isError ? (
             <ErrorState title={copy.error} onRetry={submit} />
           ) : result ? (
-            <div ref={resultRef} className="flex scroll-mt-16 flex-col gap-3">
+            <div ref={resultRef} className="flex scroll-mt-[calc(var(--nav-h)_+_12px)] flex-col gap-3">
               <div className="flex flex-col gap-0.5">
                 <h2 className="m-0 text-h2 text-fg-1">{copy.resultTitle(result.song)}</h2>
                 <p className="m-0 text-label text-fg-3">{copy.resultNote}</p>
               </div>
               {result.source === 'fallback' ? <Banner tone="info">{copy.fallbackBanner}</Banner> : null}
               {staged ? (
-                <div ref={stageRef} className="rise scroll-mt-16">
+                <div ref={stageRef} className="rise scroll-mt-[calc(var(--nav-h)_+_12px)]">
                   {card(staged)}
                 </div>
               ) : null}
-              <Stagger solid style={FIRST} className={staged ? 'grid items-stretch gap-3 lg:grid-cols-2' : 'grid items-stretch gap-3 lg:grid-cols-3'}>
+              {/* Closed cards share one height; once one is open each keeps its own, so the others do not stretch. */}
+              <Stagger solid style={FIRST} className={cn('grid gap-3', openCards.size > 0 ? 'items-start' : 'items-stretch', staged ? 'lg:grid-cols-2' : 'lg:grid-cols-3')}>
                 {result.concepts.filter((concept) => concept.id !== staged?.id).map(card)}
               </Stagger>
             </div>
-          ) : (
-            <ConceptSlots pending={false} />
-          )}
+          ) : null}
         </section>
 
-        <RosterFits mood={rosterMood} manager={meta.data?.managers.find((manager) => manager.id === 'mgr_label')?.name} action={findCreators} />
+        <RosterFits mood={rosterMood} action={findCreators} />
 
         <ConsentedClip />
       </Stagger>

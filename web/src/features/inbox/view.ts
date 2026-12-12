@@ -44,6 +44,36 @@ const GROUP_OF_STATUS: Record<Offer['status'], GroupKey> = {
   declined: 'declined',
 };
 
+/** The filter above the list while no offer is open. `all` is the default. */
+export const LIST_FILTERS = ['all', 'new', 'accepted', 'declined'] as const;
+export type ListFilter = (typeof LIST_FILTERS)[number];
+
+/** How many offers each filter shows. A countered offer is still open: it is counted under `all` only. */
+export function filterCounts(offers: readonly Pick<Offer, 'status'>[]): Record<ListFilter, number> {
+  const counts: Record<ListFilter, number> = { all: offers.length, new: 0, accepted: 0, declined: 0 };
+  for (const offer of offers) {
+    const key = GROUP_OF_STATUS[offer.status];
+    if (key !== 'waiting') counts[key] += 1;
+  }
+  return counts;
+}
+
+export interface ListRow {
+  offer: Offer;
+  /** What the row's chip says. */
+  group: GroupKey;
+}
+
+/**
+ * The rows of the one list, under a filter: New first, then the countered ones, Accepted, Declined;
+ * inside each the order of `groupOffers`.
+ */
+export function listRows(offers: readonly Offer[], filter: ListFilter): ListRow[] {
+  return groupOffers(offers).flatMap((group) =>
+    filter === 'all' || filter === group.key ? group.offers.map((offer) => ({ offer, group: group.key })) : [],
+  );
+}
+
 export interface OfferGroup {
   key: GroupKey;
   offers: Offer[];

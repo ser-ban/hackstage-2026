@@ -12,12 +12,12 @@ import { BriefQuote } from './BriefQuote';
 import { findBracket, hasBrackets } from './brackets';
 import { CandidatePanel } from './CandidatePanel';
 import { copy } from './copy';
-import { SampleChips } from './SampleChips';
-import { TemplateChips, type TemplateLang } from './TemplateChips';
+import { TemplateCards, type TemplateLang } from './TemplateCards';
 
 const MAX_LEN = 2000;
 const MIN_LEN = 5;
 const CANCEL_ID = 'brief-cancel';
+const HINT_ID = 'brief-hint';
 
 // A short window: the stage at 125% zoom is 1024 x 576. The composer gives up one line of the field there,
 // so the button, the chips and the Field all stay above the fold.
@@ -132,16 +132,14 @@ export function ComposerPage() {
     }, 0);
   };
 
-  const pickSample = (sample: { text: string; blank?: { start: number; end: number } }) => {
-    setText(sample.text);
-    setFailure(null);
-    selectIn(sample.blank ?? null);
-  };
-
-  const pickTemplate = (value: string) => {
+  // A tile fills its saved sample, a whole brief that can be sent as it is; where the sample marks a
+  // product phrase, that phrase is selected, ready to be typed over. A tile with no sample fills its
+  // template and selects the first bracket.
+  const pickTemplate = (template: { text: string }, sample: { text: string; blank?: { start: number; end: number } } | null) => {
+    const value = sample?.text ?? template.text;
     setText(value);
     setFailure(null);
-    selectIn(findBracket(value));
+    selectIn(sample ? (sample.blank ?? null) : findBracket(value));
   };
 
   // On arrival the caret is in the brief. A brief from the URL is treated like a clicked template.
@@ -183,7 +181,7 @@ export function ComposerPage() {
       identity={{ name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact }}
       className="[@media(max-height:640px)]:pt-4"
     >
-      {/* Resting: the composer column and the framed Field beside it from 1150 px (one column below, Field last).
+      {/* Resting: the composer column and the globe, standing free, beside it from 980 px (one column below, globe last).
           Waiting: the Field takes the main column and the brief becomes the side column. */}
       <div
         className={
@@ -199,14 +197,17 @@ export function ComposerPage() {
         ) : (
           // The column starts a fixed step below the Field's top edge on a tall window, so a message that
           // appears in the composer never moves the headline.
-          <Stagger className="flex min-w-0 flex-col gap-5 lg:pt-[clamp(0px,calc((100vh-740px)*0.5),88px)] [@media(max-height:640px)]:gap-4">
-            <h1 className="m-0 text-display text-fg-1 lg:mb-2 [@media(max-height:640px)]:mb-0">{copy.heading}</h1>
+          <Stagger className="flex min-w-0 flex-col gap-5 lg:pt-[clamp(0px,calc((100vh-756px)*0.5),88px)] [@media(max-height:640px)]:gap-4">
+            {/* Between the h1 size and the display size: about twice the h1 on a wide window. */}
+            <h1 className="m-0 text-[clamp(36px,3.9vw,60px)] font-[700] uppercase leading-[0.95] tracking-[-0.015em] text-fg-1 [text-wrap:balance]">
+              {copy.heading}
+            </h1>
 
             {/* The composer: the field on top, a footer bar with the count, the template language and the one primary button. */}
             <div
               className={cn(
                 'lift-2 rounded-lg transition-shadow duration-press ease-stage',
-                'has-[textarea:focus]:shadow-[0_0_0_1px_var(--match-rule),0_0_0_4px_var(--match-wash),inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-24px_rgba(0,0,0,0.9)]',
+                'has-[textarea:focus]:shadow-[0_0_0_2px_var(--accent),inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-24px_rgba(0,0,0,0.9)]',
               )}
             >
               <div
@@ -255,13 +256,7 @@ export function ComposerPage() {
                 >
                   {text.length} / {MAX_LEN}
                 </span>
-                {hint ? (
-                  <span key={hint} className="rise flex min-w-0 items-center gap-3 text-label text-fg-3">
-                    <span aria-hidden="true" className="h-3 w-px shrink-0 bg-rule-2" />
-                    <span className="truncate">{hint}</span>
-                  </span>
-                ) : null}
-                <span className="ml-auto flex shrink-0 items-center gap-2.5">
+                <span className="ml-auto flex min-w-0 items-center gap-2.5">
                   <Segmented
                     label={copy.templateLang}
                     value={lang}
@@ -271,7 +266,21 @@ export function ComposerPage() {
                       { value: 'en', label: 'EN' },
                     ]}
                   />
-                  <Button size="lg" shape="pill" onClick={() => void submit()} disabled={!canSubmit} iconRight={<ArrowRight aria-hidden="true" />}>
+                  {/* Why the button cannot be pressed yet, beside it and never cut: the page says what it waits for. */}
+                  {hint ? (
+                    <span key={hint} id={HINT_ID} role="status" className={cn('rise min-w-0 text-right text-label', unfilled ? 'text-fg-1' : 'text-fg-2')}>
+                      {hint}
+                    </span>
+                  ) : null}
+                  <Button
+                    size="lg"
+                    shape="pill"
+                    onClick={() => void submit()}
+                    disabled={!canSubmit}
+                    aria-describedby={hint ? HINT_ID : undefined}
+                    className="shrink-0"
+                    iconRight={<ArrowRight aria-hidden="true" />}
+                  >
                     {copy.submit}
                   </Button>
                 </span>
@@ -281,22 +290,18 @@ export function ComposerPage() {
             {meta.isError ? (
               <ErrorState title={copy.pageDataError} onRetry={() => void meta.refetch()} />
             ) : meta.data ? (
-              <div className="flex flex-col gap-4">
-                <TemplateChips templates={meta.data.briefTemplates} lang={lang} text={text} onPick={(t) => pickTemplate(t.text)} />
-                <SampleChips samples={meta.data.sampleBriefs} text={text} onPick={pickSample} />
+              // A step lower than the column's own gap: the templates are a second thing, after the brief.
+              <div className="mt-5">
+                <TemplateCards templates={meta.data.briefTemplates} samples={meta.data.sampleBriefs} lang={lang} text={text} onPick={pickTemplate} />
               </div>
             ) : (
-              <div aria-hidden="true" className="flex flex-col gap-4">
-                {[0, 1].map((row) => (
-                  <div key={row} className="flex flex-col gap-2.5">
-                    <Skeleton width={132} height={10} />
-                    <div className="flex gap-1.5">
-                      {[92, 76, 84, 104].map((w) => (
-                        <Skeleton key={w} width={w} height={24} />
-                      ))}
-                    </div>
-                  </div>
-                ))}
+              <div aria-hidden="true" className="mt-5 flex flex-col gap-3">
+                <Skeleton width={132} height={10} />
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-3">
+                  {[0, 1, 2, 3, 4].map((i) => (
+                    <Skeleton key={i} shape="block" height={112} className="rounded-[18px]" />
+                  ))}
+                </div>
               </div>
             )}
           </Stagger>
@@ -304,12 +309,13 @@ export function ComposerPage() {
 
         {meta.isError ? null : (
           <figure
+            // At rest the globe stands free on the page; during a match it is the framed panel with its bar.
             className={cn(
-              'mf-frame m-0 flex min-w-0 flex-col',
+              'm-0 flex min-w-0 flex-col',
               busy
                 ? // Sized from the window, so the whole Field with both captions is above the fold at any height.
-                  'h-[clamp(300px,calc(100dvh-356px),640px)] lg:col-start-1 lg:row-start-1 lg:h-[min(760px,calc(100dvh-116px))] lg:min-h-[300px]'
-                : 'settle-item h-[340px] lg:h-[min(700px,calc(100dvh-165px))] lg:min-h-[320px]',
+                  'mf-frame h-[clamp(300px,calc(100dvh_-_356px),640px)] lg:col-start-1 lg:row-start-1 lg:h-[min(760px,calc(100dvh_-_var(--nav-h)_-_60px))] lg:min-h-[300px]'
+                : 'mf-free settle-item h-[340px] lg:h-[min(620px,calc(100dvh_-_var(--nav-h)_-_117px))] lg:min-h-[320px]',
             )}
             style={busy ? undefined : ({ '--i': 2 } as CSSProperties)}
           >
@@ -340,8 +346,12 @@ export function ComposerPage() {
                   onResolved={onResolved}
                   className="absolute inset-0"
                 />
-              ) : (
+              ) : busy ? (
                 <Skeleton shape="block" height="100%" className="rounded-none" />
+              ) : (
+                <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
+                  <Skeleton shape="circle" width={240} />
+                </div>
               )}
             </div>
           </figure>

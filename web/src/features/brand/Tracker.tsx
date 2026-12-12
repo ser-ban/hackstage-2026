@@ -97,7 +97,7 @@ export function Tracker({ campaignId, standalone = false }: TrackerProps) {
   }
 
   return (
-    <section className={cn('rise flex scroll-mt-[72px] flex-col gap-3', standalone && 'lg:h-full')}>
+    <section className={cn('rise flex scroll-mt-[calc(var(--nav-h)_+_16px)] flex-col gap-3', standalone && 'lg:h-full')}>
       {standalone ? null : (
         <h2 id={TRACKER_HEADING_ID} tabIndex={-1} className="m-0 flex items-center gap-2.5 text-h1 text-fg-1 outline-none">
           {copy.offersHeading}
