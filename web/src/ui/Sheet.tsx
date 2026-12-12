@@ -31,7 +31,7 @@ export function Sheet({ open, onOpenChange, title, description, side = 'right', 
           onCloseAutoFocus={restoreFocus}
           data-side={side}
           className={cn(
-            'lift-3 fixed z-sheet flex flex-col text-fg-1 outline-none will-change-transform',
+            'lift-3 fixed z-sheet flex flex-col text-fg-1 outline-none',
             'inset-x-0 bottom-0 max-h-[90vh] rounded-t-lg',
             side === 'right' &&
               (width === 'lg'
