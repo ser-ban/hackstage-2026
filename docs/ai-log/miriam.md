@@ -69,3 +69,7 @@ Human changes: none yet
 Sat 15:13 | Claude Code (Fable 5.2) | generated
 web/src/features/inbox/OfferRow.tsx, OfferRow.test.tsx: the time since the offer was sent as the row link's title (Q-inbox-07), with a render test
 Human changes: none yet
+
+Sat 15:41 | Claude Code (Fable 5.2) | generated
+docs/board/inbox.md: the row title published to main after the content test got its timeout; no source change in this entry
+Human changes: none yet
