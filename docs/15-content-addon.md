@@ -434,6 +434,24 @@ line were compared by ear.
 | Ceiling | The clone carries the tone of the recording it was made from. This one came from a calm explainer read, so every take leans monotone |
 | Plan | Using an instant clone through the API needs the Starter plan or above; on pay-as-you-go the call is refused with `ivc_not_permitted` |
 
+**Second round, with a face on screen (12 Dec, afternoon)**
+
+Once the speaker's face was visible, the lead judged the shipped `eleven_v3` settings "nothing
+like me": the most expressive setting, the style tag and the speed-up all trade likeness for
+liveliness. Five more takes were compared:
+
+| Take | Verdict |
+|---|---|
+| `eleven_multilingual_v2`, stability 0.5, similarity 0.9, style 0.0, speaker boost | best: very close to the real voice, brand name perfect. One word ("îmi") sounds slightly read |
+| same model, stability 0.35, style 0.35, speed 1.05 | close to the voice; a faint "zemeu" returns |
+| same model, stability 0.3, style 0.55, speed 1.08 | close to the voice |
+| `eleven_v3`, stability 0.5 or 1.0, no tag | no likeness |
+
+So there are two voice profiles. **Talking clips** (a face is on screen): `eleven_multilingual_v2`
+with the first row's settings, no tag, no speed-up. **Voice-over on faceless clips**: the
+`eleven_v3` recipe above, where liveliness matters more than identity. Raising `style` on v2
+costs pronunciation of the brand name before it buys energy.
+
 **If we come back to it**
 
 1. Record a livelier one-minute sample (talking to a phone, not reading) and clone that: the most
