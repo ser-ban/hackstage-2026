@@ -1,12 +1,14 @@
-// MatchField, level 0: DOM only. Nothing is imported from the orb package at this level.
-import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+// MatchField: the one component BRAND mounts. It owns the contract (captions, attention, the
+// timer-driven hand-off) and picks which level draws: level 0 is DOM only and always available;
+// the canvas level is lazy-loaded, and level 0 shows while it loads and after any failure.
+import { Component, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Coverage, CreatorCard, FieldTuple } from '@shared/contracts';
 import { Avatar } from '@/ui';
-import { captionCounts, countLine, funnelLine, phaseCaptions } from './captions';
+import { FieldDebugContext } from './debug';
+import { useMatchRun, type MatchFieldOrigin, type MatchFieldStatus, type MatchRun } from './match-run';
 import './matchfield.css';
 
-export type MatchFieldStatus = 'idle' | 'parsing' | 'ranking' | 'resolved' | 'error';
-export type MatchFieldOrigin = { id: string; x: number; y: number; size: number };
+export type { MatchFieldOrigin, MatchFieldStatus } from './match-run';
 
 export interface MatchFieldProps {
   status: MatchFieldStatus;
@@ -22,208 +24,172 @@ export interface MatchFieldProps {
   onFocus?: (creatorId: string | null) => void;
   /** Viewport centre and diameter of each winner node at hand-off, in winnerIds order. Fires once per winnerIds value. */
   onResolved?: (origins: MatchFieldOrigin[]) => void;
-  /** Level 0 is the `dom` mode; the canvas levels arrive behind this same prop. */
+  /** `auto` reads ?viz=, then localStorage `matchfield.mode`, then picks canvas; dom under reduced motion or after a failure. */
   mode?: 'auto' | 'canvas' | 'dom';
   className?: string;
 }
 
-/** The one canvas level `canvas` means. Changes only by a commit. Level 0 is always available as `dom`. */
+/** The one canvas level `canvas` means. Changes only by a commit, after that level passed its gate. */
 export const STAGE_LEVEL = 1;
+/** The highest canvas level that exists in this folder. */
+const BUILT_LEVEL = 1;
+export const MODE_STORAGE_KEY = 'matchfield.mode';
 
-const MAX_CANDIDATES = 40;
-const VISIT_MS = 700;
-const ARRIVE_MS = 600;
-const STILL_RANKING_MS = 10_000;
-const HANDOFF_MS = 900;
 const CORE_DOTS = 12;
 
-function Level0({ status, field, coverage, candidates, winnerIds, onFocus, onResolved, className }: MatchFieldProps) {
-  const shown = useMemo(() => (candidates ?? []).slice(0, MAX_CANDIDATES), [candidates]);
-  const active = status === 'ranking' || status === 'resolved';
-  const nodes = active ? shown : [];
+// "Any internal error switches to the DOM level for the rest of the session."
+let canvasFailed = false;
+let chunkMs = 0;
+const FieldCanvas = lazy(() => {
+  const t0 = performance.now();
+  return import('./FieldCanvas').then((m) => {
+    chunkMs = performance.now() - t0;
+    return m;
+  });
+});
 
-  const onFocusRef = useRef(onFocus);
-  onFocusRef.current = onFocus;
-  const onResolvedRef = useRef(onResolved);
-  onResolvedRef.current = onResolved;
-  const nodeEls = useRef(new Map<string, HTMLElement>());
+const readChunkMs = () => chunkMs;
 
-  // Phase of the ranking caption: 0 arrived, 1 comparing, 2 still ranking. Timer-driven.
-  const [rankPhase, setRankPhase] = useState<0 | 1 | 2>(0);
-  useEffect(() => {
-    if (status !== 'ranking') return;
-    setRankPhase(0);
-    const a = setTimeout(() => setRankPhase(1), ARRIVE_MS);
-    const b = setTimeout(() => setRankPhase(2), STILL_RANKING_MS);
-    return () => {
-      clearTimeout(a);
-      clearTimeout(b);
-    };
-  }, [status]);
+const REDUCED = '(prefers-reduced-motion: reduce)';
+function subscribeReduced(listener: () => void) {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => undefined;
+  const mq = window.matchMedia(REDUCED);
+  mq.addEventListener('change', listener);
+  return () => mq.removeEventListener('change', listener);
+}
+const readReduced = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(REDUCED).matches;
 
-  // Attention: a ring hops between candidates in the server's order. Choreography, not a claim.
-  const [focusIndex, setFocusIndex] = useState<number | null>(null);
-  const count = shown.length;
-  useEffect(() => {
-    if (status !== 'ranking' || count === 0) {
-      setFocusIndex(null);
-      return;
-    }
-    setFocusIndex(0);
-    const t = setInterval(() => setFocusIndex((i) => ((i ?? -1) + 1) % count), VISIT_MS);
-    return () => clearInterval(t);
-  }, [status, count]);
-
-  const focusId = focusIndex !== null && status === 'ranking' ? (shown[focusIndex]?.id ?? null) : null;
-  const lastFocus = useRef<string | null>(null);
-  useEffect(() => {
-    if (lastFocus.current === focusId) return;
-    lastFocus.current = focusId;
-    try {
-      onFocusRef.current?.(focusId);
-    } catch {
-      /* a consumer error never breaks the Field */
-    }
-  }, [focusId]);
-  useEffect(
-    () => () => {
-      // Unmount while a candidate is under attention: attention ends.
-      if (lastFocus.current !== null) {
-        lastFocus.current = null;
-        try {
-          onFocusRef.current?.(null);
-        } catch {
-          /* ignore */
-        }
-      }
-    },
-    [],
-  );
-
-  // Hand-off: exactly once per winnerIds value, 900 ms after it arrives. Timer-driven.
-  const winnersKey = status === 'resolved' && winnerIds ? winnerIds.join('\u0000') : null;
-  const firedKey = useRef<string | null>(null);
-  const winnersRef = useRef(winnerIds);
-  winnersRef.current = winnerIds;
-  useEffect(() => {
-    if (winnersKey === null) {
-      // A new run starts clean: the same winners may be handed off again after it.
-      if (status !== 'resolved') firedKey.current = null;
-      return;
-    }
-    if (firedKey.current === winnersKey) return;
-    const t = setTimeout(() => {
-      firedKey.current = winnersKey;
-      const origins: MatchFieldOrigin[] = [];
-      for (const id of winnersRef.current ?? []) {
-        const el = nodeEls.current.get(id);
-        if (!el) continue; // unknown winner id: skipped, no origin
-        const rect = el.getBoundingClientRect();
-        if (rect.width === 0) continue;
-        origins.push({ id, x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, size: rect.width });
-      }
-      try {
-        onResolvedRef.current?.(origins);
-      } catch {
-        /* a consumer error never breaks the Field */
-      }
-    }, HANDOFF_MS);
-    return () => clearTimeout(t);
-  }, [winnersKey, status]);
-
-  const winnerSet = useMemo(() => new Set(status === 'resolved' ? (winnerIds ?? []) : []), [status, winnerIds]);
-  const w = (winnerIds ?? []).length;
-
-  // Captions: every number is a field of a server response.
-  const counts = captionCounts(field, coverage, candidates ? shown.length : null);
-  const c = shown.length;
-  let phase: string | null = null;
-  if (status === 'parsing') phase = phaseCaptions.parsing;
-  else if (status === 'ranking') {
-    if (c === 0) phase = phaseCaptions.none;
-    else if (rankPhase === 0) phase = phaseCaptions.arrived(c);
-    else if (rankPhase === 1) phase = phaseCaptions.comparing(c);
-    else phase = phaseCaptions.stillRanking(c);
-  } else if (status === 'resolved') phase = phaseCaptions.resolved(w);
-
-  let line: string | null = null;
-  if (counts) {
-    line = active && counts.m !== null ? funnelLine({ t: counts.t, m: counts.m, c: counts.c }) : countLine(counts);
+function chosenMode(mode: 'auto' | 'canvas' | 'dom'): 'canvas' | 'dom' {
+  if (mode !== 'auto') return mode;
+  try {
+    const fromQuery = new URLSearchParams(window.location.search).get('viz');
+    if (fromQuery === 'canvas' || fromQuery === 'dom') return fromQuery;
+    const stored = window.localStorage.getItem(MODE_STORAGE_KEY);
+    if (stored === 'canvas' || stored === 'dom') return stored;
+  } catch {
+    /* no storage: fall through */
   }
+  return 'canvas';
+}
 
-  const thinking = status === 'parsing' || status === 'ranking';
+/** Level 0: DOM only. A CSS ring of twelve dots as the core, the candidates as a grid of monograms. */
+function Level0({ run }: { run: MatchRun }) {
+  const debug = useContext(FieldDebugContext);
+  const onLevel = debug?.onLevel;
+  useEffect(() => {
+    onLevel?.(0);
+  }, [onLevel]);
 
+  const nodeEls = useRef(new Map<string, HTMLElement>());
+  const { setOriginReader } = run;
+  useEffect(() => {
+    setOriginReader((id) => {
+      const el = nodeEls.current.get(id);
+      if (!el) return null;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0) return null;
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, size: rect.width };
+    });
+    return () => setOriginReader(null);
+  }, [setOriginReader]);
+
+  const winnerSet = useMemo(() => new Set(run.winners), [run.winners]);
   return (
-    <div className={['mf-root', className].filter(Boolean).join(' ')} data-status={status} data-level={0}>
-      <div className="mf-stage">
-        <div className="mf-core" data-thinking={thinking} aria-hidden="true">
-          {Array.from({ length: CORE_DOTS }, (_, i) => {
-            const angle = (i / CORE_DOTS) * Math.PI * 2 - Math.PI / 2;
+    <div className="mf-stage">
+      <div className="mf-core" data-thinking={run.thinking} aria-hidden="true">
+        {Array.from({ length: CORE_DOTS }, (_, i) => {
+          const angle = (i / CORE_DOTS) * Math.PI * 2 - Math.PI / 2;
+          return (
+            <span
+              key={i}
+              className="mf-core-dot"
+              style={{ transform: `translate(${Math.cos(angle) * 28}px, ${Math.sin(angle) * 28}px)`, animationDelay: `${i * 100}ms` }}
+            />
+          );
+        })}
+      </div>
+      {run.nodes.length > 0 ? (
+        <div className="mf-grid">
+          {run.nodes.map((creator, i) => {
+            const isWinner = winnerSet.has(creator.id);
             return (
               <span
-                key={i}
-                className="mf-core-dot"
-                style={{
-                  transform: `translate(${Math.cos(angle) * 28}px, ${Math.sin(angle) * 28}px)`,
-                  animationDelay: `${i * 100}ms`,
+                key={creator.id}
+                ref={(el) => {
+                  if (el) nodeEls.current.set(creator.id, el);
+                  else nodeEls.current.delete(creator.id);
                 }}
-              />
+                className="mf-node"
+                data-focus={run.focusId === creator.id}
+                data-winner={isWinner}
+                data-dim={run.status === 'resolved' && !isWinner}
+                title={`@${creator.handle}`}
+                style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
+              >
+                <Avatar id={creator.id} name={creator.name} size="md" />
+              </span>
             );
           })}
         </div>
-        {nodes.length > 0 ? (
-          <div className="mf-grid">
-            {nodes.map((creator, i) => {
-              const isWinner = winnerSet.has(creator.id);
-              return (
-                <span
-                  key={creator.id}
-                  ref={(el) => {
-                    if (el) nodeEls.current.set(creator.id, el);
-                    else nodeEls.current.delete(creator.id);
-                  }}
-                  className="mf-node"
-                  data-focus={focusId === creator.id}
-                  data-winner={isWinner}
-                  data-dim={status === 'resolved' && !isWinner}
-                  title={`@${creator.handle}`}
-                  style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
-                >
-                  <Avatar id={creator.id} name={creator.name} size="md" />
-                </span>
-              );
-            })}
-          </div>
-        ) : null}
-      </div>
-      <div className="mf-captions" aria-live="polite">
-        {phase ? <p className="mf-phase">{phase}</p> : null}
-        {line ? <p className="mf-count">{line}</p> : null}
-      </div>
+      ) : null}
     </div>
   );
 }
 
-/** It never throws: an internal error leaves the box in place with nothing drawn. */
-class Guard extends Component<{ className?: string; children: ReactNode }, { failed: boolean }> {
+/** Catches a level that throws while rendering and shows the fallback instead. */
+class LevelGuard extends Component<{ fallback: ReactNode; onError?: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
   componentDidCatch() {
-    /* swallowed on purpose */
+    this.props.onError?.();
   }
   render() {
-    if (this.state.failed) return <div className={['mf-root', this.props.className].filter(Boolean).join(' ')} data-level={0} />;
-    return this.props.children;
+    return this.state.failed ? this.props.fallback : this.props.children;
   }
 }
 
-/** The match visual. Fills its parent; the parent sets the size. */
+function Field({ status, field, coverage, candidates, winnerIds, onFocus, onResolved, mode = 'auto', className }: MatchFieldProps) {
+  const debug = useContext(FieldDebugContext);
+  const run = useMatchRun({ status, field, coverage, candidates, winnerIds, onFocus, onResolved });
+
+  const systemReduced = useSyncExternalStore(subscribeReduced, readReduced, () => false);
+  const reduced = debug?.reducedMotion ?? systemReduced;
+  const [failed, setFailed] = useState(canvasFailed);
+  const wanted = useMemo(() => chosenMode(mode), [mode]);
+  const level = wanted === 'dom' || reduced || failed ? 0 : Math.max(0, Math.min(BUILT_LEVEL, debug?.level ?? STAGE_LEVEL));
+
+  const fail = useRef(() => {
+    canvasFailed = true;
+    setFailed(true);
+  }).current;
+
+  const dom = <Level0 run={run} />;
+  return (
+    <div className={['mf-root', className].filter(Boolean).join(' ')} data-status={status} data-level={level}>
+      {level >= 1 ? (
+        <LevelGuard fallback={dom} onError={fail}>
+          <Suspense fallback={dom}>
+            <FieldCanvas run={run} field={field} onFail={fail} chunkMs={readChunkMs} />
+          </Suspense>
+        </LevelGuard>
+      ) : (
+        dom
+      )}
+      <div className="mf-captions" aria-live="polite">
+        {run.phase ? <p className="mf-phase">{run.phase}</p> : null}
+        {run.line ? <p className="mf-count">{run.line}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+/** The match visual. Fills its parent; the parent sets the size. It never throws. */
 export function MatchField(props: MatchFieldProps) {
   return (
-    <Guard className={props.className}>
-      <Level0 {...props} />
-    </Guard>
+    <LevelGuard fallback={<div className={['mf-root', props.className].filter(Boolean).join(' ')} data-level={0} />}>
+      <Field {...props} />
+    </LevelGuard>
   );
 }
