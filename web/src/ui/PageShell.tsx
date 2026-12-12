@@ -23,6 +23,8 @@ export interface PageShellProps {
    * the studio header.
    */
   register?: 'stage' | 'tool';
+  /** A step rail (`StepRail`) for a page that is part of a flow. It stays under the bar; the page below is told its height. */
+  rail?: ReactNode;
   children?: ReactNode;
   className?: string;
 }
@@ -65,7 +67,12 @@ function Mark() {
  * mark and name, the three areas, who is acting, the connection, the call to action. Under 720 px
  * the areas move into a list under the bar, opened by the menu cell.
  */
-export function PageShell({ area, identity, actions, width = 'default', register = 'tool', children, className }: PageShellProps) {
+// With a rail the page's own sizes keep working: everything under it reads `--nav-h` as the bar plus the rail
+// (36 px, 24 px in a window up to 800 px high), so panes fitted to the window, sticky columns and scroll margins clear both.
+const RAIL_ROOT = '[--bar-h:var(--nav-h)] [--rail-h:36px] [@media(max-height:800px)]:[--rail-h:24px]';
+const RAIL_BELOW = '[--nav-h:calc(var(--bar-h)_+_var(--rail-h))]';
+
+export function PageShell({ area, identity, actions, width = 'default', register = 'tool', rail, children, className }: PageShellProps) {
   const connection = useConnection();
   const reduced = useReducedMotion();
   const { pathname } = useLocation();
@@ -89,7 +96,7 @@ export function PageShell({ area, identity, actions, width = 'default', register
   }, [menuOpen]);
 
   return (
-    <div data-area={area} data-register={register} className="relative isolate flex min-h-screen flex-col overflow-x-clip bg-surface-0 text-fg-1">
+    <div data-area={area} data-register={register} className={cn('relative isolate flex min-h-screen flex-col overflow-x-clip bg-surface-0 text-fg-1', rail ? RAIL_ROOT : null)}>
       {/* Behind everything on stage pages: the dot grid. */}
       {register === 'stage' ? <div aria-hidden="true" className="tex-dots" /> : null}
 
@@ -148,7 +155,9 @@ export function PageShell({ area, identity, actions, width = 'default', register
         </nav>
       </header>
 
-      <main className={cn('route-in relative mx-auto flex-1 px-4 pb-10 pt-7 md:px-8', widths[width], className)}>{children}</main>
+      {rail ? <div className="sticky top-[var(--bar-h)] z-[9] shrink-0">{rail}</div> : null}
+
+      <main className={cn('route-in relative mx-auto flex-1 px-4 pb-10 pt-7 md:px-8', widths[width], rail ? RAIL_BELOW : null, className)}>{children}</main>
 
       <div aria-hidden="true" className="tex-grain" />
       <ToastHost />

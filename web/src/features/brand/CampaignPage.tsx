@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { offerTotals } from '@shared/money';
+import { BrandRail } from '@/app';
 import { EXAMPLE_BRAND } from '@/app/example-brand';
-import { navHeight, useCampaignStore, useOffers, useShortlist } from '@/lib';
+import { pageTop, useCampaignStore, useOffers, useShortlist } from '@/lib';
 import { newId } from '@/lib/ids';
 import { cn } from '@/lib/cn';
 import { AnchorLabel, Button, ErrorState, PageShell, Skeleton, Stagger, Surface, Tabs } from '@/ui';
@@ -29,7 +30,7 @@ function focusWhenReady(id: string, tries = 20) {
     const panel = el.closest('section') ?? el;
     const top = panel.getBoundingClientRect().top;
     // Already in the upper part of the window: nothing moves.
-    if (top < navHeight() || top > window.innerHeight * 0.3) panel.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+    if (top < pageTop() || top > window.innerHeight * 0.3) panel.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
   } else if (tries > 0) window.setTimeout(() => focusWhenReady(id, tries - 1), 100);
 }
 
@@ -39,8 +40,8 @@ type Origin = { x: number; y: number; size: number };
 const PAGE = 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_clamp(300px,28vw,360px)] lg:items-start';
 // The side column stays in view while the list scrolls. The pixel of padding keeps the panels' rings inside the scroll box.
 const SIDE = 'flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--nav-h)_+_8px)] lg:-m-px lg:max-h-[calc(100dvh_-_var(--nav-h)_-_24px)] lg:overflow-y-auto lg:p-px';
-// A short window (the stage at 125% zoom is 1024 x 576) gives up 12 px above the page.
-const SHORT_TOP = '[@media(max-height:640px)]:pt-4';
+// A short window (the stage at 125% zoom is 1024 x 576) gives up 16 px above the page: the step rail stands there.
+const SHORT_TOP = '[@media(max-height:640px)]:pt-3';
 // The AI mark is drawn at 10 px by the primitive; on these pages nothing is smaller than `micro` (11 px).
 const MARK_11 = '[&_[data-ai]>span:first-child]:text-[11px]';
 // Two cards per row at every width from 560 px: the side column is 300 px at 1024 wide, and in a card the
@@ -124,7 +125,7 @@ export function CampaignPage() {
     const briefText = offersQuery.data?.offers[0]?.brief.text ?? null;
     const hasSide = side.totals !== null || briefText !== null;
     return (
-      <PageShell area="brand" identity={identity} className={cn(SHORT_TOP, 'flex flex-col')}>
+      <PageShell area="brand" identity={identity} rail={<BrandRail page="campaign" campaignId={campaignId} offers={offersQuery.data?.offers} />} className={cn(SHORT_TOP, 'flex flex-col')}>
         <div className="flex flex-1 flex-col gap-5 [@media(max-height:640px)]:gap-4">
           <h1 className="m-0 text-h1 text-fg-1">{copy.offersHeading}</h1>
           {/* The columns reach the fold: the offers panel takes the height, the side column stays at its own. */}
@@ -203,7 +204,7 @@ export function CampaignPage() {
   const noOffersYet = offersQuery.data !== undefined && offerRows.length === 0 && !anyJustSent;
 
   return (
-    <PageShell area="brand" identity={identity} className={SHORT_TOP}>
+    <PageShell area="brand" identity={identity} rail={<BrandRail page="campaign" campaignId={campaignId} offers={offerRows} />} className={SHORT_TOP}>
       <div className={cn(PAGE, MARK_11)}>
         {/* The side column from 980 px, a strip above the page below that: the budget first, so its line is
             above the fold in a short window, then the brief collapsed to a quoted panel. */}
