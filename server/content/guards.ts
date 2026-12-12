@@ -1,10 +1,17 @@
-// The guards of docs/15-content-addon.md section 4, in code: schema and lengths, three distinct
-// formats, the banned words. A concept that fails is replaced by the template of a format not
-// yet used; with two failures the whole plan is the fallback.
-import { CONCEPT_IDS, ConceptSchema, type Concept, type ConceptFormat } from "../../shared/contracts";
+// The guards of docs/15-content-addon.md section 4, in code, run on every model answer:
+//   1. the schema and its lengths (after trimming, cutting extra items and fixing the "#ad" ending);
+//   2. three distinct formats;
+//   3. the banned words (rule 1, items 2 and 10 of docs/16-copy-rules.md, the no-ai-slop list);
+//   4. no exclamation mark, question mark, emoji, em dash or "not just X" contrast; no money;
+//   5. `sound` is a direction, never a title or an artist;
+//   6. no name from outside the input (rule 2); in the studio, never the artist or the label.
+// A concept that fails is replaced by the template of a format not yet used; with two failures
+// the whole plan is the fallback.
+import { CONCEPT_IDS, CONCEPT_LIMITS, ConceptSchema, type Concept, type ConceptFormat } from "../../shared/contracts";
+import { normalizeText } from "../../shared/format";
 import { hasBannedWord } from "./banned";
 import { fallbackFor, formatOrderFor, templateFor } from "./fallback";
-import type { ConceptInput } from "./input";
+import { isSongInput, type ConceptInput } from "./input";
 
 export { BANNED_WORDS, hasBannedWord } from "./banned";
 
@@ -12,11 +19,169 @@ export function conceptTexts(concept: Concept): string[] {
   return [concept.title, concept.hook, ...concept.beats, ...concept.onScreenText, concept.caption, concept.sound, concept.whyItFits];
 }
 
-/** One concept: the schema with its lengths, then the banned words. */
-export function conceptPasses(candidate: unknown): candidate is Concept {
+const tidy = (value: unknown): unknown => (typeof value === "string" ? value.replace(/\s+/g, " ").trim() : value);
+// Shots and on-screen texts are lines, not sentences: a closing full stop is dropped.
+const tidyLine = (value: unknown): unknown => (typeof value === "string" ? (tidy(value) as string).replace(/(?<!\.)\.$/, "") : value);
+const tidyList = (value: unknown, max: number): unknown =>
+  Array.isArray(value) ? value.map(tidyLine).filter((item) => item !== "").slice(0, max) : value;
+
+/**
+ * What code settles before judging: whitespace, more items than the contract allows, and the
+ * disclosure. The caption always ends with a full stop and exactly one "#ad". Nothing else is
+ * rewritten.
+ */
+export function normaliseConcept(candidate: unknown, id: Concept["id"]): unknown {
+  if (candidate === null || typeof candidate !== "object" || Array.isArray(candidate)) return candidate;
+  const raw = candidate as Record<string, unknown>;
+  const caption =
+    typeof raw.caption === "string"
+      ? `${raw.caption.replace(/#ad\b/gi, " ").replace(/\s+/g, " ").trim().replace(/([^.…])$/, "$1.")} #ad`.trim()
+      : raw.caption;
+  return {
+    id,
+    format: raw.format,
+    title: tidy(raw.title),
+    hook: tidy(raw.hook),
+    beats: tidyList(raw.beats, CONCEPT_LIMITS.beatsMax),
+    onScreenText: tidyList(raw.onScreenText, CONCEPT_LIMITS.onScreenMax),
+    caption,
+    sound: tidy(raw.sound),
+    whyItFits: tidy(raw.whyItFits),
+  };
+}
+
+const MONEY = /€|\$|\b(?:eur|euro|euros|ron|lei|leu|usd|dolari|dollars?)\b/i;
+const SHOUT_OR_EMOJI = /[!?\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u;
+// Patterns of the no-ai-slop skill that code can see: an em or en dash, and the binary contrast.
+const DASH = /[—–]/;
+const BINARY_CONTRAST = /\bnot just\b|\bnot only\b|\bnu doar\b|\bnu numai\b|\bisn't (?:just |only )?(?:a|an|the)\b[^.]*\bit's\b/i;
+
+/** True when a `sound` reads as a title or an artist instead of a direction. */
+export function soundNamesATitle(sound: string): boolean {
+  if (/["“”„«»]|'[^']{2,}'|‘[^’]{2,}’/.test(sound)) return true;
+  if (/\b(?:by|feat\.?|ft\.?|de la|de|a lui)\s+\p{Lu}/u.test(sound)) return true;
+  if (/\p{Lu}[\p{L}'’]*\s+[-–—]\s+\p{Lu}/u.test(sound)) return true;
+  // Two capitalised words in a row ("Blinding Lights", a first name and a surname).
+  return /(?:^|[\s(])\p{Lu}[\p{L}'’]+\s+\p{Lu}[\p{L}'’]+/u.test(sound);
+}
+
+const plainToken = (text: string): string => normalizeText(text).replace(/[^a-z0-9]/g, "");
+
+/** Capitalised words that are not names: platforms, shot jargon, months and weekdays in English. */
+const COMMON_CAPITALS = new Set(
+  [
+    "tiktok", "instagram", "youtube", "reel", "reels", "shorts", "story", "stories",
+    "pov", "asmr", "diy", "grwm", "ugc", "dj", "mc", "tv", "led", "bpm", "ok", "am", "pm", "ad",
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+    "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december",
+    "romania", "romanian", "english", "latin",
+  ],
+);
+
+interface InputWords {
+  /** Every word of the input, in comparison form. */
+  all: Set<string>;
+  /** The words the input writes with a capital: its names. */
+  names: string[];
+}
+
+/** Every word the input itself carries: names in the concept must come from here. */
+function inputWords(input: ConceptInput): InputWords {
+  const sources = isSongInput(input)
+    ? [input.song, input.mood]
+    : [input.brandName, input.brief.title, input.brief.text, input.profile.name, input.profile.city ?? "", input.profile.bio, ...input.profile.captions];
+  const all = new Set<string>();
+  const names = new Set<string>();
+  for (const source of sources) {
+    for (const piece of source.split(/[\s\-–—/.,;:!?()"“”„'’]+/)) {
+      const token = plainToken(piece);
+      if (token === "") continue;
+      all.add(token);
+      if (/^\p{Lu}/u.test(piece)) names.add(token);
+    }
+    // A name written as one word or as a hashtag: "ZMEUEnergy".
+    const joined = plainToken(source);
+    if (joined !== "" && joined.length <= 40) all.add(joined);
+  }
+  return { all, names: [...names] };
+}
+
+/**
+ * Romanian inflects names: "Ada" gives "Adei", "Cluj" gives "Clujului". A word counts as a name
+ * of the input when it is that name plus a short ending, or differs only in its last letters.
+ */
+function inflectedName(token: string, names: string[]): boolean {
+  return names.some((name) => {
+    if (name.length < 3) return false;
+    let shared = 0;
+    while (shared < name.length && shared < token.length && name[shared] === token[shared]) shared += 1;
+    if (shared === name.length) return token.length - name.length <= 4;
+    return shared >= name.length - 1 && Math.abs(token.length - name.length) <= 2;
+  });
+}
+
+/**
+ * Rule 2: a capitalised word in the middle of a sentence is a name, and a name must come from the
+ * input. Returns the first one that does not, or null. Words that open a text, a sentence or a
+ * quotation, or follow a colon, are not judged.
+ */
+export function foreignName(texts: string[], input: ConceptInput): string | null {
+  const words = inputWords(input);
+  for (const text of texts) {
+    let opening = true;
+    for (const raw of text.split(/[\s\-–—/]+/)) {
+      if (raw === "") continue;
+      const startsQuote = /^[("“„«'‘]/.test(raw);
+      const core = raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").replace(/['’]s$/i, "");
+      const judged = !opening && !startsQuote && /^\p{Lu}/u.test(core) && core.length > 1;
+      if (judged) {
+        const token = plainToken(core);
+        if (token !== "" && !words.all.has(token) && !COMMON_CAPITALS.has(token) && !inflectedName(token, words.names)) return core;
+      }
+      opening = core === "" ? opening : /[.!?:…]["”»’)]?$/.test(raw);
+    }
+  }
+  return null;
+}
+
+/** Why a concept cannot be shown, or null when it can. */
+export function conceptProblem(candidate: unknown, input: ConceptInput): string | null {
   const parsed = ConceptSchema.safeParse(candidate);
-  if (!parsed.success) return false;
-  return !conceptTexts(parsed.data).some(hasBannedWord);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return `schema: ${issue.path.join(".")} ${issue.message}`;
+  }
+  const concept = parsed.data;
+  const texts = conceptTexts(concept);
+  const banned = texts.find(hasBannedWord);
+  if (banned) return `banned word in "${banned}"`;
+  const loud = texts.find((text) => SHOUT_OR_EMOJI.test(text));
+  if (loud) return `exclamation mark, question mark or emoji in "${loud}"`;
+  const dash = texts.find((text) => DASH.test(text));
+  if (dash) return `em or en dash in "${dash}"`;
+  const contrast = texts.find((text) => BINARY_CONTRAST.test(text));
+  if (contrast) return `binary contrast in "${contrast}"`;
+  const money = texts.find((text) => MONEY.test(text));
+  if (money) return `money in "${money}"`;
+  if (texts.some((text) => /#(?!ad\b)[\p{L}\p{N}_]/iu.test(text))) return "a hashtag other than #ad";
+  if (soundNamesATitle(concept.sound)) return `sound names a title or an artist: "${concept.sound}"`;
+  if (isSongInput(input)) {
+    for (const name of [input.artist, input.label]) {
+      const needle = normalizeText(name).trim();
+      if (needle !== "" && texts.some((text) => new RegExp(`(^|[^a-z0-9])${needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`).test(normalizeText(text)))) {
+        return `names ${name}`;
+      }
+    }
+    if (plainToken(concept.sound).includes(plainToken(input.song)) && plainToken(input.song).length > 2) return "sound names the song title";
+  }
+  const name = foreignName(texts, input);
+  if (name) return `a name from outside the input: "${name}"`;
+  return null;
+}
+
+/** One concept: the schema with its lengths and every content guard. */
+export function conceptPasses(candidate: unknown, input: ConceptInput): candidate is Concept {
+  return conceptProblem(candidate, input) === null;
 }
 
 export interface GuardedConcepts {
@@ -24,30 +189,49 @@ export interface GuardedConcepts {
   source: "ai" | "fallback";
 }
 
+export interface GuardReport extends GuardedConcepts {
+  /** What was replaced and why, for the log. */
+  problems: string[];
+}
+
 /**
  * Runs the guards over a model answer. `candidates` is whatever the model returned as its
- * concepts. Zero failures: the answer, as `ai`. One failure: that slot gets a template, still
- * `ai`. Two or more, or not three items: the template fallback.
+ * concepts; ids are given by position. Zero failures: the answer, as `ai`. One failure: that slot
+ * gets a template, still `ai`. Two or more, or not three items: the template fallback.
  */
-export function guardConcepts(candidates: unknown, input: ConceptInput): GuardedConcepts {
-  const fallback: GuardedConcepts = { concepts: fallbackFor(input), source: "fallback" };
-  if (!Array.isArray(candidates) || candidates.length !== 3) return fallback;
+export function inspectConcepts(candidates: unknown, input: ConceptInput): GuardReport {
+  const fallback = (problems: string[]): GuardReport => ({ concepts: fallbackFor(input), source: "fallback", problems });
+  if (!Array.isArray(candidates) || candidates.length !== 3) {
+    return fallback([`expected 3 concepts, got ${Array.isArray(candidates) ? candidates.length : "no list"}`]);
+  }
 
+  const problems: string[] = [];
   const used = new Set<ConceptFormat>();
-  const kept: Array<Concept | null> = candidates.map((candidate) => {
-    if (!conceptPasses(candidate) || used.has(candidate.format)) return null;
-    used.add(candidate.format);
-    return candidate;
+  const kept: Array<Concept | null> = candidates.map((candidate, i) => {
+    const id = CONCEPT_IDS[i];
+    const tidied = normaliseConcept(candidate, id);
+    const problem = conceptProblem(tidied, input);
+    if (problem) {
+      problems.push(`${id}: ${problem}`);
+      return null;
+    }
+    const concept = ConceptSchema.parse(tidied);
+    if (used.has(concept.format)) {
+      problems.push(`${id}: the format ${concept.format} is used twice`);
+      return null;
+    }
+    used.add(concept.format);
+    return concept;
   });
-  const failures = kept.filter((concept) => concept === null).length;
-  if (failures >= 2) return fallback;
+  if (problems.length >= 2) return fallback(problems);
 
   // The spare formats, in this input's own order, so the replacement is stable.
   const spare = formatOrderFor(input).filter((format) => !used.has(format));
-  const concepts = kept.map((concept, i) => {
-    const id = CONCEPT_IDS[i];
-    if (concept) return { ...concept, id };
-    return templateFor(spare.shift() as ConceptFormat, id, input, i);
-  });
-  return { concepts, source: "ai" };
+  const concepts = kept.map((concept, i) => concept ?? templateFor(spare.shift() as ConceptFormat, CONCEPT_IDS[i], input, i));
+  return { concepts, source: "ai", problems };
+}
+
+export function guardConcepts(candidates: unknown, input: ConceptInput): GuardedConcepts {
+  const { concepts, source } = inspectConcepts(candidates, input);
+  return { concepts, source };
 }

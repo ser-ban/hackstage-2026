@@ -66,7 +66,9 @@ export class AiRuntime {
     this.provider = hasKey ? wanted : null;
     const fallback = providerName(env.AI_FALLBACK_PROVIDER);
     this.fallbackProvider = fallback && this.adapters.has(fallback) ? fallback : null;
-    this.models = { parse: env.AI_PARSE_MODEL || null, rerank: env.AI_RERANK_MODEL || null };
+    // Model call 3 (content plan, song studio) reuses the rerank model unless AI_CONTENT_MODEL is set.
+    const content = env.AI_CONTENT_MODEL || env.AI_RERANK_MODEL || null;
+    this.models = { parse: env.AI_PARSE_MODEL || null, rerank: env.AI_RERANK_MODEL || null, content_plan: content, studio_plan: content };
 
     // `live` needs a key, an adapter and both model ids; anything less starts as cache_only.
     this.currentMode = this.configured() && env.AI_MODE !== "cache_only" ? "live" : "cache_only";

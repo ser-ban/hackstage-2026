@@ -4,7 +4,7 @@ import { normalizeText } from "../../shared/format";
 import { buildApp } from "../app";
 import { loadDataset } from "../store/dataset";
 import { BANNED_WORDS, hasBannedWord } from "./banned";
-import { CLAIM_WORDS, HYPE_WORDS, PAPERWORK_WORDS } from "./copy-words";
+import { CLAIM_WORDS, HYPE_WORDS, PAPERWORK_WORDS, SLOP_WORDS } from "./copy-words";
 
 const templates = loadDataset().briefTemplates;
 const placeholders = (text: string) => text.match(/\[[^\][]+\]/g) ?? [];
@@ -51,7 +51,7 @@ describe("brief templates (data/seed/briefs.json, key templates)", () => {
     for (const template of templates) {
       const plain = normalizeText(`${template.label} ${template.text}`);
       expect(hasBannedWord(plain), template.id).toBe(false);
-      for (const word of [...BANNED_WORDS, ...HYPE_WORDS, ...CLAIM_WORDS, ...PAPERWORK_WORDS]) {
+      for (const word of [...BANNED_WORDS, ...HYPE_WORDS, ...CLAIM_WORDS, ...PAPERWORK_WORDS, ...SLOP_WORDS]) {
         expect(plain, `${template.id}: ${word}`).not.toMatch(new RegExp(`\\b${word}\\b`));
       }
     }

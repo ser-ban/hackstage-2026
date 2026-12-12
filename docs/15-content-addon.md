@@ -187,9 +187,9 @@ data, that a real artist took part, or that the clip is final content.
 4. **Reset.** The plans live in the content routes' own store; the content routes watch for a
    successful `POST /api/admin/reset` and clear them, so the admin route and the offers store are
    unchanged.
-5. **The seam for model call 3** is `generateConcepts(input)` in `server/content/generate.ts`.
-   Today it returns the templates, so every plan is `source: "fallback"`. The guards of section 4
-   are `guardConcepts()` in `server/content/guards.ts`, written and tested, not yet called.
+5. **Model call 3** is `generateConcepts(input, { ai, saved })` in `server/content/generate.ts`:
+   a saved run, else one call through the shared `callModel` (8 000 ms, no retry), then the
+   guards, else the templates. Details in item 13.
 6. **Templates.** Five formats in Romanian and English in `server/content/templates.ts`; the three
    of a plan are chosen from a hash of the offer id (the same offer always gets the same three).
    Captions are quoted in `whyItFits` as the profile wrote them. A brand name, creator name or
@@ -225,6 +225,31 @@ data, that a real artist took part, or that the clip is final content.
     - "Find creators for this song" opens `/brand?brief=<text>`: the song template of the chosen
       language with `[artist]` and the song placeholder filled in, the other brackets left for
       the brand. The composer reads it with `readBriefPrefill(useSearchParams()[0])` from `@/app`.
+13. **Model call 3, wired.**
+    - Tasks `content_plan` and `studio_plan` (added to `ModelTask`); the model id is
+      `AI_CONTENT_MODEL`, else `AI_RERANK_MODEL`. Prompt, strict JSON schema and
+      `CONTENT_PROMPT_VERSION` are in `server/content/prompt.ts`. The model returns no ids; code
+      numbers the concepts `k1` to `k3`.
+    - Before judging, code trims whitespace, cuts beats past five and on-screen texts past three,
+      and sets the caption ending to a full stop and one "#ad". Nothing else is rewritten.
+    - Guards (`server/content/guards.ts`), each failing one concept: the schema and its lengths; a
+      repeated format; a banned word (rule 1, `16-copy-rules.md` items 2 and 10, the "Banned
+      outright" list of the no-ai-slop skill); an exclamation mark, question mark, emoji, em or en
+      dash, or a "not just X" contrast; an amount of money; a hashtag other than "#ad"; a `sound`
+      shaped like a title or an artist (quotation marks, "by" or "de la" before a name, two
+      capitalised words in a row); a capitalised word in mid-sentence that is not in the input
+      (Romanian endings of input names are accepted); in the studio, the artist or the label
+      anywhere, and the song title in `sound`. One failure: that slot gets the template of an
+      unused format and the plan stays `ai`. Two, or not three concepts: the template plan.
+    - The name guard cannot see a name that opens a sentence or follows a colon.
+    - Failure of the call (timeout, provider error, kill switch, open breaker, no key): the
+      template plan. The call reports to the shared breaker and counts toward the call ceiling.
+    - Saved runs: `data/cache/content/<key>.json`, one per stage example (`off_demo_tavo`,
+      `off_demo_ada`, `studio_en_morenito`, `studio_ro_morenito`), written by
+      `tsx server/content/warm.ts` and read at boot. A saved run answers in every mode, keeps
+      `source: "ai"`, and is ignored when the prompt version or the input it was made from has
+      changed. The folder is a subfolder so the brief cache does not read it. Re-run the script
+      after any change to `prompt.ts`, the seed offers or those two roster rows.
 
 ## 10. Song studio (option C, for the pitch). `/studio`. Owner: CONTENT
 

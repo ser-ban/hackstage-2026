@@ -10,14 +10,31 @@ import {
   StudioPlanSchema,
   type Offer,
 } from "../../shared/contracts";
+import { conceptGenerator } from "../content/generate";
 import { contentInputFor } from "../content/input";
 import { ContentPlanStore } from "../content/plans";
-import { clearStudioCache, studioPlan } from "../content/studio";
+import { SavedRuns } from "../content/saved-runs";
+import { studioPlan } from "../content/studio";
 import { checked, HttpError, parseBody, type AppContext } from "../context";
 
 const RESET_PATH = "/api/admin/reset";
 
-export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, plans: ContentPlanStore = new ContentPlanStore()): void {
+export interface ContentRouteOptions {
+  /** Folder that holds cache/content/ with the saved runs. Absent: no saved runs. */
+  dataDir?: string;
+  /** Read the saved runs at boot. Default true; tests of the model call turn it off. */
+  savedRuns?: boolean;
+}
+
+// The model-backed routes share the limit of the brief endpoints.
+const MODEL_ROUTE = { config: { rateLimit: { max: 20, timeWindow: 60_000 } } };
+
+export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, options: ContentRouteOptions = {}): void {
+  const saved = options.dataDir && (options.savedRuns ?? true) ? SavedRuns.load(options.dataDir) : null;
+  // Model call 3: a saved run, else the model when it is live, else the templates.
+  const generate = conceptGenerator({ ai: ctx.ai, saved });
+  const plans = new ContentPlanStore(Date.now, generate);
+
   /** 404 for an unknown offer, 409 `not_accepted` unless it is accepted. */
   const acceptedOffer = (id: string): Offer => {
     const offer = ctx.store.get(id);
@@ -31,10 +48,7 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, pla
   // Reset clears the plans with the offers. The plans live in this file's store, so the reset
   // is observed here rather than in the admin route.
   app.addHook("onResponse", async (request, reply) => {
-    if (request.method === "POST" && request.url.split("?")[0] === RESET_PATH && reply.statusCode === 200) {
-      plans.clear();
-      clearStudioCache();
-    }
+    if (request.method === "POST" && request.url.split("?")[0] === RESET_PATH && reply.statusCode === 200) plans.clear();
   });
 
   app.get("/api/offers/:id/content-plan", async (request) => {
@@ -83,8 +97,8 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, pla
   });
 
   // The song studio (section 10): a song in, three concepts for creators out. No offer involved.
-  app.post("/api/studio/plan", async (request) => {
+  app.post("/api/studio/plan", MODEL_ROUTE, async (request) => {
     const body = parseBody(StudioPlanRequestSchema, request.body);
-    return checked(ctx, StudioPlanSchema, await studioPlan(body), "POST /api/studio/plan", true);
+    return checked(ctx, StudioPlanSchema, await studioPlan(body, generate), "POST /api/studio/plan", true);
   });
 }

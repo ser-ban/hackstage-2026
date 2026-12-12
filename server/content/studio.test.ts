@@ -69,7 +69,7 @@ describe("song templates", () => {
 describe("POST /api/studio/plan", () => {
   let app: FastifyInstance;
   beforeAll(async () => {
-    app = await buildApp({ webDist: "/nonexistent" });
+    app = await buildApp({ webDist: "/nonexistent", committedCache: false });
   });
   afterAll(async () => {
     await app.close();

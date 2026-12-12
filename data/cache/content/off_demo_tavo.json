@@ -1,0 +1,63 @@
+{
+  "key": "off_demo_tavo",
+  "promptVersion": "2026-12-12.c1",
+  "inputHash": "c9949f61bc60bf0e6cbfc9c0dd69b10a",
+  "savedAt": "2026-12-12T09:01:53.771Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "pov",
+      "title": "Pregătire pentru repetiții",
+      "hook": "O doză rece de ZMEU Energy lângă lista setului",
+      "beats": [
+        "Mâna așază ZMEU Energy lângă lista setului",
+        "Degetul bifează primul rând al listei",
+        "Doza deschisă stă lângă foaia cu versuri"
+      ],
+      "onScreenText": [
+        "fără zahăr",
+        "setul începe aici"
+      ],
+      "caption": "Îmi pregătesc setul nou cu ZMEU Energy, băutura energizantă fără zahăr. #ad",
+      "sound": "trap instrumental, tempo mediu, ritm de repetiție",
+      "whyItFits": "TAVO scrie că repetă pentru sezonul de festivaluri, iar brief-ul cere lansarea unei băuturi fără zahăr."
+    },
+    {
+      "id": "k2",
+      "format": "product_in_hand",
+      "title": "Doza în mâini, înainte de set",
+      "hook": "Mâinile rotesc doza ZMEU Energy pe o ladă de echipament",
+      "beats": [
+        "Mâinile țin doza ZMEU Energy în fața echipamentului",
+        "Degetul deschide doza, cu capacul în prim-plan",
+        "Doza rămâne în mâini lângă cablul de microfon"
+      ],
+      "onScreenText": [
+        "fără zahăr",
+        "înainte de set"
+      ],
+      "caption": "Țin ZMEU Energy aproape înainte de set, băutura energizantă fără zahăr. #ad",
+      "sound": "trap instrumental, tempo lent, bas discret",
+      "whyItFits": "TAVO se descrie ca artist trap cu concerte pe scene de festival, iar brief-ul cere un creator care folosește produsul."
+    },
+    {
+      "id": "k3",
+      "format": "text_overlay",
+      "title": "Versuri și doză",
+      "hook": "Pe ecran apare: „versuri noi, doză rece”",
+      "beats": [
+        "O doză ZMEU Energy stă lângă foaia cu versuri",
+        "Mâna întoarce foaia și lasă la vedere un rând",
+        "Degetul atinge cuvântul subliniat lângă doză"
+      ],
+      "onScreenText": [
+        "versuri noi",
+        "fără zahăr"
+      ],
+      "caption": "Scriu versuri noi lângă ZMEU Energy, băutura energizantă fără zahăr. #ad",
+      "sound": "trap instrumental, tempo mediu, atmosferă de studio",
+      "whyItFits": "TAVO anunță piese noi în fiecare lună, iar brief-ul prezintă ZMEU Energy ca băutură energizantă fără zahăr."
+    }
+  ]
+}

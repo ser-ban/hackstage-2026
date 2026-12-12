@@ -21,3 +21,11 @@ export const CLAIM_WORDS = ["trending", "guaranteed", "best", "official"] as con
 
 /** Decision B7: never used as a claim. */
 export const PAPERWORK_WORDS = ["legal advice", "guaranteed", "official", "compliant", "signed", "paid", "filed"] as const;
+
+/** "Banned outright" in .claude/skills/no-ai-slop/SKILL.md. */
+export const SLOP_WORDS = [
+  "delve", "foster", "leverage", "utilize", "facilitate", "empower", "streamline", "robust", "cutting-edge",
+  "paradigm shift", "game changer", "this is huge", "this changes everything", "tapestry", "realm", "beacon",
+  "multifaceted", "meticulous", "intricate", "paramount", "transformative", "elevate", "embark", "supercharge",
+  "harness", "ever-evolving",
+] as const;
