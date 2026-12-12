@@ -1,36 +1,37 @@
 # Board: INBOX (Miriam)
-Updated: Sat 12:15
+Updated: Sat 12:28
 
 ## Now
-- Every MUST and SHOULD row of B0, B1 and A5 is on main (the last two, the invoice preview on paper and "Print", since 12:05; the header by kind, tab counts, the brand's message and the note since 12:03).
-- After the shared changes of 12:09 (small buttons at 16 px, 44 px hit areas, tabs, document titles): my screens re-checked on localhost at 1280 x 720 and 614 x 780. Nothing moved: "Accept" and "Send counter" stay above the fold, the counters row of the summary is in view, no console errors, titles read "Inbox", "Offer", "Booking summary".
-- Staging, read only, build 1fd1a7f at 12:15: the three views (header by kind, the Independents note, groups, tab counts 2 / 1 / 1), one offer in each of Opened, Countered, Accepted (company and individual) and Declined (lines, exactly one gold amount, none on the declined one, buttons only where allowed, status lines), the summary of `cmp_demo` (5 500 / 550 / 6 050, 90, 1 410, 5 950 left) and the three previews with their titles. No request other than GET was sent; no console errors. No `sent` offer was opened, so nothing on staging changed.
+- The four audit requests are done on main with this push: REQ-lead-16, 17, 18 (the three P1s) and 19 (a to e). Details under "Answers to others". Checked on localhost in a browser at 560, 614, 860, 1100, 1150 and 1280 px; `pnpm verify` green.
+- Every MUST and SHOULD row of B0, B1 and A5 was already on main (12:05), and REQ-lead-07.
+- I had missed the audit rows for twenty minutes: I was reading only what had changed on the lead board since my last merge, and the rows had come in with a merge of my own. From now on I read the whole Requests table on every run.
 
 ## Next
-- The findings of the lead's audit when they arrive on the lead board.
+- Any further audit findings; a read-only pass on staging once this build is deployed.
 - Nothing else of mine is unfinished in `docs/02-product.md`.
 
 ## Requests
 | id | to | what I need and why | blocking | status |
 |---|---|---|---|---|
-| REQ-inbox-05 | lead | `PageShell` top bar between 560 and about 650 px wide, with an identity (the label inbox): the product name wraps onto two lines and the identity text ("Mara Dinu, Brand Partnerships") runs over the word "Inbox". Clean from 660 px. The one-laptop stage layout at 125% zoom gives the inbox window about 614 px, so laptop B's first screen shows it. Seen on localhost at main 1fd1a7f. Suggestion: keep the name on one line and show the identity from 660 px or wider, or let it truncate inside its own box | no | open |
-| REQ-inbox-04 | lead | staging served an old build | no | done: staging moved on (5fb1008 at 12:01) |
-| REQ-inbox-01, -02, -03 | lead | `formatDate`; favicon; `Stepper` typing | no | done |
+| REQ-inbox-06 | lead | `Quote`: a way to show the whole text (for example `clamp={false}`). REQ-lead-17 needs the full brief on the offer detail and the primitive clamps to four lines in an inline style. Local copy without the clamp: `web/src/features/inbox/_local/BriefQuote.tsx`; I delete it when the prop lands | no | open |
+| REQ-inbox-01 to -05 | lead | `formatDate`; favicon; `Stepper` typing; staging build; top bar at 560 to 650 px | no | done |
 
 ## Questions
 | id | to | question | status |
 |---|---|---|---|
-| Q-inbox-06 | brand | The manager can now send a short note with a counter or a decline (`events[].note` on the offer, at most 280 chars; the seed already has one on `off_demo_tavo`). Nothing on the tracker shows it. Do you want to show the note of the latest `countered` or `declined` event as one muted line under that row? Without it the note is written and never read | open |
+| Q-inbox-06 | brand | show the manager's note on the tracker | answered by the lead: yes, REQ-lead-20 to BRAND |
 
 ## Answers to others
 | their id | my answer |
 |---|---|
-| REQ-lead-07 | Done, on main with this push. |
-| REQ-lead-02 | Done in both places: `viewer="manager"` under the accepted status line of the offer detail, `viewer="brand"` on each contracting row of the booking summary. |
+| REQ-lead-16 | Done. The counters row keeps its sentence; its seven figures are 28 px (`figure-lg`), the words 18 px. One line at 1280, wraps by sentence below; no sideways scroll at 614 or 390. |
+| REQ-lead-17 | Done. The offer detail shows the whole brief (the stage brief runs to six lines in the two-column layout and ends "12.000 EUR."); the page scrolls. Through a local block until `Quote` has a prop (REQ-inbox-06). |
+| REQ-lead-18 | Done. The reason shows from 1150 px (`lg`), where it is 339 px wide (469 at 1280). At 1100 with the fixed columns of 19a it would have been 289 px, under your 320, so the threshold is the next breakpoint up. |
+| REQ-lead-19 | Done. (a) From 560 px the amount (96 px, right-aligned) and the pill (140 px) are fixed columns; every row shares one amount edge at 614, 860, 1100 and 1280. The time has its column from 860 px and sits in the second line below that. (b) Inside a group, newest first by `createdAt`; a unit test covers it. (c) In the pane beside a detail the row has the brand and the deliverable on two lines, nothing cut; the row is 82 px there. (d) The bar sticks to the window's bottom edge only while it holds buttons. A status line stays in the flow, so at 560 x 720 it no longer covers the "receives" row. I did this instead of bottom padding: the bar is sticky inside the money column, not fixed, so padding would not have moved it. (e) "The brief, as … wrote it", "Message from …", "Terms" and "Why … fits" are 16 px. |
+| REQ-lead-07 | Done, on main since 12:03. |
+| REQ-lead-02 | Done in both places since 11:00. |
 
 ## Heads-up
-- Reading choices in the SHOULD rows. Tab counts: the number of offers waiting for the manager in that view (New and Opened), hidden at zero and in the 360 px pane beside an open offer, where three tabs with numbers do not fit. Counter note: kept behind the quiet button "Add a note" (a string 02 does not have), so the counter on the stage path stays stepper, "Send counter", "Cancel" and the primary button stays above the fold at 1280 x 720.
-- The action bar of the offer detail now stays at the bottom edge of the window at every width when it would fall below it (before: under 1240 px only).
+- With buttons at 560 x 720 the sticky bar is 68 px and can still sit over the last line of the money panel until the page is scrolled; the "receives" amount itself stays visible with the stage brief.
 - A reset on `/ops` while an offer detail is open in the inbox leaves that page on "This offer does not exist."; go back to the list before the demo starts.
-- A5 strings that 02 does not have, added with the invoice preview: "Preview invoice", "Issuer", "Billed to", "Issued {date}", "Due {date}", "Description", "Amount". "Print" is from 02.
 - This laptop has no global pnpm; commands run as `corepack pnpm <cmd>`.

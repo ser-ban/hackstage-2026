@@ -3,19 +3,17 @@ import { copy } from './copy';
 
 describe('booking summary copy', () => {
   it('writes the counters row of the stage example', () => {
-    expect(copy.counters(2, 2, true)).toBe(
-      '2 creators. 1 invoice. 2 contracts. {tax} tax worked out. {used} of {budget} used, {left} left.',
+    expect(copy.counters(2, 2, true).join(' ')).toBe(
+      '{creators} creators. {invoices} invoice. {contracts} contracts. {tax} tax worked out. {used} of {budget} used, {left} left.',
     );
   });
 
   it('uses the singular forms', () => {
-    expect(copy.counters(1, 1, true)).toBe(
-      '1 creator. 1 invoice. 1 contract. {tax} tax worked out. {used} of {budget} used, {left} left.',
-    );
+    expect(copy.counters(1, 1, true).slice(0, 3)).toEqual(['{creators} creator.', '{invoices} invoice.', '{contracts} contract.']);
   });
 
   it('ends after the tax when there is no budget', () => {
-    expect(copy.counters(3, 3, false)).toBe('3 creators. 1 invoice. 3 contracts. {tax} tax worked out.');
+    expect(copy.counters(3, 3, false).join(' ')).toBe('{creators} creators. {invoices} invoice. {contracts} contracts. {tax} tax worked out.');
   });
 
   it('writes the partial notice for one and for several open offers', () => {
