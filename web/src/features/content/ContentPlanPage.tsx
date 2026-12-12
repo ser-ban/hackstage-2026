@@ -7,6 +7,7 @@ import { briefWithoutMoney } from './brief';
 import { Switch } from './_local/Switch';
 import { ConceptCard } from './ConceptCard';
 import { copy } from './copy';
+import { previewOffered } from './preview';
 
 type Viewer = 'brand' | 'manager';
 
@@ -116,6 +117,7 @@ export function ContentPlanPage() {
               onApprove={viewer === 'manager' && approvedId === null ? () => approve(concept.id) : undefined}
               approving={approvingId === concept.id}
               disabled={action.isPending}
+              canPreview={previewOffered(plan, concept)}
             />
           ))}
         </div>

@@ -136,13 +136,38 @@ describe("media policy and the preview endpoint", () => {
     const on = await setPolicy("off_demo_tavo", "manager", "preview_allowed");
     expect(on.statusCode).toBe(200);
     expect(ContentPlanSchema.parse(on.json()).mediaPolicy).toBe("preview_allowed");
-    // off_demo_tavo has an approved concept from the tests above.
+    // off_demo_tavo has an approved concept (k2) from the tests above. A faceless concept gets
+    // "unavailable" (layer 2 is not built); one with the creator on camera has no preview at all.
+    const plan = ContentPlanSchema.parse((await get(planUrl("off_demo_tavo"))).json());
+    const approved = plan.concepts.find((concept) => concept.id === plan.approvedConceptId)!;
     const res = await preview("off_demo_tavo");
     expect(res.statusCode).toBe(409);
-    expect(res.json().error.code).toBe("preview_unavailable");
-    const plan = ContentPlanSchema.parse((await get(planUrl("off_demo_tavo"))).json());
+    expect(res.json().error.code).toBe(approved.previewable ? "preview_unavailable" : "not_previewable");
     expect(plan.preview.status).toBe("none");
     expect(plan.approvedConceptId).toBe("k2");
+  });
+
+  it("only a faceless approved concept can have a preview", async () => {
+    await post("/api/admin/reset");
+    for (const id of ["off_demo_ada", "off_seed_oana"]) {
+      const plan = ContentPlanSchema.parse((await get(planUrl(id))).json());
+      expect(plan.concepts.map((concept) => concept.previewable)).toContain(true);
+      expect(plan.concepts.map((concept) => concept.previewable)).toContain(false);
+      expect((await setPolicy(id, "manager", "preview_allowed")).statusCode).toBe(200);
+    }
+    const ada = ContentPlanSchema.parse((await get(planUrl("off_demo_ada"))).json());
+    const faceless = ada.concepts.find((concept) => concept.previewable)!;
+    expect((await approve("off_demo_ada", "manager", faceless.id)).statusCode).toBe(200);
+    expect((await preview("off_demo_ada")).json().error.code).toBe("preview_unavailable");
+
+    const oana = ContentPlanSchema.parse((await get(planUrl("off_seed_oana"))).json());
+    const onCamera = oana.concepts.find((concept) => !concept.previewable)!;
+    expect((await approve("off_seed_oana", "manager", onCamera.id)).statusCode).toBe(200);
+    const res = await preview("off_seed_oana");
+    expect(res.statusCode).toBe(409);
+    expect(res.json().error.code).toBe("not_previewable");
+    await post("/api/admin/reset");
+    await approve("off_demo_tavo", "manager", "k2");
   });
 
   it("allowed but nothing approved: 409 not_approved", async () => {

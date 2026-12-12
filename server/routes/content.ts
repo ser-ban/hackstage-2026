@@ -93,6 +93,11 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     if (plan.approvedConceptId === null) {
       throw new HttpError(409, "not_approved", "A preview needs an approved concept.", { plan });
     }
+    // A generated preview is always faceless: only a concept whose format is faceless has one.
+    const approved = plan.concepts.find((concept) => concept.id === plan.approvedConceptId);
+    if (!approved?.previewable) {
+      throw new HttpError(409, "not_previewable", "The approved concept puts the creator on camera; a generated preview is faceless.", { plan });
+    }
     throw new HttpError(409, "preview_unavailable", "No preview is available for this content plan.", { plan });
   });
 

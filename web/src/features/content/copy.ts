@@ -35,6 +35,10 @@ export const formatLabel: Record<ConceptFormat, string> = {
   day_in_life: 'Day in the life',
   before_after: 'Before and after',
   text_overlay: 'Text on screen',
+  dance: 'Dance',
+  transition: 'Transition',
+  get_ready: 'Get ready',
+  talk_to_camera: 'Talk to camera',
 };
 
 // The song studio. Strings come verbatim from docs/15-content-addon.md section 10.
