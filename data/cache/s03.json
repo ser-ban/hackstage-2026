@@ -1,0 +1,630 @@
+{
+  "dataVersion": "roster-2026-12-12.2",
+  "promptVersion": "2026-12-12.5",
+  "sampleId": "s03",
+  "text": "We're launching a vitamin C serum from Brumela in September. Instagram, women 22-35 in Bucharest and Cluj. We want creators who already post skincare routines, not one-off ads. 5,000 EUR total, 4 or 5 creators.",
+  "warmedAt": "2026-12-12T10:06:36.347Z",
+  "parse": {
+    "brief": {
+      "kind": "brief",
+      "lang": "en",
+      "title": "Vitamin C serum launch",
+      "summary": "Launch of a vitamin C serum in September with creators who post skincare routines on Instagram for women 22-35 in Bucharest and Cluj.",
+      "product": "vitamin C serum",
+      "niches": [
+        "beauty"
+      ],
+      "platforms": [
+        "instagram"
+      ],
+      "platformStrict": false,
+      "cities": [
+        "Bucharest",
+        "Cluj"
+      ],
+      "audience": "women 22-35",
+      "budgetCents": 500000,
+      "creatorCount": 5,
+      "tiers": [],
+      "talent": "creators",
+      "keywords": [
+        "serum",
+        "vitamina",
+        "c",
+        "ingrijire",
+        "ten",
+        "rutina"
+      ],
+      "outOfScope": null
+    },
+    "coverage": {
+      "level": "good",
+      "strictMatches": 8,
+      "considered": 8,
+      "rosterSize": 302,
+      "indexSize": 0,
+      "relaxed": [],
+      "message": ""
+    },
+    "candidates": [
+      {
+        "id": "instagram:glow.cu.maria.v",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "glow.cu.maria.v",
+        "name": "Maria Vlădoiu",
+        "kind": "creator",
+        "followers": 213897,
+        "tier": "mid",
+        "niches": [
+          "beauty",
+          "lifestyle",
+          "fashion"
+        ],
+        "city": "București",
+        "engagementPct": 2.9,
+        "manager": {
+          "id": "mgr_agency",
+          "name": "Vireo Talent",
+          "type": "agency"
+        }
+      },
+      {
+        "id": "instagram:kosmetika.diana.blu",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "kosmetika.diana.blu",
+        "name": "Diana Albu",
+        "kind": "creator",
+        "followers": 820696,
+        "tier": "macro",
+        "niches": [
+          "beauty",
+          "fashion",
+          "lifestyle"
+        ],
+        "city": "București",
+        "engagementPct": 1.5,
+        "manager": {
+          "id": "mgr_label",
+          "name": "Velar Music",
+          "type": "label"
+        }
+      },
+      {
+        "id": "instagram:barbierul.din.sibiu",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "barbierul.din.sibiu",
+        "name": "Cătălin Pop",
+        "kind": "creator",
+        "followers": 18900,
+        "tier": "nano",
+        "niches": [
+          "beauty",
+          "lifestyle"
+        ],
+        "city": "Sibiu",
+        "engagementPct": 7,
+        "manager": null
+      },
+      {
+        "id": "instagram:machiaj.simplu.cu.ioana",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "machiaj.simplu.cu.ioana",
+        "name": "Ioana Brătescu",
+        "kind": "creator",
+        "followers": 15700,
+        "tier": "nano",
+        "niches": [
+          "beauty"
+        ],
+        "city": "Iași",
+        "engagementPct": 8.3,
+        "manager": {
+          "id": "mgr_label",
+          "name": "Velar Music",
+          "type": "label"
+        }
+      },
+      {
+        "id": "instagram:viata.cu.stil.alina",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "viata.cu.stil.alina",
+        "name": "Alina Pâslaru",
+        "kind": "creator",
+        "followers": 313653,
+        "tier": "mid",
+        "niches": [
+          "lifestyle",
+          "fashion",
+          "beauty"
+        ],
+        "city": "București",
+        "engagementPct": 2.3,
+        "manager": {
+          "id": "mgr_agency",
+          "name": "Vireo Talent",
+          "type": "agency"
+        }
+      },
+      {
+        "id": "instagram:unghii.cu.suflet",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "unghii.cu.suflet",
+        "name": "Gabriela Stoica",
+        "kind": "creator",
+        "followers": 9300,
+        "tier": "nano",
+        "niches": [
+          "beauty"
+        ],
+        "city": "Râmnicu Vâlcea",
+        "engagementPct": 9.4,
+        "manager": null
+      },
+      {
+        "id": "instagram:parfum.cu.poveste",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "parfum.cu.poveste",
+        "name": "Lucian Zamfirescu",
+        "kind": "creator",
+        "followers": 38900,
+        "tier": "micro",
+        "niches": [
+          "beauty",
+          "lifestyle"
+        ],
+        "city": "Brașov",
+        "engagementPct": 5.4,
+        "manager": null
+      },
+      {
+        "id": "instagram:stefania.runa.style",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "stefania.runa.style",
+        "name": "Ștefania Runa",
+        "kind": "creator",
+        "followers": 1152273,
+        "tier": "macro",
+        "niches": [
+          "fashion",
+          "beauty",
+          "lifestyle"
+        ],
+        "city": "București",
+        "engagementPct": 1.3,
+        "manager": null
+      }
+    ],
+    "source": "ai",
+    "provider": "openai",
+    "cached": false,
+    "tookMs": 1169
+  },
+  "shortlist": {
+    "roster": [
+      {
+        "rank": 1,
+        "fitLevel": "strong",
+        "reason": "Bucharest beauty content includes skincare routines and product-launch events on Instagram.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Beauty și lifestyle din București. Rutine de weekend…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"GRWM pentru un eveniment de lansare de produse\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Rutina mea de duminică seara: mască, ceai, planner\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "instagram:glow.cu.maria.v",
+          "lane": "roster",
+          "platform": "instagram",
+          "handle": "glow.cu.maria.v",
+          "name": "Maria Vlădoiu",
+          "kind": "creator",
+          "followers": 213897,
+          "tier": "mid",
+          "niches": [
+            "beauty",
+            "lifestyle",
+            "fashion"
+          ],
+          "city": "București",
+          "engagementPct": 2.9,
+          "manager": {
+            "id": "mgr_agency",
+            "name": "Vireo Talent",
+            "type": "agency"
+          }
+        },
+        "deliverable": {
+          "type": "ig_reel",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 100000,
+          "midCents": 120000,
+          "highCents": 145000
+        },
+        "anchorCents": 130000,
+        "anchorKind": "rate_card",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 2,
+        "fitLevel": "strong",
+        "reason": "Bucharest beauty editor covers product launches and seasonal makeup on Instagram.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Beauty editor și creator din București. Lansări, interviuri…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Interviu cu make-up artistul din spatele campaniei de toamnă\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Colecția de machiaj de sezon: ce merită și ce nu\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "instagram:kosmetika.diana.blu",
+          "lane": "roster",
+          "platform": "instagram",
+          "handle": "kosmetika.diana.blu",
+          "name": "Diana Albu",
+          "kind": "creator",
+          "followers": 820696,
+          "tier": "macro",
+          "niches": [
+            "beauty",
+            "fashion",
+            "lifestyle"
+          ],
+          "city": "București",
+          "engagementPct": 1.5,
+          "manager": {
+            "id": "mgr_label",
+            "name": "Velar Music",
+            "type": "label"
+          }
+        },
+        "deliverable": {
+          "type": "ig_reel",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 240000,
+          "midCents": 280000,
+          "highCents": 335000
+        },
+        "anchorCents": 310000,
+        "anchorKind": "rate_card",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 3,
+        "fitLevel": "strong",
+        "reason": "Bucharest lifestyle and beauty content includes routines and a product-launch event on Instagram.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Lifestyle, modă și frumusețe, București. Colaborări…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Duminică în apartament: curățenie, ceai, planner\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Evenimentul de lansare din Floreasca, cum m-am pregătit\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "instagram:viata.cu.stil.alina",
+          "lane": "roster",
+          "platform": "instagram",
+          "handle": "viata.cu.stil.alina",
+          "name": "Alina Pâslaru",
+          "kind": "creator",
+          "followers": 313653,
+          "tier": "mid",
+          "niches": [
+            "lifestyle",
+            "fashion",
+            "beauty"
+          ],
+          "city": "București",
+          "engagementPct": 2.3,
+          "manager": {
+            "id": "mgr_agency",
+            "name": "Vireo Talent",
+            "type": "agency"
+          }
+        },
+        "deliverable": {
+          "type": "ig_reel",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 130000,
+          "midCents": 150000,
+          "highCents": 180000
+        },
+        "anchorCents": 170000,
+        "anchorKind": "rate_card",
+        "inBudgetPick": false
+      },
+      {
+        "rank": 4,
+        "fitLevel": "strong",
+        "reason": "Beauty tutorials focus on accessible products and everyday makeup for students and working women.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Machiaj de zi pentru începătoare, în 10 minute. Produse…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Machiaj de dimineață în 10 minute, doar 5 produse\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Fond de ten de drogherie sub 50 de lei, testat 8 ore\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "instagram:machiaj.simplu.cu.ioana",
+          "lane": "roster",
+          "platform": "instagram",
+          "handle": "machiaj.simplu.cu.ioana",
+          "name": "Ioana Brătescu",
+          "kind": "creator",
+          "followers": 15700,
+          "tier": "nano",
+          "niches": [
+            "beauty"
+          ],
+          "city": "Iași",
+          "engagementPct": 8.3,
+          "manager": {
+            "id": "mgr_label",
+            "name": "Velar Music",
+            "type": "label"
+          }
+        },
+        "deliverable": {
+          "type": "ig_reel",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 30000,
+          "midCents": 35000,
+          "highCents": 40000
+        },
+        "anchorCents": 40000,
+        "anchorKind": "rate_card",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 5,
+        "fitLevel": "strong",
+        "reason": "Beauty reviews cover how products wear on skin, with an audience interested in personal care.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Recenzii de parfumuri pentru bărbați și femei. Brașov…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Cum faci un parfum să țină mai mult pe haine\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "instagram:parfum.cu.poveste",
+          "lane": "roster",
+          "platform": "instagram",
+          "handle": "parfum.cu.poveste",
+          "name": "Lucian Zamfirescu",
+          "kind": "creator",
+          "followers": 38900,
+          "tier": "micro",
+          "niches": [
+            "beauty",
+            "lifestyle"
+          ],
+          "city": "Brașov",
+          "engagementPct": 5.4,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "ig_reel",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 50000,
+          "midCents": 60000,
+          "highCents": 70000
+        },
+        "anchorCents": 60000,
+        "anchorKind": "estimate",
+        "inBudgetPick": false
+      },
+      {
+        "rank": 6,
+        "fitLevel": "strong",
+        "reason": "Instagram beauty content features detailed nail designs and salon work.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Nail artist din Râmnicu Vâlcea. Modele de unghii pentru…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Cum arată o zi de lucru în salonul meu\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "instagram:unghii.cu.suflet",
+          "lane": "roster",
+          "platform": "instagram",
+          "handle": "unghii.cu.suflet",
+          "name": "Gabriela Stoica",
+          "kind": "creator",
+          "followers": 9300,
+          "tier": "nano",
+          "niches": [
+            "beauty"
+          ],
+          "city": "Râmnicu Vâlcea",
+          "engagementPct": 9.4,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "ig_reel",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 20000,
+          "midCents": 25000,
+          "highCents": 30000
+        },
+        "anchorCents": 25000,
+        "anchorKind": "estimate",
+        "inBudgetPick": false
+      },
+      {
+        "rank": 7,
+        "fitLevel": "strong",
+        "reason": "Instagram beauty tutorials cover grooming and at-home care routines.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Barber în Sibiu, tunsori și îngrijirea bărbii. Tutoriale…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Cum îți aranjezi barba în 5 minute acasă\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "instagram:barbierul.din.sibiu",
+          "lane": "roster",
+          "platform": "instagram",
+          "handle": "barbierul.din.sibiu",
+          "name": "Cătălin Pop",
+          "kind": "creator",
+          "followers": 18900,
+          "tier": "nano",
+          "niches": [
+            "beauty",
+            "lifestyle"
+          ],
+          "city": "Sibiu",
+          "engagementPct": 7,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "ig_reel",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 35000,
+          "midCents": 40000,
+          "highCents": 50000
+        },
+        "anchorCents": 40000,
+        "anchorKind": "estimate",
+        "inBudgetPick": false
+      },
+      {
+        "rank": 8,
+        "fitLevel": "strong",
+        "reason": "Bucharest Instagram creator posts beauty alongside fashion and lifestyle content.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Influencer de modă din București. Colaborări cu branduri…\""
+          },
+          {
+            "kind": "niche",
+            "label": "beauty"
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "instagram:stefania.runa.style",
+          "lane": "roster",
+          "platform": "instagram",
+          "handle": "stefania.runa.style",
+          "name": "Ștefania Runa",
+          "kind": "creator",
+          "followers": 1152273,
+          "tier": "macro",
+          "niches": [
+            "fashion",
+            "beauty",
+            "lifestyle"
+          ],
+          "city": "București",
+          "engagementPct": 1.3,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "ig_reel",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 300000,
+          "midCents": 350000,
+          "highCents": 420000
+        },
+        "anchorCents": 350000,
+        "anchorKind": "estimate",
+        "inBudgetPick": false
+      }
+    ],
+    "index": [],
+    "coverage": {
+      "level": "good",
+      "strictMatches": 8,
+      "considered": 8,
+      "rosterSize": 302,
+      "indexSize": 0,
+      "relaxed": [],
+      "message": ""
+    },
+    "source": "ai",
+    "provider": "openai",
+    "tookMs": 2555,
+    "cached": false
+  }
+}

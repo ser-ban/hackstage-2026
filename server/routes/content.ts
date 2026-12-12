@@ -31,6 +31,7 @@ import { isMediaFileName, SavedClips } from "../content/saved-clips";
 import { ProductReferences, type ProductReference } from "../content/product-refs";
 import { savedRunKey, SavedRuns } from "../content/saved-runs";
 import { songInputFor, studioPlan, StudioPlanStore } from "../content/studio";
+import { planPersistence } from "../store/plan-file";
 import { loadPronunciation, voiceAdapterFromEnv, type VoiceAdapter } from "../content/voice";
 import { worldForDeal, worldForSong } from "../content/world";
 import { checked, HttpError, parseBody, type AppContext } from "../context";
@@ -113,7 +114,8 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   const saved = useSaved ? SavedRuns.load(options.dataDir as string) : null;
   // Model call 3: a saved run, else the model when it is live, else the templates.
   const generate = conceptGenerator({ ai: ctx.ai, saved });
-  const plans = new ContentPlanStore(Date.now, generate);
+  // With DATA_DIR set the plans survive a restart; a plan whose offer is gone or no longer accepted is dropped.
+  const plans = new ContentPlanStore(Date.now, generate, planPersistence(options.persistDir, (id) => ctx.store.get(id)?.status === "accepted"));
   const studioPlans = new StudioPlanStore();
 
   // Layer 2: saved clips, and live jobs when the keys and the two model variables exist.

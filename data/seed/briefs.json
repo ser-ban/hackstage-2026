@@ -71,6 +71,37 @@
         "start": 7,
         "end": 39
       }
+    },
+    {
+      "id": "s02",
+      "lang": "ro",
+      "label": "Single nou pe TikTok",
+      "text": "Suntem un label și scoatem un single nou pe 20 iunie, pop cu refren de dans. Căutăm 6 creatori de TikTok, conturi mici și medii, care fac dans, lifestyle sau umor și pot filma un clip de 15 secunde pe refren. Public 16-24. Buget 5.000 EUR."
+    },
+    {
+      "id": "s03",
+      "lang": "en",
+      "label": "Skincare launch",
+      "text": "We're launching a vitamin C serum from Brumela in September. Instagram, women 22-35 in Bucharest and Cluj. We want creators who already post skincare routines, not one-off ads. 5,000 EUR total, 4 or 5 creators."
+    },
+    {
+      "id": "s04",
+      "lang": "ro",
+      "label": "Livrare pentru studenți",
+      "text": "Fuguța e o aplicație de livrat mâncare, deocamdată în Iași și Timișoara. Vrem studenți care comandă pe bune și filmează ce le vine: creatori nano și micro, pe TikTok și Instagram. 2.000 EUR cu totul."
+    },
+    {
+      "id": "s05",
+      "lang": "en",
+      "label": "Summer festival",
+      "text": "Larma Fest, three days in Constanța in August. We need one artist to headline and post about it, plus five local creators (lifestyle, food, travel) to cover the weekend from the crowd. TikTok and Instagram. Budget 15,000 EUR."
+    },
+    {
+      "id": "s06",
+      "lang": "ro",
+      "label": "Hrană pisici, YouTube",
+      "thin": true,
+      "text": "Lansăm Miau Bun, o hrană uscată pentru pisici. Vrem doar YouTube, clipuri lungi cu pisica de acasă, nu reclame de 15 secunde. Buget 3.000 EUR."
     }
   ],
   "testSet": []

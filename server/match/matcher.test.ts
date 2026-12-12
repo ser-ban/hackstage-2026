@@ -312,3 +312,31 @@ describe("the roster list rule: one managed and one independent when the candida
     expect(applyMix(verdicts, [])).toEqual([]);
   });
 });
+
+describe("coverage banner copy: exactly the strings of docs/02-product.md", () => {
+  it("thin, outside coverage, not a brief, no candidates; nothing for good coverage", () => {
+    expect(matcher.match(brief({ niches: ["food"] })).coverage.message).toBe("");
+    expect(matcher.match(brief({ niches: ["music"], platforms: ["tiktok"], tiers: ["macro"] })).coverage).toMatchObject({
+      level: "thin",
+      message: "Thin coverage for this brief. These are the closest matches, not good ones.",
+    });
+    for (const out of [brief({ niches: [], outOfScope: "no_matching_niche" }), brief({ niches: ["fitness"], outOfScope: "outside_romania" })]) {
+      expect(matcher.match(out).coverage).toMatchObject({
+        level: "none",
+        message: "Outside what this roster covers. These are the closest profiles by audience.",
+      });
+    }
+    expect(matcher.match(EMPTY_BRIEF).coverage.message).toBe(
+      "That does not read like a brief. Tell us what you are promoting, to whom, and roughly what you can spend.",
+    );
+    // A brief that no profile can meet at all (a strict platform nobody in the niche uses, artists only).
+    const nobody = matcher.match(brief({ niches: ["finance"], talent: "artists", platforms: ["youtube"], platformStrict: true }));
+    if (nobody.candidates.length === 0) expect(nobody.coverage.message).toBe("No profile fits this brief. Edit the brief and try again.");
+  });
+
+  it("the shortlist response carries the same string as the parse response", () => {
+    const thin = brief({ lang: "en", niches: ["fitness"], platforms: ["youtube"] });
+    const list = matcher.shortlist(thin, matcher.match(thin).candidates.map((v) => v.entry.profile.card.id), Date.now());
+    expect(list.coverage.message).toBe("Thin coverage for this brief. These are the closest matches, not good ones.");
+  });
+});

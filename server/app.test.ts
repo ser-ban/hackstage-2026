@@ -64,7 +64,9 @@ describe("system endpoints", () => {
       ["mgr_label", 23, { artist: 13, creator: 10 }],
       ["mgr_agency", 8, { artist: 0, creator: 8 }],
     ]);
-    expect(body.sampleBriefs.map((s) => s.id)).toEqual(["s01"]);
+    expect(body.sampleBriefs.map((s) => s.id)).toEqual(["s01", "s02", "s03", "s04", "s05", "s06"]);
+    expect(body.sampleBriefs.filter((s) => s.thin).map((s) => s.id)).toEqual(["s06"]);
+    expect(body.sampleBriefs.every((s) => s.label.length <= 24)).toBe(true);
     const s01 = body.sampleBriefs[0];
     expect(s01.text.slice(s01.blank!.start, s01.blank!.end)).toBe("o băutură energizantă fără zahăr");
     expect(body.rates).toEqual({ platformFeeBps: 1000, withholdingBps: 600, managerCommissionBps: 2000 });

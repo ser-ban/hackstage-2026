@@ -1,0 +1,1108 @@
+{
+  "dataVersion": "roster-2026-12-12.2",
+  "promptVersion": "2026-12-12.5",
+  "sampleId": "s04",
+  "text": "Fuguța e o aplicație de livrat mâncare, deocamdată în Iași și Timișoara. Vrem studenți care comandă pe bune și filmează ce le vine: creatori nano și micro, pe TikTok și Instagram. 2.000 EUR cu totul.",
+  "warmedAt": "2026-12-12T10:06:40.814Z",
+  "parse": {
+    "brief": {
+      "kind": "brief",
+      "lang": "ro",
+      "title": "Aplicație de livrat mâncare în Iași și Timișoara",
+      "summary": "O aplicație de livrat mâncare în Iași și Timișoara, pentru studenți care comandă și filmează comenzile, cu creatori nano și micro pe TikTok și Instagram.",
+      "product": "aplicație de livrat mâncare",
+      "niches": [
+        "food",
+        "lifestyle"
+      ],
+      "platforms": [
+        "tiktok",
+        "instagram"
+      ],
+      "platformStrict": false,
+      "cities": [
+        "Iași",
+        "Timișoara"
+      ],
+      "audience": "studenți",
+      "budgetCents": 200000,
+      "creatorCount": null,
+      "tiers": [
+        "nano",
+        "micro"
+      ],
+      "talent": "creators",
+      "keywords": [
+        "mancare",
+        "livrare",
+        "studenti",
+        "comanda",
+        "tiktok",
+        "instagram"
+      ],
+      "outOfScope": null
+    },
+    "coverage": {
+      "level": "good",
+      "strictMatches": 37,
+      "considered": 37,
+      "rosterSize": 302,
+      "indexSize": 0,
+      "relaxed": [],
+      "message": ""
+    },
+    "candidates": [
+      {
+        "id": "tiktok:street.food.iasi",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "street.food.iasi",
+        "name": "Radu Feraru",
+        "kind": "creator",
+        "followers": 24600,
+        "tier": "nano",
+        "niches": [
+          "food",
+          "travel",
+          "lifestyle"
+        ],
+        "city": "Iași",
+        "engagementPct": 9.3,
+        "manager": null
+      },
+      {
+        "id": "tiktok:dulcele.lui.dani",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "dulcele.lui.dani",
+        "name": "Dani Moldovan",
+        "kind": "creator",
+        "followers": 82100,
+        "tier": "micro",
+        "niches": [
+          "food"
+        ],
+        "city": "Timișoara",
+        "engagementPct": 6.1,
+        "manager": {
+          "id": "mgr_agency",
+          "name": "Vireo Talent",
+          "type": "agency"
+        }
+      },
+      {
+        "id": "tiktok:student.in.cluj",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "student.in.cluj",
+        "name": "Teodor Marinescu",
+        "kind": "creator",
+        "followers": 19400,
+        "tier": "nano",
+        "niches": [
+          "lifestyle"
+        ],
+        "city": "Cluj",
+        "engagementPct": 9,
+        "manager": {
+          "id": "mgr_label",
+          "name": "Velar Music",
+          "type": "label"
+        }
+      },
+      {
+        "id": "instagram:slow.living.iasi",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "slow.living.iasi",
+        "name": "Mirabela Chirilă",
+        "kind": "creator",
+        "followers": 8100,
+        "tier": "nano",
+        "niches": [
+          "lifestyle"
+        ],
+        "city": "Iași",
+        "engagementPct": 9,
+        "manager": null
+      },
+      {
+        "id": "tiktok:par.ondulat.timis",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "par.ondulat.timis",
+        "name": "Cristina Mocanu",
+        "kind": "creator",
+        "followers": 21100,
+        "tier": "nano",
+        "niches": [
+          "beauty",
+          "lifestyle"
+        ],
+        "city": "Timișoara",
+        "engagementPct": 9.7,
+        "manager": null
+      },
+      {
+        "id": "tiktok:cozy.gamer.ro",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "cozy.gamer.ro",
+        "name": "Lidia Ciocan",
+        "kind": "creator",
+        "followers": 23700,
+        "tier": "nano",
+        "niches": [
+          "gaming",
+          "lifestyle",
+          "art"
+        ],
+        "city": "Iași",
+        "engagementPct": 8.9,
+        "manager": null
+      },
+      {
+        "id": "tiktok:o.zi.cu.mine.buc",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "o.zi.cu.mine.buc",
+        "name": "Andreea Lăcătuș",
+        "kind": "creator",
+        "followers": 58300,
+        "tier": "micro",
+        "niches": [
+          "lifestyle"
+        ],
+        "city": "București",
+        "engagementPct": 5.5,
+        "manager": {
+          "id": "mgr_label",
+          "name": "Velar Music",
+          "type": "label"
+        }
+      },
+      {
+        "id": "tiktok:bunica.zoita.gateste",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "bunica.zoita.gateste",
+        "name": "Bunica Zoița",
+        "kind": "creator",
+        "followers": 29700,
+        "tier": "micro",
+        "niches": [
+          "food",
+          "lifestyle"
+        ],
+        "city": null,
+        "engagementPct": 9,
+        "manager": null
+      },
+      {
+        "id": "tiktok:rutina.de.dimineata.ro",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "rutina.de.dimineata.ro",
+        "name": "Paul Frunză",
+        "kind": "creator",
+        "followers": 27934,
+        "tier": "micro",
+        "niches": [
+          "lifestyle",
+          "business"
+        ],
+        "city": "București",
+        "engagementPct": 8.2,
+        "manager": null
+      },
+      {
+        "id": "instagram:mancare.de.camin",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "mancare.de.camin",
+        "name": "Maria Spiridon",
+        "kind": "creator",
+        "followers": 12300,
+        "tier": "nano",
+        "niches": [
+          "nutrition",
+          "food",
+          "finance"
+        ],
+        "city": "Iași",
+        "engagementPct": 8.4,
+        "manager": null
+      },
+      {
+        "id": "instagram:pensionar.fericit",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "pensionar.fericit",
+        "name": "Ilie Stănescu",
+        "kind": "creator",
+        "followers": 16300,
+        "tier": "nano",
+        "niches": [
+          "lifestyle"
+        ],
+        "city": "Târgoviște",
+        "engagementPct": 7.9,
+        "manager": null
+      },
+      {
+        "id": "instagram:viata.la.tara.cu.ema",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "viata.la.tara.cu.ema",
+        "name": "Ema Pavel",
+        "kind": "creator",
+        "followers": 12800,
+        "tier": "nano",
+        "niches": [
+          "lifestyle",
+          "home"
+        ],
+        "city": "Sibiu",
+        "engagementPct": 8.4,
+        "manager": null
+      },
+      {
+        "id": "instagram:aluat.si.drojdie",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "aluat.si.drojdie",
+        "name": "Larisa Matei",
+        "kind": "creator",
+        "followers": 13200,
+        "tier": "nano",
+        "niches": [
+          "food"
+        ],
+        "city": "Cluj",
+        "engagementPct": 8.6,
+        "manager": null
+      },
+      {
+        "id": "tiktok:ardeleanu.de.serviciu",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "ardeleanu.de.serviciu",
+        "name": "Vasile Filip",
+        "kind": "creator",
+        "followers": 23800,
+        "tier": "nano",
+        "niches": [
+          "comedy",
+          "lifestyle"
+        ],
+        "city": "Cluj",
+        "engagementPct": 9.6,
+        "manager": null
+      },
+      {
+        "id": "instagram:unde.mancam.in.bucuresti",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "unde.mancam.in.bucuresti",
+        "name": "Rareș Zotescu",
+        "kind": "creator",
+        "followers": 45300,
+        "tier": "micro",
+        "niches": [
+          "food"
+        ],
+        "city": "București",
+        "engagementPct": 5.2,
+        "manager": null
+      },
+      {
+        "id": "instagram:cafea.de.specialitate.sb",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "cafea.de.specialitate.sb",
+        "name": "Cezara Mitu",
+        "kind": "creator",
+        "followers": 7400,
+        "tier": "nano",
+        "niches": [
+          "food"
+        ],
+        "city": "Sibiu",
+        "engagementPct": 9.2,
+        "manager": null
+      },
+      {
+        "id": "instagram:prajituri.fara.zahar",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "prajituri.fara.zahar",
+        "name": "Anca Pop",
+        "kind": "creator",
+        "followers": 11188,
+        "tier": "nano",
+        "niches": [
+          "food"
+        ],
+        "city": "Oradea",
+        "engagementPct": 8.5,
+        "manager": null
+      },
+      {
+        "id": "instagram:minimalism.pe.romaneste",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "minimalism.pe.romaneste",
+        "name": "Corina Țurcanu",
+        "kind": "creator",
+        "followers": 36200,
+        "tier": "micro",
+        "niches": [
+          "lifestyle",
+          "home",
+          "environment"
+        ],
+        "city": "Brașov",
+        "engagementPct": 5.3,
+        "manager": null
+      },
+      {
+        "id": "instagram:evenimente.timisoara",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "evenimente.timisoara",
+        "name": "Raluca Danciu",
+        "kind": "creator",
+        "followers": 8900,
+        "tier": "nano",
+        "niches": [
+          "news",
+          "lifestyle"
+        ],
+        "city": "Timișoara",
+        "engagementPct": 8.7,
+        "manager": null
+      },
+      {
+        "id": "instagram:fotograf.de.nunti.tm",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "fotograf.de.nunti.tm",
+        "name": "Alex Pavăl",
+        "kind": "creator",
+        "followers": 12715,
+        "tier": "nano",
+        "niches": [
+          "photography",
+          "lifestyle"
+        ],
+        "city": "Timișoara",
+        "engagementPct": 8,
+        "manager": null
+      },
+      {
+        "id": "tiktok:tehnici.de.invatat",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "tehnici.de.invatat",
+        "name": "Medeea Sandu",
+        "kind": "creator",
+        "followers": 14602,
+        "tier": "nano",
+        "niches": [
+          "education",
+          "lifestyle"
+        ],
+        "city": "Cluj",
+        "engagementPct": 9.7,
+        "manager": null
+      },
+      {
+        "id": "instagram:mireasa.la.moda",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "mireasa.la.moda",
+        "name": "Sabina Tudose",
+        "kind": "creator",
+        "followers": 52800,
+        "tier": "micro",
+        "niches": [
+          "fashion",
+          "lifestyle"
+        ],
+        "city": "Timișoara",
+        "engagementPct": 4.3,
+        "manager": null
+      },
+      {
+        "id": "instagram:zero.waste.iasi",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "zero.waste.iasi",
+        "name": "Gabriela Cobzaru",
+        "kind": "creator",
+        "followers": 11800,
+        "tier": "nano",
+        "niches": [
+          "environment",
+          "lifestyle"
+        ],
+        "city": "Iași",
+        "engagementPct": 8.1,
+        "manager": null
+      },
+      {
+        "id": "instagram:catelul.cu.gentuta",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "catelul.cu.gentuta",
+        "name": "Nicoleta Radu",
+        "kind": "creator",
+        "followers": 9600,
+        "tier": "nano",
+        "niches": [
+          "pets",
+          "lifestyle"
+        ],
+        "city": "Iași",
+        "engagementPct": 8.9,
+        "manager": null
+      },
+      {
+        "id": "tiktok:vegan.la.tara",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "vegan.la.tara",
+        "name": "Sorin Bălan",
+        "kind": "creator",
+        "followers": 11745,
+        "tier": "nano",
+        "niches": [
+          "nutrition",
+          "food"
+        ],
+        "city": "Baia Mare",
+        "engagementPct": 9.6,
+        "manager": null
+      },
+      {
+        "id": "tiktok:ceramica.cu.sufletul",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "ceramica.cu.sufletul",
+        "name": "Adela Pintilie",
+        "kind": "creator",
+        "followers": 20300,
+        "tier": "nano",
+        "niches": [
+          "art",
+          "lifestyle"
+        ],
+        "city": null,
+        "engagementPct": 9,
+        "manager": null
+      },
+      {
+        "id": "tiktok:soacra.si.nora",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "soacra.si.nora",
+        "name": "Rodica și Anca",
+        "kind": "creator",
+        "followers": 97400,
+        "tier": "micro",
+        "niches": [
+          "comedy",
+          "lifestyle"
+        ],
+        "city": "Târgu Mureș",
+        "engagementPct": 6.5,
+        "manager": {
+          "id": "mgr_agency",
+          "name": "Vireo Talent",
+          "type": "agency"
+        }
+      },
+      {
+        "id": "tiktok:frugal.si.fericit",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "frugal.si.fericit",
+        "name": "Ancuța Bădescu",
+        "kind": "creator",
+        "followers": 26900,
+        "tier": "micro",
+        "niches": [
+          "finance",
+          "lifestyle",
+          "environment"
+        ],
+        "city": "Brașov",
+        "engagementPct": 8,
+        "manager": null
+      },
+      {
+        "id": "instagram:bucataria.noua.cu.mircea",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "bucataria.noua.cu.mircea",
+        "name": "Mircea Radu",
+        "kind": "creator",
+        "followers": 35100,
+        "tier": "micro",
+        "niches": [
+          "home",
+          "food"
+        ],
+        "city": "Cluj",
+        "engagementPct": 5.1,
+        "manager": null
+      },
+      {
+        "id": "instagram:barbierul.din.sibiu",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "barbierul.din.sibiu",
+        "name": "Cătălin Pop",
+        "kind": "creator",
+        "followers": 18900,
+        "tier": "nano",
+        "niches": [
+          "beauty",
+          "lifestyle"
+        ],
+        "city": "Sibiu",
+        "engagementPct": 7,
+        "manager": null
+      },
+      {
+        "id": "instagram:controller.si.cafea",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "controller.si.cafea",
+        "name": "Alexandra Moga",
+        "kind": "creator",
+        "followers": 82688,
+        "tier": "micro",
+        "niches": [
+          "gaming",
+          "lifestyle"
+        ],
+        "city": "Oradea",
+        "engagementPct": 4.4,
+        "manager": {
+          "id": "mgr_agency",
+          "name": "Vireo Talent",
+          "type": "agency"
+        }
+      },
+      {
+        "id": "instagram:mama.de.bebe.cj",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "mama.de.bebe.cj",
+        "name": "Iulia Sârbu",
+        "kind": "creator",
+        "followers": 14600,
+        "tier": "nano",
+        "niches": [
+          "parenting",
+          "lifestyle"
+        ],
+        "city": "Cluj",
+        "engagementPct": 8,
+        "manager": null
+      },
+      {
+        "id": "instagram:apartament.de.38.mp",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "apartament.de.38.mp",
+        "name": "Roxana Sârbu",
+        "kind": "creator",
+        "followers": 14300,
+        "tier": "nano",
+        "niches": [
+          "home",
+          "lifestyle"
+        ],
+        "city": "Cluj",
+        "engagementPct": 7.9,
+        "manager": null
+      },
+      {
+        "id": "instagram:meditatie.in.pauza",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "meditatie.in.pauza",
+        "name": "Luminița Bucur",
+        "kind": "creator",
+        "followers": 7300,
+        "tier": "nano",
+        "niches": [
+          "health",
+          "lifestyle"
+        ],
+        "city": "Brașov",
+        "engagementPct": 9.1,
+        "manager": null
+      },
+      {
+        "id": "instagram:pilates.cu.miruna",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "pilates.cu.miruna",
+        "name": "Miruna Dascălu",
+        "kind": "creator",
+        "followers": 41200,
+        "tier": "micro",
+        "niches": [
+          "fitness",
+          "lifestyle"
+        ],
+        "city": "București",
+        "engagementPct": 5.1,
+        "manager": {
+          "id": "mgr_label",
+          "name": "Velar Music",
+          "type": "label"
+        }
+      },
+      {
+        "id": "instagram:parfum.cu.poveste",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "parfum.cu.poveste",
+        "name": "Lucian Zamfirescu",
+        "kind": "creator",
+        "followers": 38900,
+        "tier": "micro",
+        "niches": [
+          "beauty",
+          "lifestyle"
+        ],
+        "city": "Brașov",
+        "engagementPct": 5.4,
+        "manager": null
+      },
+      {
+        "id": "instagram:ritualuri.cu.maria",
+        "lane": "roster",
+        "platform": "instagram",
+        "handle": "ritualuri.cu.maria",
+        "name": "Maria Sălăjan",
+        "kind": "creator",
+        "followers": 33700,
+        "tier": "micro",
+        "niches": [
+          "health",
+          "lifestyle"
+        ],
+        "city": "Zalău",
+        "engagementPct": 5.6,
+        "manager": null
+      }
+    ],
+    "source": "ai",
+    "provider": "openai",
+    "cached": false,
+    "tookMs": 1300
+  },
+  "shortlist": {
+    "roster": [
+      {
+        "rank": 1,
+        "fitLevel": "strong",
+        "reason": "Testează street food în Iași și vorbește despre langoși la prețuri de student și shaorma comandată noaptea.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Street food din Iași și Moldova. Covrigi, mici, langoși…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Cei mai buni langoși din Iași, la prețuri de student\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Shaorma de la 11 noaptea: cine câștigă\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:street.food.iasi",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "street.food.iasi",
+          "name": "Radu Feraru",
+          "kind": "creator",
+          "followers": 24600,
+          "tier": "nano",
+          "niches": [
+            "food",
+            "travel",
+            "lifestyle"
+          ],
+          "city": "Iași",
+          "engagementPct": 9.3,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 35000,
+          "midCents": 40000,
+          "highCents": 50000
+        },
+        "anchorCents": 40000,
+        "anchorKind": "estimate",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 2,
+        "fitLevel": "strong",
+        "reason": "Prezintă mese accesibile pentru studenți din Iași, inclusiv prânzuri pentru cămin și cumpărături comparate.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Mese pentru studenți din Iași: meal prep sub 15 lei pe…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Prânz pentru cămin făcut la un singur ochi de aragaz\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Ce cumperi de la Piață vs. din supermarket, comparat la gram\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "instagram:mancare.de.camin",
+          "lane": "roster",
+          "platform": "instagram",
+          "handle": "mancare.de.camin",
+          "name": "Maria Spiridon",
+          "kind": "creator",
+          "followers": 12300,
+          "tier": "nano",
+          "niches": [
+            "nutrition",
+            "food",
+            "finance"
+          ],
+          "city": "Iași",
+          "engagementPct": 8.4,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "ig_reel",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 25000,
+          "midCents": 30000,
+          "highCents": 35000
+        },
+        "anchorCents": 30000,
+        "anchorKind": "estimate",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 3,
+        "fitLevel": "strong",
+        "reason": "Publică pe Instagram despre evenimente din Timișoara și oferă un reper local pentru campanie.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Ce faci în Timișoara: concerte, expoziții, târguri…\""
+          },
+          {
+            "kind": "city",
+            "label": "Timișoara"
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "instagram:evenimente.timisoara",
+          "lane": "roster",
+          "platform": "instagram",
+          "handle": "evenimente.timisoara",
+          "name": "Raluca Danciu",
+          "kind": "creator",
+          "followers": 8900,
+          "tier": "nano",
+          "niches": [
+            "news",
+            "lifestyle"
+          ],
+          "city": "Timișoara",
+          "engagementPct": 8.7,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "ig_reel",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 20000,
+          "midCents": 25000,
+          "highCents": 30000
+        },
+        "anchorCents": 25000,
+        "anchorKind": "estimate",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 4,
+        "fitLevel": "strong",
+        "reason": "Filmează pe TikTok viața de zi cu zi și arată ce mănâncă într-o zi la birou.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"O zi în viața unei fete de 26 de ani din București…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Ce mănânc într-o zi la birou\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:o.zi.cu.mine.buc",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "o.zi.cu.mine.buc",
+          "name": "Andreea Lăcătuș",
+          "kind": "creator",
+          "followers": 58300,
+          "tier": "micro",
+          "niches": [
+            "lifestyle"
+          ],
+          "city": "București",
+          "engagementPct": 5.5,
+          "manager": {
+            "id": "mgr_label",
+            "name": "Velar Music",
+            "type": "label"
+          }
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 60000,
+          "midCents": 70000,
+          "highCents": 85000
+        },
+        "anchorCents": 80000,
+        "anchorKind": "rate_card",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 5,
+        "fitLevel": "strong",
+        "reason": "Publică pe Instagram conținut de lifestyle din Iași, potrivit pentru a integra o comandă în rutina zilnică.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Slow living din Iași. Ceai, caiete, ceramică. Ritualuri…\""
+          },
+          {
+            "kind": "city",
+            "label": "Iași"
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "instagram:slow.living.iasi",
+          "lane": "roster",
+          "platform": "instagram",
+          "handle": "slow.living.iasi",
+          "name": "Mirabela Chirilă",
+          "kind": "creator",
+          "followers": 8100,
+          "tier": "nano",
+          "niches": [
+            "lifestyle"
+          ],
+          "city": "Iași",
+          "engagementPct": 9,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "ig_reel",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 15000,
+          "midCents": 20000,
+          "highCents": 25000
+        },
+        "anchorCents": 20000,
+        "anchorKind": "estimate",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 6,
+        "fitLevel": "strong",
+        "reason": "Creează conținut de lifestyle pe TikTok în Timișoara, potrivit pentru a include o comandă în vloguri.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Păr ondulat și creț, Timișoara. Rutina curly pentru fete…\""
+          },
+          {
+            "kind": "city",
+            "label": "Timișoara"
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:par.ondulat.timis",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "par.ondulat.timis",
+          "name": "Cristina Mocanu",
+          "kind": "creator",
+          "followers": 21100,
+          "tier": "nano",
+          "niches": [
+            "beauty",
+            "lifestyle"
+          ],
+          "city": "Timișoara",
+          "engagementPct": 9.7,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 30000,
+          "midCents": 35000,
+          "highCents": 40000
+        },
+        "anchorCents": 35000,
+        "anchorKind": "estimate",
+        "inBudgetPick": false
+      },
+      {
+        "rank": 7,
+        "fitLevel": "strong",
+        "reason": "Prezintă ieșiri în oraș și cafenele din Iași pe Instagram, cu un unghi local pentru livrare.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Cățel de talie mică și ieșiri în oraș, din Iași. Cafenele…\""
+          },
+          {
+            "kind": "city",
+            "label": "Iași"
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "instagram:catelul.cu.gentuta",
+          "lane": "roster",
+          "platform": "instagram",
+          "handle": "catelul.cu.gentuta",
+          "name": "Nicoleta Radu",
+          "kind": "creator",
+          "followers": 9600,
+          "tier": "nano",
+          "niches": [
+            "pets",
+            "lifestyle"
+          ],
+          "city": "Iași",
+          "engagementPct": 8.9,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "ig_reel",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 20000,
+          "midCents": 25000,
+          "highCents": 30000
+        },
+        "anchorCents": 25000,
+        "anchorKind": "estimate",
+        "inBudgetPick": false
+      },
+      {
+        "rank": 8,
+        "fitLevel": "partial",
+        "reason": "Vorbește despre viața de student și sesiune pe TikTok, un context potrivit pentru a filma o comandă.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Studentă la psihologie în Cluj-Napoca. Tehnici de învățare…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Metoda Pomodoro aplicată într-o zi de sesiune\""
+          }
+        ],
+        "caveat": "Este din Cluj, nu din Iași sau Timișoara.",
+        "creator": {
+          "id": "tiktok:tehnici.de.invatat",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "tehnici.de.invatat",
+          "name": "Medeea Sandu",
+          "kind": "creator",
+          "followers": 14602,
+          "tier": "nano",
+          "niches": [
+            "education",
+            "lifestyle"
+          ],
+          "city": "Cluj",
+          "engagementPct": 9.7,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 25000,
+          "midCents": 30000,
+          "highCents": 35000
+        },
+        "anchorCents": 30000,
+        "anchorKind": "estimate",
+        "inBudgetPick": false
+      }
+    ],
+    "index": [],
+    "coverage": {
+      "level": "good",
+      "strictMatches": 37,
+      "considered": 37,
+      "rosterSize": 302,
+      "indexSize": 0,
+      "relaxed": [],
+      "message": ""
+    },
+    "source": "ai",
+    "provider": "openai",
+    "tookMs": 3165,
+    "cached": false
+  }
+}

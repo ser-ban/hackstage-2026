@@ -17,3 +17,7 @@ Human changes: none yet
 Sat 11:54 | Claude Code | generated
 data/roster.json (10 creators signed to the label, rate cards set, by the lead's decision), data/seed/offers.json (seed 3 retargeted), data/cache/s01.json (re-warmed; 8 model-written reasons), shared/contracts.ts (rosterByKind, StudioRosterFits), server/match/studio-fits.ts, server/routes/studio-roster.ts and tests, web/src/lib/studio-roster.ts, scripts/data-check.ts, counts in docs/02, 04 and 06
 Human changes: none yet
+
+Sat 12:08 | Claude Code | generated
+data/seed/briefs.json (sample briefs s02 to s06, written by the tool), data/cache/s01.json to s06.json (warmed with the live models; every reason is model-written), server/ai/prompts.ts (caveat rule), server/match/matcher.ts (banner strings of 02-product), server/store/plan-file.ts and server/content/plans.ts (content plans persisted with DATA_DIR), tests
+Human changes: none yet
