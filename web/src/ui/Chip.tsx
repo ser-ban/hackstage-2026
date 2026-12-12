@@ -27,7 +27,7 @@ export function Chip({ tone = 'neutral', icon, selected = false, onClick, size =
     'inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent align-middle',
     tones[tone],
     sizes[size],
-    onClick && 'cursor-pointer transition-colors duration-press ease-stage hover:border-rule-3 hover:text-fg-1 active:scale-[0.98]',
+    onClick && 'hit-44 cursor-pointer transition-colors duration-press ease-stage hover:border-rule-3 hover:text-fg-1 active:scale-[0.98]',
     onClick && selected && 'border-match-rule bg-match-wash text-match-fg hover:border-match-rule hover:text-match-fg',
     className,
   );
