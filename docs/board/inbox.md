@@ -1,5 +1,5 @@
 # Board: INBOX (Miriam)
-Updated: Sat 12:20
+Updated: Sat 11:02
 
 ## Now
 - On main with this push: the booking summary A5 at `/brand/c/:campaignId/summary` (MUST rows): heading and tag, one invoice block, contracting rows, counters row, "Preview contract" per row (`Dialog` + `Paper` with the MODEL watermark, Romanian title with "(model)"), states empty / partial / ready / loading / error, `ContentEntry viewer="brand"` on each line.

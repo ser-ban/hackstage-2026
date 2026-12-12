@@ -1,15 +1,15 @@
-Sat 10:52 | Claude Code (Fable 5.2) | generated
+Sat 10:44 | Claude Code (Fable 5.2) | generated
 docs/plans/inbox.md, docs/board/inbox.md: the inbox build plan and the first board entry, written from docs/02-product.md B0, B1, A5, docs/04-contracts.md and docs/07-design.md
 Human changes: none yet
 
-Sat 11:20 | Claude Code (Fable 5.2) | generated
+Sat 10:46 | Claude Code (Fable 5.2) | generated
 web/src/features/inbox/ (routes.tsx, copy.ts, view.ts, InboxLayout.tsx, InboxList.tsx, OfferRow.tsx, view.test.ts): the inbox list with its three views, groups, rows and the arrival, built from docs/02-product.md B0 and docs/07-design.md
 Human changes: none yet
 
-Sat 11:57 | Claude Code (Fable 5.2) | generated
+Sat 10:55 | Claude Code (Fable 5.2) | generated
 web/src/features/inbox/ (OfferDetail.tsx, MoneyBreakdown.tsx, PriceCheck.tsx, OfferActions.tsx, breakdown.ts, fill.tsx, _local/format-date.ts and their tests; copy.ts extended): the offer detail with the money breakdown, price check, accept, counter and decline, built from docs/02-product.md B1 and docs/04-contracts.md. Copy checked against the no-ai-slop skill and docs/16-copy-rules.md
 Human changes: none yet
 
-Sat 12:20 | Claude Code (Fable 5.2) | generated
+Sat 11:00 | Claude Code (Fable 5.2) | generated
 web/src/features/deal/ (routes.tsx, copy.ts, DealPage.tsx, InvoiceBlock.tsx, ContractingRows.tsx, CountersRow.tsx, ContractPreview.tsx, copy.test.ts): the booking summary with the contract preview, built from docs/02-product.md A5 and docs/04-contracts.md section 7. Copy checked against the no-ai-slop skill and docs/16-copy-rules.md
 Human changes: none yet

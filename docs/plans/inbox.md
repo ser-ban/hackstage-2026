@@ -1,6 +1,6 @@
 # Plan: INBOX (Miriam)
 
-Written Sat 10:50 against the skeleton on `main` (11a5d90). Specification: `docs/02-product.md`
+Written Sat 10:43 against the skeleton on `main` (11a5d90). Specification: `docs/02-product.md`
 B0, B1, A5. Everything below lives in `web/src/features/inbox/` and, later, `web/src/features/deal/`.
 
 ## 1. Routes
