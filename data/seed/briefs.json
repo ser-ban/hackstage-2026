@@ -1,0 +1,15 @@
+{
+  "samples": [
+    {
+      "id": "s01",
+      "lang": "ro",
+      "label": "Energy drink launch",
+      "text": "Lansăm o băutură energizantă fără zahăr înainte de sezonul de festivaluri. Public 18-24, TikTok întâi, București, Cluj și Constanța. Vrem creatori care chiar ar folosi produsul și un artist care urcă pe scenă vara asta. 12.000 EUR.",
+      "blank": {
+        "start": 7,
+        "end": 39
+      }
+    }
+  ],
+  "testSet": []
+}

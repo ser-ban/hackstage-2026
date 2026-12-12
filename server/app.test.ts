@@ -1,0 +1,328 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { FastifyInstance } from "fastify";
+import {
+  AdminStatsSchema,
+  CreatorProfileSchema,
+  DealDocumentsSchema,
+  FieldResponseSchema,
+  HealthSchema,
+  MetaSchema,
+  OfferSchema,
+  OffersResponseSchema,
+  ParseResponseSchema,
+  ShortlistSchema,
+  type CreateOfferRequest,
+} from "../shared/contracts";
+import { demoDeal } from "../shared/fixtures.test-data";
+import { buildApp } from "./app";
+
+// The clock is frozen at boot so the cmp_demo deal can be compared exactly.
+const BOOT = Date.parse("2026-12-12T16:12:30.000Z");
+let app: FastifyInstance;
+
+beforeAll(async () => {
+  app = await buildApp({ fixtureDelays: false, now: () => BOOT, webDist: "/nonexistent" });
+});
+afterAll(async () => {
+  await app.close();
+});
+
+const get = (url: string, headers?: Record<string, string>) => app.inject({ method: "GET", url, headers });
+const post = (url: string, payload?: unknown, headers?: Record<string, string>) =>
+  app.inject({ method: "POST", url, payload: payload as object | undefined, headers });
+
+const request = (id: string, over: Partial<CreateOfferRequest> = {}): CreateOfferRequest => ({
+  id,
+  campaignId: "cmp_test",
+  brand: { name: "ZMEU Energy", contact: "Ilinca Pop, Brand Manager" },
+  brief: { title: "Test", summary: "Test.", text: "A test brief.", lang: "en" },
+  budgetCents: 1200000,
+  creatorId: "tiktok:tavo",
+  fit: { level: "strong", reason: "Test.", reasonSource: "template", evidence: [], caveat: null },
+  deliverable: { type: "tiktok_video", qty: 1 },
+  dueDate: "2027-01-20",
+  message: null,
+  priceCents: 350000,
+  ...over,
+});
+
+describe("system endpoints", () => {
+  it("health", async () => {
+    const res = await get("/api/health");
+    expect(res.statusCode).toBe(200);
+    const body = HealthSchema.parse(res.json());
+    expect(body).toMatchObject({ ok: true, sha: "dev", aiMode: "cache_only", provider: null, rosterSize: 302, indexSize: 0 });
+    expect(res.headers["x-robots-tag"]).toBe("noindex");
+  });
+
+  it("meta", async () => {
+    const body = MetaSchema.parse((await get("/api/meta")).json());
+    expect(body.niches).toHaveLength(25);
+    expect(body.managers.map((m) => [m.id, m.rosterCount])).toEqual([["mgr_label", 13], ["mgr_agency", 8]]);
+    expect(body.sampleBriefs.map((s) => s.id)).toEqual(["s01"]);
+    const s01 = body.sampleBriefs[0];
+    expect(s01.text.slice(s01.blank!.start, s01.blank!.end)).toBe("o băutură energizantă fără zahăr");
+    expect(body.rates).toEqual({ platformFeeBps: 1000, withholdingBps: 600, managerCommissionBps: 2000 });
+  });
+
+  it("field", async () => {
+    const body = FieldResponseSchema.parse((await get("/api/field")).json());
+    expect(body.nodes).toHaveLength(302);
+    expect(body.nodes.find((n) => n[0] === "tiktok:tavo")).toEqual(["tiktok:tavo", 15, 1, 1187400, 0]);
+  });
+
+  it("unknown api route and missing web build answer the envelope", async () => {
+    const res = await get("/api/nope");
+    expect(res.statusCode).toBe(404);
+    expect(res.json().error.code).toBe("not_found");
+    expect((await get("/brand")).statusCode).toBe(404);
+  });
+});
+
+describe("creators", () => {
+  it("serves a roster profile with its anchor, id URL-encoded", async () => {
+    const res = await get("/api/creators/tiktok%3Aada.solc");
+    const body = CreatorProfileSchema.parse(res.json());
+    expect(body).toMatchObject({ id: "tiktok:ada.solc", lane: "roster", tier: "mid", manager: null, synthetic: true });
+    if (body.lane === "roster") {
+      expect(body.estimate).toEqual({ lowCents: 130000, midCents: 150000, highCents: 180000 });
+      expect(body.anchorCents).toBe(150000);
+      expect(body.anchorKind).toBe("rate_card");
+      expect(body.deliverable).toEqual({ type: "tiktok_video", qty: 1 });
+    }
+    const tavo = (await get("/api/creators/tiktok%3Atavo")).json();
+    expect(tavo.manager).toEqual({ id: "mgr_label", name: "Velar Music", type: "label" });
+    expect(tavo.anchorCents).toBe(400000);
+  });
+
+  it("404 for an unknown id", async () => {
+    const res = await get("/api/creators/tiktok%3Anobody");
+    expect(res.statusCode).toBe(404);
+    expect(res.json().error.code).toBe("not_found");
+  });
+});
+
+describe("brief endpoints (fixture)", () => {
+  it("parse returns 40 roster candidates, heroes first", async () => {
+    const res = await post("/api/briefs/parse", { text: "Lansăm o băutură energizantă." });
+    expect(res.statusCode).toBe(200);
+    const body = ParseResponseSchema.parse(res.json());
+    expect(body.candidates).toHaveLength(40);
+    expect(body.candidates.slice(0, 2).map((c) => c.id)).toEqual(["tiktok:tavo", "tiktok:ada.solc"]);
+    expect(new Set(body.candidates.map((c) => c.id)).size).toBe(40);
+    expect(body).toMatchObject({ source: "fallback", provider: null, cached: false });
+    expect(body.coverage).toMatchObject({ level: "good", strictMatches: 40, considered: 40, rosterSize: 302, indexSize: 0, relaxed: [] });
+  });
+
+  it("parse rejects text under 5 characters", async () => {
+    const res = await post("/api/briefs/parse", { text: "hey" });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error.code).toBe("invalid_request");
+  });
+
+  it("shortlist returns the first 8 known candidates with real anchors", async () => {
+    const parsed = ParseResponseSchema.parse((await post("/api/briefs/parse", { text: "A brief." })).json());
+    const candidateIds = ["tiktok:unknown", ...parsed.candidates.slice(0, 39).map((c) => c.id)];
+    const res = await post("/api/shortlists", { brief: parsed.brief, candidateIds });
+    expect(res.statusCode).toBe(200);
+    const body = ShortlistSchema.parse(res.json());
+    expect(body.roster).toHaveLength(8);
+    expect(body.index).toEqual([]);
+    expect(body.roster.map((item) => item.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(body.roster[0]).toMatchObject({
+      creator: { id: "tiktok:tavo" }, fitLevel: "strong", reasonSource: "template", anchorCents: 400000, anchorKind: "rate_card",
+      estimate: { lowCents: 340000, midCents: 400000, highCents: 480000 }, inBudgetPick: true,
+    });
+    expect(body.roster[1]).toMatchObject({ creator: { id: "tiktok:ada.solc" }, anchorCents: 150000, inBudgetPick: true });
+    expect(body.roster.filter((item) => item.inBudgetPick)).toHaveLength(2);
+    expect(body.roster[0].evidence).toEqual([{ kind: "niche", label: "music" }]);
+    expect(body).toMatchObject({ source: "fallback", provider: null, cached: false });
+    const ids = new Set(candidateIds);
+    expect(body.roster.every((item) => ids.has(item.creator.id))).toBe(true);
+  });
+});
+
+describe("offers", () => {
+  it("lists the 9 seeded offers, newest first, with the inbox and campaign filters", async () => {
+    const all = OffersResponseSchema.parse((await get("/api/offers")).json());
+    expect(all.offers).toHaveLength(9);
+    const times = all.offers.map((o) => o.updatedAt);
+    expect([...times].sort().reverse()).toEqual(times);
+    const status = Object.fromEntries(all.offers.map((o) => [o.id, o.status]));
+    expect(status).toEqual({
+      off_demo_tavo: "accepted", off_demo_ada: "accepted", off_seed_veda: "sent", off_seed_blocul7: "viewed",
+      off_seed_irina: "declined", off_seed_dani: "sent", off_seed_cosmin: "countered", off_seed_radu: "sent", off_seed_oana: "accepted",
+    });
+    const anchors = Object.fromEntries(all.offers.map((o) => [o.id, [o.anchorCents, o.anchorKind]]));
+    expect(anchors).toEqual({
+      off_demo_tavo: [400000, "rate_card"], off_demo_ada: [150000, "rate_card"], off_seed_veda: [90000, "rate_card"],
+      off_seed_blocul7: [170000, "rate_card"], off_seed_irina: [180000, "rate_card"], off_seed_dani: [100000, "rate_card"],
+      off_seed_cosmin: [220000, "rate_card"], off_seed_radu: [75000, "estimate"], off_seed_oana: [55000, "estimate"],
+    });
+    const ids = async (query: string) =>
+      OffersResponseSchema.parse((await get(`/api/offers?${query}`)).json()).offers.map((o) => o.id).sort();
+    expect(await ids("inbox=mgr_label")).toEqual(["off_demo_tavo", "off_seed_blocul7", "off_seed_irina", "off_seed_veda"]);
+    expect(await ids("inbox=mgr_agency")).toEqual(["off_seed_cosmin", "off_seed_dani"]);
+    expect(await ids("inbox=independent")).toEqual(["off_demo_ada", "off_seed_oana", "off_seed_radu"]);
+    expect(await ids("campaignId=cmp_demo")).toEqual(["off_demo_ada", "off_demo_tavo"]);
+    expect(await ids("inbox=mgr_label&campaignId=cmp_demo")).toEqual(["off_demo_tavo"]);
+    expect((await get("/api/offers?inbox=nobody")).statusCode).toBe(400);
+  });
+
+  it("the seeded TAVO offer has the events of the worked example", async () => {
+    const offer = OfferSchema.parse((await get("/api/offers/off_demo_tavo")).json());
+    expect(offer).toMatchObject({
+      version: 4, status: "accepted", awaiting: null, managerId: "mgr_label", payee: "company",
+      proposedPriceCents: 350000, currentPriceCents: 400000, agreedPriceCents: 400000,
+      createdAt: "2026-12-12T13:02:30.000Z", updatedAt: "2026-12-12T14:12:30.000Z",
+    });
+    expect(offer.events.map((e) => [e.type, e.actor, e.priceCents])).toEqual([
+      ["sent", "brand", 350000], ["viewed", "manager", null], ["countered", "manager", 400000], ["accepted", "brand", 400000],
+    ]);
+    expect((await get("/api/offers/off_nope")).statusCode).toBe(404);
+  });
+
+  it("cmp_demo deal equals the worked example exactly", async () => {
+    const res = await get("/api/campaigns/cmp_demo/deal");
+    expect(res.statusCode).toBe(200);
+    expect(DealDocumentsSchema.parse(res.json())).toEqual(demoDeal);
+  });
+
+  it("an unknown campaign answers 200 with state empty", async () => {
+    const deal = DealDocumentsSchema.parse((await get("/api/campaigns/cmp_unknown/deal")).json());
+    expect(deal).toMatchObject({ state: "empty", lines: [], brand: null, briefTitle: null, invoice: null, openOffers: 0 });
+  });
+
+  it("create, view, counter, accept; the deal follows", async () => {
+    const before = OffersResponseSchema.parse((await get("/api/offers")).json()).version;
+    const created = await post("/api/offers", request("off_t1"));
+    expect(created.statusCode).toBe(201);
+    const offer = OfferSchema.parse(created.json());
+    expect(offer).toMatchObject({
+      status: "sent", awaiting: "manager", version: 1, managerId: "mgr_label", payee: "company",
+      anchorCents: 400000, anchorKind: "rate_card", proposedPriceCents: 350000, currentPriceCents: 350000, agreedPriceCents: null,
+    });
+    expect(offer.creator.name).toBe("TAVO");
+
+    // The same id again, with any body, returns the existing offer with 200.
+    const again = await post("/api/offers", { id: "off_t1" });
+    expect(again.statusCode).toBe(200);
+    expect(again.json().id).toBe("off_t1");
+
+    const act = (body: unknown) => post("/api/offers/off_t1/actions", body);
+    expect((await act({ actor: "brand", type: "view" })).json().version).toBe(1);
+    const tooEarly = await act({ actor: "brand", type: "accept" });
+    expect(tooEarly.statusCode).toBe(409);
+    expect(tooEarly.json().error).toMatchObject({ code: "not_your_turn", details: { offer: { id: "off_t1", status: "sent" } } });
+
+    expect((await act({ actor: "manager", type: "view" })).json()).toMatchObject({ status: "viewed", version: 2 });
+    expect((await act({ actor: "manager", type: "view" })).json()).toMatchObject({ status: "viewed", version: 2 });
+
+    for (const priceCents of [undefined, 350000, 12345, 0]) {
+      const bad = await act({ actor: "manager", type: "counter", priceCents });
+      expect(bad.statusCode).toBe(400);
+      expect(bad.json().error.code).toBe("invalid_price");
+    }
+    const countered = await act({ actor: "manager", type: "counter", priceCents: 400000, note: "Tariful pentru un clip dedicat." });
+    expect(countered.json()).toMatchObject({ status: "countered", awaiting: "brand", version: 3, currentPriceCents: 400000, proposedPriceCents: 350000 });
+    const second = await act({ actor: "brand", type: "counter", priceCents: 300000 });
+    expect(second.statusCode).toBe(409);
+    expect(second.json().error.code).toBe("invalid_transition");
+
+    expect(DealDocumentsSchema.parse((await get("/api/campaigns/cmp_test/deal")).json())).toMatchObject({ state: "empty", openOffers: 1, invoice: null });
+
+    const accepted = await act({ actor: "brand", type: "accept" });
+    expect(accepted.statusCode).toBe(200);
+    expect(OfferSchema.parse(accepted.json())).toMatchObject({ status: "accepted", awaiting: null, version: 4, agreedPriceCents: 400000 });
+    const late = await act({ actor: "manager", type: "decline" });
+    expect(late.statusCode).toBe(409);
+    expect(late.json().error.code).toBe("invalid_transition");
+
+    const deal = DealDocumentsSchema.parse((await get("/api/campaigns/cmp_test/deal")).json());
+    expect(deal.state).toBe("ready");
+    expect(deal.totals).toMatchObject({ subtotalCents: 400000, platformFeeCents: 40000, totalCents: 440000, withheldTotalCents: 0, budgetLeftCents: 760000 });
+    expect(OffersResponseSchema.parse((await get("/api/offers")).json()).version).toBe(before + 4);
+  });
+
+  it("a manager's accept on a sent offer adds the implicit view", async () => {
+    await post("/api/offers", request("off_t2", { creatorId: "tiktok:ada.solc", priceCents: 150000 }));
+    const res = await post("/api/offers/off_t2/actions", { actor: "manager", type: "accept" });
+    const offer = OfferSchema.parse(res.json());
+    expect(offer).toMatchObject({ status: "accepted", version: 3, payee: "individual", managerId: null, agreedPriceCents: 150000 });
+    expect(offer.events.map((e) => e.type)).toEqual(["sent", "viewed", "accepted"]);
+  });
+
+  it("create errors", async () => {
+    const unknown = await post("/api/offers", request("off_e1", { creatorId: "tiktok:nobody" }));
+    expect([unknown.statusCode, unknown.json().error.code]).toEqual([404, "not_found"]);
+    for (const priceCents of [0, 12345, 10_005_000, 5000.5]) {
+      const bad = await post("/api/offers", request("off_e2", { priceCents }));
+      expect([bad.statusCode, bad.json().error.code]).toEqual([400, "invalid_price"]);
+    }
+    const schema = await post("/api/offers", { ...request("off_e3"), dueDate: "tomorrow" });
+    expect([schema.statusCode, schema.json().error.code]).toEqual([400, "invalid_request"]);
+    const wrongType = await post("/api/offers", request("off_e4", { deliverable: { type: "ig_reel", qty: 1 } }));
+    expect([wrongType.statusCode, wrongType.json().error.code]).toEqual([400, "invalid_request"]);
+    const noOffer = await post("/api/offers/off_missing/actions", { actor: "manager", type: "view" });
+    expect([noOffer.statusCode, noOffer.json().error.code]).toEqual([404, "not_found"]);
+    const badJson = await app.inject({ method: "POST", url: "/api/offers", payload: "{nope", headers: { "content-type": "application/json" } });
+    expect([badJson.statusCode, badJson.json().error.code]).toEqual([400, "invalid_request"]);
+    const qty3 = OfferSchema.parse((await post("/api/offers", request("off_e5", { deliverable: { type: "tiktok_video", qty: 3 }, priceCents: 1000000 }))).json());
+    expect(qty3.anchorCents).toBe(1200000);
+  });
+});
+
+describe("admin", () => {
+  it("reset restores the seed, in both forms", async () => {
+    const stage = await post("/api/admin/reset", { includeDemoCampaign: false });
+    expect(stage.json()).toEqual({ ok: true, offers: 7 });
+    expect(OffersResponseSchema.parse((await get("/api/offers?campaignId=cmp_demo")).json()).offers).toEqual([]);
+    expect(DealDocumentsSchema.parse((await get("/api/campaigns/cmp_demo/deal")).json()).state).toBe("empty");
+    const full = await post("/api/admin/reset");
+    expect(full.json()).toEqual({ ok: true, offers: 9 });
+    const emptyJson = await app.inject({ method: "POST", url: "/api/admin/reset", headers: { "content-type": "application/json" } });
+    expect(emptyJson.json()).toEqual({ ok: true, offers: 9 });
+    expect((await get("/api/offers/off_t1")).statusCode).toBe(404);
+    expect(DealDocumentsSchema.parse((await get("/api/campaigns/cmp_demo/deal")).json())).toEqual(demoDeal);
+  });
+
+  it("ai-mode and stats", async () => {
+    expect((await post("/api/admin/ai-mode", { mode: "live" })).json()).toEqual({ mode: "live" });
+    expect(HealthSchema.parse((await get("/api/health")).json()).aiMode).toBe("live");
+    expect((await post("/api/admin/ai-mode", { mode: "cache_only" })).json()).toEqual({ mode: "cache_only" });
+    expect((await post("/api/admin/ai-mode", { mode: "off" })).statusCode).toBe(400);
+    expect(AdminStatsSchema.parse((await get("/api/admin/stats")).json())).toEqual({ calls: [], breaker: "closed", cacheHits: 0, modelCalls: 0 });
+  });
+
+  it("with ADMIN_TOKEN set the header must match", async () => {
+    const guarded = await buildApp({ fixtureDelays: false, adminToken: "secret", webDist: "/nonexistent" });
+    try {
+      const denied = await guarded.inject({ method: "GET", url: "/api/admin/stats" });
+      expect([denied.statusCode, denied.json().error.code]).toEqual([401, "unauthorized"]);
+      const wrong = await guarded.inject({ method: "POST", url: "/api/admin/reset", headers: { "x-admin-token": "nope" } });
+      expect(wrong.statusCode).toBe(401);
+      const allowed = await guarded.inject({ method: "POST", url: "/api/admin/reset", headers: { "x-admin-token": "secret" } });
+      expect(allowed.json()).toEqual({ ok: true, offers: 9 });
+      expect((await guarded.inject({ method: "GET", url: "/api/health" })).statusCode).toBe(200);
+    } finally {
+      await guarded.close();
+    }
+  });
+});
+
+describe("rate limit on the model-backed endpoints", () => {
+  it("answers 429 rate_limited after 20 requests in a minute", async () => {
+    const limited = await buildApp({ fixtureDelays: false, webDist: "/nonexistent" });
+    try {
+      let last = await limited.inject({ method: "POST", url: "/api/briefs/parse", payload: { text: "A brief." } });
+      for (let i = 0; i < 20; i += 1) {
+        last = await limited.inject({ method: "POST", url: "/api/briefs/parse", payload: { text: "A brief." } });
+      }
+      expect(last.statusCode).toBe(429);
+      expect(last.json().error.code).toBe("rate_limited");
+      expect((await limited.inject({ method: "GET", url: "/api/offers" })).statusCode).toBe(200);
+    } finally {
+      await limited.close();
+    }
+  });
+});
