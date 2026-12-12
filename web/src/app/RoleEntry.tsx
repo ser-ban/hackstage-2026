@@ -1,6 +1,7 @@
 import { PageShell } from '@/ui';
 import { EntryDoors } from './EntryDoors';
 import { HeroFilm } from './HeroFilm';
+import { LandingSections } from './landing/LandingSections';
 
 /**
  * `/`: the way in (docs/19-frontend-reference.md, section 5). The film at the top, whole, then
@@ -11,6 +12,7 @@ export function RoleEntry() {
     <PageShell area="neutral" register="stage" width="wide" className="flex flex-col !px-0 !pb-0 !pt-0">
       <HeroFilm />
       <EntryDoors />
+      <LandingSections />
     </PageShell>
   );
 }

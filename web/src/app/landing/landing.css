@@ -1,0 +1,1114 @@
+/* `/`, under the doors (LandingSections.tsx): the product explained by scrolling. The same page as
+   the film and the doors above it: their edge, their capital titles, raised grey panels with soft
+   black shadows, one accent (docs/07-design.md, docs/19-frontend-reference.md). Every colour,
+   radius, shadow, curve and duration here is a token of tokens.css; nothing new is named.
+
+   Motion (07, section 8): a block settles in once when it reaches the viewport (the shared
+   `settle` classes, added by Reveal.tsx at that moment), and a picture draws itself once. At rest
+   everything is whole and visible: no rule in this file hides a thing to wait for its entrance.
+   Each step runs for one of the four durations; nothing loops; reduced motion plays none of it. */
+
+.ld {
+  /* The edge of the entry page (entry.css, --entry-pad). */
+  --ld-pad: clamp(16px, 3.34vw, 48px);
+  --ld-gap: clamp(12px, 1.4vw, 20px);
+  flex: none;
+}
+
+/* A section is one screen under the bar, like the doors: its contents sit in the middle of it. */
+.ld-section {
+  box-sizing: border-box;
+  display: flex;
+  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100dvh - var(--nav-h));
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(18px, 4.4vh, 40px);
+  padding: clamp(28px, 8vh, 80px) var(--ld-pad);
+  scroll-margin-top: var(--nav-h);
+}
+
+/* A section's title: the doors' headline, one step down (the page's one h1 is theirs). */
+.ld-title {
+  max-width: 26em;
+  margin: 0;
+  color: var(--fg-1);
+  font-size: clamp(24px, 3.05vw, 44px);
+  line-height: 0.96;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* A quiet capital label: the navigation's text. */
+.ld-cap,
+.ld-ring-label,
+.ld-values li,
+.ld-foot-lockup {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* The overline of the tools: 11 px capitals in fg-3. */
+.ld-auth-keys,
+.ld-chapters-key,
+.ld-tile-who,
+.ld-extras-key,
+.ld-film-pending {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   1. What it is: the bridge
+   --------------------------------------------------------------------------------------------- */
+
+.ld-title-line {
+  max-width: 23em;
+}
+.ld-bridge {
+  margin: 0;
+}
+.ld-bridge-stage {
+  position: relative;
+}
+/* Top to bottom on a narrow window; across from 720 px. */
+.ld-bridge-stage[data-orientation='wide'] {
+  display: none;
+  /* As wide as the height of the window allows, so the section stays one screen. */
+  max-width: calc(46vh * 1200 / 340);
+  margin: 0 auto 30px;
+}
+.ld-bridge-stage[data-orientation='tall'] {
+  max-width: 400px;
+  margin: 20px auto;
+}
+@media (min-width: 720px) {
+  .ld-bridge-stage[data-orientation='wide'] {
+    display: block;
+  }
+  .ld-bridge-stage[data-orientation='tall'] {
+    display: none;
+  }
+}
+.ld-bridge-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ld-b-brand {
+  fill: var(--surface-2);
+  stroke: var(--rule-3);
+  stroke-width: 1.2;
+}
+.ld-b-in path,
+.ld-b-out path,
+.ld-b-fans path {
+  fill: none;
+  stroke-width: 1;
+}
+/* With pathLength 1, a dash of 1 is the whole thread: drawn at rest, and it can be drawn in. */
+.ld-b-in path,
+.ld-b-out path {
+  stroke-dasharray: 1;
+}
+.ld-b-in path {
+  stroke: var(--rule-3);
+}
+/* What comes out of the ring is a fit: the accent, as the winners of the match visual. */
+.ld-b-out path {
+  stroke: var(--accent);
+  stroke-opacity: 0.6;
+}
+.ld-b-fans path {
+  stroke: var(--accent);
+  stroke-opacity: 0.13;
+}
+.ld-b-community circle {
+  fill: var(--fg-1);
+}
+.ld-b-ring circle,
+.ld-b-creator-fill {
+  fill: var(--accent);
+}
+.ld-b-creator-ring {
+  fill: var(--surface-0);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.ld-ring-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--fg-1);
+  font-size: clamp(10px, 0.92vw, 13px);
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ld-cap {
+  position: absolute;
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.ld-bridge-stage[data-orientation='wide'] .ld-cap {
+  top: calc(100% + 12px);
+  transform: translateX(-50%);
+}
+/* On the tall drawing a caption sits on the picture, on a plate of the page's colour. */
+.ld-bridge-stage[data-orientation='tall'] .ld-cap {
+  left: 50%;
+  padding: 2px 10px;
+  transform: translate(-50%, -50%);
+  background: var(--surface-0);
+}
+.ld-bridge-stage[data-orientation='tall'] .ld-ring-label {
+  font-size: 11px;
+}
+
+/* The four values: a quiet row. */
+.ld-values {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ld-values li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  color: var(--fg-3);
+}
+.ld-values li::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: var(--radius-full);
+  background: var(--fg-4);
+}
+
+/* ---------------------------------------------------------------------------------------------
+   2. What each side gets
+   --------------------------------------------------------------------------------------------- */
+
+.ld-sides {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ld-gap);
+}
+.ld-side {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: clamp(18px, 2vw, 28px);
+  border-radius: var(--radius-lg);
+}
+.ld-side-pic {
+  height: clamp(60px, 11.5vh, 104px);
+  margin-bottom: clamp(14px, 3vh, 28px);
+}
+/* A picture takes the height of its slot; its own proportions give the width. */
+.ld-pic {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ld-pic-one {
+  fill: var(--fg-1);
+  font-size: 27px;
+  font-weight: 700;
+}
+.ld-pic-ai {
+  fill: var(--fg-2);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.ld-pic-fifty circle {
+  fill: var(--accent);
+}
+.ld-pic-pass,
+.ld-pic-tick {
+  stroke-dasharray: 1;
+}
+/* The role cards' title. */
+.ld-side-title,
+.ld-tile-title {
+  margin: 0;
+  color: var(--fg-1);
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.ld-gets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: clamp(10px, 2vh, 16px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ld-gets li {
+  padding: clamp(8px, 1.55vh, 13px) 0;
+  border-top: 1px solid var(--rule-1);
+  color: var(--fg-1);
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.3;
+  font-weight: 500;
+}
+/* Six short labels sit in two columns; the long last one takes the row. */
+.ld-gets-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(12px, 1.4vw, 20px);
+}
+.ld-gets-two li:last-child {
+  grid-column: 1 / -1;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   3. Authority: the largest thing on the page
+   --------------------------------------------------------------------------------------------- */
+
+.ld-auth-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 40px;
+}
+.ld-auth-title {
+  margin: 0 0 -0.04em;
+  color: var(--fg-1);
+  font-size: clamp(48px, 9.2vw, 132px);
+  line-height: 0.86;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.ld-auth-claim {
+  margin: 0;
+  color: var(--fg-1);
+  font-size: clamp(20px, 2.5vw, 36px);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.ld-auth-chart {
+  padding: 0 clamp(16px, 2.4vw, 36px);
+  border-radius: var(--radius-lg);
+}
+.ld-auth-keys,
+.ld-auth-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2.2fr) clamp(88px, 10vw, 136px);
+  align-items: center;
+  column-gap: clamp(16px, 3vw, 48px);
+}
+.ld-auth-keys {
+  padding-top: clamp(12px, 2.2vh, 20px);
+}
+.ld-auth-keys > :last-child {
+  text-align: center;
+}
+.ld-auth-row {
+  padding: clamp(12px, 3.2vh, 30px) 0;
+}
+.ld-auth-row + .ld-auth-row {
+  border-top: 1px solid var(--rule-1);
+}
+.ld-auth-who {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+}
+.ld-auth-name,
+.ld-auth-tag {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ld-auth-name {
+  color: var(--fg-1);
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.2;
+  font-weight: 600;
+}
+.ld-auth-tag {
+  margin-top: 2px;
+  color: var(--fg-3);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+.ld-auth-followers {
+  min-width: 0;
+}
+.ld-auth-figure {
+  margin: 0 0 clamp(6px, 1.4vh, 12px);
+  color: var(--fg-1);
+  font-size: clamp(28px, 3.6vw, 52px);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+/* The shared meter, at the height of a chart's bar. */
+.ld-auth-bar.meter {
+  height: clamp(10px, 1.7vh, 16px);
+}
+/* The product's ring (56 px), enlarged for this chart. The box keeps the enlarged size in the layout. */
+.ld-auth-ring {
+  --k: 2;
+  width: calc(56px * var(--k));
+  height: calc(56px * var(--k));
+  justify-self: center;
+}
+.ld-auth-ring > * {
+  transform: scale(var(--k));
+  transform-origin: 0 0;
+}
+.ld-auth-question {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.45;
+}
+@media (max-width: 1151px), (max-height: 640px) {
+  .ld-auth-ring {
+    --k: 1.5;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   4. The demo film
+   --------------------------------------------------------------------------------------------- */
+
+.ld-film-grid {
+  /* The frame is as wide as the height of the window allows, so the film and its bar fit one screen. */
+  --film-w: calc((100vh - var(--nav-h) - clamp(200px, 34vh, 300px)) * 16 / 9);
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(16px, 2.2vw, 32px);
+}
+.ld-player,
+.ld-film-grid > .ld-film-frame {
+  min-width: 0;
+  max-width: max(280px, var(--film-w));
+  flex: 1 1 0;
+}
+.ld-film-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+}
+.ld-film-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  object-fit: contain;
+  cursor: pointer;
+}
+/* The mark that the film is at rest, as on the clip player. */
+.ld-film-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: inline-flex;
+  width: 64px;
+  height: 64px;
+  align-items: center;
+  justify-content: center;
+  margin: -32px 0 0 -32px;
+  border-radius: var(--radius-full);
+  background: var(--scrim);
+  color: var(--fg-1);
+  pointer-events: none;
+}
+.ld-film-play > svg {
+  width: 24px;
+  height: 24px;
+  margin-left: 3px;
+}
+/* The position line along the foot of the frame is also the scrubber: a taller hit area over it,
+   and the line thickens under the pointer (the clip player's). */
+.ld-seek {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: 20px;
+  cursor: pointer;
+  touch-action: none;
+}
+.ld-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--rule-2);
+  pointer-events: none;
+  transition: height var(--dur-quick) var(--ease);
+}
+.ld-progress > span {
+  position: absolute;
+  inset: 0;
+  background: var(--fg-1);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+/* Where a chapter starts: a notch in the line. */
+.ld-progress > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--surface-0);
+}
+.ld-seek:hover .ld-progress {
+  height: 6px;
+}
+.ld-seek:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+.ld-seek:focus-visible .ld-progress {
+  left: 8px;
+  right: 8px;
+  bottom: 7px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.ld-film-bar {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  gap: 2px;
+  margin-top: 12px;
+  padding: 0 4px;
+  border-radius: var(--radius-md);
+}
+.ld-film-clock {
+  padding-left: 6px;
+  color: var(--fg-2);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ld-film-now {
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+  padding: 0 12px;
+  color: var(--fg-3);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Full screen: the frame grows to what the screen holds, the bar stays under it. */
+.ld-player:fullscreen {
+  display: flex;
+  max-width: none;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px;
+  background: #000;
+}
+.ld-player:fullscreen .ld-film-frame,
+.ld-player:fullscreen .ld-film-bar {
+  width: min(100%, calc((100vh - 96px) * 16 / 9));
+  margin-inline: auto;
+}
+
+/* While there is no recording: a still at the film's size. A dark well with the faint dot grid of
+   a frame at rest, the corners of a viewfinder, and what it is waiting for. */
+.ld-film-still {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--surface-1);
+  background-image: radial-gradient(circle, var(--rule-2) 1px, transparent 1.2px);
+  background-position: center;
+  background-size: 18px 18px;
+}
+.ld-film-still > i {
+  position: absolute;
+  width: clamp(18px, 2.4vw, 34px);
+  height: clamp(18px, 2.4vw, 34px);
+  border: 0 solid var(--rule-3);
+}
+.ld-film-still > i:nth-of-type(1) {
+  left: 5%;
+  top: 8%;
+  border-width: 1.5px 0 0 1.5px;
+}
+.ld-film-still > i:nth-of-type(2) {
+  right: 5%;
+  top: 8%;
+  border-width: 1.5px 1.5px 0 0;
+}
+.ld-film-still > i:nth-of-type(3) {
+  left: 5%;
+  bottom: 8%;
+  border-width: 0 0 1.5px 1.5px;
+}
+.ld-film-still > i:nth-of-type(4) {
+  right: 5%;
+  bottom: 8%;
+  border-width: 0 1.5px 1.5px 0;
+}
+.ld-film-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: var(--radius-full);
+  background: var(--surface-0);
+  box-shadow: inset 0 0 0 1px var(--rule-1);
+  color: var(--fg-2);
+}
+/* The square of the navigation's status, grey: not live yet. */
+.ld-film-square {
+  width: 8px;
+  height: 8px;
+  background: var(--fg-3);
+}
+
+.ld-chapters {
+  min-width: 0;
+  max-width: 420px;
+  flex: 1 1 240px;
+}
+.ld-chapters-key {
+  margin: 0 0 8px;
+  padding-left: 12px;
+}
+.ld-chapter-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ld-chapter {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: clamp(34px, 5.3vh, 46px);
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg-2);
+  font: inherit;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  text-align: left;
+}
+button.ld-chapter {
+  cursor: pointer;
+}
+button.ld-chapter:hover {
+  background: var(--tint-1);
+  color: var(--fg-1);
+}
+.ld-chapter-no {
+  width: 18px;
+  flex: none;
+  color: var(--fg-4);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ld-chapter-title {
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ld-chapter-time {
+  flex: none;
+  color: var(--fg-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+/* The chapter that is playing: the active choice, so the accent (its edge, its tint, its number). */
+.ld-chapter[aria-current='true'],
+button.ld-chapter[aria-current='true']:hover {
+  background: var(--accent-soft);
+  color: var(--fg-1);
+}
+.ld-chapter[aria-current='true']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+.ld-chapter[aria-current='true'] .ld-chapter-no {
+  color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------------------------------
+   5. How it works
+   --------------------------------------------------------------------------------------------- */
+
+.ld-core {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ld-gap);
+}
+.ld-tile {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: clamp(16px, 1.8vw, 26px);
+  border-radius: var(--radius-lg);
+}
+.ld-tile-pic {
+  height: clamp(52px, 8.8vh, 80px);
+  margin-bottom: clamp(12px, 2.6vh, 24px);
+}
+.ld-tile-who {
+  margin-bottom: 6px;
+}
+.ld-tile-title {
+  font-size: clamp(18px, 1.7vw, 24px);
+}
+.ld-tile-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: clamp(10px, 2vh, 16px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ld-tile-note {
+  margin: 6px 0 0;
+  color: var(--fg-2);
+  font-size: 15px;
+  line-height: 22px;
+}
+.ld-extras-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ld-extras {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ld-gap);
+}
+.ld-tile-extra {
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(16px, 2vw, 28px);
+}
+.ld-tile-extra .ld-tile-pic {
+  flex: none;
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   6. Generated clips
+   --------------------------------------------------------------------------------------------- */
+
+.ld-clips-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+.ld-clip-row {
+  --clip-gap: clamp(14px, 1.6vw, 24px);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--clip-gap);
+  /* Six frames as tall as the window allows; the frames' rings reach 6 px outside their boxes. */
+  max-width: calc((100vh - var(--nav-h) - clamp(210px, 36vh, 300px)) * 9 / 16 * 6 + var(--clip-gap) * 5);
+  margin: 0;
+  padding: 0 6px;
+  list-style: none;
+}
+.ld-clip {
+  min-width: 0;
+}
+/* The whole frame is the control. */
+.ld-clip-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  cursor: pointer;
+}
+.ld-clip-hit:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+/* What the clip is, on the frame: the quiet tag of the clip player. */
+.ld-clip-tags {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 10px 10px 28px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent);
+  pointer-events: none;
+}
+.ld-clip-tags > span {
+  display: inline-flex;
+  min-height: 18px;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 10px;
+  line-height: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ld-clip-name,
+.ld-clip-meta {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ld-clip-name {
+  margin-top: 16px;
+  color: var(--fg-1);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.ld-clip-meta {
+  color: var(--fg-3);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   7. Closing
+   --------------------------------------------------------------------------------------------- */
+
+.ld-closing {
+  min-height: 0;
+  gap: clamp(20px, 4.4vh, 40px);
+  padding-top: clamp(48px, 15vh, 150px);
+  padding-bottom: clamp(48px, 13vh, 130px);
+}
+/* The display size (tailwind `text-display`). */
+.ld-closing-title {
+  margin: 0;
+  color: var(--fg-1);
+  font-size: clamp(44px, 6.75vw, 97px);
+  line-height: 0.88;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+.ld-closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ld-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 28px;
+  min-height: 64px;
+  padding: 12px var(--ld-pad);
+  border-top: 1px solid var(--nav-rule);
+  color: var(--fg-3);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+.ld-foot-lockup {
+  color: var(--fg-1);
+}
+.ld-foot-note {
+  flex: 1;
+}
+.ld-foot-link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg-2);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ld-foot-link:hover {
+  color: var(--fg-1);
+}
+.ld-credits {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ld-credits li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule-1);
+  font-size: 15px;
+  line-height: 22px;
+}
+.ld-credits-label {
+  color: var(--fg-1);
+  font-weight: 600;
+}
+.ld-credits-detail {
+  color: var(--fg-2);
+}
+.ld-credits-url {
+  overflow-wrap: anywhere;
+  color: var(--fg-2);
+  text-underline-offset: 3px;
+}
+.ld-credits-url:hover {
+  color: var(--fg-1);
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Entrances. They start only when a block is marked as arriving ([data-reveal='in'], or
+   [data-draw='in'] on the bridge); nothing below applies at rest. `ui-fade-in` is the shared
+   keyframe of tokens.css. A drawing is a sequence of short steps, each no longer than dur-long.
+   --------------------------------------------------------------------------------------------- */
+
+@keyframes ld-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes ld-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes ld-arc {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+@keyframes ld-thumb {
+  from {
+    transform: translateX(-28px);
+  }
+}
+
+/* The bridge: brands, threads in, the ring, threads out, creators, the cloud. */
+.ld-bridge[data-draw='in'] .ld-b-brand {
+  animation: ui-fade-in var(--dur-move) var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+.ld-bridge[data-draw='in'] .ld-b-in path {
+  animation: ld-draw var(--dur-long) var(--ease) backwards;
+  animation-delay: calc(140ms + var(--i, 0) * 30ms);
+}
+.ld-bridge[data-draw='in'] .ld-b-ring,
+.ld-bridge[data-draw='in'] .ld-ring-label {
+  animation: ui-fade-in var(--dur-panel) var(--ease) backwards;
+  animation-delay: 440ms;
+}
+.ld-bridge[data-draw='in'] .ld-b-out path {
+  animation: ld-draw var(--dur-long) var(--ease) backwards;
+  animation-delay: calc(640ms + var(--i, 0) * 25ms);
+}
+.ld-bridge[data-draw='in'] .ld-b-creator {
+  animation: ui-fade-in var(--dur-move) var(--ease) backwards;
+  animation-delay: calc(940ms + var(--i, 0) * 25ms);
+}
+.ld-bridge[data-draw='in'] .ld-b-fans,
+.ld-bridge[data-draw='in'] .ld-b-community {
+  animation: ui-fade-in var(--dur-long) var(--ease) backwards;
+  animation-delay: 1160ms;
+}
+.ld-bridge[data-draw='in'] .ld-cap {
+  animation: ui-fade-in var(--dur-move) var(--ease) backwards;
+}
+.ld-bridge[data-draw='in'] .ld-cap[data-at='creators'] {
+  animation-delay: 940ms;
+}
+.ld-bridge[data-draw='in'] .ld-cap[data-at='communities'] {
+  animation-delay: 1160ms;
+}
+
+/* The small pictures. */
+[data-reveal='in'] .ld-pic-fifty circle {
+  animation: ui-fade-in var(--dur-move) var(--ease) backwards;
+  animation-delay: calc(240ms + var(--i, 0) * 22ms);
+}
+[data-reveal='in'] .ld-pic-pass {
+  animation: ld-draw var(--dur-panel) var(--ease) backwards;
+  animation-delay: calc(300ms + var(--i, 0) * 80ms);
+}
+[data-reveal='in'] .ld-pic-thumb {
+  animation: ld-thumb var(--dur-quick) var(--ease) backwards;
+  animation-delay: 460ms;
+}
+[data-reveal='in'] .ld-pic-tick {
+  animation: ld-draw var(--dur-move) var(--ease) backwards;
+  animation-delay: 560ms;
+}
+[data-reveal='in'] .ld-pic-late {
+  animation: ui-fade-in var(--dur-move) var(--ease) backwards;
+  animation-delay: 760ms;
+}
+[data-reveal='in'] .ld-pic-bars rect[style] {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: ld-grow var(--dur-long) var(--ease) backwards;
+  animation-delay: calc(240ms + var(--i, 0) * 60ms);
+}
+[data-reveal='in'] .ld-pic-arc {
+  animation: ld-arc var(--dur-long) var(--ease) backwards;
+  animation-delay: 420ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld *,
+  .ld *::before {
+    animation: none !important;
+  }
+  .ld-progress {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Narrower windows
+   --------------------------------------------------------------------------------------------- */
+
+/* Under 980 px the chapters go under the film, in two columns. */
+@media (max-width: 979px) {
+  .ld-film-grid {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ld-player,
+  .ld-film-grid > .ld-film-frame {
+    width: 100%;
+    max-width: none;
+    flex: none;
+  }
+  .ld-chapters {
+    max-width: none;
+    flex: none;
+  }
+  .ld-chapter-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+  .ld-chapter {
+    min-height: 44px;
+  }
+  .ld-clip-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: none;
+    row-gap: 28px;
+  }
+}
+
+/* Under 720 px everything stacks, and a section is as tall as what is in it. */
+@media (max-width: 719px) {
+  .ld-section {
+    min-height: 0;
+    gap: 24px;
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+  .ld-values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ld-sides,
+  .ld-core,
+  .ld-extras {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ld-side-pic {
+    height: 84px;
+  }
+  .ld-tile-pic {
+    height: 68px;
+  }
+  .ld-auth-keys {
+    display: none;
+  }
+  .ld-auth-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 14px;
+    padding: 20px 0;
+  }
+  .ld-auth-who {
+    grid-column: 1 / -1;
+  }
+  .ld-auth-ring {
+    --k: 1.25;
+  }
+  .ld-closing-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ld-foot-note {
+    flex: 1 1 100%;
+    order: 3;
+  }
+}
+@media (max-width: 559px) {
+  .ld-chapter-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ld-clip-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
