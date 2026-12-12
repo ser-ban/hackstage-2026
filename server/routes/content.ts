@@ -192,13 +192,17 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     const idle = plan.preview.status === "none" || plan.preview.status === "failed";
     const offer = ctx.store.get(plan.offerId);
     const face = faces.find(offer?.creator.id ?? "");
-    const available = plan.mediaPolicy === "preview_allowed" && idle && approved !== undefined && runner.available(plan.offerId, approved, face);
+    // Likeness and consent: a talking clip uses the creator's face and voice, so it needs a level above `none`.
+    const likenessConsent = ctx.likeness.inForce(offer?.creator.id ?? "");
+    const consented = approved === undefined || conceptPreviewKind(approved, face !== null) !== "talking" || likenessConsent !== "none";
+    const available = plan.mediaPolicy === "preview_allowed" && idle && approved !== undefined && consented && runner.available(plan.offerId, approved, face);
     const product = products.find(offer?.brand.name ?? "");
     return {
       ...plan,
       preview: captionSource.attach({ ...plan.preview, available }, approved),
       productPhotoUrl: product ? `${PRODUCT_ROUTE}/${product.file}` : null,
       faceReference: face ? { url: `${PERSON_ROUTE}/${face.file}`, kind: face.kind } : null,
+      likenessConsent,
       // The caption style matched to the creator's own bio and captions, worked out on every read.
       captionStyle: captionStyleFor(ctx.dataset.byId.get(offer?.creator.id ?? "")?.row.bio ?? "", ctx.dataset.byId.get(offer?.creator.id ?? "")?.row.recentCaptions ?? []),
     };
@@ -253,9 +257,10 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
 
   // Layer 2. Generation is opt-in: the endpoint refuses until the manager has allowed a preview.
   // Then it needs an approved concept that can have a preview: a faceless format, or a format with
-  // the creator on camera when the creator has a face reference (then it is a talking clip). A saved
-  // clip answers `ready` at once; otherwise a live job starts and the plan moves through `queued`
-  // and `rendering` to `ready` or `failed`. Only the manager may ask; the brand sees it through the poll.
+  // the creator on camera when the creator has a face reference (then it is a talking clip, and the
+  // creator's likeness consent must be above `none`). A saved clip answers `ready` at once;
+  // otherwise a live job starts and the plan moves through `queued` and `rendering` to `ready` or
+  // `failed`. Only the manager may ask; the brand sees it through the poll.
   app.post("/api/offers/:id/content-plan/preview", MODEL_ROUTE, async (request) => {
     const { id } = request.params as { id: string };
     const body = parseBody(ContentPreviewRequestSchema, request.body);
@@ -274,8 +279,14 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     }
     const approved = plan.concepts.find((concept) => concept.id === plan.approvedConceptId) as Concept;
     const face = faces.find(offer.creator.id);
-    if (conceptPreviewKind(approved, face !== null) === null) {
+    const kind = conceptPreviewKind(approved, face !== null);
+    if (kind === null) {
       throw new HttpError(409, "not_previewable", "The approved concept puts the creator on camera and this creator has no face reference.", { plan: shown(plan) });
+    }
+    // Likeness and consent: no talking clip is started while the creator's level is `none`. A
+    // faceless clip uses no likeness and is not asked. A preview that exists keeps playing.
+    if (kind === "talking" && ctx.likeness.inForce(offer.creator.id) === "none") {
+      throw new HttpError(409, "consent_required", "The consent on record for this creator allows no generated face or voice.", { plan: shown(plan) });
     }
     // One job per plan at a time; a finished preview is not made twice.
     const busy = plan.preview.status === "queued" || plan.preview.status === "rendering" || runner.isRunning(id);

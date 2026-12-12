@@ -122,6 +122,11 @@ export class SavedClips {
     return this.clips.some((clip) => clip.key === key);
   }
 
+  /** The plan keys with a clip whose voice was cloned from a sample. */
+  clonedVoiceKeys(): string[] {
+    return [...new Set(this.clips.filter((clip) => clip.voice === "cloned").map((clip) => clip.key))];
+  }
+
   has(file: string): boolean {
     return this.staged.includes(file) || this.clips.some((clip) => clip.file === file || clip.poster === file || clip.audio === file);
   }

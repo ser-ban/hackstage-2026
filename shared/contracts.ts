@@ -705,6 +705,16 @@ export const MEDIA_POLICIES = ["strategy_only", "preview_allowed"] as const;
 export const MediaPolicySchema = z.enum(MEDIA_POLICIES);
 export type MediaPolicy = z.infer<typeof MediaPolicySchema>;
 
+// Likeness and consent (section 15), declared here because the plan carries the level.
+/**
+ * What a signed creator has agreed to, as the label records it. `none`: no generated face or
+ * voice. `preview`: generated previews of approved concepts, never published. `licensed`: clips a
+ * brand may publish; that level is recorded here and nothing in the product makes such a clip.
+ */
+export const LIKENESS_CONSENTS = ["none", "preview", "licensed"] as const;
+export const LikenessConsentSchema = z.enum(LIKENESS_CONSENTS);
+export type LikenessConsent = z.infer<typeof LikenessConsentSchema>;
+
 export const ContentPlanSchema = z
   .object({
     offerId: offerId,
@@ -720,6 +730,9 @@ export const ContentPlanSchema = z
     // Talking preview, additive: the creator's face reference, when there is one. With it a
     // concept that puts the creator on camera can have a talking preview.
     faceReference: z.object({ url: z.string(), kind: FaceReferenceKindSchema }).nullable().default(null),
+    // Likeness and consent, additive: the level that holds for this creator today. Worked out at
+    // read time. A talking preview is not started while it is `none`.
+    likenessConsent: LikenessConsentSchema.optional(),
     preview: ContentPreviewSchema,
     createdAt: isoDateTime,
     // Captions, additive: the style matched to the creator's own posts. Worked out at read time.
@@ -858,3 +871,74 @@ export const SongUploadResponseSchema = z.object({
   url: z.string().min(1),
 });
 export type SongUploadResponse = z.infer<typeof SongUploadResponseSchema>;
+
+// ---------------------------------------------------------------------------
+// Likeness and consent (docs/15-content-addon.md section 15). Additions only.
+// ---------------------------------------------------------------------------
+
+/** The fixed list of categories a creator can rule out. */
+export const LIKENESS_EXCLUSIONS = ["alcohol", "gambling", "politics", "tobacco", "crypto"] as const;
+export const LikenessExclusionSchema = z.enum(LIKENESS_EXCLUSIONS);
+export type LikenessExclusion = z.infer<typeof LikenessExclusionSchema>;
+
+/** A day that exists in the calendar, as YYYY-MM-DD. */
+const calendarDate = isoDate.refine((text) => {
+  const time = Date.parse(`${text}T00:00:00.000Z`);
+  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === text;
+}, "a day that exists");
+
+const likenessExcluded = z
+  .array(LikenessExclusionSchema)
+  .max(LIKENESS_EXCLUSIONS.length)
+  .refine((list) => new Set(list).size === list.length, "each category at most once");
+
+/**
+ * One creator's record. `faceOnFile`, `faceKind` and `voiceOnFile` say what the server holds
+ * (data/media/); they are never taken from a request. `until` is the last day the consent holds,
+ * null for no end date. `updatedAt` is null for a creator with no record, who reads as `none`.
+ */
+export const LikenessSchema = z.object({
+  consent: LikenessConsentSchema,
+  faceOnFile: z.boolean(),
+  faceKind: FaceReferenceKindSchema.nullable(),
+  voiceOnFile: z.boolean(),
+  excluded: likenessExcluded,
+  until: calendarDate.nullable(),
+  updatedAt: isoDateTime.nullable(),
+});
+export type Likeness = z.infer<typeof LikenessSchema>;
+
+/** The level that holds on `today` (YYYY-MM-DD): the recorded one, or `none` once `until` has passed. */
+export function consentInForce(record: Pick<Likeness, "consent" | "until">, today: string): LikenessConsent {
+  return record.until !== null && record.until < today ? "none" : record.consent;
+}
+
+/** A record with the creator it belongs to. No money field. */
+export const LikenessRosterItemSchema = LikenessSchema.extend({
+  creatorId: z.string().min(3),
+  name: z.string().min(1),
+  handle: z.string().min(1),
+  tier: TierSchema,
+  platform: PlatformSchema,
+}).strict();
+export type LikenessRosterItem = z.infer<typeof LikenessRosterItemSchema>;
+
+/** Response of GET /api/likeness: every creator of one manager's roster, in roster order. */
+export const LikenessRosterSchema = z
+  .object({
+    managerId: managerId,
+    creators: z.array(LikenessRosterItemSchema),
+  })
+  .strict();
+export type LikenessRoster = z.infer<typeof LikenessRosterSchema>;
+
+/** `PATCH /api/likeness/:creatorId`: any of the three, at least one. Nothing else can be set. */
+export const LikenessPatchRequestSchema = z
+  .object({
+    consent: LikenessConsentSchema.optional(),
+    excluded: likenessExcluded.optional(),
+    until: calendarDate.nullable().optional(),
+  })
+  .strict()
+  .refine((body) => body.consent !== undefined || body.excluded !== undefined || body.until !== undefined, "one of consent, excluded or until");
+export type LikenessPatchRequest = z.infer<typeof LikenessPatchRequestSchema>;

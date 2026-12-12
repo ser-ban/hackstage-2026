@@ -20,6 +20,8 @@ export function registerAdminRoutes(app: FastifyInstance, ctx: AppContext): void
   app.post("/api/admin/reset", { preHandler: guard }, async (request) => {
     const body = parseBody(AdminResetRequestSchema, request.body ?? undefined);
     const offers = ctx.store.reset(body?.includeDemoCampaign ?? true);
+    // The likeness records go back to their seed with the offers.
+    ctx.likeness.reset();
     return checked(ctx, AdminResetResponseSchema, { ok: true as const, offers }, "POST /api/admin/reset");
   });
 
