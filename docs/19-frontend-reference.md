@@ -56,3 +56,47 @@ The line of counts and the demo note under the page are left out on `/` (Miriam,
 every other page keeps the note. A card is one link (`hover-edge press press-soft`): at rest it has
 no fill and no border; under the pointer or keyboard focus the gold edge wipes in along its top,
 it gets its fill and a shadow, and its arrow moves 6 px; pressed it gives to 0.99.
+
+## 6. The match visual as a globe with a lens (branch `preview/field-globe`)
+
+Asked by Miriam on Sat 12 Dec: the panel on the right of `/brand` should combine the globe on
+lyren.io with the dots and the search lens on scoutnext.io. Both pages were looked at in a browser.
+No code, text, image or data was taken from either, and the Lyren repository was not opened. The
+geometry is public mathematics (points on the parallels of a sphere, three rotations, a flat
+projection) and is in `web/src/viz/globe-layout.ts`.
+
+It is level 3 of `MatchField`. Levels 0 to 2 are unchanged and still selectable on
+`/lab/matchfield`; `STAGE_LEVEL` is 3 on this branch only. The contract, the captions, the timing
+of `onFocus` and `onResolved` and the reduced-motion path (level 0) are the same.
+
+| On screen | Real or choreography | Source |
+|---|---|---|
+| One dot on the globe | Real: one profile, never a filler | `field` |
+| A run of dots along a parallel, with a gap after it | Real: one first niche | `nicheIndex` |
+| Dot size; hollow or solid | Real | follower tier; lane, when both lanes are present |
+| The globe turning; the lens drifting over it at rest | Choreography. The lens only enlarges the dots under it. It never names or colours one | |
+| The lens going where the pointer is, at rest | It answers the person | pointer position |
+| The lens sweeping the globe while the brief is read | Choreography for "a request is in flight". It does not stop on a dot: nothing is known yet | `status` |
+| Candidates leaving the globe for the ring | Real: exactly the candidates of the parse response | `candidates` |
+| The lens resting on one candidate, with its handle in a tag | The handle is real; the order of the visits is choreography, as on levels 1 and 2 | `candidates`, in the server's order |
+| Winners in the accent, with their tags | Real | `winnerIds` |
+
+Where it departs from `08-match-field.md`. The first point is for Serban to decide before this
+reaches `main`; the other two are choices of look.
+
+1. Section 8 describes level 3 as "a flat field with depth, not a globe", section 10 says "no text
+   mapped onto a sphere, no globe of handles", and decision C11 says no component from Lyren is
+   "reused or re-created". This level is a globe. It carries dots, not text: no handle is drawn on
+   the sphere, and a handle appears only in a flat tag beside a candidate on the ring. Whether a
+   globe of dots is far enough from the globe of handles on lyren.io is his call (A7 also says
+   lyren.io is never shown at the venue).
+2. Section 5 has the field at rest when idle. Here the lens moves over it.
+3. The thinking core drawn from `thinking-orbs` is not used on level 3: the globe is the centre.
+   Levels 1 and 2 still use the package.
+
+Checked on localhost in a browser: `/brand` at rest (pointer on and off the panel) and one full
+match from a sample brief; on `/lab/matchfield`, fields of 60, 520 and 3 000 profiles, both lanes,
+40 candidates, the error path, the 320 x 240 frame, and six matches of the soak in a visible tab
+(level 3, degrade step 0, no missed or doubled `onResolved`, script time 0.3 ms a frame on this
+laptop). `pnpm verify` is green. Not checked: the full 20-match soak in one go (the tab was
+navigated away twice while it ran), the demo laptop with a second display, 1024 x 576.

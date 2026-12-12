@@ -85,3 +85,7 @@ Human changes: none yet
 Sat 17:11 | Claude Code (Fable 5.2) | generated
 Branch frontend-reference only, at Miriam's request: one gold accent in place of every purple (web/src/styles/tokens.css, tailwind.config.ts, web/index.html, web/src/ui/, web/src/viz/, colour lines in brand, content and inbox); the top navigation as a grid bar (web/src/ui/PageShell.tsx); Instrument Sans in place of Mona Sans (web/src/styles/fonts/, fetched from Google Fonts; web/src/main.tsx); rounded raised panels with shadows and the motion rules (tokens.css, Button, Surface, Segmented, StatusPill, Tabs, Money, toast, Switch, RosterCard, OfferRow); the entry page under the film as three role cards (web/src/app/EntryDoors.tsx, entry.css, RoleEntry.tsx); docs/07-design.md, docs/19-frontend-reference.md, one line each in docs/03 and docs/17. developer.apple.com/design and a picture Miriam supplied were looked at for the look only; nothing was copied
 Human changes: none yet
+
+Sat 17:16 | Claude Code (Fable 5.2) | generated
+Branch preview/field-globe only (worktree hackstage2026-field-globe, from frontend-reference), at Miriam's request: web/src/viz/globe-layout.ts and globe-layout.test.ts (new), web/src/viz/field-renderer.ts, FieldCanvas.tsx, MatchField.tsx, docs/19-frontend-reference.md section 6: level 3 of the match visual, a globe of profile dots with a search lens. lyren.io and scoutnext.io were looked at in a browser for the look only; no code, text, image or data was taken, and the Lyren repository was not opened
+Human changes: none yet
