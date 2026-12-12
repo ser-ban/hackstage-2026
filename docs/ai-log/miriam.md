@@ -61,3 +61,7 @@ Human changes: none yet
 Sat 14:36 | Claude Code (Fable 5.2) | generated
 web/src/features/inbox/InboxList.tsx: overflow-x-hidden on the list scroller (a 1 px overflow drew a horizontal scrollbar); docs/board/inbox.md: read-only pass of the restyled screens on staging, run in a browser by the agent
 Human changes: none yet
+
+Sat 14:53 | Claude Code (Fable 5.2) | generated
+docs/board/inbox.md: REQ-lead-23 and the list scroller fix checked in a browser on localhost by the agent; no source change
+Human changes: none yet
