@@ -41,7 +41,7 @@ const TEMPLATES: Record<Lang, Record<ConceptFormat, SongTemplate>> = {
     },
     product_in_hand: {
       title: "Telefonul în mână",
-      hook: (v) => `O mână, un telefon, ${v.song} pe ecran.`,
+      hook: (v) => `Un telefon în mână, cu ${v.song} pe ecran.`,
       beats: [
         "Mâna ține telefonul, piesa pe ecran, fundal simplu",
         "Degetul apasă play; mâna se mișcă pe ritm",
@@ -69,7 +69,7 @@ const TEMPLATES: Record<Lang, Record<ConceptFormat, SongTemplate>> = {
     },
     before_after: {
       title: "Înainte și după refren",
-      hook: () => "Înainte de refren și după: aceeași cameră, altă stare.",
+      hook: () => "Aceeași cameră înainte și după refren, cu altă stare.",
       beats: [
         "Cadru fix: o cameră liniștită, înainte de refren",
         "Palma acoperă obiectivul pe ultima bătaie din strofă",
@@ -113,7 +113,7 @@ const TEMPLATES: Record<Lang, Record<ConceptFormat, SongTemplate>> = {
     },
     product_in_hand: {
       title: "Phone in hand",
-      hook: (v) => `One hand, one phone, ${v.song} on the screen.`,
+      hook: (v) => `A phone in one hand, with ${v.song} on the screen.`,
       beats: [
         "A hand holds the phone, the song on the screen, plain background",
         "A thumb presses play; the hand moves with the beat",
@@ -141,7 +141,7 @@ const TEMPLATES: Record<Lang, Record<ConceptFormat, SongTemplate>> = {
     },
     before_after: {
       title: "Before and after the chorus",
-      hook: () => "Before the chorus and after it: the same room, a different mood.",
+      hook: () => "The same room before and after the chorus, in a different mood.",
       beats: [
         "Fixed shot of a quiet room, before the chorus",
         "A palm covers the lens on the last beat of the verse",
