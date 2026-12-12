@@ -66,3 +66,20 @@ export class StudioPlanStore {
     this.plans.clear();
   }
 }
+
+/**
+ * The name an uploaded excerpt of a song has on the volume, without its extension: the title in
+ * lower case, diacritics stripped, everything that is not a letter or a digit turned into a
+ * hyphen ("Morenito" gives `morenito`). At most 40 characters, as the upload route allows.
+ */
+export function songSlug(title: string): string {
+  return title
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40)
+    .replace(/-+$/g, "");
+}
+

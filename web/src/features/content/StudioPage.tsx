@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowRight, TriangleAlert } from 'lucide-react';
 import { useReducedMotion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { STUDIO_LIMITS, STUDIO_PRESET, type BriefTemplate, type ConceptId, type ContentPreview, type MediaPolicy } from '@shared/contracts';
+import { Link, useSearchParams } from 'react-router-dom';
+import { STUDIO_LIMITS, STUDIO_PRESET, type BriefTemplate, type ConceptId, type ContentPreview, type LikenessRosterItem, type MediaPolicy, type Platform } from '@shared/contracts';
 import { compactFollowers } from '@shared/format';
 import { briefPrefillPath } from '@/app/brief-prefill';
-import { useMeta, useStudioPlan, useStudioPlanById, useStudioPreview, useStudioPreviewAvailable, useStudioRosterFits } from '@/lib';
-import { Avatar, Banner, Button, Chip, EmptyState, ErrorState, LightCard, Overline, PageShell, PlatformIcon, Segmented, Sheen, Skeleton, Stagger, Surface, TextArea, toast } from '@/ui';
+import { useLikenessRoster, useMeta, useStudioPlan, useStudioPlanById, useStudioPreview, useStudioPreviewAvailable, useStudioRosterFits } from '@/lib';
+import { Avatar, Banner, Button, Chip, CountUp, EmptyState, ErrorState, LightCard, Overline, PageShell, PlatformIcon, Segmented, Sheen, Skeleton, Stagger, Surface, TextArea, toast } from '@/ui';
 import { ConceptCard } from './ConceptCard';
 import { ConsentedClip } from './ConsentedClip';
-import { previewCopy, studioCopy as copy } from './copy';
+import { likenessCopy, previewCopy, studioCopy as copy } from './copy';
+import { consentCounts, LIKENESS_PARAM } from './likeness';
+import { ConsentFoot, LikenessSheet } from './LikenessSheet';
 import { PreviewPanel } from './PreviewPanel';
 import './content.css';
 
@@ -137,24 +139,118 @@ function ConceptSlots({ pending }: { pending: boolean }) {
 
 const TIER_LABEL = { nano: 'Nano', micro: 'Micro', mid: 'Mid', macro: 'Macro' } as const;
 
+// The order of the counts in the header row: what is allowed first.
+const COUNT_ORDER = ['preview', 'licensed', 'none'] as const;
+
+/** The head of a roster card: who it is and how large. */
+function CardHead({ id, name, handle, tier, platform }: { id: string; name: string; handle: string; tier: keyof typeof TIER_LABEL; platform?: Platform }) {
+  return (
+    <div className="flex items-center gap-3">
+      <Avatar id={id} name={name} ring="example" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-h3 text-fg-1">{name}</span>
+        <span className="truncate text-label text-fg-3">@{handle}</span>
+      </div>
+      {platform ? (
+        <span className="inline-flex shrink-0 text-fg-3">
+          <PlatformIcon platform={platform} size={16} />
+        </span>
+      ) : null}
+      <Chip>{TIER_LABEL[tier]}</Chip>
+    </div>
+  );
+}
+
 /**
- * The label's own creators that fit the song's mood: a card and a reason each, no money. The tier
- * is on every card, because a label signs creators of every size. The list comes best fit first,
- * with no score: the meter draws that order and is read as a place in the list.
+ * The label's own creators: the ones that fit the song's mood, a card and a reason each, or the
+ * whole roster. No money. The tier is on every card, because a label signs creators of every size.
+ * The fits come best fit first, with no score: the card shows that order as a place in the list.
+ * Every card carries the creator's consent level and opens the record where the label sets it
+ * (docs/15-content-addon.md section 15); the row above the cards counts the levels of the roster.
  */
 function RosterFits({ mood, manager, action }: { mood: string; manager: string | undefined; action?: ReactNode }) {
   const fits = useStudioRosterFits(mood);
   const list = fits.data?.fits;
+  const likeness = useLikenessRoster();
+  const records = likeness.data?.creators;
+  const byId = useMemo(() => new Map<string, LikenessRosterItem>((records ?? []).map((item) => [item.creatorId, item])), [records]);
+  const counts = useMemo(() => (records ? consentCounts(records) : null), [records]);
+
+  // A link from a content plan names the creator whose record to open; the whole roster is shown with it.
+  const [search, setSearch] = useSearchParams();
+  const linked = search.get(LIKENESS_PARAM);
+  const [openId, setOpenId] = useState<string | null>(linked);
+  const [all, setAll] = useState(linked !== null);
+  const close = () => {
+    setOpenId(null);
+    if (!search.has(LIKENESS_PARAM)) return;
+    const next = new URLSearchParams(search);
+    next.delete(LIKENESS_PARAM);
+    setSearch(next, { replace: true });
+  };
+  const whole = all && records !== undefined;
+
+  const grid = 'm-0 grid list-none gap-3 p-0 md:grid-cols-2 lg:grid-cols-3';
+  const foot = (id: string) => {
+    const item = byId.get(id);
+    return item ? <ConsentFoot item={item} onOpen={() => setOpenId(id)} /> : null;
+  };
+
   return (
-    <section className="flex flex-col gap-3" data-roster-fits="">
+    <section className="flex flex-col gap-3" data-roster-fits="" data-roster={whole ? 'all' : 'fits'}>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h2 className="m-0 text-h2 text-fg-1">{copy.rosterTitle}</h2>
+          <h2 className="m-0 text-h2 text-fg-1">{whole ? likenessCopy.rosterTitleAll : copy.rosterTitle}</h2>
           {manager ? <p className="m-0 text-label text-fg-3">{copy.rosterNote(manager)}</p> : null}
         </div>
         {action}
       </div>
-      {list === undefined ? (
+
+      {/* What the roster has agreed to, counted, and the way to every record. */}
+      {likeness.isError && records === undefined ? (
+        <ErrorState compact title={likenessCopy.loadError} onRetry={() => void likeness.refetch()} />
+      ) : (
+        <div className="lift-1 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1.5 rounded-md py-1.5 pl-4 pr-2" data-likeness-counts="">
+          <Overline as="h3">{likenessCopy.title}</Overline>
+          {counts ? (
+            <p className="m-0 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-label text-fg-2">
+              {COUNT_ORDER.map((level, i) => (
+                <span key={level} className="inline-flex items-baseline gap-x-2" data-count={level}>
+                  {i > 0 ? (
+                    <span aria-hidden="true" className="text-fg-4">
+                      ·
+                    </span>
+                  ) : null}
+                  <span className="inline-flex items-baseline gap-1">
+                    <CountUp value={counts[level]} from={0} align="right" className="text-figure-sm text-fg-1" />
+                    {likenessCopy.counts[level](counts[level])}
+                  </span>
+                </span>
+              ))}
+            </p>
+          ) : (
+            <Skeleton width={248} height={14} />
+          )}
+          {records && list && list.length > 0 && list.length < records.length ? (
+            <Button variant="quiet" size="sm" className="ml-auto" aria-pressed={whole} onClick={() => setAll(!whole)}>
+              {whole ? likenessCopy.showFits(list.length) : likenessCopy.showAll(records.length)}
+            </Button>
+          ) : null}
+        </div>
+      )}
+
+      {whole ? (
+        <Stagger as="ul" solid style={FIRST} className={grid}>
+          {records.map((item) => (
+            <LightCard as="li" key={item.creatorId} padding="none" className="group relative flex flex-col">
+              <div className="flex-1 p-4">
+                <CardHead id={item.creatorId} name={item.name} handle={item.handle} tier={item.tier} platform={item.platform} />
+              </div>
+              <ConsentFoot item={item} onOpen={() => setOpenId(item.creatorId)} />
+            </LightCard>
+          ))}
+        </Stagger>
+      ) : list === undefined ? (
         fits.isError ? (
           <ErrorState title={copy.rosterError} onRetry={() => void fits.refetch()} />
         ) : (
@@ -167,34 +263,33 @@ function RosterFits({ mood, manager, action }: { mood: string; manager: string |
       ) : list.length === 0 ? (
         <EmptyState title={copy.rosterEmpty} />
       ) : (
-        <Stagger as="ul" solid style={FIRST} className="m-0 grid list-none gap-3 p-0 md:grid-cols-2 lg:grid-cols-3">
+        <Stagger as="ul" solid style={FIRST} className={grid}>
           {list.map(({ creator, reason }, i) => (
-            <LightCard as="li" key={creator.id} interactive={false} padding="none" className="flex flex-col gap-3 p-4">
-              <div className="flex items-center gap-3">
-                <Avatar id={creator.id} name={creator.name} ring="example" />
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-h3 text-fg-1">{creator.name}</span>
-                  <span className="truncate text-label text-fg-3">@{creator.handle}</span>
-                </div>
-                <Chip>{TIER_LABEL[creator.tier]}</Chip>
-              </div>
-              <div className="flex items-center gap-3">
-                <Overline as="span">{copy.fit}</Overline>
-                {/* The endpoint returns an order, not a score, so the card shows the place and draws no bar. */}
-                <span className="figure flex-1 text-label text-fg-1">{copy.fitPlace(i + 1, list.length)}</span>
-                <span className="flex shrink-0 items-center gap-2 whitespace-nowrap text-label text-fg-2">
-                  <PlatformIcon platform={creator.platform} size={16} withLabel />
-                  <span aria-hidden="true" className="text-fg-4">
-                    ·
+            // With its record loaded the card opens it: the button at its foot takes the whole card.
+            <LightCard as="li" key={creator.id} interactive={byId.has(creator.id)} padding="none" className="group relative flex flex-col">
+              <div className="flex flex-1 flex-col gap-3 p-4">
+                <CardHead id={creator.id} name={creator.name} handle={creator.handle} tier={creator.tier} />
+                <div className="flex items-center gap-3">
+                  <Overline as="span">{copy.fit}</Overline>
+                  {/* The endpoint returns an order, not a score, so the card shows the place and draws no bar. */}
+                  <span className="figure flex-1 text-label text-fg-1">{copy.fitPlace(i + 1, list.length)}</span>
+                  <span className="flex shrink-0 items-center gap-2 whitespace-nowrap text-label text-fg-2">
+                    <PlatformIcon platform={creator.platform} size={16} withLabel />
+                    <span aria-hidden="true" className="text-fg-4">
+                      ·
+                    </span>
+                    <span className="figure">{copy.followers(compactFollowers(creator.followers))}</span>
                   </span>
-                  <span className="figure">{copy.followers(compactFollowers(creator.followers))}</span>
-                </span>
+                </div>
+                <p className="m-0 text-label text-fg-2">{reason}</p>
               </div>
-              <p className="m-0 text-label text-fg-2">{reason}</p>
+              {foot(creator.id)}
             </LightCard>
           ))}
         </Stagger>
       )}
+
+      <LikenessSheet item={openId ? (byId.get(openId) ?? null) : null} onClose={close} />
     </section>
   );
 }

@@ -7,3 +7,4 @@ export * from './ids';
 export * from './cn';
 export * from './content-hooks';
 export * from './studio-roster';
+export * from './likeness-hooks';

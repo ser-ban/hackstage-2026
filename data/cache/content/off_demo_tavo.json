@@ -1,8 +1,8 @@
 {
   "key": "off_demo_tavo",
-  "promptVersion": "2026-12-12.c5",
+  "promptVersion": "2026-12-12.c6",
   "inputHash": "c9949f61bc60bf0e6cbfc9c0dd69b10a",
-  "savedAt": "2026-12-12T10:04:44.964Z",
+  "savedAt": "2026-12-12T12:48:47.991Z",
   "source": "ai",
   "concepts": [
     {
@@ -16,10 +16,10 @@
         "Coboară doza înapoi lângă amplificator, cu setlistul în spate"
       ],
       "onScreenText": [
-        "înainte de repetiție",
-        "ZMEU Energy, fără zahăr"
+        "pov: încă o tură prin set",
+        "repetițiile au ritmul lor"
       ],
-      "caption": "Îmi iau ZMEU Energy fără zahăr la repetiții. #ad",
+      "caption": "Îmi place să-mi intru în ritm înainte de zilele pline de muzică. #ZMEUEnergy #ad",
       "sound": "trap instrumental lent, cu foșnetul paginilor",
       "whyItFits": "TAVO scrie că repetă pentru sezonul de festivaluri, iar formatul filmează pregătirea setului.",
       "voiceover": [
@@ -40,10 +40,10 @@
         "TAVO bea din doză, apoi își strânge geanta"
       ],
       "onScreenText": [
-        "după concert",
-        "pauză în culise"
+        "când încă ești cu gândul la set",
+        "pauza mea de după scenă"
       ],
-      "caption": "După concert, beau ZMEU Energy fără zahăr în culise. #ad",
+      "caption": "după un set, îmi place să-mi iau un moment doar pentru mine. #ZMEUEnergy #ad",
       "sound": "beat trap rar, cu ambianță discretă de culise",
       "whyItFits": "TAVO a postat despre backstage la concertul din Cluj, deci pauza de după set se potrivește profilului.",
       "voiceover": [
@@ -57,26 +57,26 @@
       "id": "k3",
       "format": "get_ready",
       "title": "Pregătire pentru setul nou",
-      "hook": "TAVO își aranjează hanoracul în oglindă înainte să repete setul.",
+      "hook": "TAVO își prinde geaca și verifică buzunarele înainte să iasă.",
       "beats": [
-        "TAVO își potrivește hanoracul în oglindă, cu telefonul sprijinit",
-        "TAVO ia o doză ZMEU Energy de pe biroul cu notițe muzicale",
-        "TAVO bea din doză și verifică notițele pentru set"
+        "TAVO își alege geaca pentru seară",
+        "TAVO pune ZMEU Energy în geantă",
+        "TAVO își verifică buzunarele și pleacă din cadru"
       ],
       "onScreenText": [
-        "setul nou",
-        "încep repetiția"
+        "pov: versurile sunt în cap",
+        "geanta e gata"
       ],
-      "caption": "Încep lucrul la set cu ZMEU Energy fără zahăr. #ad",
-      "sound": "trap cu tempo mediu și sunet de cameră liniștit",
-      "whyItFits": "Bio-ul lui TAVO menționează piese noi în fiecare lună, iar o postare spune că setul nou e gata.",
+      "caption": "Îmi verific buzunarele de trei ori înainte să plec. Așa sunt eu. #ZMEUEnergy #ad",
+      "sound": "trap lent, 90 bpm, atmosferă relaxată",
+      "whyItFits": "TAVO spune că are piese noi lunar și concerte pe scene mari, deci pregătirea pentru un set i se potrivește.",
       "voiceover": [
-        "Pregătesc setul nou pentru următoarea repetiție.",
-        "Căștile, notițele, tot ce-mi trebuie.",
-        "Și un ZMEU Energy fără zahăr, ca de fiecare dată."
+        "Am uitat versul, dar nu și doza.",
+        "ZMEU Energy e fără zahăr, așa că o iau cu mine.",
+        "Acum sper să-mi amintesc și refrenul."
       ],
       "previewable": false
     }
   ],
-  "note": "Edited by hand on 12 Dec after the run: the hook and beats of k1 (one continuous action the saved clip shows) and the spoken lines of k2 and k3 (the product is mentioned in a different sentence shape in each concept). Everything else is model output."
+  "note": "Written again with prompt 2026-12-12.c6. Kept as they were, because a saved clip was made from them: the format, hook and beats of k1 and k2, and their spoken lines where a voice is recorded. Their caption and on-screen texts are new. The other concepts are new."
 }

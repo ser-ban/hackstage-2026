@@ -4,12 +4,15 @@ import type { BriefPipeline } from "./ai/pipeline";
 import type { AiRuntime } from "./ai/runtime";
 import type { Matcher } from "./match/matcher";
 import type { Dataset } from "./store/dataset";
+import type { LikenessStore } from "./store/likeness";
 import type { OfferStore } from "./store/offers";
 
 export interface AppContext {
   dataset: Dataset;
   matcher: Matcher;
   store: OfferStore;
+  /** Likeness and consent: what each signed creator agreed to, as the label records it. */
+  likeness: LikenessStore;
   bootId: string;
   startedAtMs: number;
   sha: string;

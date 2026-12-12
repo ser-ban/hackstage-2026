@@ -19,11 +19,15 @@ import { registerBriefRoutes } from "./routes/briefs";
 import { registerCampaignRoutes } from "./routes/campaigns";
 import { registerContentRoutes, type ContentRouteOptions } from "./routes/content";
 import { registerCreatorRoutes } from "./routes/creators";
+import { registerLikenessRoutes } from "./routes/likeness";
 import { registerOfferRoutes } from "./routes/offers";
 import { registerSongRoutes } from "./routes/songs";
 import { registerStudioRosterRoutes } from "./routes/studio-roster";
 import { registerSystemRoutes } from "./routes/system";
 import { DEFAULT_DATA_DIR, loadDataset } from "./store/dataset";
+import { FaceReferences } from "./content/face-refs";
+import { SavedClips } from "./content/saved-clips";
+import { LikenessStore, loadLikenessSeed, voiceCreators } from "./store/likeness";
 import { loadSeedRows, OfferStore } from "./store/offers";
 
 export interface AppOptions {
@@ -58,10 +62,20 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   const dataDir = options.dataDir ?? DEFAULT_DATA_DIR;
   const dataset = loadDataset(dataDir);
   const bootId = nanoid(10);
-  const store = new OfferStore(dataset, loadSeedRows(dataDir), {
+  const seedOffers = loadSeedRows(dataDir);
+  const store = new OfferStore(dataset, seedOffers, {
     persistDir: options.persistDir,
     now: options.now,
     bootId,
+  });
+  // Likeness and consent. What is on file comes from data/media/: the face references, and the
+  // saved clips that were made with a voice cloned from a sample (off with the saved runs).
+  const faces = new FaceReferences(options.preview?.faces === false ? null : dataDir);
+  const withVoice = voiceCreators(new SavedClips((options.committedCache ?? true) ? dataDir : null).clonedVoiceKeys(), seedOffers);
+  const likeness = new LikenessStore(dataset, loadLikenessSeed(dataDir), {
+    persistDir: options.persistDir,
+    now: options.now,
+    facts: { faceKind: (creatorId) => faces.find(creatorId)?.kind ?? null, voiceOnFile: (creatorId) => withVoice.has(creatorId) },
   });
 
   const matcher = new Matcher(dataset);
@@ -73,6 +87,7 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
     matcher,
     pipeline: new BriefPipeline(matcher, ai, options.timeouts, cache),
     store,
+    likeness,
     bootId,
     startedAtMs: Date.now(),
     sha: env.RAILWAY_GIT_COMMIT_SHA || "dev",
@@ -129,6 +144,7 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   registerOfferRoutes(app, ctx);
   registerContentRoutes(app, ctx, { dataDir, savedRuns: options.committedCache, env, persistDir: options.persistDir, preview: options.preview });
   registerStudioRosterRoutes(app, ctx);
+  registerLikenessRoutes(app, ctx);
   registerSongRoutes(app, ctx, { persistDir: options.persistDir });
   registerCampaignRoutes(app, ctx);
   registerAdminRoutes(app, ctx);

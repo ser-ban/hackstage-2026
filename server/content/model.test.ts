@@ -44,10 +44,10 @@ const good: Raw[] = [
     format: "pov",
     title: "Pregătire pentru repetiții",
     hook: "O doză ZMEU Energy stă lângă lista de piese",
-    voiceover: ["Am ZMEU Energy la mine înainte de repetiții."],
+    voiceover: ["Recunosc, am emoții înainte de repetiții.", "ZMEU Energy, fără zahăr, vine cu mine.", "Voi cum vă pregătiți?"],
     beats: ["Mâna deschide doza pe masa de repetiții", "Degetele bifează piesele din set", "Doza rămâne lângă lista completată"],
-    onScreenText: ["fără zahăr", "setul e gata"],
-    caption: "Îmi pregătesc setul de festival cu ZMEU Energy fără zahăr. #ad",
+    onScreenText: ["pov: emoții înainte de set", "voi cum vă pregătiți?"],
+    caption: "recunosc, am emoții și la repetiții. voi cum scăpați de ele? #ZMEUEnergy #ad",
     sound: "trap instrumental, tempo mediu, bas discret",
     whyItFits: "TAVO scrie despre repetiții pentru sezonul de festivaluri și este artist trap din București.",
   },
@@ -55,10 +55,10 @@ const good: Raw[] = [
     format: "get_ready",
     title: "Pregătire pentru concert",
     hook: "TAVO își leagă șireturile înainte să plece la concert",
-    voiceover: ["Deschid ZMEU Energy înainte să plec la concert."],
+    voiceover: ["Iar plec în ultima clipă.", "Măcar am ZMEU Energy în geacă.", "Hai că ajung!"],
     beats: ["TAVO își pune hanoracul în fața camerei", "Deschide doza ZMEU Energy și bea înainte să iasă", "Își ia geaca de pe spătarul scaunului"],
-    onScreenText: ["ZMEU Energy", "înainte de set"],
-    caption: "Țin ZMEU Energy aproape înainte să urc pe scenă. #ad",
+    onScreenText: ["pov: iar ești în întârziere", "ajung eu cumva"],
+    caption: "mereu plec târziu spre concert. voi ajungeți la timp? #ZMEUEnergy #ad",
     sound: "trap instrumental, tempo lent, sunet de sală în fundal",
     whyItFits: "TAVO a postat din backstage la concertul din Cluj, iar brieful vorbește despre sezonul de festivaluri.",
   },
@@ -66,10 +66,10 @@ const good: Raw[] = [
     format: "text_overlay",
     title: "Pauză între probe",
     hook: "O doză ZMEU Energy pe podeaua studioului",
-    voiceover: ["ZMEU Energy stă lângă mine în studio."],
+    voiceover: ["Vreau doar cinci minute de pauză.", "Cu ZMEU Energy lângă mine, în studio.", "Voi ce faceți între probe?"],
     beats: ["Mâna pune doza lângă cablul microfonului", "Textul apare peste doza nemișcată", "Mâna ridică doza de lângă cablu"],
-    onScreenText: ["pauză între probe", "fără zahăr"],
-    caption: "Fac o pauză între probe cu ZMEU Energy. #ad",
+    onScreenText: ["cinci minute doar pentru mine", "tu ce faci în pauză?"],
+    caption: "vreau cinci minute de liniște între probe. atât. #ZMEUEnergy #ad",
     sound: "instrumental lent, sunet ambiental de studio",
     whyItFits: "TAVO anunță o piesă nouă vineri, deci filmarea din studio vine firesc pe pagina lui.",
   },
@@ -141,13 +141,23 @@ describe("generateConcepts with a model", () => {
     ["an amount of money", withSlot(1, { caption: "Doar 5 lei doza de ZMEU Energy. #ad" })],
     ["an exclamation mark", withSlot(1, { hook: "Deschide doza acum!" })],
     ["an em dash", withSlot(1, { hook: "Doza stă pe masă — și așteaptă" })],
-    ["another hashtag", withSlot(1, { caption: "Pauză între probe. #fyp #ad" })],
+    ["a hashtag outside the caption", withSlot(1, { onScreenText: ["#fyp", "înainte de set"] })],
+    ["a caption that only describes the video", withSlot(1, { caption: "Îmi leg șireturile înainte să plec la concert. #ad" })],
+    ["spoken lines that only describe the video", withSlot(1, { voiceover: ["Îmi pun hanoracul în fața camerei.", "Deschid doza ZMEU Energy și beau."] })],
+    ["an emoji in the caption of a creator who uses none", withSlot(1, { caption: "mereu plec târziu spre concert 🌴 #ad" })],
+    ["an emoji in a spoken line", withSlot(1, { voiceover: ["Iar plec în ultima clipă.", "Măcar am ZMEU Energy în geacă 🙂"] })],
+    ["a superlative in the caption", withSlot(1, { caption: "cea mai tare pauză dinainte de concert. voi? #ad" })],
+    ["the sales line", withSlot(1, { caption: "voi ajungeți la timp? link în bio #ad" })],
+    ["a promise about results", withSlot(1, { onScreenText: ["rezultate din prima zi", "ajung eu cumva"] })],
+    ["a line taken from the prompt's examples", withSlot(1, { voiceover: ["Vecinii deja mă știu.", "Măcar am ZMEU Energy în geacă."] })],
+    ["the brand said twice in the spoken lines", withSlot(1, { voiceover: ["Iar plec în ultima clipă.", "Am ZMEU Energy în geacă.", "Hai că ajung, cu ZMEU Energy cu tot!"] })],
+    ["an on-camera first line that ends with an exclamation mark", withSlot(1, { voiceover: ["Iar plec în ultima clipă!", "Măcar am ZMEU Energy în geacă."] })],
+    ["one spoken line only", withSlot(1, { voiceover: ["Măcar am ZMEU Energy în geacă."] })],
     ["a spoken line with a claim word", withSlot(1, { voiceover: ["E cea mai bună băutură, garantat."] })],
     ["a spoken line that is too long", withSlot(1, { voiceover: ["x".repeat(111)] })],
     ["no spoken line", withSlot(1, { voiceover: [] })],
     ["a spoken line of more than 12 words", withSlot(1, { voiceover: ["Am luat băutura asta cu mine la fiecare repetiție din ultimele trei luni de zile."] })],
     ["spoken lines of more than 30 words together", withSlot(1, { voiceover: ["Unu doi trei patru cinci șase șapte opt nouă zece unsprezece.", "Unu doi trei patru cinci șase șapte opt nouă zece unsprezece.", "Unu doi trei patru cinci șase șapte opt nouă."] })],
-    ["a question in a spoken line", withSlot(1, { voiceover: ["Știți ce beau înainte de repetiții?"] })],
     ["a spoken line with a name from outside the input", withSlot(1, { voiceover: ["O beau mereu după un show la Untold."] })],
   ];
   for (const [what, concepts] of replaced) {
@@ -187,11 +197,29 @@ describe("generateConcepts with a model", () => {
     expect(result.concepts.map((concept) => [concept.format, concept.previewable])).toEqual([["pov", true], ["get_ready", false], ["text_overlay", true]]);
   });
 
-  it("an exclamation mark is kept in a spoken line and nowhere else", async () => {
-    const spoken = withSlot(1, { voiceover: ["Zece minute până urc pe scenă!", "ZMEU Energy, fără zahăr.", "E cu mine la fiecare repetiție."] });
+  it("the creator's own words may ask, exclaim and start in lower case; the plan may not", async () => {
+    // A faceless concept may open on an exclamation; a question and a lower-case caption pass everywhere.
+    const spoken = withSlot(0, { voiceover: ["Zece minute până urc pe scenă!", "ZMEU Energy, fără zahăr.", "Știți ce am mereu la mine?"], onScreenText: ["pov: mai sunt zece minute", "ce ai mereu la tine?"] });
     const result = await generateConcepts(tavo, { ai: liveAi([answer(spoken)]).ai });
-    expect(result.concepts[1].voiceover[0]).toBe("Zece minute până urc pe scenă!");
-    expect(result.concepts[1].title).toBe(good[1].title);
+    expect(result.source).toBe("ai");
+    expect(result.concepts[0].voiceover[0]).toBe("Zece minute până urc pe scenă!");
+    expect(result.concepts[0].title).toBe(good[0].title);
+    // The same marks in the plan are still refused.
+    for (const over of [{ title: "Ce bea înainte de set?" }, { whyItFits: "TAVO repetă pentru festivaluri 🔥." }, { beats: ["Mâna deschide doza!", "Degetele bifează piesele din set", "Doza rămâne lângă listă"] }]) {
+      const refused = await generateConcepts(tavo, { ai: liveAi([answer(withSlot(0, over))]).ai });
+      expect(refused.concepts[0].title, JSON.stringify(over)).not.toBe(over.title ?? good[0].title);
+    }
+  });
+
+  it("the caption ends with the brand's tag and #ad, whatever tags the model wrote; one emoji only for a creator who uses them", async () => {
+    const tagged = withSlot(0, { caption: "recunosc, am emoții și la repetiții #fyp #ad #ZMEUENERGY" });
+    const result = await generateConcepts(tavo, { ai: liveAi([answer(tagged)]).ai });
+    expect(result.concepts[0].caption).toBe("recunosc, am emoții și la repetiții #ZMEUEnergy #ad");
+    const emojiUser: ContentInput = { ...tavo, profile: { ...tavo.profile, captions: ["Repetiții 🔥", "Backstage la Cluj 🎤", "Piesa nouă iese vineri"] } };
+    const one = withSlot(0, { caption: "recunosc, am emoții și la repetiții 🎤 #ad" });
+    expect((await generateConcepts(emojiUser, { ai: liveAi([answer(one)]).ai })).concepts[0].caption).toBe("recunosc, am emoții și la repetiții 🎤 #ZMEUEnergy #ad");
+    const two = withSlot(0, { caption: "recunosc 🎤 am emoții și la repetiții 🔥 #ad" });
+    expect((await generateConcepts(emojiUser, { ai: liveAi([answer(two)]).ai })).concepts[0].title).not.toBe(good[0].title);
   });
 
   it("a spoken line shared by two concepts: the later concept is replaced", async () => {
@@ -262,10 +290,10 @@ describe("the studio through the same call", () => {
       format: "pov",
       title: "Window on the chorus",
       hook: "Your hands pull the curtains open",
-      voiceover: ["I am filming my window while the song plays."],
+      voiceover: ["Honestly, I needed some sun today.", "So Morenito goes on, loud.", "What do you play on a grey day?"],
       beats: ["Your hands open the curtains on the first beat of the chorus", "You set a cup on the sill as the chorus goes on", "Your hands rest on the sill when the chorus ends"],
-      onScreenText: ["Morenito", "sun through the window"],
-      caption: "I let the summer light in with Morenito playing. #ad",
+      onScreenText: ["pov: you needed some sun", "what do you play?"],
+      caption: "for the days when I need summer on demand. what is yours? #Morenito #ad",
       sound: "the chorus, first 15 seconds",
       whyItFits: "The sunlit window suits the Latin pop, summer mood.",
     },
@@ -273,10 +301,10 @@ describe("the studio through the same call", () => {
       format: "dance",
       title: "Two steps on the patio",
       hook: "You step into frame and start a two-step",
-      voiceover: ["I am about to try two steps on the patio."],
+      voiceover: ["I can't keep still with this on.", "Two steps, that's all it takes.", "Try them with me!"],
       beats: ["You tap right, then left, on the first beat of the chorus", "You roll both shoulders as the chorus goes on", "You clap once when the chorus ends"],
-      onScreenText: ["Morenito", "summer steps"],
-      caption: "I am dancing to Morenito in the summer sun. #ad",
+      onScreenText: ["two steps, your turn", "try it on the chorus"],
+      caption: "I can't hear this one and stay put. your turn #Morenito #ad",
       sound: "the chorus, first 15 seconds",
       whyItFits: "A simple two-step in the sun suits the Latin pop, summer mood.",
     },
@@ -284,10 +312,10 @@ describe("the studio through the same call", () => {
       format: "get_ready",
       title: "Getting ready to go out",
       hook: "You lift a shirt toward the phone",
-      voiceover: ["I am getting ready to go out."],
+      voiceover: ["I take forever to get ready.", "This song is my excuse.", "What's yours?"],
       beats: ["You button the shirt when the verse ends", "You fix your hair on the first beat of the chorus", "You turn to the mirror as the chorus goes on"],
-      onScreenText: ["Morenito", "ready for the evening"],
-      caption: "I am getting ready with Morenito playing. #ad",
+      onScreenText: ["my getting-ready excuse", "what do you play?"],
+      caption: "I love a slow evening with one song on repeat. tell me yours. #Morenito #ad",
       sound: "the end of the verse and the chorus, about 20 seconds",
       whyItFits: "Getting ready for a warm evening suits the summer mood of the song.",
     },
@@ -342,15 +370,16 @@ describe("the studio through the same call", () => {
 
 describe("guard helpers", () => {
   it("normaliseConcept trims, cuts extra items and fixes the disclosure", () => {
-    const tidied = normaliseConcept(
-      { ...good[0], title: "  Pregătire  ", beats: ["a.", "b", "c", "d", "e", "f"], onScreenText: ["1", "2", "3", "4"], caption: "#ad Îmi pregătesc setul" },
-      "k1",
-    ) as Concept;
+    const messy = { ...good[0], title: "  Pregătire  ", beats: ["a.", "b", "c", "d", "e", "f"], onScreenText: ["1", "2", "3", "4"], caption: "#ad Îmi pregătesc setul" };
+    const tidied = normaliseConcept(messy, "k1") as Concept;
     expect(tidied.title).toBe("Pregătire");
     expect(tidied.beats).toEqual(["a", "b", "c", "d", "e"]);
     expect(tidied.onScreenText).toHaveLength(3);
-    expect(tidied.caption).toBe("Îmi pregătesc setul. #ad");
-    expect((normaliseConcept({ ...good[0], caption: "Pauză între probe. #ad" }, "k2") as Concept).caption).toBe("Pauză între probe. #ad");
+    // The caption keeps its own words and punctuation. With the input it gets the brand's tag before "#ad".
+    expect(tidied.caption).toBe("Îmi pregătesc setul #ad");
+    expect((normaliseConcept(messy, "k1", tavo) as Concept).caption).toBe("Îmi pregătesc setul #ZMEUEnergy #ad");
+    expect((normaliseConcept({ ...good[0], caption: "pauză între probe. voi? #fyp #ad" }, "k2", tavo) as Concept).caption).toBe("pauză între probe. voi? #ZMEUEnergy #ad");
+    expect((normaliseConcept({ ...good[0], caption: "one more chorus 🌴 #ad" }, "k2", song) as Concept).caption).toBe("one more chorus 🌴 #Morenito #ad");
   });
 
   it("soundNamesATitle tells a direction from a title", () => {

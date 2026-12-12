@@ -3,16 +3,23 @@
 //   2. three distinct formats in the right mix: a deal has at least one faceless format and one
 //      with the creator on camera; a song has one movement, one routine and one faceless format;
 //   3. the banned words (rule 1, items 2 and 10 of docs/16-copy-rules.md, the no-ai-slop list);
-//   4. no exclamation mark (outside a spoken line), question mark, emoji, em dash or "not just
-//      X" contrast; no money; spoken lines of at most 12 words each and 30 together, and no
-//      spoken line shared by two concepts;
+//   4. the planning fields (title, hook, beats, sound, whyItFits) follow the interface rules: no
+//      exclamation mark, question mark, emoji or "not just X" contrast. The creator's own words
+//      (voiceover, onScreenText, caption) follow the creator-voice rules instead: a question, an
+//      exclamation mark and a lower-case start are allowed, one emoji in the caption when the
+//      creator uses emoji, the caption ends with the brand or song tag and "#ad", and never a
+//      superlative, fake urgency, "link in bio" or a promise. Everywhere: no em dash, no money;
+//      spoken lines of at most 12 words each and 30 together, none shared by two concepts;
+//   4a. what a model has just written is also judged by `voiceProblem`: a caption or spoken
+//      lines that only describe the video are rejected;
 //   5. `sound` is a direction, never a title or an artist;
 //   6. no name from outside the input (rule 2); in the studio, never the artist or the label.
 // A concept that fails is replaced by the template of a format not yet used; with two failures
 // the whole plan is the fallback.
 import { CONCEPT_IDS, CONCEPT_LIMITS, ConceptSchema, isPreviewableFormat, type Concept, type ConceptFormat } from "../../shared/contracts";
 import { normalizeText } from "../../shared/format";
-import { hasBannedWord } from "./banned";
+import { hasBannedWord, hasVoiceBan } from "./banned";
+import { captionTag, EMOJI, emojiAllowed, finishCaption, voiceProblem } from "./creator-voice";
 import { fallbackFor, formatOrderFor, templateFor } from "./fallback";
 import { isSongInput, type ConceptInput } from "./input";
 import { SONG_GROUPS } from "./song-templates";
@@ -31,15 +38,19 @@ const tidyList = (value: unknown, max: number): unknown =>
 
 /**
  * What code settles before judging: whitespace, more items than the contract allows, and the
- * disclosure. The caption always ends with a full stop and exactly one "#ad". Nothing else is
+ * ending of the caption. The caption keeps its own words and punctuation and always ends with
+ * the tag of the brand or the song and then "#ad"; any hashtag the model wrote is dropped.
+ * Without an input (a caller that only tidies) the caption ends with "#ad" alone. Nothing else is
  * rewritten.
  */
-export function normaliseConcept(candidate: unknown, id: Concept["id"]): unknown {
+export function normaliseConcept(candidate: unknown, id: Concept["id"], input?: ConceptInput): unknown {
   if (candidate === null || typeof candidate !== "object" || Array.isArray(candidate)) return candidate;
   const raw = candidate as Record<string, unknown>;
   const caption =
     typeof raw.caption === "string"
-      ? `${raw.caption.replace(/#ad\b/gi, " ").replace(/\s+/g, " ").trim().replace(/([^.…])$/, "$1.")} #ad`.trim()
+      ? input
+        ? finishCaption(raw.caption, input)
+        : `${raw.caption.replace(/#ad\b/gi, " ").replace(/\s+/g, " ").trim()} #ad`.trim()
       : raw.caption;
   return {
     id,
@@ -61,8 +72,10 @@ export function normaliseConcept(candidate: unknown, id: Concept["id"]): unknown
 export const VOICEOVER_WORDS_PER_LINE = 12;
 export const VOICEOVER_WORDS_TOTAL = 30;
 
-const MONEY = /€|\$|\b(?:eur|euro|euros|ron|lei|leu|usd|dolari|dollars?)\b/i;
+// Whole words only, also next to Romanian letters: "ronțăi" is not "RON".
+const MONEY = /€|\$|(?<![\p{L}\p{N}])(?:eur|euro|euros|ron|lei|leu|usd|dolari|dollars?)(?![\p{L}\p{N}])/iu;
 const SHOUT_OR_EMOJI = /[!?\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u;
+const QUOTED = /["“”„«»]/;
 // Patterns of the no-ai-slop skill that code can see: an em or en dash, and the binary contrast.
 const DASH = /[—–]/;
 const BINARY_CONTRAST = /\bnot just\b|\bnot only\b|\bnu doar\b|\bnu numai\b|\bisn't (?:just |only )?(?:a|an|the)\b[^.]*\bit's\b/i;
@@ -152,7 +165,9 @@ export function foreignName(texts: string[], input: ConceptInput): string | null
       // A word that opens a sentence is judged only when its shape says "name": all capitals
       // ("ZARA") or a capital inside the word ("iPhone", "CapCut").
       const shapedLikeAName = /^\p{Lu}{2,}$/u.test(core) || /\p{Ll}\p{Lu}/u.test(core);
-      const judged = core.length > 1 && !startsQuote && ((capital && !opening) || shapedLikeAName);
+      // "I'm", "I'd", "I'll" and "I've" are the English first person, not names.
+      const firstPerson = /^I['’](m|d|ll|ve)$/.test(core);
+      const judged = core.length > 1 && !startsQuote && !firstPerson && ((capital && !opening) || shapedLikeAName);
       if (judged) {
         const token = plainToken(core);
         if (token !== "" && !words.all.has(token) && !COMMON_CAPITALS.has(token) && !inflectedName(token, words.names)) return core;
@@ -179,17 +194,31 @@ export function conceptProblem(candidate: unknown, input: ConceptInput): string 
   if (concept.voiceover.reduce((sum, line) => sum + words(line), 0) > VOICEOVER_WORDS_TOTAL) return `spoken lines of more than ${VOICEOVER_WORDS_TOTAL} words together`;
   const banned = texts.find(hasBannedWord);
   if (banned) return `banned word in "${banned}"`;
-  // An exclamation mark is allowed only in a spoken line, where it is how a person talks.
-  const written = texts.filter((text) => !concept.voiceover.includes(text));
-  const loud = written.find((text) => SHOUT_OR_EMOJI.test(text)) ?? concept.voiceover.find((line) => SHOUT_OR_EMOJI.test(line.replace(/!/g, "")));
+  // The plan (title, hook, beats, sound, whyItFits) is interface copy: plain and quiet.
+  const planning = [concept.title, concept.hook, ...concept.beats, concept.sound, concept.whyItFits];
+  // The creator's own words follow the creator-voice rules.
+  const spokenOrShown = [...concept.voiceover, ...concept.onScreenText];
+  const voice = [...spokenOrShown, concept.caption];
+  const loud = planning.find((text) => SHOUT_OR_EMOJI.test(text));
   if (loud) return `exclamation mark, question mark or emoji in "${loud}"`;
+  const contrast = planning.find((text) => BINARY_CONTRAST.test(text));
+  if (contrast) return `binary contrast in "${contrast}"`;
+  const voiceBan = voice.find(hasVoiceBan);
+  if (voiceBan) return `a superlative, fake urgency, the sales line or a promise in "${voiceBan}"`;
+  // An emoji is never spoken and never overlaid; a caption may carry one, when this creator uses them.
+  const pictured = spokenOrShown.find((text) => text.match(EMOJI));
+  if (pictured) return `emoji in "${pictured}"`;
+  const emoji = concept.caption.match(EMOJI)?.length ?? 0;
+  if (emoji > (emojiAllowed(input) ? 1 : 0)) return emojiAllowed(input) ? "more than one emoji in the caption" : "an emoji in the caption of a creator who uses none";
   const dash = texts.find((text) => DASH.test(text));
   if (dash) return `em or en dash in "${dash}"`;
-  const contrast = texts.find((text) => BINARY_CONTRAST.test(text));
-  if (contrast) return `binary contrast in "${contrast}"`;
   const money = texts.find((text) => MONEY.test(text));
   if (money) return `money in "${money}"`;
-  if (texts.some((text) => /#(?!ad\b)[\p{L}\p{N}_]/iu.test(text))) return "a hashtag other than #ad";
+  // A hashtag only in the caption, and there only the tag of the brand or the song and "#ad", last.
+  if ([...planning, ...spokenOrShown].some((text) => /#[\p{L}\p{N}_]/u.test(text))) return "a hashtag outside the caption";
+  const tags = (concept.caption.match(/#[\p{L}\p{N}_]+/gu) ?? []).map((tag) => tag.toLowerCase());
+  const allowed = [captionTag(input).toLowerCase(), "#ad"].filter(Boolean);
+  if (tags.some((tag) => !allowed.includes(tag)) || tags.filter((tag) => tag === "#ad").length !== 1 || tags.length > allowed.length) return "a hashtag other than the brand or song tag and #ad";
   if (soundNamesATitle(concept.sound)) return `sound names a title or an artist: "${concept.sound}"`;
   if (isSongInput(input)) {
     for (const name of [input.artist, input.label]) {
@@ -200,6 +229,9 @@ export function conceptProblem(candidate: unknown, input: ConceptInput): string 
     }
     if (plainToken(concept.sound).includes(plainToken(input.song)) && plainToken(input.song).length > 2) return "sound names the song title";
     if (!SONG_MOMENT.test(normalizeText([concept.hook, ...concept.beats].join(" ")))) return "no shot names the moment of the song it is cut to";
+    // The creator never quotes the song: no quoted line in their own words.
+    const quoted = voice.find((text) => QUOTED.test(text));
+    if (quoted) return `a quoted line in "${quoted}"`;
   }
   const name = foreignName(texts, input);
   if (name) return `a name from outside the input: "${name}"`;
@@ -237,13 +269,19 @@ export function inspectConcepts(candidates: unknown, input: ConceptInput): Guard
   const spoken = new Set<string>();
   const kept: Array<Concept | null> = candidates.map((candidate, i) => {
     const id = CONCEPT_IDS[i];
-    const tidied = normaliseConcept(candidate, id);
+    const tidied = normaliseConcept(candidate, id, input);
     const problem = conceptProblem(tidied, input);
     if (problem) {
       problems.push(`${id}: ${problem}`);
       return null;
     }
     const concept = ConceptSchema.parse(tidied);
+    // What a model has just written is also judged as the creator's own words.
+    const flat = voiceProblem(concept, input);
+    if (flat) {
+      problems.push(`${id}: ${flat}`);
+      return null;
+    }
     // No two concepts of a plan share a spoken line: each words the product mention its own way.
     const repeated = concept.voiceover.find((line) => spoken.has(spokenKey(line)));
     if (repeated) {

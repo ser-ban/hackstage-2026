@@ -44,7 +44,10 @@ describe("song templates", () => {
         expect(text).not.toContain(STUDIO_PRESET.label);
         expect(hasBannedWord(text), text).toBe(false);
         expect(text).not.toMatch(/€|\bEUR\b|\beuro\b/i);
-        expect(text).not.toMatch(/!/);
+      }
+      // The plan is interface copy: no exclamation mark. The creator's own words may carry one.
+      for (const concept of all(input)) {
+        for (const text of [concept.title, concept.hook, ...concept.beats, concept.sound, concept.whyItFits]) expect(text).not.toMatch(/[!?]/);
       }
     }
   });

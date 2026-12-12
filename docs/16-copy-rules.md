@@ -33,3 +33,12 @@ Product copy checklist:
 
 The same rules go into the model prompts as requirements for what the model writes (reasons,
 concepts), and the guards drop output that contains a word from item 2 or item 10.
+
+**Not for the creator's own words.** A content concept has three fields that are not interface
+copy: `voiceover`, `onScreenText` and `caption`. They are what a creator says and posts to their
+followers, so they follow the creator-voice rules of `15-content-addon.md` section 16, not the
+checklist above: a question, an exclamation mark, a lower-case start and one emoji are allowed
+there, and a line that only describes the video is refused. Items 2 and 10 (no hype, no claim)
+hold for them as well. The plan around them (`title`, `hook`, `beats`, `sound`, `whyItFits`)
+stays under this file.
+

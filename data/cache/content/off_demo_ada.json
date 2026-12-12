@@ -1,8 +1,8 @@
 {
   "key": "off_demo_ada",
-  "promptVersion": "2026-12-12.c5",
+  "promptVersion": "2026-12-12.c6",
   "inputHash": "62487a6cf8d841658fc0f5546c2e4bef",
-  "savedAt": "2026-12-12T10:04:50.111Z",
+  "savedAt": "2026-12-12T12:46:14.988Z",
   "source": "ai",
   "concepts": [
     {
@@ -16,10 +16,10 @@
         "Ada Solc pune doza în buzunarul lateral și închide rucsacul"
       ],
       "onScreenText": [
-        "rucsac pentru festival",
-        "ZMEU Energy fără zahăr"
+        "pov: planul meu de festival",
+        "mai încape un hanorac?"
       ],
-      "caption": "Îmi pregătesc rucsacul pentru festival cu ZMEU Energy. #ad",
+      "caption": "Recunosc, împachetez de parcă plec o săptămână. Măcar am loc și pentru ceva fără zahăr. #ZMEUEnergy #ad",
       "sound": "pop electronic, tempo mediu, ritm de pregătire",
       "whyItFits": "Ada Solc are o postare despre ce pune în rucsac pentru trei zile de festival.",
       "voiceover": [
@@ -31,51 +31,52 @@
     },
     {
       "id": "k2",
-      "format": "day_in_life",
-      "title": "Înainte de cursuri",
-      "hook": "Ada Solc își leagă șireturile înainte de antrenament.",
+      "format": "get_ready",
+      "title": "Pregătire pentru cursuri",
+      "hook": "Ada Solc își prinde părul înainte să plece.",
       "beats": [
-        "Ada Solc își pune echipamentul de sală înainte să plece",
-        "La sală, Ada Solc deschide doza și bea câteva înghițituri",
-        "Ada Solc își strânge salteaua după antrenament"
+        "Ada Solc își alege hanoracul pentru cursuri",
+        "Își prinde părul și își verifică geanta",
+        "Deschide doza înainte să iasă pe ușă"
       ],
       "onScreenText": [
-        "înainte de cursuri",
-        "antrenament de dimineață"
+        "azi funcționez pe pași mici",
+        "măcar elasticul e găsit"
       ],
-      "caption": "Încep dimineața cu antrenament și ZMEU Energy. #ad",
-      "sound": "beat lo-fi, tempo alert, atmosferă de dimineață",
-      "whyItFits": "Bio-ul Adei Solc spune că face antrenamente scurte înainte de cursuri și merge la sală la 6 dimineața.",
+      "caption": "Mi-am pregătit hainele de seara trecută. Restul vedem pe drum. #ZMEUEnergy #ad",
+      "sound": "pop lejer, tempo mediu, beat discret",
+      "whyItFits": "Ada Solc spune în bio că e studentă la Cluj și se antrenează înainte de cursuri.",
       "voiceover": [
-        "Am puțin timp până la cursuri!",
-        "Fără zahăr în doza asta, e ZMEU Energy.",
-        "O iau cu mine la antrenamentul de dimineață."
+        "Am dormit prea puțin, recunosc.",
+        "ZMEU Energy e fără zahăr, așa că îl iau cu mine.",
+        "Acum măcar nu-mi caut elasticul zece minute."
       ],
       "previewable": false
     },
     {
       "id": "k3",
-      "format": "get_ready",
-      "title": "Gustare de sesiune",
-      "hook": "Ada Solc își pregătește gustarea la birou.",
+      "format": "before_after",
+      "title": "Pauză între seturi",
+      "hook": "Ada Solc lasă ganterele jos și se așază.",
       "beats": [
-        "Ada Solc taie un măr pe tocătorul din bucătărie",
-        "La birou, Ada Solc deschide doza ZMEU Energy lângă caiet",
-        "Ada Solc ia o înghițitură și răsfoiește notițele"
+        "Ada Solc își șterge palmele cu prosopul",
+        "Ridică doza și ia o gură",
+        "Se ridică și își potrivește mănușile"
       ],
       "onScreenText": [
-        "gustare de sesiune",
-        "pauză de învățat"
+        "pauza mea preferată",
+        "zi-mi rutina ta"
       ],
-      "caption": "Îmi pregătesc gustarea de sesiune și iau ZMEU Energy. #ad",
-      "sound": "indie pop, tempo lent, atmosferă calmă",
-      "whyItFits": "Ada Solc a postat „Ce mănânc într-o zi de sesiune”, iar bio-ul ei menționează viața de studentă la Cluj.",
+      "caption": "Îmi iau pauza fără să mă grăbesc. Tu cum o folosești? #ZMEUEnergy #ad",
+      "sound": "hip-hop instrumental, tempo lent, ritm relaxat",
+      "whyItFits": "Ada Solc are fitness printre nișe, iar bio-ul ei menționează antrenamente scurte.",
       "voiceover": [
-        "Îmi pregătesc gustarea între cursuri!",
-        "ZMEU Energy, băutura mea fără zahăr.",
-        "O deschid când mă așez să învăț."
+        "Uneori pauza e partea mea preferată.",
+        "Cu ZMEU Energy lângă mine, îmi iau un minut.",
+        "Tu ce faci între seturi?"
       ],
-      "previewable": false
+      "previewable": true
     }
-  ]
+  ],
+  "note": "Written again with prompt 2026-12-12.c6. Kept as they were, because a saved clip was made from them: the format, hook and beats of k1, and their spoken lines where a voice is recorded. Their caption and on-screen texts are new. The other concepts are new."
 }
