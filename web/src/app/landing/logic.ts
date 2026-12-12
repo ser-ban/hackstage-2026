@@ -262,6 +262,15 @@ export function pickStripClips(items: readonly StripSource[], max = 6): Strip {
   };
 }
 
+/**
+ * The lines of a clip that are about its sound: the background sound, a song excerpt, the voice.
+ * The strip plays muted and has no sound control, so it does not say them; the studio's player,
+ * which has one, does.
+ */
+export function isSoundLine(label: string): boolean {
+  return /\b(sound|song|voice)\b/i.test(label);
+}
+
 // ---------------------------------------------------------------------------------------------
 // Scroll: how a block comes in
 // ---------------------------------------------------------------------------------------------

@@ -9,7 +9,8 @@ import { copy } from './copy';
 /** A preview the manager has shared: the brand is given its clip only then. */
 function useSharedPreview(offer: Pick<Offer, 'id' | 'status'>): boolean {
   // The brand's own plan, the entry the content plan page reads: opening the page costs no second fetch.
-  const plan = useContentPlan(offer.id, { enabled: offer.status === 'accepted', viewer: 'brand' });
+  // A row asks every 6 s, not every 2 s as the page does: with several accepted offers the tracker stays quiet.
+  const plan = useContentPlan(offer.id, { enabled: offer.status === 'accepted', viewer: 'brand', pace: 'row' });
   return offer.status === 'accepted' && plan.data?.preview.status === 'ready' && plan.data.preview.released === true;
 }
 

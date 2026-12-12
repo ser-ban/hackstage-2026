@@ -3,6 +3,7 @@ import { Outlet, useNavigate, useParams, useSearchParams } from 'react-router-do
 import { ManagerRail } from '@/app';
 import { useMeta, useNewOfferIds, useOffer, useOffers } from '@/lib';
 import { ErrorState, PageShell, Skeleton, Surface } from '@/ui';
+import { copy } from './copy';
 import { InboxIndex, InboxIndexLoading } from './InboxIndex';
 import { InboxHeader, InboxList, RowSkeletons } from './InboxList';
 import { useStatusChanges } from './status-changes';
@@ -78,7 +79,7 @@ export function InboxLayout() {
         {managers === undefined ? (
           meta.isError ? (
             <div className="inbox-page">
-              <ErrorState onRetry={() => void meta.refetch()} className="rise" />
+              <ErrorState title={copy.pageError} onRetry={() => void meta.refetch()} className="rise" />
             </div>
           ) : (
             <InboxIndexLoading />
@@ -110,7 +111,7 @@ export function InboxLayout() {
         meta.isError ? (
           <div className={frame}>
             <Surface level={1} padding="none" className="flex flex-1 items-center justify-center px-6 py-12">
-              <ErrorState onRetry={() => void meta.refetch()} className="rise py-0" />
+              <ErrorState title={copy.pageError} onRetry={() => void meta.refetch()} className="rise py-0" />
             </Surface>
           </div>
         ) : (

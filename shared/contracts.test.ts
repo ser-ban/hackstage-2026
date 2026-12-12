@@ -63,7 +63,7 @@ describe("contract examples of 04-contracts.md", () => {
       reasonSource: "template",
       evidence: [{ kind: "niche", label: "fitness" }],
       caveat: null,
-      status: "Public profile. Not on Lyren Market yet. Not contacted.",
+      status: "Public profile. Not on Lyren yet. Not contacted.",
     };
     expect(IndexItemSchema.safeParse(indexItem).success).toBe(true);
     expect(IndexItemSchema.safeParse({ ...indexItem, anchorCents: 150000 }).success).toBe(false);
@@ -75,7 +75,7 @@ describe("contract examples of 04-contracts.md", () => {
       bio: "",
       recentCaptions: [],
       synthetic: false,
-      status: "Public profile. Not on Lyren Market yet. Not contacted.",
+      status: "Public profile. Not on Lyren yet. Not contacted.",
     };
     expect(CreatorProfileSchema.safeParse(indexProfile).success).toBe(true);
     expect(CreatorProfileSchema.safeParse({ ...indexProfile, anchorCents: 150000 }).success).toBe(false);

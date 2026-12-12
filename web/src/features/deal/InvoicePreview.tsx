@@ -114,8 +114,11 @@ export function InvoicePreview({ deal, open, onClose }: InvoicePreviewProps) {
             <tr ref={watchTotal} className="border-t-2 border-money-rule">
               <td className="px-3 py-3.5 text-h3 text-money">{copy.total}</td>
               <td className="px-3 py-3.5 text-right">
-                <Money cents={totals.totalCents} size="lg" tone="gold" />
-                <span className="ml-3 text-label text-fg-3">{deal.vatNote}</span>
+                {/* The amount and its note stay whole: on a narrow sheet the note goes under the amount. */}
+                <span className="inline-flex flex-wrap items-baseline justify-end gap-x-3">
+                  <Money cents={totals.totalCents} size="lg" tone="gold" />
+                  <span className="whitespace-nowrap text-label text-fg-3">{deal.vatNote}</span>
+                </span>
               </td>
             </tr>
           </tfoot>

@@ -58,7 +58,8 @@ export function TrackerRow({ offer, pending, onAction, arrived = false }: Tracke
       {changes > 0 ? <span key={changes} aria-hidden="true" className="row-in pointer-events-none inset-0" style={{ position: 'absolute' }} /> : null}
       {signed ? <span aria-hidden="true" className="sign" /> : null}
       <div className={`relative ${TRACKER_COLS}`}>
-        <div className="col-span-2 flex min-w-0 items-center gap-3 sm:col-span-1">
+        {/* Under 560 px the amount stands beside the name and the status takes the row under them: a long pill ran into the amount. */}
+        <div className="flex min-w-0 items-center gap-3">
           <Avatar id={offer.creator.id} name={offer.creator.name} size="sm" ring="example" />
           <div className="flex min-w-0 flex-col">
             <span className="flex min-w-0 items-center gap-1.5 text-h3 text-fg-1">
@@ -70,13 +71,13 @@ export function TrackerRow({ offer, pending, onAction, arrived = false }: Tracke
             </span>
           </div>
         </div>
-        <span className="flex flex-wrap items-center gap-2 max-sm:pl-11">
+        <span className="flex flex-wrap items-center gap-2 max-sm:col-span-2 max-sm:row-start-2 max-sm:pl-11">
           <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" counterpart={offer.creator.manager ? 'manager' : 'creator'} />
           {/* The next step, once the offer is accepted: the content plan, or the preview when one is shared. */}
           <PlanStep offer={offer} />
         </span>
         {/* The amount, and under it when the offer last changed: the first column keeps room for what and when due. */}
-        <span className="flex flex-col items-end">
+        <span className="flex flex-col items-end max-sm:col-start-2 max-sm:row-start-1">
           <Money cents={offer.currentPriceCents} size="md" countUp className="text-right" />
           <span className="whitespace-nowrap text-[12px] font-[420] leading-4 text-fg-3">{relativeTime(offer.updatedAt)}</span>
         </span>

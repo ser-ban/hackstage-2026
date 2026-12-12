@@ -6,6 +6,8 @@ export const copy = {
   fallbackTitle: 'Content plan',
   due: (date: string) => `Due ${date}`,
   addOnNote: 'Content add-on. Concepts written by AI from the brief and this profile. Nothing is published.',
+  // The same note while the concepts are the plain templates: nothing on the page was written by a model.
+  addOnNoteTemplates: 'Content add-on. Nothing is published.',
   loading: 'Writing three concepts for this deal.',
   fallbackBanner: 'Showing standard concepts from the plain templates.',
   approve: 'Approve this concept',
@@ -20,6 +22,9 @@ export const copy = {
   voiceSample: 'Voice sample, given with consent.',
   notAccepted: 'The content plan opens when the offer is accepted.',
   notFound: 'This offer does not exist.',
+  // The way out of that page, by viewer.
+  toInbox: 'Open the inbox',
+  toBrief: 'Write a brief',
   loadError: 'The content plan could not be loaded.',
   approveError: 'The concept could not be approved.',
   refetchError: 'The content plan could not be refreshed.',
@@ -93,6 +98,8 @@ export const previewCopy = {
   label: 'AI-generated preview. Fictional example. Not published.',
   saved: 'Saved run.',
   failed: 'Preview failed.',
+  // In the place of the control, when the manager allows a preview and the server cannot make one now.
+  unavailable: 'A preview cannot be made right now.',
   retry: 'Try again',
   startError: 'The preview could not be started.',
   play: 'Play',

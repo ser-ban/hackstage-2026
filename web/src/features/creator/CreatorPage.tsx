@@ -140,8 +140,10 @@ function EmptyLine({ children }: { children: ReactNode }) {
  * table, the one deduction, then what is left. The arithmetic is the inbox's (`breakdownModel`);
  * the words are the creator's. The only gold amount is the last one.
  */
-function Receipt({ model, manager }: { model: BreakdownModel; manager: string | null }) {
+function Receipt({ model, manager, status }: { model: BreakdownModel; manager: string | null; status: Offer['status'] }) {
   const { muted } = model;
+  // Only an accepted offer is money the creator receives; before that it is what they would, and after a decline what they would have.
+  const netLabel = status === 'accepted' ? copy.youReceive : status === 'declined' ? copy.youWouldHaveReceived : copy.youWouldReceive;
   const deduction = model.deduction.kind === 'commission' ? copy.commission(manager ?? '', MANAGER_COMMISSION_BPS / 100).trim() : copy.tax(WITHHOLDING_BPS / 100);
   return (
     <section aria-labelledby="creator-money" className="flex flex-col gap-2.5" data-receipt="">
@@ -167,7 +169,7 @@ function Receipt({ model, manager }: { model: BreakdownModel; manager: string | 
             </div>
           </div>
           <div className={muted ? 'flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-rule-1 px-4 pb-3.5 pt-3' : 'flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-money-rule px-4 pb-3.5 pt-3'}>
-            <dt className={muted ? 'pb-[3px] text-label text-fg-3' : 'pb-[3px] text-label text-fg-1'}>{copy.youReceive}</dt>
+            <dt className={muted ? 'pb-[3px] text-label text-fg-3' : 'pb-[3px] text-label text-fg-1'}>{netLabel}</dt>
             <dd className="m-0 ml-auto text-right">
               <Money cents={model.netCents} size="xl" tone={muted ? 'muted' : 'gold'} />
             </dd>
@@ -230,7 +232,7 @@ function Offers({ offers, manager }: { offers: Offer[]; manager: string | null }
       </Surface>
       {shown ? (
         <div className="flex flex-col gap-3" data-money-of={shown.id}>
-          <Receipt model={breakdownModel(shown)} manager={manager} />
+          <Receipt model={breakdownModel(shown)} manager={manager} status={shown.status} />
           {/* Education: why the deduction is what it is, where the number stands. */}
           <Why about={shown.payee === 'individual' ? 'tax' : 'company'}>{shown.payee === 'individual' ? copy.whyTax(WITHHOLDING_BPS / 100) : copy.whyCompany(manager ?? shown.creator.manager?.name ?? null)}</Why>
           <Button asChild variant="ghost" size="sm" iconRight={<ArrowRight aria-hidden="true" />} className="self-start">
@@ -528,7 +530,7 @@ export function CreatorPage() {
   const clips = gallery.data ? clipsBy<GalleryClip>(gallery.data.items, creator.id) : undefined;
 
   return (
-    <PageShell area="neutral" identity={{ name: creator.name, detail: manager ? copy.managedBy(manager) : copy.independent }} className="[@media(max-height:640px)]:pt-4">
+    <PageShell area="neutral" identity={{ id: creator.id, name: creator.name, detail: manager ? copy.managedBy(manager) : copy.independent }} className="[@media(max-height:640px)]:pt-4">
       <Stagger className="flex flex-col gap-8 [@media(max-height:640px)]:gap-5" key={creator.id}>
         <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
           <div className="flex min-w-0 items-center gap-4">
@@ -547,7 +549,8 @@ export function CreatorPage() {
         </header>
 
         {/* The deals on the left, with the money of the one chosen; who the creator is and what they allow on the right. */}
-        <div className="grid items-start gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        {/* One column that cannot grow past the window under 980 px: a panel with a long line used to widen it. */}
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <section aria-labelledby="creator-offers" className="flex flex-col gap-3" data-section="offers">
             <SectionHead id="creator-offers" title={copy.offers} gets={copy.dna.speed} />
             <Offers key={creator.id} offers={mine} manager={manager} />

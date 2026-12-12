@@ -38,9 +38,10 @@ export function InboxHeader({ view, onViewChange, managers, counts, className }:
       ) : (
         <>
           <h1 className="sr-only">{copy.tabIndependents}</h1>
-          <p key={view} role="status" className="rise m-0 flex min-w-0 items-start gap-1.5 text-label text-fg-3 lg:pb-[11px]" title={copy.independentsNote}>
-            <Info aria-hidden="true" size={13} className="mt-[2.5px] shrink-0" />
-            <span className="min-w-0 lg:truncate">{copy.independentsNote}</span>
+          {/* The honesty note of this view is never cut: beside the tabs it takes a second line where one is too short. */}
+          <p key={view} role="status" className="rise m-0 flex min-w-0 items-start gap-1.5 text-label text-fg-3 lg:pb-[5px] lg:leading-4">
+            <Info aria-hidden="true" size={13} className="mt-[2.5px] shrink-0 lg:mt-[1.5px]" />
+            <span className="min-w-0 [text-wrap:balance]">{copy.independentsNote}</span>
           </p>
         </>
       )}
@@ -98,7 +99,7 @@ export function InboxList({ view, offers, freshIds, changes, selectedId, classNa
   if (list === undefined) {
     body = offers.isError ? (
       <div className="flex flex-1 items-center justify-center p-6">
-        <ErrorState onRetry={() => void offers.refetch()} />
+        <ErrorState title={copy.offersError} onRetry={() => void offers.refetch()} />
       </div>
     ) : (
       <RowSkeletons />

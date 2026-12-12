@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useGallery } from '@/lib/gallery-hooks';
 import { Button, PhoneFrame } from '@/ui';
 import { copy } from './copy';
-import { pickStripClips, type StripClip } from './logic';
+import { isSoundLine, pickStripClips, type StripClip } from './logic';
 import { Reveal } from './Reveal';
 
 const c = copy.clips;
@@ -37,8 +37,8 @@ function ClipTile({ clip, active, onActive }: { clip: StripClip; active: boolean
         ) : null}
         <button
           type="button"
-          aria-label={c.play(clip.creatorName, clip.brand)}
-          aria-pressed={active}
+          // The name says what a press does now, so a pressed tile is not "Play" while it plays.
+          aria-label={active ? c.pause(clip.creatorName, clip.brand) : c.play(clip.creatorName, clip.brand)}
           className="ld-clip-hit"
           onPointerEnter={(event) => {
             if (event.pointerType === 'mouse' && !still.current) onActive(clip.id);
@@ -55,7 +55,7 @@ function ClipTile({ clip, active, onActive }: { clip: StripClip; active: boolean
       </PhoneFrame>
       <p className="ld-clip-name">{clip.creatorName}</p>
       {clip.brand ? <p className="ld-clip-meta">{clip.brand}</p> : null}
-      {clip.ownLabels.map((label) => (
+      {clip.ownLabels.filter((label) => !isSoundLine(label)).map((label) => (
         <p key={label} className="ld-clip-label">
           {label}
         </p>
@@ -83,6 +83,7 @@ export function ClipStrip() {
       if (pinned) return now?.id === id && now.pinned ? null : { id, pinned: true };
       return now?.pinned && now.id === id ? now : { id, pinned: false };
     });
+  const said = strip.sharedLabels.filter((label) => !isSoundLine(label));
   return (
     <section className="ld-section ld-clips" aria-labelledby="ld-clips-title">
       <Reveal className="ld-clips-head">
@@ -98,7 +99,8 @@ export function ClipStrip() {
           <ClipTile key={clip.id} clip={clip} active={playing?.id === clip.id} onActive={onActive} />
         ))}
       </Reveal>
-      {strip.sharedLabels.length > 0 ? <p className="ld-clips-note">{strip.sharedLabels.join(' ')}</p> : null}
+      {/* What every clip here is, said once. Nothing about sound: these tiles play muted and have no sound control. */}
+      {said.length > 0 ? <p className="ld-clips-note">{said.join(' ')}</p> : null}
     </section>
   );
 }

@@ -64,7 +64,7 @@ export function OfferDetail() {
         <div className={article}>
           <Surface level={1} padding="none" className={cn(pane, 'items-center justify-center px-6 py-12')}>
             <div className="rise flex flex-col items-start gap-1">
-              <ErrorState title={missing ? copy.notFound : undefined} onRetry={missing ? undefined : () => void offer.refetch()} className="py-0" />
+              <ErrorState title={missing ? copy.notFound : copy.offerError} onRetry={missing ? undefined : () => void offer.refetch()} className="py-0" />
               <BackLink view={offer.data ? viewOfOffer(offer.data) : DEFAULT_VIEW} always />
             </div>
           </Surface>
