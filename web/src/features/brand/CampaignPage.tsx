@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { EXAMPLE_BRAND } from '@/app/example-brand';
-import { useCampaignStore, useShortlist } from '@/lib';
+import { useCampaignStore, useOffers, useShortlist } from '@/lib';
+import { newId } from '@/lib/ids';
 import { AnchorLabel, Button, ErrorState, Money, PageShell, Skeleton, Surface, Tabs } from '@/ui';
 import { receiptCounts } from './receipt';
 import { BriefQuote } from './BriefQuote';
@@ -9,7 +10,10 @@ import { copy } from './copy';
 import { IndexCard } from './IndexCard';
 import { RosterCard } from './RosterCard';
 import { ShortlistBanners } from './ShortlistBanners';
-import { TrackerRows } from './TrackerRows';
+import { OfferDrawer } from './OfferDrawer';
+import { OfferTray } from './OfferTray';
+import { newBlock, type OfferBlockState } from './offer-blocks';
+import { Tracker } from './Tracker';
 
 type Origin = { x: number; y: number; size: number };
 
@@ -52,6 +56,10 @@ export function CampaignPage() {
   const store = useCampaignStore();
   const retry = useShortlist();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [blocks, setBlocks] = useState<Record<string, OfferBlockState>>({});
+  const [sentCreators, setSentCreators] = useState<ReadonlySet<string>>(new Set());
+  const offersQuery = useOffers({ campaignId });
   const [tab, setTab] = useState<'roster' | 'index'>('roster');
 
   const own = campaignId === store.campaignId && store.shortlist !== null && store.brief !== null;
@@ -62,7 +70,7 @@ export function CampaignPage() {
       <PageShell area="brand" identity={identity}>
         <section className="flex flex-col gap-4">
           <h1 className="m-0 text-h1 text-fg-1">{copy.offersHeading}</h1>
-          <TrackerRows campaignId={campaignId} />
+          <Tracker campaignId={campaignId} standalone />
         </section>
       </PageShell>
     );
@@ -74,6 +82,23 @@ export function CampaignPage() {
   const anyEstimate = shortlist.roster.some((r) => r.anchorKind === 'estimate');
   const counts = receiptCounts(shortlist, store.candidates.length);
   const retrying = retry.isPending;
+  const offerRows = offersQuery.data?.offers ?? [];
+  const offerOf = (creatorId: string) => offerRows.find((o) => o.creator.id === creatorId);
+  const chosen = shortlist.roster.filter((r) => selected.has(r.creator.id) && !offerOf(r.creator.id) && !sentCreators.has(r.creator.id));
+
+  const openDrawer = () => {
+    setBlocks((prev) => {
+      const next = { ...prev };
+      for (const item of chosen) if (!next[item.creator.id]) next[item.creator.id] = newBlock(item, newId('off'));
+      return next;
+    });
+    setDrawerOpen(true);
+  };
+  const allSent = () => {
+    setDrawerOpen(false);
+    setSelected(new Set());
+    setBlocks({});
+  };
 
   const doRetry = () =>
     retry.mutate(
@@ -92,7 +117,7 @@ export function CampaignPage() {
   return (
     <PageShell area="brand" identity={identity}>
       <div className="flex flex-col gap-6">
-        {/* Slot: the offer tracker (A4) goes here, above the list. */}
+        {onIndexTab ? null : <Tracker campaignId={campaignId} />}
         <header className="flex flex-col gap-4">
           <BriefQuote text={store.briefText} brief={brief} hideMoney={onIndexTab} />
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-body-lg text-fg-2">
@@ -103,7 +128,7 @@ export function CampaignPage() {
                 {copy.budgetSuffix}
               </span>
             ) : null}
-            {store.sentOfferIds.length === 0 ? (
+            {store.sentOfferIds.length === 0 && offerRows.length === 0 ? (
               <Button asChild variant="quiet" size="sm">
                 <Link to="/brand">{copy.editBrief}</Link>
               </Button>
@@ -146,6 +171,8 @@ export function CampaignPage() {
                     origin={origins.get(item.creator.id)}
                     selected={selected.has(item.creator.id)}
                     onToggle={toggle}
+                    offer={offerOf(item.creator.id)}
+                    justSent={sentCreators.has(item.creator.id)}
                   />
                 ))}
               </div>
@@ -156,7 +183,19 @@ export function CampaignPage() {
             </p>
           </section>
         )}
-        {/* Slot: the sticky offer tray (A3) goes here, rendered only when `selected` is non-empty. */}
+        {!onIndexTab && chosen.length > 0 ? <OfferTray count={chosen.length} onSend={openDrawer} /> : null}
+        <OfferDrawer
+          open={drawerOpen}
+          onOpenChange={setDrawerOpen}
+          items={shortlist.roster.filter((r) => selected.has(r.creator.id))}
+          blocks={blocks}
+          onBlock={(id, next) => setBlocks((prev) => ({ ...prev, [id]: next }))}
+          campaignId={campaignId}
+          brief={brief}
+          briefText={store.briefText}
+          onSent={(id) => setSentCreators((prev) => new Set(prev).add(id))}
+          onAllSent={allSent}
+        />
       </div>
     </PageShell>
   );

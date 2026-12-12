@@ -1,7 +1,7 @@
-import type { RosterItem } from '@shared/contracts';
+import type { Offer, RosterItem } from '@shared/contracts';
 import { compactFollowers } from '@shared/format';
 import { cn } from '@/lib/cn';
-import { AiMark, AnchorLabel, Avatar, EvidenceChips, FitTag, FlyIn, Money, PlatformIcon, Surface } from '@/ui';
+import { AiMark, AnchorLabel, Avatar, EvidenceChips, FitTag, FlyIn, Money, PlatformIcon, StatusPill, Surface } from '@/ui';
 import { copy } from './copy';
 
 export interface RosterCardProps {
@@ -11,10 +11,14 @@ export interface RosterCardProps {
   index: number;
   selected: boolean;
   onToggle: (id: string) => void;
+  /** This creator's offer in the campaign, once the poll returns it. */
+  offer?: Offer;
+  /** An offer was just sent and the poll has not returned it yet. */
+  justSent?: boolean;
 }
 
 /** One shortlist item from the roster lane. */
-export function RosterCard({ item, origin, index, selected, onToggle }: RosterCardProps) {
+export function RosterCard({ item, origin, index, selected, onToggle, offer, justSent = false }: RosterCardProps) {
   const c = item.creator;
   return (
     <Surface level={1} selected={selected} className="flex h-full flex-col gap-3">
@@ -58,6 +62,11 @@ export function RosterCard({ item, origin, index, selected, onToggle }: RosterCa
 
       <div className="mt-auto flex flex-col gap-3 pt-1">
         <span className="text-label text-fg-3">{copy.example}</span>
+        {offer ? (
+          <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" />
+        ) : justSent ? (
+          <StatusPill status="sent" awaiting="manager" viewer="brand" />
+        ) : (
         <label className={cn('flex min-h-11 cursor-pointer items-center gap-3 text-body text-fg-1')}>
           <input
             type="checkbox"
@@ -67,6 +76,7 @@ export function RosterCard({ item, origin, index, selected, onToggle }: RosterCa
           />
           {copy.addToOffer}
         </label>
+        )}
       </div>
     </Surface>
   );

@@ -11,3 +11,7 @@ Human changes: none yet
 Sat 11:03 | Claude Code (Opus 5.5 reviewing, Sonnet 5.5 subagent writing) | generated
 web/src/features/brand/{ComposerPage,BriefQuote,RosterCard,IndexCard,CampaignPage,TemplateChips,brackets,brackets.test,copy}: REQ-lead-03/04/05/06 (templates, Field above the fold, card header, ?brief= prefill), copy check against docs/16-copy-rules.md
 Human changes: none; Opus added scroll-to-top on submit and removed an unused string
+
+Sat 11:09 | Claude Code (Opus 5.5 reviewing, Sonnet 5.5 subagent writing) | generated
+web/src/features/brand/{OfferTray,OfferDrawer,OfferBlock,Tracker,TrackerRow,offer-blocks,offer-blocks.test,CampaignPage,RosterCard,copy}: A3 offer drawer and A4 tracker, REQ-lead-01 ContentEntry on accepted rows
+Human changes: none; stage example checked end to end on localhost by Opus

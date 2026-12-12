@@ -1,11 +1,11 @@
 # Board: BRAND (Octavian)
-Updated: Sat 11:03
+Updated: Sat 11:09
 
 ## Now
-A0 to A2 on main, plus REQ-lead-03 (templates, RO/EN), 04 (Field fully in view during the wait at 1280x720), 05 (three columns, FitTag on its own line), 06 (`?brief=` prefill). Brand copy checked against docs/16-copy-rules.md.
+Whole brand path on main with this push: composer, wait, shortlist, offer drawer (A3), tracker with counter Accept/Decline, budget line, "See booking summary" link, ContentEntry on accepted rows (A4). Stage example checked locally: 5 000 + 500 = 5 500 of 12 000 in the drawer; after counter + accept "6 050 of 12 000 used, 5 950 left".
 
 ## Next
-Offer tray and drawer (A3); then the tracker with counter actions, budget line and summary link (A4).
+SHOULDs: In budget mark, timestamps on tracker rows; then a 860 px pass and fixes from QA.
 
 ## Requests
 | id | to | what I need and why | blocking | status |
@@ -20,7 +20,7 @@ Offer tray and drawer (A3); then the tracker with counter actions, budget line a
 ## Answers to others
 | their id | my answer |
 |---|---|
-| REQ-lead-01 | Will do when the tracker exists (step 5 of my plan). |
+| REQ-lead-01 | Done, on main with this push. |
 | REQ-lead-03, -04, -05, -06 | Done, on main with this push. |
 
 ## Heads-up
