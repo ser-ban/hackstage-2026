@@ -13,7 +13,8 @@ covers; this file adds, it does not change the brief-to-booking flow or its numb
 | Layer | What | Status |
 |---|---|---|
 | 1. Content plan | Three concept cards per accepted offer, written by one model call (with a template fallback), shown to both sides; the manager approves one | MUST for this add-on |
-| 2. Preview clip | One vertical clip (9:16, about 6 to 10 s) for the approved concept: an async job against a video provider, or a saved clip for the stage example | Only after the provider test passes (section 7). First on the cut list |
+| 2. Preview clip | One vertical clip (9:16, about 6 to 10 s) for the approved concept: an async job against a video provider, or a saved clip for the stage example. **Opt-in per deal**: the default is strategy only, because some labels do not use AI-generated media | Only after the provider test passes (section 7). First on the cut list |
+| 3. Song studio | A separate screen for labels, `/studio`: a Global Records artist and one of their songs in, three UGC concepts for creators out. Strategy only by default. No deal, no price (section 10) | MUST for the pitch (lead's decision: option C) |
 
 Not built: editing a concept, comments, scheduling or posting, performance tracking, a library
 of templates, pricing of the add-on on screen, anything that claims a trend.
@@ -26,11 +27,14 @@ of templates, pricing of the add-on on screen, anything that claims a trend.
 2. **No real person, brand, song or sound.** The prompt forbids them and a guard drops any concept
    that names something outside the brief and the profile. `sound` is a direction ("upbeat trap
    instrumental, 140 bpm feel"), never a title.
-3. **Likeness: faceless by default (option A).** Formats show hands, product, point of view and
-   text on screen; no face or voice of anyone is generated. The lead may switch to an invented
-   face for a fictional artist (option B) or a real Global Records artist on a separate screen
-   with no deal and no price (option C, allowed in the event by Art. 9); neither is built unless
-   the lead board says so.
+3. **Likeness.** On a deal (fictional roster) everything stays faceless: formats show hands,
+   product, point of view and text on screen. The lead chose option C for the pitch: a real
+   Global Records artist appears only on the Song studio screen (section 10), which has no deal,
+   no offer and no price, and carries a fixed notice that the artist has not taken part. Art. 9
+   allows this inside the event only.
+3a. **Generation is opt-in.** A plan is strategy only until the manager (on a deal) or the label
+   (in the studio) switches the preview on. With the switch off, no generation control is
+   rendered and the preview endpoint refuses.
 4. **Every generated sentence carries the AI mark; every generated clip carries the label**
    "AI-generated preview. Fictional example. Not published." burned next to the player, not only
    in a tooltip.
@@ -77,6 +81,7 @@ of templates, pricing of the add-on on screen, anything that claims a trend.
 | `sound` | string, at most 80 | a direction, never a title or an artist |
 | `whyItFits` | string, at most 180 | must rest on the brief or the profile's niche or captions |
 | `approvedConceptId` | concept id or null | set once, by the manager |
+| `mediaPolicy` | `"strategy_only"` \| `"preview_allowed"` | default `strategy_only`; changed only by the manager with the action `set_media_policy` |
 | `preview.status` | `"none"` \| `"queued"` \| `"rendering"` \| `"ready"` \| `"failed"` | layer 2 |
 | `preview.kind` | `"video"` \| null | |
 | `preview.saved` | boolean | true when the clip is a saved run from `data/media/` |
@@ -86,7 +91,7 @@ Endpoints:
 | Endpoint | Request | Response | Behaviour |
 |---|---|---|---|
 | `GET /api/offers/:id/content-plan` | | `ContentPlan` | 409 `not_accepted` unless the offer is `accepted`. Creates the plan on first call (model call 3, timeout 8 000 ms, then the template fallback) and stores it with the offer in memory; later calls return the stored plan. Never 5xx. Cached for the seeded and rehearsed offers like the brief results |
-| `POST /api/offers/:id/content-plan/actions` | `{ actor: "manager", type: "approve", conceptId }` | `ContentPlan` | sets `approvedConceptId` once; a second approve answers 409 `invalid_transition`; `actor: "brand"` answers 409 `not_your_turn` |
+| `POST /api/offers/:id/content-plan/actions` | `{ actor: "manager", type: "approve", conceptId }` or `{ actor: "manager", type: "set_media_policy", mediaPolicy }` | `ContentPlan` | approve sets `approvedConceptId` once; a second approve answers 409 `invalid_transition`; `actor: "brand"` answers 409 `not_your_turn` for both |
 | `POST /api/offers/:id/content-plan/preview` | `{ actor: "manager" \| "brand" }` | `ContentPlan` | layer 2. Needs an approved concept. With a saved clip for this plan: `ready` at once, `saved: true`. With a provider configured: `queued`, then the job updates the plan. With neither: 409 `preview_unavailable` (and the web renders no button) |
 
 Reset (`/api/admin/reset`) clears plans with the offers. Hooks (in `web/src/lib`):
@@ -123,7 +128,8 @@ accepted.
 | Fallback banner | MUST | `Banner`: "Showing standard concepts from the plain templates." when `source` is `fallback` |
 | Approve (manager view only) | MUST | Button "Approve this concept" on each card until one is approved; then the approved card gets the violet ring and "Approved by {manager name or creator name}", the other two dim |
 | Brand view after approval | MUST | The same ring and line, arriving without a reload (poll) |
-| Preview (layer 2) | SHOULD | On the approved card: button "Generate preview" (only when available); then "Rendering preview." with a `Skeleton` in a 9:16 frame; then the player with the fixed label of rule 4. A saved clip also shows "Saved run." |
+| Media switch (manager view only) | MUST | A switch, off by default: "Allow an AI-generated preview for this deal". Under it: "Off by default. Some labels do not use AI-generated media; the strategy works without it." The brand view shows the line "Strategy only. The manager has not allowed generated media." or "The manager allows a generated preview." |
+| Preview (layer 2) | SHOULD | Only when `mediaPolicy` is `preview_allowed`. On the approved card: button "Generate preview" (only when available); then "Rendering preview." with a `Skeleton` in a 9:16 frame; then the player with the fixed label of rule 4. A saved clip also shows "Saved run." |
 | Not accepted yet | MUST | `EmptyState`: "The content plan opens when the offer is accepted." |
 
 Done when:
@@ -195,3 +201,35 @@ data, that a real artist took part, or that the clip is final content.
    poll (`useOffers()`), so many entries on one screen cost one request.
 8. **Layer 2 is not built.** The preview endpoint answers 409 `preview_unavailable`,
    `preview.status` stays `none`, and the web renders no preview button.
+
+## 10. Song studio (option C, for the pitch). `/studio`. Owner: CONTENT
+
+The jackpot challenge is about artists and their songs, so this screen takes the label's side:
+a song goes in, a UGC strategy for creators comes out. It reuses the concept generator of
+section 4 with a different input.
+
+- **Artist and song:** one preset, a constant in `server/content/`: artist "INNA", label "Global
+  Records", song "Morenito", mood "Latin pop, summer". INNA is listed among Global Records'
+  artists and "Morenito" as a 2026 single in press read on 12 Dec; the lead confirms both on the
+  official channels before the pitch. The song title and the mood line are editable fields, so
+  another song of the same artist can be typed. The artist is not editable.
+- **Fixed notice, always visible:** "Demo with a Global Records artist, as the event rules allow
+  during the event. INNA has not taken part. Nothing is published."
+- **No deal, no offer, no price, no fictional brand** on this screen. No roster profile is shown
+  as booked. A link "Find creators for this song" opens `/brand` with the song-release brief
+  template filled in (the roster there is fictional and priced as always; the artist's name is
+  only text in the brief).
+- **Output choice:** two options, "Strategy only" (default) and "Strategy and an AI-generated
+  preview". The second is rendered only when a preview is available (layer 2); otherwise only
+  the first exists and no dead control is shown.
+- **Result:** three concept cards as in section 5 (formats a creator can film with the song:
+  no concept shows the artist), with `whyItFits` resting on the mood line. AI mark and fallback
+  banner as in section 5.
+- Endpoint: `POST /api/studio/plan` with `{ song, mood, lang }` (song 1 to 80 chars, mood 1 to
+  120) answers `{ artist, label, song, mood, source, lang, concepts }`. Model call with the
+  template fallback; cached for the preset; never 5xx.
+- Entry: a third link on the role entry page, "For labels: song studio".
+
+Done when: `/studio` renders the preset, the notice is visible without scrolling at 1280 x 720,
+"Write the strategy" returns three concepts within the same budget as a content plan, the page
+shows no euro amount, and with the model off three template concepts still render.
