@@ -10,6 +10,9 @@ import { TRACKER_COLS, TrackerRow } from './TrackerRow';
 
 export const TRACKER_HEADING_ID = 'brand-offers-heading';
 
+/** The panel an empty or failed page shows instead of its content: centred, with the dot grid, down to the fold. */
+export const STATE_PANEL = 'relative flex min-h-[min(520px,calc(100vh-260px))] items-center justify-center overflow-hidden rounded-lg';
+
 export interface TrackerProps {
   campaignId: string;
   /** The tracker-only view: loading, error and empty are rendered here, and the page carries the heading. */
@@ -52,7 +55,16 @@ export function Tracker({ campaignId, standalone = false }: TrackerProps) {
   const act = (offerId: string, type: 'accept' | 'decline') => (type === 'decline' ? setConfirmDecline(offerId) : run(offerId, type));
 
   if (rows === undefined) {
-    if (offers.isError) return <ErrorState title={copy.offersError} onRetry={() => void offers.refetch()} />;
+    if (offers.isError) {
+      return standalone ? (
+        <Surface level={1} padding="none" className={STATE_PANEL}>
+          <div aria-hidden="true" className="tex-dots" style={{ zIndex: 0 }} />
+          <ErrorState className="relative items-center px-6 text-center" title={copy.offersError} onRetry={() => void offers.refetch()} />
+        </Surface>
+      ) : (
+        <ErrorState compact title={copy.offersError} onRetry={() => void offers.refetch()} />
+      );
+    }
     return standalone ? (
       <Surface level={1} padding="none" aria-busy="true" className="divide-y divide-rule-1">
         {[0, 1, 2].map((i) => (
@@ -67,7 +79,7 @@ export function Tracker({ campaignId, standalone = false }: TrackerProps) {
   }
   if (rows.length === 0) {
     return standalone ? (
-      <Surface level={1} padding="none" className="relative flex min-h-[min(520px,calc(100vh-260px))] items-center justify-center overflow-hidden rounded-lg">
+      <Surface level={1} padding="none" className={STATE_PANEL}>
         <div aria-hidden="true" className="tex-dots" style={{ zIndex: 0 }} />
         <EmptyState
           className="relative items-center px-6 text-center"

@@ -27,7 +27,7 @@ export function IndexCard({ item, origin, index, onOpen }: IndexCardProps) {
             <button
               type="button"
               onClick={() => onOpen(c.id)}
-              className="min-w-0 cursor-pointer break-all border-0 bg-transparent p-0 text-left text-h3 text-fg-1 rounded-[4px] decoration-rule-3 underline-offset-[3px] hover:underline"
+              className="min-w-0 cursor-pointer break-all rounded-[4px] border-0 bg-transparent p-0 text-left text-h3 text-fg-1 decoration-rule-3 underline-offset-[3px] hover:underline"
             >
               @{c.handle}
             </button>

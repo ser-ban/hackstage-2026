@@ -289,14 +289,21 @@ export function ComposerPage() {
             className={cn(
               'mf-frame m-0 flex min-w-0 flex-col',
               busy
-                ? 'h-[clamp(420px,calc(100vh-300px),640px)] lg:col-start-1 lg:row-start-1 lg:h-[calc(100vh-165px)] lg:max-h-[760px] lg:min-h-[480px]'
+                ? 'h-[clamp(320px,calc(100vh-356px),640px)] lg:col-start-1 lg:row-start-1 lg:h-[calc(100vh-165px)] lg:max-h-[760px] lg:min-h-[480px]'
                 : 'settle-item h-[340px] lg:h-[calc(100vh-165px)] lg:max-h-[700px] lg:min-h-[460px]',
             )}
             style={busy ? undefined : ({ '--i': 2 } as CSSProperties)}
           >
             {busy ? (
               <div className="relative z-[2] flex h-11 shrink-0 items-center gap-3 border-b border-rule-1 bg-surface-1 pl-4 pr-2">
-                <CandidatePanel candidates={parsed?.candidates ?? []} focusId={phase === 'ranking' ? focusId : null} className="flex-1" />
+                {/* Until the candidates arrive the line is a shimmer: work in progress. */}
+                {parsed === null ? (
+                  <span className="flex-1">
+                    <Skeleton width={212} height={9} />
+                  </span>
+                ) : (
+                  <CandidatePanel candidates={parsed.candidates} focusId={phase === 'ranking' ? focusId : null} className="rise flex-1" />
+                )}
                 <Button id={CANCEL_ID} variant="quiet" size="sm" onClick={cancel}>
                   {copy.cancel}
                 </Button>

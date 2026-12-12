@@ -70,7 +70,7 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
           <button
             type="button"
             onClick={() => onOpen(c.id)}
-            className="cursor-pointer break-words border-0 bg-transparent p-0 text-left text-h3 text-fg-1 rounded-[4px] decoration-rule-3 underline-offset-[3px] hover:underline"
+            className="cursor-pointer self-start break-words rounded-[4px] border-0 bg-transparent p-0 text-left text-h3 text-fg-1 decoration-rule-3 underline-offset-[3px] hover:underline"
           >
             {c.name}
           </button>

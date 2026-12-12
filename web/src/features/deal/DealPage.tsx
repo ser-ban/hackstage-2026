@@ -13,6 +13,8 @@ import { InvoicePreview } from './InvoicePreview';
 
 // Main column and a 360 px side column from 1150 px, as on the tracker.
 const PAGE = 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start';
+// The panel an empty or failed page shows instead of its content: centred, with the dot grid, down to the fold.
+const STATE_PANEL = 'relative flex min-h-[min(520px,calc(100vh-260px))] items-center justify-center overflow-hidden rounded-lg';
 
 /** `/brand/c/:campaignId/summary`: what was booked, rendered from one server-computed object. */
 export function DealPage() {
@@ -28,7 +30,10 @@ export function DealPage() {
   let body: ReactNode;
   if (deal === undefined) {
     body = query.isError ? (
-      <ErrorState onRetry={() => void query.refetch()} />
+      <Surface level={1} padding="none" className={STATE_PANEL}>
+        <div aria-hidden="true" className="tex-dots" style={{ zIndex: 0 }} />
+        <ErrorState className="relative items-center px-6 text-center" onRetry={() => void query.refetch()} />
+      </Surface>
     ) : (
       <div className={PAGE} aria-hidden="true">
         <div className="flex flex-col gap-6">
@@ -43,7 +48,7 @@ export function DealPage() {
     );
   } else if (deal.state === 'empty') {
     body = (
-      <Surface level={1} padding="none" className="relative flex min-h-[min(520px,calc(100vh-260px))] items-center justify-center overflow-hidden rounded-lg">
+      <Surface level={1} padding="none" className={STATE_PANEL}>
         <div aria-hidden="true" className="tex-dots" style={{ zIndex: 0 }} />
         <EmptyState
           className="relative items-center px-6 text-center"
