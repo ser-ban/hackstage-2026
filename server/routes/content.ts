@@ -197,8 +197,9 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   const shown = (plan: ContentPlan, viewer: Actor): ContentPlan => {
     const full = shownInFull(plan);
     const released = plan.preview.released === true;
-    if (viewer === "manager" || plan.preview.status === "none") return { ...full, preview: { ...full.preview, released } };
-    if (released) return { ...full, preview: { ...full.preview, released } };
+    if (viewer === "manager" || released) return { ...full, preview: { ...full.preview, released } };
+    // With no preview yet there is nothing of a clip to withhold; the face reference stays with the talent side.
+    if (plan.preview.status === "none") return { ...full, faceReference: null, preview: { ...full.preview, released: false } };
     return { ...full, faceReference: null, preview: { ...NO_PREVIEW, status: plan.preview.status, kind: plan.preview.kind, released: false } };
   };
 

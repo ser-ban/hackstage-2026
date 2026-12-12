@@ -53,6 +53,10 @@ describe("the saved clips of the stage example follow the same rule", () => {
     const t = helpers(app);
     try {
       const talking = (await t.as("manager")).concepts.find((concept) => concept.format === "day_in_life")!;
+      // Before any preview: the plan is the same for both sides, but for the face reference.
+      expect((await t.as("manager")).faceReference).toEqual({ url: "/api/media/person/tavo.jpg", kind: "fictional" });
+      expect((await t.as("brand")).faceReference).toBeNull();
+      expect({ ...(await t.as("brand")), faceReference: null }).toEqual({ ...(await t.as("manager")), faceReference: null });
       await t.prepare(talking.id);
 
       // Nothing to share before a preview exists.
