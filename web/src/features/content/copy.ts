@@ -199,7 +199,7 @@ export const wallCopy = {
   clip: 'Clip',
 } as const;
 
-// Posting times (docs/15-content-addon.md section 18). Checked against docs/16-copy-rules.md. The
+// Posting times (docs/15-content-addon.md section 22). Checked against docs/16-copy-rules.md. The
 // two notes say where a suggestion comes from; neither claims a measurement.
 export const postingCopy = {
   title: 'When to post',

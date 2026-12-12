@@ -1497,3 +1497,68 @@ silence detection):
   passes the new guards, and their pictures were looked at again.
 - `data/cache/s01.json` to `s06.json` are shortlists: they hold no clip and no shot list.
 
+
+## 22. When to post, formats used most, and the creator's side of the DNA (12 Dec, 22:55)
+
+Section 21 is the content branch's (the talking clip). This section is the work of
+`lead/creator-gaps`, set against `docs/18-dna.md`.
+
+**When to post.** `GET /api/offers/:id/posting-times` answers for an accepted offer with
+`PostingTimes` (`shared/contracts.ts`): `{ offerId, source, lang, platform, windows }`, one to
+three windows of a week, each `{ day, from, to, why }` in Romanian time. 404 for an unknown offer,
+409 `not_accepted` before the offer is accepted. Web: `usePostingTimes` (`web/src/lib/posting-hooks.ts`)
+and the panel `PostingTimes` (`web/src/features/content/PostingTimes.tsx`), shown under the
+concepts of a deal's content plan for both viewers and under the concepts of each deal in the
+creator's view.
+
+It is a suggestion, never a measurement: the build has no audience data. The order of sources
+(`server/posting/generate.ts`):
+
+1. A saved sample for this offer (`data/cache/posting/<offerId>.json`), used only when its prompt
+   version and its input hash match. `source: "ai"`.
+2. One small text call (`posting_times`, the content model, 8 s). The model is given the platform,
+   the deliverable, the profile's niches, city, bio and recent captions, and the brief, and is told
+   it has no audience data. `source: "ai"`.
+3. A fixed rule of thumb per platform (`server/posting/fallback.ts`), the same for every creator.
+   `source: "fallback"`.
+
+The guards (`server/posting/guards.ts`) judge each window on its own: two hours give or take one,
+a reason of 12 to 140 characters, no banned word, no `!`, `?`, `#` or emoji, nothing that reads
+as a measurement (data, statistics, studies, an algorithm, peak hours, percentages, "most
+active", engagement), and nothing that speaks as the creator or to the reader outside quotation
+marks. A bad or repeated window is dropped; fewer than two good ones and the rule of thumb answers.
+
+What the screen says. Under a model answer each reason carries the AI mark and the note reads
+"Suggested by AI from the profile and the brief. Not measured: this demo has no audience data."
+Under the rule of thumb there is no AI mark and the note reads "A general rule of thumb for
+{platform}, the same for every creator. Not measured: this demo has no audience data."
+
+The samples. 17 files, one per accepted offer of the seed, written by `server/posting/warm.ts`
+from the app's own model call. A sample is written only when the answer passed the guards whole;
+nothing in a sample is hand-written or repaired. Every result was read before it was kept and
+one was made again. An offer accepted on the stage has no sample: with the model live it gets a
+call, in cache mode it gets the rule of thumb.
+
+**Formats used most.** The DNA promises "trending ideas and templates". The build has no trend
+data, so the word is not used. The creator's view lists the formats of the studio's shared clips
+by how many clips use each (`formatCounts`, `web/src/features/content/gallery.ts`), and each row
+opens one clip of that format. The note reads "Counted from the {n} example clips made in the
+studio. Not market data."
+
+**The creator's view (`/creator`).** Each section names what a creator gets in the DNA's words,
+as a chip on its heading: Speed, Education, Recurring revenue, Control, Ideas and templates, and
+Less revisions on each deal's ideas.
+
+- Speed: each offer row says "Answered in {time}" or "Not answered yet". The time runs from the
+  offer being sent to the first counter, acceptance or decline by the creator or the manager, read
+  from the offer's own events. In the seed those times are example data.
+- Education: one line under the receipt says why the deduction is what it is (6% is 10% of 60%,
+  decision B7; or why a managed creator has no tax line), and one line under the numbers says what
+  Authority is. No course, no article.
+- Recurring revenue: "What you have earned" sums what the creator receives from accepted deals, in
+  total and per brand, and counts the brands with more than one deal. Nothing is projected. The
+  note reads "Recurring revenue is the same brand booking you again. This demo has single deals
+  only, no series deal."
+- Less revisions: "One concept is approved before anyone films."
+
+Not built, on purpose: live audience data, a trend feed, a series deal or retainer, a course.

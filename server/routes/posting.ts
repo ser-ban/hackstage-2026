@@ -1,5 +1,5 @@
 // GET /api/offers/:id/posting-times: when to post the agreed content of an accepted offer, and
-// why (docs/15-content-addon.md section 18). A suggestion, never a measurement. A saved sample
+// why (docs/15-content-addon.md section 22). A suggestion, never a measurement. A saved sample
 // answers first; else one small model call; else a plain rule of thumb. The answer for an offer
 // is kept for the life of the process, so a page that polls never calls the model twice.
 import type { FastifyInstance } from "fastify";
