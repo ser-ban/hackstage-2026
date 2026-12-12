@@ -53,20 +53,20 @@ export default {
     fontFamily: {
       sans: ['"Mona Sans Variable"', 'system-ui', 'sans-serif'],
     },
-    // docs/17-design-v2.md section 2. The width of each style (font-stretch) is added by the plugin below.
+    // docs/19-frontend-reference.md: heavy capital titles, light text, one family.
     fontSize: {
-      display: ['clamp(40px, 4.6vw, 68px)', { lineHeight: '0.96', letterSpacing: '-0.035em', fontWeight: '640' }],
-      h1: ['24px', { lineHeight: '28px', letterSpacing: '-0.025em', fontWeight: '600' }],
-      h2: ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
-      h3: ['14px', { lineHeight: '20px', letterSpacing: '-0.005em', fontWeight: '600' }],
-      'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '-0.005em', fontWeight: '420' }],
-      body: ['14px', { lineHeight: '20px', letterSpacing: '0', fontWeight: '420' }],
-      label: ['13px', { lineHeight: '18px', letterSpacing: '0', fontWeight: '480' }],
-      micro: ['11px', { lineHeight: '14px', letterSpacing: '0.07em', fontWeight: '560' }],
-      'figure-xl': ['34px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '580' }],
-      'figure-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.02em', fontWeight: '580' }],
-      'figure-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '580' }],
-      'figure-sm': ['13px', { lineHeight: '18px', letterSpacing: '0', fontWeight: '560' }],
+      display: ['clamp(44px, 6.75vw, 97px)', { lineHeight: '0.88', letterSpacing: '-0.015em', fontWeight: '800' }],
+      h1: ['30px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '800' }],
+      h2: ['16px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '750' }],
+      h3: ['15px', { lineHeight: '20px', letterSpacing: '0', fontWeight: '650' }],
+      'body-lg': ['18px', { lineHeight: '27px', letterSpacing: '0.02em', fontWeight: '300' }],
+      body: ['15px', { lineHeight: '22px', letterSpacing: '0', fontWeight: '350' }],
+      label: ['13px', { lineHeight: '18px', letterSpacing: '0', fontWeight: '400' }],
+      micro: ['11px', { lineHeight: '14px', letterSpacing: '0.1em', fontWeight: '750' }],
+      'figure-xl': ['38px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '800' }],
+      'figure-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '750' }],
+      'figure-md': ['15px', { lineHeight: '20px', letterSpacing: '0', fontWeight: '700' }],
+      'figure-sm': ['13px', { lineHeight: '18px', letterSpacing: '0', fontWeight: '650' }],
     },
     extend: {
       transitionTimingFunction: { stage: v('ease-stage') },
@@ -86,11 +86,13 @@ export default {
     // The type styles carry their width axis and their figure rules, so `text-h1` or
     // `text-figure-md` is the whole style. Variants work (`md:text-display`).
     plugin(({ addUtilities }) => {
-      const figure = { 'font-stretch': '87%', 'font-variant-numeric': 'lining-nums' };
+      const figure = { 'font-variant-numeric': 'lining-nums' };
+      const caps = { 'text-transform': 'uppercase' };
       addUtilities({
-        '.text-display': { 'font-stretch': '112%', 'text-wrap': 'balance' },
-        '.text-h1': { 'font-stretch': '104%' },
-        '.text-micro': { 'text-transform': 'uppercase' },
+        '.text-display': { ...caps, 'text-wrap': 'balance' },
+        '.text-h1': caps,
+        '.text-h2': caps,
+        '.text-micro': caps,
         '.text-figure-xl': figure,
         '.text-figure-lg': figure,
         '.text-figure-md': figure,

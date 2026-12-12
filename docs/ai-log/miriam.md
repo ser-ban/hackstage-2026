@@ -73,3 +73,7 @@ Human changes: none yet
 Sat 15:41 | Claude Code (Fable 5.2) | generated
 docs/board/inbox.md: the row title published to main after the content test got its timeout; no source change in this entry
 Human changes: none yet
+
+Sat 15:57 | Claude Code (Fable 5.2) | generated
+Branch frontend-reference only: docs/19-frontend-reference.md, web/src/styles/tokens.css, tailwind.config.ts, web/src/ui/ (Button, Segmented, StatusPill, PageShell), web/src/app/RoleEntry.tsx, web/src/features/inbox/MoneyBreakdown.tsx: a preview restyle with the About page of globalrecords.com as the visual reference, at Miriam's request. The page was looked at in a browser; no code, font, image, logo or text was taken from it
+Human changes: none yet

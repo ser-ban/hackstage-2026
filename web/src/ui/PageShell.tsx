@@ -66,14 +66,14 @@ export function PageShell({ area, identity, actions, width = 'default', register
         <div className={cn('mx-auto flex h-full items-center gap-3 px-4 md:px-8', width === 'wide' ? 'w-full' : 'w-col-content')}>
           <Link
             to="/"
-            className="hit-44 press -ml-1.5 inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-1.5 text-[14px] font-[600] leading-5 tracking-[-0.01em] text-fg-1 no-underline hover:bg-tint-1"
+            className="hit-44 press -ml-1.5 inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap px-1.5 text-[15px] font-[800] uppercase leading-5 tracking-[-0.01em] text-fg-1 no-underline"
           >
             <Mark />
             {APP_NAME}
           </Link>
           <span aria-hidden="true" className="h-4 w-px shrink-0 bg-rule-2" />
           {/* The area as a segmented control: one thumb slides to the active item, also across a route change. */}
-          <nav className="seg-track inline-flex shrink-0 items-center gap-0.5 rounded-md p-0.5">
+          <nav aria-label="Main" className="seg-track inline-flex h-12 shrink-0 items-center gap-1">
             {AREAS.map((item) => {
               const current = item.key === active;
               return (
@@ -82,12 +82,12 @@ export function PageShell({ area, identity, actions, width = 'default', register
                   to={item.to}
                   aria-current={current ? 'page' : undefined}
                   className={cn(
-                    'press relative inline-flex h-6 items-center whitespace-nowrap rounded-[8px] px-2.5 text-[13px] font-[520] leading-[18px] no-underline',
+                    'press relative inline-flex h-12 items-center whitespace-nowrap rounded-none px-3 text-[11px] font-[750] uppercase leading-4 tracking-[0.1em] no-underline',
                     current ? 'text-fg-1' : 'text-fg-3 hover:text-fg-1',
                   )}
                 >
                   {current ? (
-                    <motion.span layoutId="shell-area" aria-hidden="true" transition={reduced ? SLIDE_NONE : SLIDE} className="seg-thumb absolute inset-0 rounded-[8px]" />
+                    <motion.span layoutId="shell-area" aria-hidden="true" transition={reduced ? SLIDE_NONE : SLIDE} className="seg-thumb absolute inset-0" />
                   ) : null}
                   <span className="relative">{item.label}</span>
                 </Link>

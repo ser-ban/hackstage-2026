@@ -27,10 +27,10 @@ const words: Record<Status, { brand: string; manager: string }> = {
 
 const looks: Record<Status, string> = {
   sent: 'text-fg-2 border-rule-2',
-  viewed: 'text-fg-2 bg-tint-2 border-rule-1',
+  viewed: 'text-fg-2 border-rule-1',
   countered: 'text-black bg-fg-1',
-  accepted: 'text-state-ok bg-state-ok-wash border-state-ok-rule',
-  declined: 'text-state-no bg-state-no-wash border-state-no-rule',
+  accepted: 'text-state-ok border-state-ok-rule',
+  declined: 'text-state-no border-state-no-rule',
 };
 
 const glyphs = { sent: ArrowUpRight, viewed: Eye, countered: ArrowLeftRight, accepted: Check, declined: X } as const;
@@ -52,7 +52,7 @@ export function StatusPill({ status, awaiting, viewer, live = false, size = 'md'
       data-status={status}
       title={size === 'sm' && turn ? full : undefined}
       className={cn(
-        'inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-transparent text-[12px] font-[520] leading-4 transition-colors duration-press ease-stage',
+        'inline-flex items-center gap-1 whitespace-nowrap rounded-none border border-transparent text-[11px] font-[700] uppercase leading-4 tracking-[0.06em] transition-colors duration-press ease-stage',
         size === 'sm' ? 'h-5 px-2' : 'h-6 px-2.5',
         looks[status],
         changed.current && 'pop',

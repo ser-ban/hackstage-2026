@@ -1,27 +1,27 @@
-/* Tokens and the shared look. docs/17-design-v2.md (second pass) over docs/07-design.md section 2.
-   One custom property per token; the Tailwind theme points at these. What each class is for and how
-   to use it: docs/17-design-v2.md section 9. */
+/* Tokens and the shared look. Branch frontend-reference: flat near black, heavy capital titles, light
+   text, square corners, one accent on lines and on the primary button (docs/19-frontend-reference.md)
+   over docs/17-design-v2.md. Token and class names are unchanged. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --surface-0: #000000;
-  --surface-1: #0b0b0d;
-  --surface-2: #141417;
-  --surface-3: #1c1c20;
-  --fg-1: #f4f3f7;
-  --fg-2: #c9c7d1;
-  --fg-3: #9a98a6;
-  --fg-4: #7d7b88;
-  --rule-1: rgba(255, 255, 255, 0.08);
-  --rule-2: rgba(255, 255, 255, 0.14);
-  --rule-3: rgba(255, 255, 255, 0.28);
+  --surface-0: #0f0f0f;
+  --surface-1: #0f0f0f;
+  --surface-2: #161616;
+  --surface-3: #1f1f1f;
+  --fg-1: #fdfdfd;
+  --fg-2: #cfcfcf;
+  --fg-3: #8e8e8e;
+  --fg-4: #6b6b6b;
+  --rule-1: rgba(253, 253, 253, 0.1);
+  --rule-2: rgba(253, 253, 253, 0.16);
+  --rule-3: rgba(253, 253, 253, 0.34);
   /* Translucent fills: hover is one step up, pressed or active two. */
   --tint-1: rgba(255, 255, 255, 0.04);
   --tint-2: rgba(255, 255, 255, 0.07);
   --tint-3: rgba(255, 255, 255, 0.11);
-  --focus: #f4f3f7;
+  --focus: #a99fff;
   --scrim: rgba(0, 0, 0, 0.72);
 
   --match: #7c6af7;
@@ -29,9 +29,9 @@
   --match-wash: rgba(124, 106, 247, 0.14);
   --match-rule: rgba(124, 106, 247, 0.45);
 
-  --money: #e8b84c;
-  --money-wash: rgba(232, 184, 76, 0.14);
-  --money-rule: rgba(232, 184, 76, 0.4);
+  --money: #b7a985;
+  --money-wash: rgba(183, 169, 133, 0.1);
+  --money-rule: rgba(183, 169, 133, 0.55);
 
   --state-ok: #4ccb8f;
   --state-ok-wash: rgba(76, 203, 143, 0.14);
@@ -47,21 +47,19 @@
   --doc-band: #eae8e1;
   --doc-money: #8a6410;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
   --radius-full: 999px;
   --radius-doc: 3px;
 
-  --lift-1-shadow: 0 0 0 1px var(--rule-1), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --lift-2-shadow: 0 0 0 1px var(--rule-2), inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 18px 40px -24px rgba(0, 0, 0, 0.9);
-  --lift-3-shadow: 0 0 0 1px var(--rule-2), inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 40px 80px -30px rgba(0, 0, 0, 0.95), 0 24px 60px -40px rgba(124, 106, 247, 0.35);
+  --lift-1-shadow: 0 0 0 1px var(--rule-1);
+  --lift-2-shadow: 0 0 0 1px var(--rule-2);
+  --lift-3-shadow: 0 0 0 1px var(--rule-2), 0 30px 80px -20px rgba(0, 0, 0, 0.9);
 
   /* The two fixed light sources (17, section 4). Stage pages double them. */
-  --light-violet: rgba(124, 106, 247, 0.1);
-  --light-gold: rgba(232, 184, 76, 0.05);
+  --light-violet: transparent;
+  --light-gold: transparent;
 
   --ease-stage: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-press: 150ms;
@@ -90,9 +88,9 @@
     background: var(--surface-0);
     color: var(--fg-1);
     font-family: 'Mona Sans Variable', system-ui, sans-serif;
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: 420;
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 350;
     font-variant-numeric: lining-nums;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -117,7 +115,7 @@
   /* Figures: condensed, proportional lining digits. No tabular-nums anywhere: the bundled tabular
      zero is slashed and no feature removes it. Columns of amounts are right-aligned instead. */
   .figure {
-    font-stretch: 87%;
+    font-stretch: 100%;
     font-variant-numeric: lining-nums;
   }
   /* Kept for the pages that use it: now proportional lining figures, like everything else. */
@@ -134,27 +132,17 @@
 @layer components {
   .lift-1 {
     background-color: var(--surface-1);
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0) 96px);
-    box-shadow:
-      0 0 0 1px var(--lift-ring, var(--rule-1)),
-      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    box-shadow: 0 0 0 1px var(--lift-ring, var(--rule-1));
   }
   .lift-2 {
     background-color: var(--surface-2);
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0) 96px);
-    box-shadow:
-      0 0 0 1px var(--lift-ring, var(--rule-2)),
-      inset 0 1px 0 rgba(255, 255, 255, 0.06),
-      0 18px 40px -24px rgba(0, 0, 0, 0.9);
+    box-shadow: 0 0 0 1px var(--lift-ring, var(--rule-2));
   }
   .lift-3 {
     background-color: var(--surface-2);
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 120px);
     box-shadow:
       0 0 0 1px var(--lift-ring, var(--rule-2)),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      0 40px 80px -30px rgba(0, 0, 0, 0.95),
-      0 24px 60px -40px rgba(124, 106, 247, 0.35);
+      0 30px 80px -20px rgba(0, 0, 0, 0.9);
   }
 }
 
@@ -187,35 +175,19 @@
 @layer components {
   /* Button fills. Sizes and radius are set by the component. */
   .btn-ink {
-    color: #000;
-    background-color: var(--fg-1);
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%);
-    box-shadow:
-      inset 0 1px 0 #fff,
-      inset 0 -1px 0 rgba(0, 0, 0, 0.18),
-      0 1px 2px rgba(0, 0, 0, 0.8),
-      0 6px 18px -8px rgba(244, 243, 247, 0.22);
+    color: #0f0f0f;
+    background-color: var(--match-fg);
   }
   .btn-ink:hover {
-    background-color: #fff;
-    box-shadow:
-      inset 0 1px 0 #fff,
-      inset 0 -1px 0 rgba(0, 0, 0, 0.18),
-      0 1px 2px rgba(0, 0, 0, 0.8),
-      0 8px 22px -8px rgba(244, 243, 247, 0.4);
+    background-color: #c3bcff;
   }
   .btn-ghost {
     color: var(--fg-1);
-    background-color: var(--tint-1);
-    box-shadow:
-      inset 0 0 0 1px var(--rule-2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--rule-3);
   }
   .btn-ghost:hover {
-    background-color: var(--tint-2);
-    box-shadow:
-      inset 0 0 0 1px var(--rule-3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 1px var(--fg-1);
   }
   .btn-quiet {
     color: var(--fg-2);
@@ -223,7 +195,7 @@
   }
   .btn-quiet:hover {
     color: var(--fg-1);
-    background-color: var(--tint-2);
+    background-color: var(--tint-1);
   }
   .btn-danger {
     color: var(--state-no);
@@ -231,7 +203,6 @@
     box-shadow: inset 0 0 0 1px var(--state-no-rule);
   }
   .btn-danger:hover {
-    background-color: var(--state-no-wash);
     box-shadow: inset 0 0 0 1px var(--state-no);
   }
   .btn-ink:disabled,
@@ -239,7 +210,7 @@
   .btn-quiet:disabled,
   .btn-danger:disabled {
     color: var(--fg-4);
-    background-color: var(--tint-1);
+    background-color: transparent;
     background-image: none;
     box-shadow: inset 0 0 0 1px var(--rule-1);
     pointer-events: none;
@@ -255,10 +226,10 @@
     padding: 0 12px;
     border-radius: var(--radius-md);
     border: 0;
-    background-color: var(--surface-2);
+    background-color: transparent;
     color: var(--fg-1);
     font: inherit;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 20px;
     outline: none;
     box-shadow:
@@ -299,24 +270,39 @@
 
   /* The top bar: translucent black with blur, hairline below. */
   .topbar {
-    background-color: rgba(0, 0, 0, 0.72);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    backdrop-filter: blur(14px) saturate(140%);
+    background-color: var(--surface-0);
     box-shadow: inset 0 -1px 0 var(--rule-1);
   }
 
   /* A segmented control's track and its sliding thumb (Segmented, the top-bar navigation). */
   .seg-track {
-    background-color: var(--tint-1);
-    box-shadow: inset 0 0 0 1px var(--rule-1);
+    background-color: transparent;
   }
+  /* The active item: white text over a 2 px accent line. */
   .seg-thumb {
-    background-color: var(--surface-3);
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 100%);
-    box-shadow:
-      inset 0 0 0 1px var(--rule-2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1),
-      0 1px 2px rgba(0, 0, 0, 0.6);
+    background-color: transparent;
+    box-shadow: inset 0 -2px 0 var(--match);
+  }
+
+  /* The frame: two tapering corner strokes, top left and bottom right. One or two per page, on the
+     thing the page is about. --frame sets the colour (the accent by default, gold on money). */
+  .frame-taper {
+    position: relative;
+  }
+  .frame-taper::before,
+  .frame-taper::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    background: var(--frame, var(--match));
+  }
+  .frame-taper::before {
+    inset: 0 26% 20% 0;
+    clip-path: polygon(0 0, 100% 0, 100% 1px, 5px 5px, 1px 100%, 0 100%);
+  }
+  .frame-taper::after {
+    inset: 20% 0 0 26%;
+    clip-path: polygon(100% 100%, 0 100%, 0 calc(100% - 1px), calc(100% - 5px) calc(100% - 5px), calc(100% - 1px) 0, 100% 0);
   }
 }
 
@@ -327,6 +313,7 @@
 /* Grain: one fixed layer over the page, under the scrim. Pointer-transparent. White specks of
    feTurbulence noise at 4.5%. Not blended as an overlay: on true black an overlay shows nothing. */
 .tex-grain {
+  display: none;
   position: fixed;
   inset: 0;
   z-index: var(--layer-grain);
@@ -339,6 +326,7 @@
 /* Light: two fixed radial sources behind the content. Each is its own box so the stage drift is a
    transform. Put one <div class="tex-light"> behind the page; data-register="stage" doubles it. */
 .tex-light {
+  display: none;
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -388,6 +376,7 @@
 
 /* Dot grid for stage pages: 1 px dots on a 24 px pitch, fading out before the edges. */
 .tex-dots {
+  display: none;
   position: absolute;
   inset: 0;
   z-index: -1;

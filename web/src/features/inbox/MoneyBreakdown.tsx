@@ -31,7 +31,7 @@ export function MoneyBreakdown({ model, name, signed = false, className }: Money
       <h2 id="offer-money" className="m-0 text-micro text-fg-3">
         {copy.breakdownHeading}
       </h2>
-      <Surface level={2} padding="none" className="overflow-hidden">
+      <Surface level={1} padding="none" className="frame-taper [--frame:var(--money)]">
         <dl className="m-0">
           <div className="flex flex-col gap-2 px-4 pb-3.5 pt-3.5">
             {model.amounts.map((line) => (
@@ -51,7 +51,6 @@ export function MoneyBreakdown({ model, name, signed = false, className }: Money
           </div>
           <div
             className={cn('relative flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t px-4 pb-3.5 pt-3', muted ? 'border-rule-1' : 'border-money-rule')}
-            style={muted ? undefined : { backgroundImage: 'linear-gradient(180deg, var(--money-wash), rgba(232, 184, 76, 0.05))' }}
           >
             {signed ? <span aria-hidden="true" className="sign" /> : null}
             <dt className={cn('pb-[3px] text-label', muted ? 'text-fg-3' : 'text-fg-1')}>{copy.breakdown.receives(name)}</dt>
