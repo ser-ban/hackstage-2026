@@ -132,13 +132,18 @@ export function useOffers(filter: OffersFilter = {}): UseQueryResult<OffersRespo
   });
 }
 
-/** Polls every 1 000 ms. */
+/** Poll every second; after a 404 stop asking: an offer that does not exist is not coming back under that id. */
+export function offerRefetchInterval(error: { status: number } | null | undefined): number | false {
+  return error?.status === 404 ? false : POLL_MS;
+}
+
+/** Polls every 1 000 ms, until the server says the offer does not exist. */
 export function useOffer(id: string): UseQueryResult<Offer, ClientError> {
   return useQuery<Offer, ClientError>({
     queryKey: queryKeys.offer(id),
     queryFn: ({ signal }) => api<Offer>(`/api/offers/${encodeURIComponent(id)}`, { signal, poll: true }),
     enabled: id.length > 0,
-    refetchInterval: POLL_MS,
+    refetchInterval: (query) => offerRefetchInterval(query.state.error),
     refetchIntervalInBackground: true,
     retry: false,
   });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { Inbox, Info } from 'lucide-react';
@@ -7,6 +7,7 @@ import { cn, type ClientError } from '@/lib';
 import { EmptyState, ErrorState, Skeleton, Surface, Tabs } from '@/ui';
 import { copy } from './copy';
 import { OfferRow } from './OfferRow';
+import { PopCount } from './PopCount';
 import { groupOffers, type InboxView } from './view';
 
 export interface InboxHeaderProps {
@@ -47,27 +48,15 @@ export function InboxHeader({ view, onViewChange, managers, counts, className }:
   );
 }
 
-/** A count that pops when it changes while it is on screen; the first one is simply there. */
-function PopCount({ value }: { value: number }) {
-  const first = useRef(value);
-  const changed = useRef(false);
-  if (value !== first.current) changed.current = true;
-  return (
-    <span key={value} className={cn('figure inline-block text-[11px] font-[560] leading-[14px] text-fg-3', changed.current && 'pop')}>
-      {value}
-    </span>
-  );
-}
-
 /** The list while it loads: a group overline and three rows. */
 export function RowSkeletons() {
   return (
     <div className="divide-y divide-rule-1" aria-hidden="true">
-      <div className="flex h-8 items-center px-4">
+      <div className="flex h-8 items-center px-3 min-[1100px]:px-4">
         <Skeleton width={56} height={8} />
       </div>
       {[148, 112, 132].map((w) => (
-        <div key={w} className="flex min-h-[56px] items-center gap-3 px-4">
+        <div key={w} className="flex min-h-[56px] items-center gap-3 px-3 min-[1100px]:px-4">
           <Skeleton shape="circle" width={32} className="shrink-0" />
           <span className="flex flex-1 flex-col gap-2">
             <Skeleton width={w} height={10} />
@@ -148,14 +137,14 @@ function Groups({ list, freshIds, changes, selectedId }: { list: Offer[] } & Pic
           <motion.section key={group.key} layout={reduced ? false : 'position'} transition={GLIDE} aria-labelledby={`inbox-group-${group.key}`}>
             <div
               className={cn(
-                'sticky top-0 z-[2] flex h-8 items-center justify-between gap-3 border-b border-rule-1 bg-surface-1 px-4',
+                'sticky top-0 z-[2] flex h-8 items-center justify-between gap-3 border-b border-rule-1 bg-surface-1 px-3 min-[1100px]:px-4',
                 index > 0 && 'border-t',
               )}
             >
               <h2 id={`inbox-group-${group.key}`} className="m-0 text-micro text-fg-3">
                 {copy.groups[group.key]}
               </h2>
-              <PopCount value={group.offers.length} />
+              <PopCount value={group.offers.length} className="text-[11px] font-[560] leading-[14px] text-fg-3" />
             </div>
             <ul className="m-0 divide-y divide-rule-1 p-0">
               {group.offers.map((offer) => (

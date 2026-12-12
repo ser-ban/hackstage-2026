@@ -33,8 +33,10 @@ export function InboxLayout() {
   const offers = useOffers({ inbox: view });
   // Every view's offers, for the numbers on the tabs.
   const all = useOffers();
-  const counts = all.data ? waitingCounts(all.data.offers) : undefined;
   const list = offers.isPlaceholderData ? undefined : offers.data?.offers;
+  // The open view's number comes from the list on screen, so the tab and the group counts change in the same frame;
+  // the two polls are up to a second apart.
+  const counts = all.data ? { ...waitingCounts(all.data.offers), ...(list ? { [view]: waitingCounts(list)[view] } : null) } : undefined;
   const freshIds = useNewOfferIds(list, view);
   const changes = useStatusChanges(list, view);
 
@@ -46,14 +48,17 @@ export function InboxLayout() {
     else setSearch({ view: next }, { replace: true });
   };
 
-  // The window minus the bar (48), the page's own padding (16 + 16) and the footer (49).
-  // Under 900 px it is a least height: the list still runs to the foot of the window, and a long offer scrolls the page.
-  const frame = 'flex min-h-[calc(100dvh-129px)] flex-col gap-3 min-[900px]:h-[calc(100dvh-129px)] min-[900px]:min-h-[440px]';
+  // The window minus the bar (48), the page's own padding (16 + 16) and the footer (49). Under 900 px it is a
+  // least height: the list still runs to the foot of the window, and a long offer scrolls the page. A short window
+  // (the stage at 125% is 1024 x 576) gives up 12 px of padding and 4 px of gap to the panes.
+  const frame =
+    'flex min-h-[calc(100dvh-129px)] flex-col gap-3 min-[900px]:h-[calc(100dvh-129px)] min-[900px]:min-h-[440px] [@media(max-height:640px)]:gap-2 min-[900px]:[@media(max-height:640px)]:h-[calc(100dvh-117px)]';
+  // The list pane is 284 px while the window is under 1100 px wide, so the document and the money column both fit beside it.
   const panes =
-    'flex min-h-0 flex-1 flex-col gap-3 min-[900px]:grid min-[900px]:grid-cols-[320px_minmax(0,1fr)] min-[1184px]:grid-cols-[344px_minmax(0,1fr)]';
+    'flex min-h-0 flex-1 flex-col gap-3 min-[900px]:grid min-[900px]:grid-cols-[284px_minmax(0,1fr)] min-[1100px]:grid-cols-[320px_minmax(0,1fr)] min-[1184px]:grid-cols-[344px_minmax(0,1fr)]';
 
   return (
-    <PageShell area="inbox" identity={manager ? { name: manager.name, detail: manager.contact } : undefined} className="pb-4 pt-4">
+    <PageShell area="inbox" identity={manager ? { name: manager.name, detail: manager.contact } : undefined} className="pb-4 pt-4 [@media(max-height:640px)]:pb-2.5 [@media(max-height:640px)]:pt-2.5">
       {managers === undefined ? (
         meta.isError ? (
           <div className={frame}>
