@@ -1,6 +1,5 @@
 import type { Offer, RosterItem } from '@shared/contracts';
 import { compactFollowers } from '@shared/format';
-import { cn } from '@/lib/cn';
 import { AiMark, AnchorLabel, Avatar, EvidenceChips, FitTag, FlyIn, Money, PlatformIcon, StatusPill, Surface } from '@/ui';
 import { copy } from './copy';
 
@@ -18,6 +17,9 @@ export interface RosterCardProps {
   justSent?: boolean;
 }
 
+const WRAP_CHIPS =
+  '[&>span]:h-auto [&>span]:min-h-7 [&>span]:whitespace-normal [&>span]:py-1 [&_.truncate]:overflow-visible [&_.truncate]:whitespace-normal [&_.truncate]:text-clip';
+
 /** One shortlist item from the roster lane. */
 export function RosterCard({ item, origin, index, selected, onToggle, onOpen, offer, justSent = false }: RosterCardProps) {
   const c = item.creator;
@@ -31,7 +33,7 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
           <button
             type="button"
             onClick={() => onOpen(c.id)}
-            className="cursor-pointer truncate border-0 bg-transparent p-0 text-left text-h3 text-fg-1 hover:underline"
+            className="cursor-pointer break-words border-0 bg-transparent p-0 text-left text-h3 text-fg-1 hover:underline"
           >
             {c.name}
           </button>
@@ -43,6 +45,21 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
             {c.niches[0]} · {compactFollowers(c.followers)}
           </span>
         </div>
+        {offer ? (
+          <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" className="shrink-0" />
+        ) : justSent ? (
+          <StatusPill status="sent" awaiting="manager" viewer="brand" className="shrink-0" />
+        ) : (
+          <label className="-mt-2 flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-body text-fg-1">
+            <input
+              type="checkbox"
+              checked={selected}
+              onChange={() => onToggle(c.id)}
+              className="h-5 w-5 shrink-0 cursor-pointer accent-[var(--match)]"
+            />
+            {copy.addToOffer}
+          </label>
+        )}
       </div>
       <FitTag level={item.fitLevel} />
 
@@ -50,44 +67,35 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
         <AiMark source={item.reasonSource}>{item.reason}</AiMark>
       </p>
       {item.caveat ? <p className="m-0 text-body text-fg-3">{item.caveat}</p> : null}
-      <EvidenceChips evidence={item.evidence} max={2} />
+      <EvidenceChips evidence={item.evidence} max={2} className={WRAP_CHIPS} />
 
       <p className="m-0 text-body text-fg-2">{c.manager ? copy.managedBy(c.manager.name) : copy.independent}</p>
 
       <div className="flex flex-col gap-1">
-        <span className="flex flex-wrap items-center gap-x-3">
-          <AnchorLabel kind={item.anchorKind} short />
-          {item.inBudgetPick ? <span className="text-label text-fg-3">{copy.inBudget}</span> : null}
-        </span>
         {item.anchorKind === 'rate_card' ? (
-          <Money cents={item.anchorCents} size="md" />
+          <>
+            <span className="flex flex-wrap items-center gap-x-3">
+              <AnchorLabel kind="rate_card" short />
+              {item.inBudgetPick ? <span className="text-label text-fg-3">{copy.inBudget}</span> : null}
+            </span>
+            <Money cents={item.anchorCents} size="md" />
+          </>
         ) : (
-          <span className="flex flex-wrap items-baseline gap-x-2">
-            <Money cents={item.estimate.lowCents} size="md" />
-            <span className="text-body text-fg-3">{copy.rangeTo}</span>
-            <Money cents={item.estimate.highCents} size="md" />
-          </span>
+          <>
+            <span className="flex flex-wrap items-baseline gap-x-2">
+              <Money cents={item.estimate.lowCents} size="md" />
+              <span className="text-body text-fg-3">{copy.rangeTo}</span>
+              <Money cents={item.estimate.highCents} size="md" />
+            </span>
+            <span className="flex flex-wrap items-center gap-x-3">
+              <AnchorLabel kind="estimate" short />
+              {item.inBudgetPick ? <span className="text-label text-fg-3">{copy.inBudget}</span> : null}
+            </span>
+          </>
         )}
       </div>
 
-      <div className="mt-auto flex flex-col gap-3 pt-1">
-        <span className="text-label text-fg-3">{copy.example}</span>
-        {offer ? (
-          <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" />
-        ) : justSent ? (
-          <StatusPill status="sent" awaiting="manager" viewer="brand" />
-        ) : (
-        <label className={cn('flex min-h-11 cursor-pointer items-center gap-3 text-body text-fg-1')}>
-          <input
-            type="checkbox"
-            checked={selected}
-            onChange={() => onToggle(c.id)}
-            className="h-5 w-5 shrink-0 cursor-pointer accent-[var(--match)]"
-          />
-          {copy.addToOffer}
-        </label>
-        )}
-      </div>
+      <span className="mt-auto pt-1 text-label text-fg-3">{copy.example}</span>
     </Surface>
   );
 }

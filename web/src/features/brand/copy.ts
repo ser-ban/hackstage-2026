@@ -70,6 +70,8 @@ export const copy = {
   footnote: 'An offer is not an agreement until it is accepted.',
   messageLabel: 'Message to the manager (optional)',
   sendN: (k: number) => (k === 1 ? 'Send offer' : `Send ${k} offers`),
+  dateError: 'Pick a date from tomorrow on.',
+  overBudget: 'over budget',
   sending: 'Sending',
   sent: 'Sent',
   notSent: 'Not sent. Try again.',

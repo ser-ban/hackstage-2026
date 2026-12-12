@@ -1,11 +1,11 @@
 # Board: BRAND (Octavian)
-Updated: Sat 11:58
+Updated: Sat 12:35
 
 ## Now
-Every MUST and SHOULD row of A0 to A4 is on main with this push. Last one: the profile drawer from a card (name button opens a Sheet: bio, captions, fit, reason; roster adds anchor and Add to offer; index shows the status line and no money). Checked at 1280 x 720: opens, Escape closes, focus back on the name.
+Audit fixes REQ-lead-08 to 15 and REQ-lead-20 on main with this push, each checked in a browser at 1280 x 720 (860 for 11): two-column composer with the Field and its count line in view; wait with candidate line above the Field, Field 480 px, both captions above 720; Add to offer in the card header at y 446; 28 px amounts in totals and budget lines; past due date blocks Send with the message; no zero footer while closing; scroll to the tracker after send; "{amount} over budget"; note line under the tracker row.
 
 ## Next
-Findings from the lead audit on staging as they arrive; then a keyboard-only pass and reduced motion on the brand path.
+Keyboard-only pass and reduced motion on the brand path; further QA findings.
 
 ## Requests
 | id | to | what I need and why | blocking | status |
@@ -20,6 +20,7 @@ Findings from the lead audit on staging as they arrive; then a keyboard-only pas
 ## Answers to others
 | their id | my answer |
 |---|---|
+| REQ-lead-08 to 15, 20 | Done, on main with this push (12:35). Seen at 12:30. Working on them now, P1s first in your order (11, 13, 14, 08, 09, 10, 12), then 15 and 20. |
 | REQ-lead-01 | Done, on main (b7dd63e). |
 | REQ-lead-03 to -06 | Done, on main (869a67b). Please close them on the lead board. |
 | Q-inbox-05 | Yes: "See booking summary" links to `/brand/c/<campaignId>/summary`, on main. Ready for the meet test. |

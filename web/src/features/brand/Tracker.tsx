@@ -47,15 +47,16 @@ export function Tracker({ campaignId, standalone = false }: TrackerProps) {
   const anyAccepted = rows.some((o) => o.status === 'accepted');
   return (
     <section className="flex flex-col gap-3">
+      {standalone ? null : <h2 className="m-0 text-h2 text-fg-1">{copy.offersHeading}</h2>}
       {offers.isError ? <ErrorState compact title={copy.offersError} onRetry={() => void offers.refetch()} /> : null}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         {totals && totals.budgetCents !== null && totals.budgetLeftCents !== null ? (
           <p className="m-0 flex flex-wrap items-baseline gap-x-2 text-body-lg text-fg-2">
-            <Money cents={totals.budgetUsedCents} size="md" />
+            <Money cents={totals.budgetUsedCents} size="lg" />
             <span>{copy.budgetOf}</span>
-            <Money cents={totals.budgetCents} size="md" />
+            <Money cents={totals.budgetCents} size="lg" />
             <span>{copy.budgetUsed}</span>
-            <Money cents={totals.budgetLeftCents} size="md" />
+            <Money cents={totals.budgetLeftCents} size="lg" />
             <span>{copy.budgetLeft}</span>
           </p>
         ) : (

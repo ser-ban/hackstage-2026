@@ -73,3 +73,14 @@ export function buildOfferRequest(args: {
     priceCents: block.amountCents,
   };
 }
+
+/** True when the date is a real YYYY-MM-DD from tomorrow on, in local time. */
+export function isDueDateValid(dueDate: string, now: Date = new Date()): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(dueDate) && dueDate >= localIsoDate(now, 1);
+}
+
+/** How far the total goes past the budget, in cents; null when there is no budget or the total fits. */
+export function overBudgetCents(amounts: number[], budgetCents: number | null): number | null {
+  const left = offerTotals(amounts, budgetCents).budgetLeftCents;
+  return left !== null && left < 0 ? Math.abs(left) : null;
+}

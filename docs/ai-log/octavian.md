@@ -23,3 +23,7 @@ Human changes: none
 Sat 11:58 | Claude Code (Opus 5.5 reviewing, Sonnet 5.5 subagent writing) | generated
 web/src/features/brand/{ProfileSheet,RosterCard,IndexCard,CampaignPage,copy}: A2 SHOULD profile drawer from a card (roster with anchor and Add to offer; index without money)
 Human changes: none
+
+Sat 12:35 | Claude Code (Opus 5.5 reviewing, Sonnet 5.5 subagent writing) | generated
+web/src/features/brand/{ComposerPage,BriefQuote,CampaignPage,RosterCard,IndexCard,OfferBlock,OfferDrawer,Tracker,TrackerRow,offer-blocks,offer-blocks.test,copy}: lead audit fixes REQ-lead-08 to 15 and REQ-lead-20
+Human changes: none; Opus tightened the wait layout so the Field's captions stay above the fold at 1280 x 720
