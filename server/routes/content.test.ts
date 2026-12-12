@@ -7,7 +7,7 @@ import { conceptTexts, hasBannedWord } from "../content/guards";
 let app: FastifyInstance;
 
 beforeAll(async () => {
-  app = await buildApp({ fixtureDelays: false, webDist: "/nonexistent" });
+  app = await buildApp({ webDist: "/nonexistent" });
 });
 afterAll(async () => {
   await app.close();
@@ -136,7 +136,7 @@ describe("reset", () => {
   });
 
   it("a failed reset (wrong token) clears nothing", async () => {
-    const guarded = await buildApp({ fixtureDelays: false, webDist: "/nonexistent", adminToken: "secret" });
+    const guarded = await buildApp({ webDist: "/nonexistent", adminToken: "secret" });
     try {
       const approveRes = await guarded.inject({ method: "POST", url: `${planUrl("off_demo_ada")}/actions`, payload: { actor: "manager", type: "approve", conceptId: "k1" } });
       expect(approveRes.statusCode).toBe(200);
