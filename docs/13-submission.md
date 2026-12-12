@@ -28,7 +28,15 @@ Fill the brackets; keep each section short.
 7. **AI in the build.** Section 3 below.
 8. **Libraries and open-source components.** Section 5 below.
 9. **What is real and what is not.** Live: brief reading, matching, offers, inbox updates, one counter, the arithmetic. Template: contract and invoice. Estimate: the price formula. Not built: accounts, payments, signatures, messaging, filing.
-10. **People and likeness.** No photo, voice or likeness of any real person; monogram avatars; every bookable profile is fictional and labelled; [if the index lane was on: real accounts appear as public handle and figures only, with no price and no contact, per the organiser's answer on Art. 9].
+10. **People and likeness.** No photo, voice or likeness of any real person; monogram avatars; every bookable profile is fictional and labelled; [if the index lane was on: real accounts appear as public handle and figures only, with no price and no contact, per the organiser's answer on Art. 9]. The one place real people appear is the film on the first page: item 11.
+11. **The film on the first page.** A 25 s film opens `/` (`web/public/hero/`, placed by `web/src/app/HeroFilm.tsx`). It is not product code and was made outside this repository; `docs/hero-film-sources.md` lists every source, shot by shot. Third-party material in it:
+    - Footage: shots cut from the label's reel, a concert aftermovie of an event sponsored by a drinks brand, and an official video of a DJ's stage shows, taken from the organisers' artists' official channels. Signage that stood at those events is visible in them.
+    - Portraits of thirty real people on the right-hand nodes: twelve artists of the label and twelve creators from the two roster pages (globalrecords.com, globaltalentunited.com), and six creators from their own official YouTube channels.
+    - Eight brand marks as single-colour chips: NIBIRU and Beach, Please! from the event's and the festival's own sites, Aperol from its site, and Coca-Cola, Lidl, Red Bull, Kaufland and Samsung from the `simple-icons` package (icon data CC0). The marks are trademarks of their owners.
+    - Type: "HACKSTAGE" in the end lockup is set in the display face of hackstage.ai (Montserrat 900); the other words are Mona Sans (SIL Open Font License).
+    - Generated: nine shots (stills from an image model, motion from an image-to-video model), fictional people only, prompts in the sources file. The soundtrack is synthesised in code: no samples, no recordings, no voice.
+
+    Permission: the organisers' material (their artists' footage, their marks, the portraits from their roster pages, their display typeface) is used for the event with their permission, as told to the team captain on 12 Dec. **[CHECK]** the sources file records no permission for the marks of the other companies or for the six portraits taken from YouTube channels: confirm what was said about them before this is submitted, or say here that they are shown as examples of brands and creators and are not partners.
 
 ## 3. AI disclosure
 
