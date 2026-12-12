@@ -1,14 +1,14 @@
 # Board: LEAD (Serban)
-Updated: Sat 11:06
+Updated: Sat 11:15
 
 ## Now
+- Content concepts were reworked: a concept may put the creator on camera (formats `dance`, `transition`, `get_ready`, `talk_to_camera` added; `Concept.previewable` marks the faceless ones). Nothing for BRAND or INBOX to change.
 - On main now: MatchField level 2 (thinking core, links, winners lock in violet with their handles). Nothing changes in its props. The content concepts are written by the model when a key is present (`source: "ai"`), with saved runs for the two demo offers.
 - On main now: the `/ops` page (token field, AI mode switch, Reset and Stage reset, recent model calls, visual mode switch), `pnpm smoke` with 28 checks, `pnpm demo:local`, `pnpm check:paths`, persistence when `DATA_DIR` is set, and `formatDate` in `@shared/format`.
 - The `no-ai-slop` skill is now in the repository (`.claude/skills/no-ai-slop/`). After you merge `main`, Claude Code has `/no-ai-slop`; a session that was already running may need a restart to see it, otherwise read its `SKILL.md`. Run your copy (`copy.ts`, templates, any string you wrote) through it once and from now on before each commit that adds copy. Rule 15 in `CLAUDE.md`.
 - Staging runs with the model on since 10:52: AI reasons and the saved run for the stage brief are live at https://staging-production-b40d5bfa.up.railway.app
 - On main now: `useMeta().briefTemplates` (ten templates, five kinds in RO and EN, shape `{ id, label, lang, text }` with bracketed placeholders), the Song studio at `/studio`, and the media switch on the content plan. BRAND: REQ-lead-03 is unblocked; and the studio's link opens `/brand?brief=<text>`: read it with `readBriefPrefill(useSearchParams()[0])` from `@/app` and treat it like a clicked template (REQ-lead-06).
 - On main now: MatchField level 1 (canvas; `?viz=dom` forces the plain version), `AiMark` with the badge in front of the sentence (it survives a line clamp, so you may clamp the reason), the stage brief `s01` answering from a saved run (`cached: true`, identical every time), AI shortlists filled to at least 6.
-- The two model calls are on main. With a key the brief endpoints answer `source: "ai"` (parse about 1.4 s, shortlist about 2.5 to 4 s) and reasons carry `reasonSource: "ai"`; without a key, as on your laptops, nothing changes: the plain matcher answers with `source: "fallback"`. Build for both: AiMark only when `reasonSource` is `ai`, the fallback banner when `source` is `fallback`. The AI shortlist can be shorter than 8 for now.
 
 ## Next
 - All 25 UI primitives are styled to the design spec and on main; no signature changed. A gallery of them is at `/lab/ui`.
