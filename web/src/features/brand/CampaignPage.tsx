@@ -6,7 +6,7 @@ import { EXAMPLE_BRAND } from '@/app/example-brand';
 import { pageTop, useCampaignStore, useOffers, useShortlist } from '@/lib';
 import { newId } from '@/lib/ids';
 import { cn } from '@/lib/cn';
-import { AnchorLabel, Button, ErrorState, PageShell, Skeleton, Stagger, Surface, Tabs } from '@/ui';
+import { AnchorLabel, Button, ErrorState, PageShell, Segmented, Skeleton, Stagger, Surface, Tabs } from '@/ui';
 import { receiptCounts } from './receipt';
 import { BriefQuote } from './BriefQuote';
 import { copy } from './copy';
@@ -100,6 +100,9 @@ export function CampaignPage() {
   const offersQuery = useOffers({ campaignId });
   const side = useTrackerSide(campaignId);
   const [tab, setTab] = useState<'roster' | 'index'>('roster');
+  // The order of the cards: the matcher's (the default), or by Authority. A choice for this visit only.
+  const [sort, setSort] = useState<'fit' | 'authority'>('fit');
+  const [sortRuns, setSortRuns] = useState(0);
 
   const own = campaignId === store.campaignId && store.shortlist !== null && store.brief !== null;
   const listHeading = useRef<HTMLHeadingElement>(null);
@@ -199,8 +202,10 @@ export function CampaignPage() {
     return left !== null && left >= 0;
   };
 
-  const flying = origins.size > 0;
+  // Once the order has been changed the cards settle into their new places; nothing flies in from the Field again.
+  const flying = origins.size > 0 && sortRuns === 0;
   const List = flying ? 'div' : Stagger;
+  const rosterShown = sort === 'authority' ? [...shortlist.roster].sort((a, b) => b.creator.authority - a.creator.authority || a.rank - b.rank) : shortlist.roster;
   const noOffersYet = offersQuery.data !== undefined && offerRows.length === 0 && !anyJustSent;
 
   return (
@@ -228,11 +233,27 @@ export function CampaignPage() {
           {onIndexTab ? null : <Tracker campaignId={campaignId} />}
 
           <section className="flex flex-col gap-4 [@media(max-height:640px)]:gap-3">
-            <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <header className="flex flex-col gap-1">
               {onIndexTab ? null : (
-                <h2 ref={listHeading} tabIndex={-1} className="m-0 text-h1 text-fg-1 outline-none">
-                  {copy.listHeading}
-                </h2>
+                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5">
+                  {/* In a short window the title is a step smaller, so the sort control stands beside it and costs no height. */}
+                  <h2 ref={listHeading} tabIndex={-1} className="m-0 text-h1 text-fg-1 outline-none [@media(max-height:640px)]:text-[24px] [@media(max-height:640px)]:leading-[28px]">
+                    {copy.listHeading}
+                  </h2>
+                  <Segmented
+                    label={copy.sortLabel}
+                    value={sort}
+                    onChange={(next) => {
+                      if (next === sort) return;
+                      setSort(next);
+                      setSortRuns((runs) => runs + 1);
+                    }}
+                    items={[
+                      { value: 'fit', label: copy.sortFit },
+                      { value: 'authority', label: copy.authority },
+                    ]}
+                  />
+                </div>
               )}
               <p className="m-0 text-label text-fg-3">{copy.receipt(counts.w, counts.c, counts.t)}</p>
             </header>
@@ -260,13 +281,13 @@ export function CampaignPage() {
             ) : retrying ? (
               <CardSkeletons />
             ) : (
-              <List key="roster" className={GRID}>
-                {shortlist.roster.map((item, i) => (
+              <List key={`roster-${sortRuns}`} className={GRID}>
+                {rosterShown.map((item, i) => (
                   <RosterCard
                     key={item.creator.id}
                     item={item}
                     index={i}
-                    origin={origins.get(item.creator.id)}
+                    origin={flying ? origins.get(item.creator.id) : undefined}
                     selected={selected.has(item.creator.id)}
                     onToggle={toggle}
                     onOpen={setProfileId}

@@ -54,6 +54,9 @@ export const copy = {
   fit: 'Fit',
   // The score is supplied with the profile data. The line says what it means, not how it is made.
   authority: 'Authority',
+  // The shortlist's order: the matcher's, or by the Authority score, highest first. Not stored.
+  sortLabel: 'Sort',
+  sortFit: 'Best fit',
   authorityLine: "How much this creator's audience acts on what they post. Followers alone do not show it.",
   whyFits: 'Why this fits',
   addToOffer: 'Add to offer',
