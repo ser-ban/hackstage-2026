@@ -1,6 +1,7 @@
 import { Play } from 'lucide-react';
 import { PageShell } from '@/ui';
 import { EntryDoors } from './EntryDoors';
+import { LandingSections } from './landing/LandingSections';
 
 // Checked against docs/16-copy-rules.md and the no-ai-slop skill.
 const copy = {
@@ -47,6 +48,7 @@ export function RoleEntry() {
         <HeroFilm />
       </div>
       <EntryDoors />
+      <LandingSections />
     </PageShell>
   );
 }
