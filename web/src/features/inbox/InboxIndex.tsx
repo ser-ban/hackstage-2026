@@ -138,7 +138,19 @@ function InboxRow({ offer, group, fresh }: { offer: Offer; group: GroupKey; fres
           <Avatar id={offer.creator.id} name={offer.creator.name} size={44} />
         </span>
         <span className="inbox-row-text">
-          <span className="inbox-row-name">{offer.creator.name}</span>
+          <span className="inbox-row-top">
+            <span className="inbox-row-name">{offer.creator.name}</span>
+            {/* An offer that arrived while the list was open says so for ten seconds: a white dot and the
+                word, as the status pill of the split list does (docs/07-design.md, "Inbox row"). */}
+            {fresh ? (
+              <span className="inbox-live">
+                <span aria-hidden="true" className="inbox-live-dot">
+                  <span className="anim-pulse-twice" />
+                </span>
+                {copy.live}
+              </span>
+            ) : null}
+          </span>
           <span className="inbox-row-sub">
             {offer.brand.name} · {deliverableLabel(offer.deliverable.type, offer.deliverable.qty)}
           </span>

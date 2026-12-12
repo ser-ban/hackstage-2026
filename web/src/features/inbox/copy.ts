@@ -30,6 +30,8 @@ export const copy = {
   /** The small question beside the title: whose inbox this is. Its answers are the three views. */
   whoAreYou: 'Who are you?',
   filterGroup: 'Filter by status',
+  // On a row that arrived while the list was open, for ten seconds (the status pill's own word).
+  live: 'Live',
   filters: { all: 'All', new: 'New', accepted: 'Accepted', declined: 'Declined' } satisfies Record<ListFilter, string>,
   /** The chip on a row. A countered offer keeps the word the status pill already uses. */
   chips: { new: 'New', waiting: 'Countered', accepted: 'Accepted', declined: 'Declined' } satisfies Record<GroupKey, string>,

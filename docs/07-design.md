@@ -581,6 +581,10 @@ Loading shows three still rows; an error shows the retry in the panel's place.
 hover and colour, 240 ms for the chevron. An offer that arrives while the list is open rises in
 (`rise`). Amounts never move. With reduced motion every transition is off.
 
+**Arrival.** An offer that arrives while the list is open carries a white dot and the word "Live"
+beside its name for ten seconds (the "Inbox row" rule of section 5; white, as the Accent rule says
+of "Live"). The demo script points at it.
+
 **Left out on this screen**, by the requests that shaped it: the roster line under the title, the
 dashed "example" ring round the avatar, the unread dot (the New chip and the heavier name say it)
 and the time of the offer.
