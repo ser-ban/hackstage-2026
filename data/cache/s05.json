@@ -810,7 +810,7 @@
     "roster": [
       {
         "rank": 1,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "This Timișoara DJ makes house and techno sets for clubs and festivals, with backstage festival content on TikTok.",
         "reasonSource": "ai",
         "evidence": [
@@ -859,7 +859,7 @@
       },
       {
         "rank": 2,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "Festival-going is part of this Cluj creator’s summer, and a three-day festival packing video fits weekend coverage on TikTok.",
         "reasonSource": "ai",
         "evidence": [
@@ -905,7 +905,7 @@
       },
       {
         "rank": 3,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "Short lifestyle vlogs cover friends and evenings out, fitting crowd-side weekend coverage on TikTok.",
         "reasonSource": "ai",
         "evidence": [
@@ -954,7 +954,7 @@
       },
       {
         "rank": 4,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "Food challenges and airport meal reviews give this TikTok creator a clear food angle for festival coverage.",
         "reasonSource": "ai",
         "evidence": [
@@ -1003,7 +1003,7 @@
       },
       {
         "rank": 5,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "Restaurant reviews and new openings give this Instagram creator a food focus for festival weekend posts.",
         "reasonSource": "ai",
         "evidence": [
@@ -1048,7 +1048,7 @@
       },
       {
         "rank": 6,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "This Romanian pop artist shares music, dance and tour rehearsals on Instagram, fitting the festival headliner role.",
         "reasonSource": "ai",
         "evidence": [
@@ -1099,7 +1099,7 @@
       },
       {
         "rank": 7,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "A pop singer with a national tour shares concert and stage-outfit content on Instagram.",
         "reasonSource": "ai",
         "evidence": [
@@ -1150,7 +1150,7 @@
       },
       {
         "rank": 8,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "This indie-folk artist posts acoustic concert content on Instagram, adding a distinct live-music option for the lineup.",
         "reasonSource": "ai",
         "evidence": [
