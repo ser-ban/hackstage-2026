@@ -68,8 +68,9 @@ export class ContentPlanStore {
       approvedConceptId: null,
       approvedAt: null,
       mediaPolicy: "strategy_only" as const,
-      preview: { status: "none" as const, kind: null, url: null, posterUrl: null, saved: false, available: false, audioUrl: null, voice: null },
+      preview: { status: "none" as const, kind: null, url: null, posterUrl: null, saved: false, available: false, audioUrl: null, voice: null, clipKind: null, face: null },
       productPhotoUrl: null,
+      faceReference: null,
       createdAt: new Date(this.now()).toISOString(),
     };
     try {
@@ -104,7 +105,7 @@ export class ContentPlanStore {
     // Switching generated media off also takes the preview away.
     const preview: ContentPreview =
       mediaPolicy === "strategy_only"
-        ? { status: "none", kind: null, url: null, posterUrl: null, saved: false, available: false, audioUrl: null, voice: null }
+        ? { status: "none", kind: null, url: null, posterUrl: null, saved: false, available: false, audioUrl: null, voice: null, clipKind: null, face: null }
         : plan.preview;
     const next: ContentPlan = { ...plan, mediaPolicy, preview };
     this.plans.set(offerId, next);

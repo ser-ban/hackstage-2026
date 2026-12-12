@@ -7,24 +7,34 @@
 // clip has not arrived 300 s after it was submitted (the still before it has 60 s of its own).
 // One job per plan at a time, a ceiling of 12 live jobs per process, and the kill switch
 // (cache_only) refuses live jobs. Nothing here throws to a route.
+//
+// A talking preview (a concept that puts the creator on camera, for a creator with a face
+// reference) runs through the same queue, poll, cap, ceiling and kill switch: the scene (task
+// `preview_talk`), a still of the person holding the product, the spoken lines as mp3, then the
+// talking-video model, which fetches the mp3 from this app's own public media route.
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { nanoid } from "nanoid";
-import type { Concept, ContentPreview } from "../../shared/contracts";
+import { conceptPreviewKind, type Concept, type ContentPreview, type PreviewClipKind } from "../../shared/contracts";
 import type { AiRuntime } from "../ai/runtime";
-import type { ImageAdapter, VideoAdapter } from "./preview-adapters";
+import type { FaceReference } from "./face-refs";
+import type { ImageAdapter, ImageReference, TalkAdapter, VideoAdapter, VideoJob } from "./preview-adapters";
 import { describeScene, type SceneContext } from "./preview-scene";
 import type { SavedClips } from "./saved-clips";
+import { describeTalk } from "./talk-scene";
 import { spokenText, type Pronunciation, type VoiceAdapter } from "./voice";
 
 export const PREVIEW_POLL_MS = 3_000;
 export const PREVIEW_CAP_MS = 300_000;
 export const PREVIEW_JOB_CEILING = 12;
 const STILL_TIMEOUT_MS = 60_000;
+// A still from two reference images (the face and the product) takes longer than one from one.
+const TALK_STILL_TIMEOUT_MS = 90_000;
+const TALK_VOICE_TIMEOUT_MS = 30_000;
 
 export const MEDIA_ROUTE = "/api/media/preview";
 
-export const NO_PREVIEW: ContentPreview = { status: "none", kind: null, url: null, posterUrl: null, saved: false, available: false, audioUrl: null, voice: null };
+export const NO_PREVIEW: ContentPreview = { status: "none", kind: null, url: null, posterUrl: null, saved: false, available: false, audioUrl: null, voice: null, clipKind: null, face: null };
 
 export interface PreviewRunnerOptions {
   ai: AiRuntime;
@@ -34,6 +44,10 @@ export interface PreviewRunnerOptions {
   /** The spoken lines as audio. Null: no voice is made. */
   voice?: VoiceAdapter | null;
   pronunciation?: Pronunciation;
+  /** The talking-video model. Null: no live talking preview. */
+  talk?: TalkAdapter | null;
+  /** Where this app is reachable from outside (https, no trailing slash). Null: no live talking preview. */
+  publicBaseUrl?: string | null;
   /** Where live clips are written. */
   runtimeDir: string;
   pollMs?: number;
@@ -52,6 +66,11 @@ export interface PreviewTarget {
   productReference?: Buffer | null;
   /** Set for a deal: the lines are also made as audio. Never set for the studio. */
   speak?: { lang: "ro" | "en" } | null;
+  /**
+   * Set for a concept that puts the creator on camera, when the creator has a face reference: the
+   * preview is a talking clip made from it. Needs `speak`. Never set for the studio.
+   */
+  face?: FaceReference | null;
   /** Writes the new state to the plan. Returns false when the plan is gone or no longer wants it. */
   update: (preview: ContentPreview) => boolean;
 }
@@ -75,35 +94,50 @@ export class PreviewRunner {
     return this.liveJobs;
   }
 
-  /** The saved clip of this concept as a finished preview, or null. */
-  savedPreview(savedKey: string, concept: Concept): ContentPreview | null {
+  /**
+   * The saved clip of this concept as a finished preview, or null. A talking clip answers only
+   * while the creator's face reference is the one it was made from.
+   */
+  savedPreview(savedKey: string, concept: Concept, face: FaceReference | null = null): ContentPreview | null {
     const clip = this.options.saved.find(savedKey, concept);
     if (!clip) return null;
+    const talking = clip.kind === "talking";
+    if (talking ? !face || clip.face !== face.file : !concept.previewable) return null;
     return {
+      ...NO_PREVIEW,
       status: "ready",
       kind: "video",
       url: `${MEDIA_ROUTE}/${clip.file}`,
       posterUrl: clip.poster ? `${MEDIA_ROUTE}/${clip.poster}` : null,
       saved: true,
-      available: false,
-      audioUrl: clip.audio ? `${MEDIA_ROUTE}/${clip.audio}` : null,
-      voice: clip.audio ? clip.voice : null,
+      // The voice of a talking clip is inside the mp4: no separate track is played.
+      audioUrl: !talking && clip.audio ? `${MEDIA_ROUTE}/${clip.audio}` : null,
+      voice: talking || clip.audio ? clip.voice : null,
+      clipKind: clip.kind,
+      face: talking ? (clip.faceKind ?? (face as FaceReference).kind) : null,
     };
   }
 
   /** Why a live job cannot start now, or null when it can. */
-  liveBlock(): "unavailable" | "ceiling" | "switched_off" | null {
-    const { ai, image, video } = this.options;
-    if (!image || !video || !ai.configured()) return "unavailable";
+  liveBlock(kind: PreviewClipKind = "faceless"): "unavailable" | "ceiling" | "switched_off" | null {
+    const { ai, image, video, talk, voice, publicBaseUrl } = this.options;
+    if (!image || !ai.configured()) return "unavailable";
+    // A talking clip needs its own model, a voice, and a public address the provider can fetch the voice from.
+    if (kind === "talking" ? !talk || !voice || !publicBaseUrl : !video) return "unavailable";
     if (ai.mode !== "live") return "switched_off";
     if (this.liveJobs >= this.ceiling) return "ceiling";
     return null;
   }
 
-  /** Can a preview be made or served for this concept right now? */
-  available(savedKey: string, concept: Concept): boolean {
-    if (!concept.previewable) return false;
-    return this.options.saved.find(savedKey, concept) !== null || this.liveBlock() === null;
+  /**
+   * Can a preview be made or served for this concept right now? A faceless format: a saved clip
+   * or a live job. A format with the creator on camera: only with a face reference, and then a
+   * saved talking clip or a live talking job.
+   */
+  available(savedKey: string, concept: Concept, face: FaceReference | null = null): boolean {
+    const kind = conceptPreviewKind(concept, face !== null);
+    if (kind === null) return false;
+    return this.savedPreview(savedKey, concept, face) !== null || this.liveBlock(kind) === null;
   }
 
   isRunning(planKey: string): boolean {
@@ -112,21 +146,24 @@ export class PreviewRunner {
 
   /** Answers from a saved clip, or starts a live job and answers `queued`. The route has checked policy, approval and `previewable`. */
   start(target: PreviewTarget): StartResult {
-    const saved = this.savedPreview(target.savedKey, target.concept);
+    const face = target.face ?? null;
+    const kind = conceptPreviewKind(target.concept, face !== null);
+    if (kind === null || (kind === "talking" && !target.speak)) return { ok: false, reason: "unavailable" };
+    const saved = this.savedPreview(target.savedKey, target.concept, face);
     if (saved) {
       target.update(saved);
       return { ok: true, preview: saved };
     }
-    const block = this.liveBlock();
+    const block = this.liveBlock(kind);
     if (block) return { ok: false, reason: block };
     // The shared breaker and call ceiling of the text model apply to the first step.
     if (!this.options.ai.shouldCallModel()) return { ok: false, reason: "switched_off" };
 
-    const queued: ContentPreview = { ...NO_PREVIEW, status: "queued", kind: "video" };
+    const queued: ContentPreview = { ...NO_PREVIEW, status: "queued", kind: "video", clipKind: kind, face: kind === "talking" && face ? face.kind : null };
     this.liveJobs += 1;
     this.running.add(target.planKey);
     target.update(queued);
-    void this.run(target).finally(() => this.running.delete(target.planKey));
+    void (kind === "talking" && face ? this.runTalk(target, face) : this.run(target)).finally(() => this.running.delete(target.planKey));
     return { ok: true, preview: queued };
   }
 
@@ -140,7 +177,7 @@ export class PreviewRunner {
     const name = `${target.planKey.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 40)}-${target.concept.id}-${nanoid(8).replace(/[^A-Za-z0-9]/g, "x")}`;
     const fail = (why: string) => {
       console.warn(`[content] preview ${target.planKey} ${target.concept.id}: failed after ${Date.now() - started} ms: ${why}`);
-      target.update({ ...NO_PREVIEW, status: "failed", kind: "video" });
+      target.update({ ...NO_PREVIEW, status: "failed", kind: "video", clipKind: "faceless" });
     };
 
     try {
@@ -185,7 +222,7 @@ export class PreviewRunner {
       const job = await video.submit({ prompt: scene.motion, still, signal: controller.signal });
       console.log(`[content] preview ${target.planKey} ${target.concept.id}: submitted as ${job.requestId} after ${Date.now() - started} ms`);
       let shown: "queued" | "rendering" = "queued";
-      if (!target.update({ ...NO_PREVIEW, status: "queued", kind: "video", posterUrl })) return;
+      if (!target.update({ ...NO_PREVIEW, status: "queued", kind: "video", clipKind: "faceless", posterUrl })) return;
 
       for (;;) {
         await new Promise<void>((resolve) => setTimeout(resolve, this.pollMs));
@@ -194,7 +231,7 @@ export class PreviewRunner {
         if (state === "failed") return fail("the video provider reported a failure");
         if (state === "rendering" && shown !== "rendering") {
           shown = "rendering";
-          if (!target.update({ ...NO_PREVIEW, status: "rendering", kind: "video", posterUrl })) return;
+          if (!target.update({ ...NO_PREVIEW, status: "rendering", kind: "video", clipKind: "faceless", posterUrl })) return;
         }
         if (state === "completed") break;
       }
@@ -206,6 +243,7 @@ export class PreviewRunner {
         ...NO_PREVIEW,
         status: "ready",
         kind: "video",
+        clipKind: "faceless",
         url: `${MEDIA_ROUTE}/${name}.mp4`,
         posterUrl,
         audioUrl: spoken ? `${MEDIA_ROUTE}/${name}.mp3` : null,
@@ -214,6 +252,84 @@ export class PreviewRunner {
       console.log(`[content] preview ${target.planKey} ${target.concept.id}: ready after ${Date.now() - started} ms, ${clip.length} bytes`);
     } catch (error) {
       fail(controller.signal.aborted ? "the still or the clip did not arrive in time" : error instanceof Error ? error.message.slice(0, 200) : "the job failed");
+    } finally {
+      if (cap) clearTimeout(cap);
+    }
+  }
+  /**
+   * A talking preview: the still of the person holding the product, the spoken lines, then the
+   * talking-video model. Without the voice there is no clip, so a failed voice fails the job.
+   */
+  private async runTalk(target: PreviewTarget, face: FaceReference): Promise<void> {
+    const { ai, runtimeDir } = this.options;
+    const image = this.options.image as ImageAdapter;
+    const talk = this.options.talk as TalkAdapter;
+    const voice = this.options.voice as VoiceAdapter;
+    const started = Date.now();
+    const controller = new AbortController();
+    let cap: ReturnType<typeof setTimeout> | undefined;
+    const name = `${target.planKey.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 40)}-${target.concept.id}-${nanoid(8).replace(/[^A-Za-z0-9]/g, "x")}`;
+    const state = { ...NO_PREVIEW, kind: "video" as const, clipKind: "talking" as const, face: face.kind };
+    const fail = (why: string) => {
+      console.warn(`[content] talking preview ${target.planKey} ${target.concept.id}: failed after ${Date.now() - started} ms: ${why}`);
+      target.update({ ...state, status: "failed" });
+    };
+    const within = async <T>(ms: number, work: () => Promise<T>): Promise<T> => {
+      const timer = setTimeout(() => controller.abort(), ms);
+      try {
+        return await work();
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    try {
+      // 1. The scene. The outcome was promised to the breaker by start().
+      const scene = await describeTalk(ai, target.concept, target.context);
+      console.log(`[content] talking preview ${target.planKey} ${target.concept.id}: still: ${scene.still}\n[content] talking preview ${target.planKey} ${target.concept.id}: motion: ${scene.motion}`);
+
+      // 2. The still: the face reference first, the product photo second, as the prompt names them.
+      const references: ImageReference[] = [{ image: face.image, type: face.type, name: `person.${face.file.split(".").pop()}` }];
+      if (target.productReference) references.push({ image: target.productReference, type: "image/jpeg", name: "product.jpg" });
+      const still = await within(TALK_STILL_TIMEOUT_MS, () => image.generate({ prompt: scene.still, references, signal: controller.signal }));
+      mkdirSync(runtimeDir, { recursive: true });
+      writeFileSync(path.join(runtimeDir, `${name}.jpg`), still);
+      const posterUrl = `${MEDIA_ROUTE}/${name}.jpg`;
+
+      // 3. The spoken lines, stored where the media route serves them: the provider fetches them from there.
+      const audio = await within(TALK_VOICE_TIMEOUT_MS, () =>
+        voice.synthesize({ text: spokenText(target.concept.voiceover, this.options.pronunciation), lang: target.speak?.lang ?? "en", signal: controller.signal }),
+      );
+      writeFileSync(path.join(runtimeDir, `${name}.mp3`), audio);
+      const audioUrl = `${this.options.publicBaseUrl}${MEDIA_ROUTE}/${name}.mp3`;
+
+      // 4. The talking clip: submitted, then polled. The cap counts from here.
+      const submitted = Date.now();
+      cap = setTimeout(() => controller.abort(), this.capMs);
+      const job: VideoJob = await talk.submit({ prompt: scene.motion, still, audioUrl, signal: controller.signal });
+      console.log(`[content] talking preview ${target.planKey} ${target.concept.id}: submitted as ${job.requestId} after ${Date.now() - started} ms`);
+      let shown: "queued" | "rendering" = "queued";
+      if (!target.update({ ...state, status: "queued", posterUrl })) return;
+
+      for (;;) {
+        await new Promise<void>((resolve) => setTimeout(resolve, this.pollMs));
+        if (controller.signal.aborted || Date.now() - submitted > this.capMs) return fail(`no clip within ${this.capMs} ms of submitting`);
+        const now = await talk.status(job, controller.signal);
+        if (now === "failed") return fail("the video provider reported a failure");
+        if (now === "rendering" && shown !== "rendering") {
+          shown = "rendering";
+          if (!target.update({ ...state, status: "rendering", posterUrl })) return;
+        }
+        if (now === "completed") break;
+      }
+
+      const clip = await talk.download(job, controller.signal);
+      writeFileSync(path.join(runtimeDir, `${name}.mp4`), clip);
+      // The voice is inside the clip: no separate audio is offered.
+      target.update({ ...state, status: "ready", url: `${MEDIA_ROUTE}/${name}.mp4`, posterUrl, voice: voice.kind });
+      console.log(`[content] talking preview ${target.planKey} ${target.concept.id}: ready after ${Date.now() - started} ms, ${clip.length} bytes`);
+    } catch (error) {
+      fail(controller.signal.aborted ? "the still, the voice or the clip did not arrive in time" : error instanceof Error ? error.message.slice(0, 200) : "the job failed");
     } finally {
       if (cap) clearTimeout(cap);
     }

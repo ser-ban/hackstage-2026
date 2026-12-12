@@ -6,9 +6,10 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import type { Concept } from "../../shared/contracts";
+import { FaceReferenceKindSchema, PreviewClipKindSchema, type Concept } from "../../shared/contracts";
 import { CONTENT_PROMPT_VERSION } from "./prompt";
 import { SCENE_PROMPT_VERSION } from "./preview-scene";
+import { TALK_PROMPT_VERSION } from "./talk-scene";
 
 export const MEDIA_FOLDER = "media";
 export const MEDIA_MANIFEST = "manifest.json";
@@ -32,9 +33,22 @@ export const SavedClipSchema = z.object({
   savedAt: z.string(),
   madeWith: z.string(),
   note: z.string().optional(),
+  /** A talking clip has the voice inside the mp4 and was made from one face reference. */
+  kind: PreviewClipKindSchema.default("faceless"),
+  /** The face reference a talking clip was made from: its file under data/media/people/ and its kind. */
+  face: z.string().optional(),
+  faceKind: FaceReferenceKindSchema.optional(),
+  talkPromptVersion: z.string().optional(),
 });
 export type SavedClip = z.infer<typeof SavedClipSchema>;
-export const MediaManifestSchema = z.object({ clips: z.array(SavedClipSchema) });
+export const MediaManifestSchema = z.object({
+  clips: z.array(SavedClipSchema),
+  /**
+   * Files under data/media/ that are served before the clip they belong to exists: the voice track
+   * of a talking clip, which the video provider must be able to fetch from the deployed app.
+   */
+  staged: z.array(z.string().regex(FILE_NAME)).default([]),
+});
 
 /** Changes when the part of a concept the footage was made from changes. */
 export function conceptHash(concept: Pick<Concept, "format" | "hook" | "beats">): string {
@@ -47,6 +61,7 @@ export function isMediaFileName(name: string): boolean {
 
 export class SavedClips {
   private readonly clips: SavedClip[] = [];
+  private readonly staged: string[] = [];
   readonly dir: string;
 
   constructor(dataDir: string | null) {
@@ -54,8 +69,12 @@ export class SavedClips {
     const file = dataDir ? path.join(this.dir, MEDIA_MANIFEST) : "";
     if (!file || !existsSync(file)) return;
     try {
-      for (const clip of MediaManifestSchema.parse(JSON.parse(readFileSync(file, "utf8"))).clips) {
-        if (clip.contentPromptVersion !== CONTENT_PROMPT_VERSION || clip.scenePromptVersion !== SCENE_PROMPT_VERSION) {
+      const manifest = MediaManifestSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+      this.staged.push(...manifest.staged.filter((name) => existsSync(path.join(this.dir, name))));
+      for (const clip of manifest.clips) {
+        // A faceless clip is tied to the scene prompt, a talking clip to the talk prompt.
+        const footagePrompt = clip.kind === "talking" ? clip.talkPromptVersion === TALK_PROMPT_VERSION : clip.scenePromptVersion === SCENE_PROMPT_VERSION;
+        if (clip.contentPromptVersion !== CONTENT_PROMPT_VERSION || !footagePrompt) {
           console.warn(`[content] saved clip ${clip.file} was made with other prompts: ignored.`);
           continue;
         }
@@ -85,6 +104,6 @@ export class SavedClips {
   }
 
   has(file: string): boolean {
-    return this.clips.some((clip) => clip.file === file || clip.poster === file || clip.audio === file);
+    return this.staged.includes(file) || this.clips.some((clip) => clip.file === file || clip.poster === file || clip.audio === file);
   }
 }

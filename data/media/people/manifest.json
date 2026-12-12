@@ -1,0 +1,16 @@
+{
+  "people": [
+    {
+      "creatorId": "tiktok:tavo",
+      "file": "tavo.jpg",
+      "kind": "fictional",
+      "note": "Fictional person. Portrait generated with the OpenAI image API for the example roster."
+    },
+    {
+      "creatorId": "tiktok:ada.solc",
+      "file": "ada-solc.jpg",
+      "kind": "fictional",
+      "note": "Fictional person. Portrait generated with the OpenAI image API for the example roster."
+    }
+  ]
+}

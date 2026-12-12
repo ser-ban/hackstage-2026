@@ -64,7 +64,7 @@ function fakes(states: VideoState[] = ["queued", "rendering", "completed"]) {
 
 const tmp = () => mkdtempSync(path.join(os.tmpdir(), "preview-test-"));
 
-async function appWith(options: { states?: VideoState[]; capMs?: number; ceiling?: number; text?: FakeStep[]; noAdapters?: boolean; voice?: boolean } = {}) {
+async function appWith(options: { states?: VideoState[]; capMs?: number; ceiling?: number; text?: FakeStep[]; noAdapters?: boolean; voice?: boolean; faces?: boolean } = {}) {
   const f = fakes(options.states);
   const app = await buildApp({
     webDist: "/nonexistent",
@@ -73,7 +73,7 @@ async function appWith(options: { states?: VideoState[]; capMs?: number; ceiling
     // Plans are written from the templates (cache_only), so the scripted text model answers only
     // the scene description; `live()` switches the model step on before a preview is asked for.
     env: { ...FAKE_ENV, AI_MODE: "cache_only" },
-    preview: { image: options.noAdapters ? null : f.image, video: options.noAdapters ? null : f.video, voice: options.voice ? f.voice : null, pollMs: 10, capMs: options.capMs ?? 2_000, ceiling: options.ceiling, runtimeDir: tmp() },
+    preview: { image: options.noAdapters ? null : f.image, video: options.noAdapters ? null : f.video, voice: options.voice ? f.voice : null, faces: options.faces, pollMs: 10, capMs: options.capMs ?? 2_000, ceiling: options.ceiling, runtimeDir: tmp() },
   });
   const get = (url: string, headers?: Record<string, string>) => app.inject({ method: "GET", url, headers });
   const post = (url: string, payload?: unknown) => app.inject({ method: "POST", url, payload: payload as object | undefined });
@@ -435,8 +435,8 @@ describe("POST /api/offers/:id/content-plan/preview with scripted providers", ()
     }
   });
 
-  it("a concept with the creator on camera: 409 not_previewable, nothing is generated", async () => {
-    const t = await appWith();
+  it("a concept with the creator on camera, for a creator with no face reference: 409 not_previewable, nothing is generated", async () => {
+    const t = await appWith({ faces: false });
     try {
       await t.prepare("off_demo_tavo", false);
       expect((await t.plan("off_demo_tavo")).preview.available).toBe(false);
@@ -574,7 +574,7 @@ describe("saved clips", () => {
       const seen: ContentPreview[] = [];
       expect(runner.available("off_x", concept)).toBe(true);
       const result = runner.start({ planKey: "off_x", savedKey: "off_x", concept, context: ANY_PLACE, update: (preview) => seen.push(preview) > 0 });
-      expect(result).toEqual({ ok: true, preview: { status: "ready", kind: "video", url: "/api/media/preview/off_x-k1.mp4", posterUrl: "/api/media/preview/off_x-k1.jpg", saved: true, available: false, audioUrl: null, voice: null } });
+      expect(result).toEqual({ ok: true, preview: { status: "ready", kind: "video", url: "/api/media/preview/off_x-k1.mp4", posterUrl: "/api/media/preview/off_x-k1.jpg", saved: true, available: false, audioUrl: null, voice: null, clipKind: "faceless", face: null } });
       expect(seen).toHaveLength(1);
       expect(calls.image).toHaveLength(0);
       expect(runner.jobsStarted).toBe(0);
@@ -649,9 +649,9 @@ describe("the committed clips of the stage examples", () => {
 
 describe("previewAdaptersFromEnv", () => {
   it("builds an adapter only when its key and its model variable are both set", () => {
-    expect(previewAdaptersFromEnv({})).toEqual({ image: null, video: null });
-    expect(previewAdaptersFromEnv({ OPENAI_API_KEY: "k", FAL_KEY: "k" })).toEqual({ image: null, video: null });
-    expect(previewAdaptersFromEnv({ AI_IMAGE_MODEL: "m", FAL_VIDEO_ENDPOINT: "e" })).toEqual({ image: null, video: null });
+    expect(previewAdaptersFromEnv({})).toEqual({ image: null, video: null, talk: null });
+    expect(previewAdaptersFromEnv({ OPENAI_API_KEY: "k", FAL_KEY: "k" })).toEqual({ image: null, video: null, talk: null });
+    expect(previewAdaptersFromEnv({ AI_IMAGE_MODEL: "m", FAL_VIDEO_ENDPOINT: "e", FAL_TALK_ENDPOINT: "t" })).toEqual({ image: null, video: null, talk: null });
     const both = previewAdaptersFromEnv({ OPENAI_API_KEY: "k", AI_IMAGE_MODEL: "m", FAL_KEY: "k", FAL_VIDEO_ENDPOINT: "owner/model" });
     expect(both.image).not.toBeNull();
     expect(both.video).not.toBeNull();
