@@ -530,17 +530,21 @@ the feature's own files.
 
 1. **Header row**, wraps, aligned to the bottom. Left: the title "Inbox" (40 px, weight 700,
    line-height 1, tracking -0.01em, capitals by style), and 10 px under it the roster line the app
-   already had, 14 px, `text-3`. Right: the roster switcher, one pill group (`role="group"`,
-   named "Roster"): a 1 px `line-2` border, radius 999 px, padding 4 px, gap 4 px. Each roster is
-   a button, 44 px high, padding 0 18 px, 14 px, weight 600, with the number of offers waiting for
-   an answer after its name (12 px, weight 700, `text-3`, tabular figures). Rest: no fill,
-   `text-2`. Hover: `surface-2`. Selected: `surface-2`, a 1 px `line-3` border, `text-1`,
-   `aria-pressed="true"`.
+   already had, 14 px, `text-3`. Right: a small question, "Who are you?" (14 px, `text-3`), and
+   one button that answers it with the point of view in use: 44 px high, radius 999 px, a 1 px
+   `line-2` border, a 28 px avatar, the name (14 px, weight 600, `text-1`) and a chevron. Hover
+   and open: `surface-2`, a `line-3` border; open turns the chevron over. It opens a short list
+   under it (`surface-1`, a `line-2` border, radius 16 px, a black shadow), a `role="group"` named
+   by the question, with one button per point of view: Velar Music, Vireo Talent, Independents,
+   each 44 px high with its avatar, its name, the number of offers waiting for an answer (12 px,
+   weight 700, `text-3`, tabular figures) and a tick on the one in use (`aria-pressed`). Choosing
+   one closes the list and puts focus back on the button; so do Escape, a click outside and focus
+   leaving. Under 720 px the question sits under the title and the list opens from the left.
 2. **Status filter** (`role="group"`, named "Filter by status"): All, New, Accepted, Declined, each
    with its count for the selected roster, over a 1 px `line-2` bottom line. A button is 44 px
    high, padding 0 16 px, no fill, 13 px, weight 700, capitals, tracking 0.08em, `text-2`, the
    count in `text-3`. Selected: `text-1` and a 2 px gold bottom edge, `aria-pressed="true"`. All
-   is the default; another roster starts from All again; coming back from an offer keeps the
+   is the default; another point of view starts from All again; coming back from an offer keeps the
    filter.
 3. **The list**: one panel, `surface-1`, a 1 px `line-1` border, radius 16 px, one row per offer
    with a 1 px `line-1` line between rows. Order: New, then countered, Accepted, Declined; inside
@@ -567,7 +571,7 @@ capitals, a 14 px icon and the word, never colour alone.
 | declined | "Declined": no fill, a `no-line` border, `no`, an x |
 
 **Gold on this screen**: the New chip, the selected filter's edge, the focus ring and the chevron of
-the row under the pointer.
+the row under the pointer. The tick in "Who are you?" is white.
 
 **Empty.** A roster or filter with no offers shows one box in place of the panel: padding
 28 px 24 px, a 1 px dashed `line-3` border, radius 16 px, 15 px, `text-2`, "No offers here yet."

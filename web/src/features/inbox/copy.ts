@@ -27,7 +27,8 @@ export const copy = {
   // The list while no offer is open (docs/07-design.md section 9). The style sets the title, the
   // filters and the chips in capitals.
   title: 'Inbox',
-  rosterGroup: 'Roster',
+  /** The small question beside the title: whose inbox this is. Its answers are the three views. */
+  whoAreYou: 'Who are you?',
   filterGroup: 'Filter by status',
   filters: { all: 'All', new: 'New', accepted: 'Accepted', declined: 'Declined' } satisfies Record<ListFilter, string>,
   /** The chip on a row. A countered offer keeps the word the status pill already uses. */

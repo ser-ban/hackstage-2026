@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { ArrowLeftRight, Check, ChevronRight, X } from 'lucide-react';
+import { ArrowLeftRight, Check, ChevronDown, ChevronRight, X } from 'lucide-react';
 import type { Meta, Offer, OffersResponse } from '@shared/contracts';
 import { deliverableLabel } from '@shared/format';
 import { cn, type ClientError } from '@/lib';
@@ -14,7 +14,7 @@ export interface InboxIndexProps {
   view: InboxView;
   onViewChange: (view: InboxView) => void;
   managers: Meta['managers'];
-  /** Offers waiting for an answer, per roster: the number after its name. */
+  /** Offers waiting for an answer, per point of view: the number after its name in "Who are you?". */
   counts?: Record<InboxView, number>;
   offers: UseQueryResult<OffersResponse, ClientError>;
   /** Ids from `useNewOfferIds`: these rows arrived while the viewer watched. */
@@ -24,6 +24,99 @@ export interface InboxIndexProps {
 }
 
 const CHIP_ICON = { waiting: ArrowLeftRight, accepted: Check, declined: X } as const;
+
+interface Pov {
+  value: InboxView;
+  label: string;
+  /** What the avatar is drawn from: a manager's name, as in the top bar. */
+  avatarId: string;
+}
+
+/**
+ * "Who are you?": the small control that sets whose inbox this is. A button that names the point
+ * of view in use; it opens a short list of the three, each with the number of offers waiting for
+ * an answer. Escape, a click outside or focus leaving closes it.
+ */
+function PovPicker({ view, onViewChange, povs, counts }: { view: InboxView; onViewChange: (view: InboxView) => void; povs: Pov[]; counts?: Record<InboxView, number> }) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const current = povs.find((p) => p.value === view) ?? povs[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={wrap}
+      className="inbox-pov"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
+      <span id={`${id}-label`} className="inbox-pov-label">
+        {copy.whoAreYou}
+      </span>
+      <button
+        ref={button}
+        type="button"
+        className="inbox-pov-button"
+        aria-expanded={open}
+        aria-controls={`${id}-list`}
+        aria-labelledby={`${id}-label ${id}-value`}
+        onClick={() => setOpen((was) => !was)}
+      >
+        <span aria-hidden="true" className="inbox-pov-avatar">
+          <Avatar id={current.avatarId} name={current.label} size={28} />
+        </span>
+        <span id={`${id}-value`} className="inbox-pov-name">
+          {current.label}
+        </span>
+        <ChevronDown aria-hidden="true" size={16} className="inbox-pov-chevron" />
+      </button>
+      {open ? (
+        <div id={`${id}-list`} role="group" aria-labelledby={`${id}-label`} className="inbox-pov-list rise">
+          {povs.map((pov) => (
+            <button
+              key={pov.value}
+              type="button"
+              aria-pressed={pov.value === view}
+              className="inbox-pov-option"
+              onClick={() => {
+                setOpen(false);
+                button.current?.focus();
+                onViewChange(pov.value);
+              }}
+            >
+              <span aria-hidden="true" className="inbox-pov-avatar">
+                <Avatar id={pov.avatarId} name={pov.label} size={28} />
+              </span>
+              <span className="inbox-pov-name">{pov.label}</span>
+              {counts ? <span className="inbox-count">{counts[pov.value]}</span> : null}
+              <Check aria-hidden="true" size={16} className="inbox-pov-check" />
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 /** The status of a row: an icon and the word, never colour alone. */
 function StatusChip({ group }: { group: GroupKey }) {
@@ -94,7 +187,7 @@ export function InboxIndexLoading() {
           <Skeleton width={148} height={36} />
           <Skeleton width={320} height={12} className="mt-3" />
         </div>
-        <Skeleton width={372} height={54} />
+        <Skeleton width={248} height={44} />
       </div>
       <Skeleton width={360} height={14} />
       <RowsLoading />
@@ -104,12 +197,13 @@ export function InboxIndexLoading() {
 
 /**
  * The inbox while no offer is open (docs/07-design.md section 9): the title with the roster line,
- * the roster switcher, the status filter and one list of offers across the content width.
+ * the small "Who are you?" that sets the point of view, the status filter and one list of offers
+ * across the content width.
  */
 export function InboxIndex({ view, onViewChange, managers, counts, offers, freshIds, filter, onFilterChange }: InboxIndexProps) {
-  const rosters: { value: InboxView; label: string }[] = [
-    ...managers.map((m) => ({ value: m.id as InboxView, label: m.name })),
-    { value: 'independent', label: copy.tabIndependents },
+  const povs: Pov[] = [
+    ...managers.map((m) => ({ value: m.id as InboxView, label: m.name, avatarId: m.name })),
+    { value: 'independent', label: copy.tabIndependents, avatarId: 'independent' },
   ];
   const manager = managers.find((m) => m.id === view);
   // While another roster's list is still on screen as a placeholder, show the loading rows, not the wrong offers.
@@ -146,14 +240,7 @@ export function InboxIndex({ view, onViewChange, managers, counts, offers, fresh
           <h1 className="inbox-title">{copy.title}</h1>
           <p className="inbox-roster-line">{manager ? copy.managerHeader(manager.name, manager.rosterByKind) : copy.independentsNote}</p>
         </div>
-        <div role="group" aria-label={copy.rosterGroup} className="inbox-rosters">
-          {rosters.map((roster) => (
-            <button key={roster.value} type="button" aria-pressed={roster.value === view} className="inbox-roster" onClick={() => onViewChange(roster.value)}>
-              {roster.label}
-              {counts ? <span className="inbox-count">{counts[roster.value]}</span> : null}
-            </button>
-          ))}
-        </div>
+        <PovPicker view={view} onViewChange={onViewChange} povs={povs} counts={counts} />
       </div>
 
       <div role="group" aria-label={copy.filterGroup} className="inbox-filters">

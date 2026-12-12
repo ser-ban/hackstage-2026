@@ -56,11 +56,22 @@ describe('InboxIndex (the inbox while no offer is open)', () => {
     expect(rowsOf(render('all'))[0]).toMatch(/<span aria-hidden="true" class="inbox-avatar">/);
   });
 
-  it('names the two groups and marks what is selected', () => {
+  it('asks "Who are you?" with one closed button that names the point of view in use', () => {
+    const html = render('all');
+    const button = /<button\b[^>]*class="inbox-pov-button"[\s\S]*?<\/button>/.exec(html)?.[0] ?? '';
+    expect(html).toMatch(/class="inbox-pov-label">Who are you\?<\/span>/);
+    expect(button).toContain('aria-expanded="false"');
+    expect(button).toMatch(/class="inbox-pov-name">Velar Music<\/span>/);
+    // Its name, as read aloud, is the question and the answer.
+    expect(button).toMatch(/aria-labelledby="[^"]+-label [^"]+-value"/);
+    // The list of the three is not in the page until the button opens it.
+    expect(html).not.toContain('inbox-pov-option');
+    expect(html).not.toContain('Vireo Talent');
+  });
+
+  it('names the filter group and marks what is selected', () => {
     const html = render('accepted');
-    expect(html).toContain('role="group" aria-label="Roster"');
     expect(html).toContain('role="group" aria-label="Filter by status"');
-    expect(html).toMatch(/aria-pressed="true" class="inbox-roster">Velar Music<span class="inbox-count">1<\/span>/);
     expect(html).toMatch(/aria-pressed="true" class="inbox-filter">Accepted<span class="inbox-count">1<\/span>/);
     expect(html).toMatch(/aria-pressed="false" class="inbox-filter">All<span class="inbox-count">3<\/span>/);
   });
