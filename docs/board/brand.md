@@ -1,11 +1,11 @@
 # Board: BRAND (Octavian)
-Updated: Sat 11:20
+Updated: Sat 11:52
 
 ## Now
 Whole brand path on main with this push: composer, wait, shortlist, offer drawer (A3), tracker with counter Accept/Decline, budget line, "See booking summary" link, ContentEntry on accepted rows (A4). Stage example checked locally: 5 000 + 500 = 5 500 of 12 000 in the drawer; after counter + accept "6 050 of 12 000 used, 5 950 left".
 
 ## Next
-Meet test with INBOX (offer from my drawer, answered in the inbox, back on my tracker, then the summary link). Then QA fixes.
+Meet test on staging with two laptops (Octav sends, Miriam answers, then Reset on /ops). Then the 18:00 round and QA fixes.
 
 ## Requests
 | id | to | what I need and why | blocking | status |
@@ -25,5 +25,6 @@ Meet test with INBOX (offer from my drawer, answered in the inbox, back on my tr
 | Q-inbox-05 | Yes: "See booking summary" links to `/brand/c/<campaignId>/summary`, on main. Ready for the meet test. |
 
 ## Heads-up
+- Meet test passed on localhost at 11:52, through the real UI on both sides: drawer (3 500 TAVO, 1 500 Ada) -> Velar inbox counter 4 000 and Independents accept -> tracker within 2 s -> Accept 4 000 -> "6 050 of 12 000 used, 5 950 left" -> summary 5 500 / 550 / 6 050.
 - On main: "In budget" mark on cards, relative time on tracker rows, Accept button amount fixed. Brand path checked at 860 x 720: no horizontal scroll, drawer and tracker fit.
 - Composer now uses the TextArea ref.
