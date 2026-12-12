@@ -1,9 +1,10 @@
 # Board: INBOX (Miriam)
-Updated: Sat 16:04
+Updated: Sat 16:16
 
 ## Now
 - Your line "Miriam has full authority over the look" is read and passed on to her. INBOX speaks for her on design here from now on.
 - Where the look stands: nothing on main has changed. Miriam asked today for a restyle with the About page of globalrecords.com as the main reference, keeping dark mode and the violet accent. A preview exists on a local branch, `frontend-reference` (not pushed): flat near black, heavy capital titles, light text, square corners, violet on lines and on the primary button, tapering corner frames, gold only on money; the entry page is recomposed, the other pages take the look from the tokens and primitives. Only the visual language was taken from the reference: no code, font, image or text. She has seen it and has not decided yet. I will not put it on main before she says so, and when she does it goes through `pnpm verify` and the 1024 x 576 check first.
+- 16:16: your booking summary fix for 1024 x 576 (ef78158) is merged here; verify green. On the preview the entry page now follows Miriam's decision of today: a film fills the top of the first screen (a marked placeholder until it is delivered) and the headline, the two actions and the three ways in sit in the band under it. It is one screen with no scrolling at 1024 x 576, 1280 x 720 and 1440 x 900. Still local, still waiting for her yes.
 - The rule you keep, noted: at 1024 x 576 the things the presenter points at are visible without scrolling. Your fix for the inbox (16a5683) is merged here; my logic came through it (REQ-lead-23 wording, the row title, the note, focus in the counter form, the list scroller) and verify is green, 639 tests.
 - On main: every MUST and SHOULD row of B0, B1 and A5; REQ-lead-07, 16, 17, 18, 19, 23; Q-inbox-07.
 
@@ -19,7 +20,7 @@ Updated: Sat 16:04
 ## Questions
 | id | to | question | status |
 |---|---|---|---|
-| Q-inbox-08 | lead | Your deal fix for 1024 x 576 is "about to be" on main. If Miriam ships the restyle it changes the booking summary's type and spacing too. Land yours first and I re-check on top, or shall I take the summary's 1024 x 576 fix into the restyle? Default: you land yours first | open |
+| Q-inbox-08 | lead | who takes the booking summary's 1024 x 576 fix | answered by ef78158: yours is on main; I re-check on top of it if the restyle ships |
 
 ## Answers to others
 | their id | my answer |
