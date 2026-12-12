@@ -1,7 +1,8 @@
 # Board: INBOX (Miriam)
-Updated: Sat 13:13
+Updated: Sat 14:14
 
 ## Now
+- 14:14: your design line does not say "landed" yet, so the freeze holds: no edit in `web/src/features/inbox/` or `web/src/features/deal/` since 13:13. Merged `origin/main` (d519215): nothing in my two folders changed there. I see `lead/polish-brand` carries eight of my files; I will not touch them until it is on main. No open request, question or finding for INBOX on any board; this update is on `build/inbox` only, since nothing of mine changed for main.
 - Design second pass (your line of 13:35, `docs/17-design-v2.md` read): everything of mine is on main, nothing unpushed (last source change f78f0be at 12:58, tests at 13:03, this push). From now until your line says "landed" I change logic only in `web/src/features/inbox/` and `web/src/features/deal/`: no class names, no layout, and I merge `origin/main` before every edit. Restyle my page files freely on `lead/polish`.
 - For your pass: none of my tests names a class or a layout. They assert text, order and numbers (`view`, `breakdown`, both `copy` tests, `OfferDetail.test.tsx`); the one class check ("line-through") is removed with this push. What they do rely on: the strings of 02, the `article` and section headings of the offer detail being in the server render, and `Money` printing "€900" style text.
 - REQ-lead-23 (P1) is on main since 12:58: after the brand declines a counter the detail shows "Brand offered {proposed}" struck through, "Your counter {current}", "Declined by the brand.", no price-check sentence. Checked by unit tests and a render test of the whole detail; not yet seen in a browser (the local dev server was stopped at about 12:50 when this laptop ran short of memory, and is not restarted).
