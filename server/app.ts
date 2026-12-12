@@ -153,6 +153,13 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   const webDist = options.webDist ?? DEFAULT_WEB_DIST;
   const hasWeb = existsSync(path.join(webDist, "index.html"));
   if (hasWeb) await app.register(fastifyStatic, { root: webDist, wildcard: false });
+  // The film of the first page: large files whose names carry their version, so a browser keeps them
+  // for a week. Range requests are answered by the static handler (206), so a seek is one small fetch.
+  app.addHook("onSend", async (request, reply) => {
+    if (request.method === "GET" && request.url.startsWith("/hero/") && reply.statusCode < 400) {
+      reply.header("cache-control", "public, max-age=604800");
+    }
+  });
 
   app.setNotFoundHandler((request, reply) => {
     const isApi = request.url === "/api" || request.url.startsWith("/api/");
