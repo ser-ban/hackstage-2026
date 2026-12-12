@@ -10,15 +10,15 @@ const words = { strong: 'Strong', partial: 'Partial', loose: 'Loose' } as const;
 const filled = { strong: 3, partial: 2, loose: 1 } as const;
 const text = { strong: 'text-match-fg', partial: 'text-fg-1', loose: 'text-fg-3' } as const;
 
+/** The fit in a word, with a three-step meter beside it. Never a number. */
 export function FitTag({ level, className }: FitTagProps) {
   return (
-    <span data-fit={level} className={cn('inline-flex h-6 items-center gap-2 text-label', text[level], className)}>
-      <span aria-hidden="true" className="inline-flex items-end gap-0.5">
+    <span data-fit={level} className={cn('inline-flex h-5 items-center gap-1.5 whitespace-nowrap text-[12px] font-[560] leading-4', text[level], className)}>
+      <span aria-hidden="true" className="inline-flex items-center gap-[2px]">
         {[0, 1, 2].map((i) => (
           <span
             key={i}
-            className={cn('w-1 rounded-[1px]', i < filled[level] ? (level === 'strong' ? 'bg-match' : 'bg-current') : 'bg-surface-3')}
-            style={{ height: 6 + i * 3 }}
+            className={cn('h-[4px] w-[9px] rounded-full', i < filled[level] ? (level === 'strong' ? 'bg-match' : 'bg-current') : 'bg-rule-2')}
           />
         ))}
       </span>

@@ -9,17 +9,13 @@ export interface SkeletonProps {
   className?: string;
 }
 
-/** The loading look. Spinners do not exist in this app. */
+/** The loading look: a low-contrast fill that a slow band crosses. Spinners do not exist in this app. */
 export function Skeleton({ shape = 'line', width, height, lines, className }: SkeletonProps) {
   if (shape === 'line' && lines && lines > 1) {
     return (
       <span aria-hidden="true" className={cn('flex flex-col gap-2', className)} style={{ width: width ?? '100%' }}>
         {Array.from({ length: lines }, (_, i) => (
-          <span
-            key={i}
-            className="anim-pulse block rounded-sm bg-surface-3"
-            style={{ width: i === lines - 1 ? '60%' : '100%', height: height ?? '1em' }}
-          />
+          <span key={i} className="shimmer block rounded-[4px]" style={{ width: i === lines - 1 ? '60%' : '100%', height: height ?? '0.85em' }} />
         ))}
       </span>
     );
@@ -29,11 +25,11 @@ export function Skeleton({ shape = 'line', width, height, lines, className }: Sk
       ? { width: width ?? 40, height: height ?? width ?? 40 }
       : shape === 'block'
         ? { width: width ?? '100%', height: height ?? 120 }
-        : { width: width ?? '100%', height: height ?? '1em' };
+        : { width: width ?? '100%', height: height ?? '0.85em' };
   return (
     <span
       aria-hidden="true"
-      className={cn('anim-pulse block bg-surface-3', shape === 'circle' ? 'rounded-full' : shape === 'block' ? 'rounded-md' : 'rounded-sm', className)}
+      className={cn('shimmer block', shape === 'circle' ? 'rounded-full' : shape === 'block' ? 'rounded-md' : 'rounded-[4px]', className)}
       style={base}
     />
   );

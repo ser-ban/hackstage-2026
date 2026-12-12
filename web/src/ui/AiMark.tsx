@@ -19,11 +19,13 @@ export function AiMark({ children, source = 'ai', className }: AiMarkProps) {
       <span
         title={TITLE}
         aria-label={TITLE}
-        className={cn('inline-flex h-5 select-none items-center rounded-sm bg-surface-3 px-1.5 align-[0.1em] text-micro uppercase text-fg-2')}
+        className={cn(
+          'inline-flex h-4 select-none items-center rounded-[4px] bg-tint-2 px-1 align-[0.12em] text-[10px] font-[620] uppercase leading-none tracking-[0.07em] text-fg-2 shadow-[inset_0_0_0_1px_var(--rule-2)]',
+        )}
       >
         AI
       </span>
-      {children ? '\u00a0' : null}
+      {children ? ' ' : null}
       {children}
     </span>
   );

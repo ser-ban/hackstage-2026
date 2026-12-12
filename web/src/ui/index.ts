@@ -1,4 +1,5 @@
-// The exports of @/ui: the 25 of docs/07-design.md section 4, in stub order, plus monogram().
+// The exports of @/ui: the 25 of docs/07-design.md section 4, in stub order, plus monogram(),
+// then the additions of the second pass (docs/17-design-v2.md section 9).
 export { Button, type ButtonProps } from './Button';
 export { Surface, type SurfaceProps } from './Surface';
 export { Avatar, monogram, type AvatarProps } from './Avatar';
@@ -23,3 +24,15 @@ export { Paper, type PaperProps } from './Paper';
 export { FlyIn, type FlyInProps } from './FlyIn';
 export { PageShell, type PageShellProps } from './PageShell';
 export { toast, type ToastInput } from './toast';
+
+// Second pass.
+export { LightCard, type LightCardProps } from './Surface';
+export { usePointerLight } from './use-pointer-light';
+export { CountUp, useCountUp, type CountUpProps } from './CountUp';
+export { Meter, type MeterProps } from './Meter';
+export { Sheen, type SheenProps } from './Sheen';
+export { Overline, type OverlineProps } from './Overline';
+export { Stagger, type StaggerProps } from './Stagger';
+export { PhoneFrame, type PhoneFrameProps } from './PhoneFrame';
+export { Segmented, type SegmentedProps } from './Segmented';
+export { SignTick, type SignTickProps } from './SignTick';

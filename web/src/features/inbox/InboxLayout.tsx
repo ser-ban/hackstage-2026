@@ -1,13 +1,17 @@
 import { useRef } from 'react';
-import { Link, Outlet, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Outlet, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { cn, useMeta, useNewOfferIds, useOffer, useOffers } from '@/lib';
-import { PageShell } from '@/ui';
-import { InboxList } from './InboxList';
-import { DEFAULT_VIEW, inboxPath, offerPath, parseView, viewOfOffer, waitingCounts, type InboxView } from './view';
+import { ErrorState, PageShell, Skeleton, Surface } from '@/ui';
+import { EmptySelection } from './EmptySelection';
+import { InboxHeader, InboxList, RowSkeletons } from './InboxList';
+import { useStatusChanges } from './status-changes';
+import { DEFAULT_VIEW, inboxPath, parseView, viewOfOffer, waitingCounts, type InboxView } from './view';
 
 /**
- * The frame of both inbox routes. The list and its poll stay mounted when an offer is opened:
- * from 900 px the list is a 360 px pane beside the detail, under 900 px the detail replaces it.
+ * The frame of both inbox routes, laid out like a mail client. The list and its poll stay mounted
+ * when an offer is opened. From 900 px: the tabs across the top, the list as a pane on the left and
+ * the open offer (or the empty selection) on the right, both as tall as the window with their own
+ * scroll. Under 900 px one of the two fills the page and the page scrolls.
  */
 export function InboxLayout() {
   const { offerId } = useParams();
@@ -27,44 +31,67 @@ export function InboxLayout() {
 
   const meta = useMeta();
   const offers = useOffers({ inbox: view });
-  // Every view's offers, for the numbers on the tabs. In the narrow pane beside a detail the tabs carry none.
+  // Every view's offers, for the numbers on the tabs.
   const all = useOffers();
-  const counts = all.data && !detailOpen ? waitingCounts(all.data.offers) : undefined;
-  const freshIds = useNewOfferIds(offers.isPlaceholderData ? undefined : offers.data?.offers, view);
+  const counts = all.data ? waitingCounts(all.data.offers) : undefined;
+  const list = offers.isPlaceholderData ? undefined : offers.data?.offers;
+  const freshIds = useNewOfferIds(list, view);
+  const changes = useStatusChanges(list, view);
 
-  const manager = meta.data?.managers.find((m) => m.id === view);
+  const managers = meta.data?.managers;
+  const manager = managers?.find((m) => m.id === view);
 
   const onViewChange = (next: InboxView) => {
     if (detailOpen) navigate(inboxPath(next));
     else setSearch({ view: next }, { replace: true });
   };
 
+  // The window minus the bar (48), the page's own padding (16 + 16) and the footer (49).
+  // Under 900 px it is a least height: the list still runs to the foot of the window, and a long offer scrolls the page.
+  const frame = 'flex min-h-[calc(100dvh-129px)] flex-col gap-3 min-[900px]:h-[calc(100dvh-129px)] min-[900px]:min-h-[440px]';
+  const panes =
+    'flex min-h-0 flex-1 flex-col gap-3 min-[900px]:grid min-[900px]:grid-cols-[320px_minmax(0,1fr)] min-[1184px]:grid-cols-[344px_minmax(0,1fr)]';
+
   return (
-    <PageShell area="inbox" identity={manager ? { name: manager.name, detail: manager.contact } : undefined}>
-      <div
-        className={cn(
-          detailOpen && 'min-[900px]:grid min-[900px]:grid-cols-[360px_minmax(0,1fr)] min-[900px]:items-start min-[900px]:gap-8',
-        )}
-      >
-        <div className={cn(detailOpen && 'hidden min-[900px]:block')}>
-          <InboxList
-            view={view}
-            onViewChange={onViewChange}
-            meta={meta}
-            offers={offers}
-            counts={counts}
-            freshIds={freshIds}
-            selectedId={offerId}
-            compact={detailOpen}
-            wrapRow={(id, row) => (
-              <Link to={offerPath(id)} className="block rounded-md text-inherit no-underline">
-                {row}
-              </Link>
-            )}
-          />
+    <PageShell area="inbox" identity={manager ? { name: manager.name, detail: manager.contact } : undefined} className="pb-4 pt-4">
+      {managers === undefined ? (
+        meta.isError ? (
+          <div className={frame}>
+            <Surface level={1} padding="none" className="flex flex-1 items-center justify-center px-6 py-12">
+              <ErrorState onRetry={() => void meta.refetch()} className="rise py-0" />
+            </Surface>
+          </div>
+        ) : (
+          <div className={frame} aria-hidden="true">
+            <div className="flex h-10 shrink-0 items-center gap-5 border-b border-rule-1">
+              <Skeleton width={84} height={10} />
+              <Skeleton width={84} height={10} />
+              <Skeleton width={84} height={10} />
+            </div>
+            <div className={panes}>
+              <Surface level={1} padding="none" className="overflow-hidden max-[899px]:flex-1">
+                <RowSkeletons />
+              </Surface>
+              <Surface level={1} padding="none" className="max-[899px]:hidden" />
+            </div>
+          </div>
+        )
+      ) : (
+        <div className={frame}>
+          <InboxHeader view={view} onViewChange={onViewChange} managers={managers} counts={counts} className={cn(detailOpen && 'max-[899px]:hidden')} />
+          <div className={panes}>
+            <InboxList
+              view={view}
+              offers={offers}
+              freshIds={freshIds}
+              changes={changes}
+              selectedId={offerId}
+              className={cn('max-[899px]:flex-1', detailOpen && 'max-[899px]:hidden')}
+            />
+            {detailOpen ? <Outlet /> : <EmptySelection offers={list} className="hidden min-[900px]:flex" />}
+          </div>
         </div>
-        <Outlet />
-      </div>
+      )}
     </PageShell>
   );
 }

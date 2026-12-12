@@ -1,15 +1,20 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, FileText } from 'lucide-react';
 import { EXAMPLE_BRAND } from '@/app';
 import { useDeal } from '@/lib';
-import { Banner, Button, Chip, EmptyState, ErrorState, PageShell, Skeleton } from '@/ui';
+import { Banner, Button, Chip, EmptyState, ErrorState, PageShell, Skeleton, Stagger, Surface } from '@/ui';
 import { ContractingRows } from './ContractingRows';
 import { ContractPreview } from './ContractPreview';
 import { copy } from './copy';
 import { CountersRow } from './CountersRow';
 import { InvoiceBlock } from './InvoiceBlock';
 import { InvoicePreview } from './InvoicePreview';
+
+// Main column and a 360 px side column from 1150 px, as on the tracker.
+const PAGE = 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start';
+// The panel an empty or failed page shows instead of its content: centred, with the dot grid, down to the fold.
+const STATE_PANEL = 'relative flex min-h-[min(520px,calc(100vh-260px))] items-center justify-center overflow-hidden rounded-lg';
 
 /** `/brand/c/:campaignId/summary`: what was booked, rendered from one server-computed object. */
 export function DealPage() {
@@ -25,33 +30,52 @@ export function DealPage() {
   let body: ReactNode;
   if (deal === undefined) {
     body = query.isError ? (
-      <ErrorState onRetry={() => void query.refetch()} />
+      <Surface level={1} padding="none" className={STATE_PANEL}>
+        <div aria-hidden="true" className="tex-dots" style={{ zIndex: 0 }} />
+        <ErrorState className="relative items-center px-6 text-center" onRetry={() => void query.refetch()} />
+      </Surface>
     ) : (
-      <div className="grid gap-6 lg:grid-cols-2" aria-hidden="true">
-        <Skeleton shape="block" height={300} />
-        <Skeleton shape="block" height={300} />
+      <div className={PAGE} aria-hidden="true">
+        <div className="flex flex-col gap-6">
+          <Skeleton shape="block" height={280} />
+          <Skeleton shape="block" height={180} />
+        </div>
+        <div className="flex flex-col gap-4">
+          <Skeleton shape="block" height={152} />
+          <Skeleton shape="block" height={104} />
+        </div>
       </div>
     );
   } else if (deal.state === 'empty') {
     body = (
-      <EmptyState
-        title={copy.empty}
-        action={
-          <Button asChild variant="ghost">
-            <Link to={trackerPath}>{copy.backToTracker}</Link>
-          </Button>
-        }
-      />
+      <Surface level={1} padding="none" className={STATE_PANEL}>
+        <div aria-hidden="true" className="tex-dots" style={{ zIndex: 0 }} />
+        <EmptyState
+          className="relative items-center px-6 text-center"
+          icon={<FileText />}
+          title={copy.empty}
+          action={
+            <Button asChild variant="ghost">
+              <Link to={trackerPath}>{copy.backToTracker}</Link>
+            </Button>
+          }
+        />
+      </Surface>
     );
   } else {
     body = (
       <>
         {deal.state === 'partial' ? <Banner tone="info">{copy.partial(deal.openOffers)}</Banner> : null}
-        <div className="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
-          <InvoiceBlock deal={deal} onPreview={() => setInvoiceOpen(true)} />
-          <ContractingRows deal={deal} onPreview={setPreviewId} />
+        {/* The documents in the main column; the counted numbers and the budget beside them. */}
+        <div className={PAGE}>
+          <Stagger className="flex min-w-0 flex-col gap-6">
+            <InvoiceBlock deal={deal} onPreview={() => setInvoiceOpen(true)} />
+            <ContractingRows deal={deal} onPreview={setPreviewId} />
+          </Stagger>
+          <Stagger as="aside" className="flex min-w-0 flex-col gap-4">
+            <CountersRow totals={deal.totals} />
+          </Stagger>
         </div>
-        <CountersRow totals={deal.totals} />
         <ContractPreview
           deal={deal}
           line={deal.lines.find((line) => line.offerId === previewId) ?? null}
@@ -64,14 +88,14 @@ export function DealPage() {
 
   return (
     <PageShell area="brand" identity={{ name: brand.name, detail: brand.contact }}>
-      <div className="flex flex-col gap-6">
-        <header className="flex flex-col gap-3">
+      <div className="flex flex-col gap-5">
+        <header className="flex flex-col gap-2">
           {deal !== undefined && deal.state !== 'empty' ? (
-            <Button asChild variant="quiet" size="sm" iconLeft={<ArrowLeft aria-hidden="true" size={18} />} className="self-start px-0">
+            <Button asChild variant="quiet" size="sm" iconLeft={<ArrowLeft aria-hidden="true" />} className="-ml-2.5 self-start">
               <Link to={trackerPath}>{copy.backToTracker}</Link>
             </Button>
           ) : null}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <h1 className="m-0 text-h1 text-fg-1">{copy.title}</h1>
             <Chip>{copy.tag}</Chip>
           </div>

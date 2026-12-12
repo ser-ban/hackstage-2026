@@ -14,8 +14,8 @@ interface ToastItem extends ToastInput {
 }
 
 const MAX_STACK = 3;
-/** Room for the exit animation (dur-move) before the node is dropped. */
-const EXIT_MS = 400;
+/** Room for the exit animation (220 ms) before the node is dropped. */
+const EXIT_MS = 220;
 
 let items: ToastItem[] = [];
 let nextId = 1;
@@ -59,22 +59,22 @@ export function ToastHost() {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed bottom-6 right-6 z-toast flex w-[min(380px,calc(100vw-48px))] flex-col gap-3"
+      className="pointer-events-none fixed bottom-5 right-5 z-toast flex w-[min(340px,calc(100vw-40px))] flex-col gap-2"
     >
       {list.map((t) => (
         <div
           key={t.id}
           data-tone={t.tone ?? 'neutral'}
-          className={`lift-3 pointer-events-auto rounded-lg p-4 ${t.leaving ? 'anim-sink-out' : 'anim-rise-in'}`}
+          className={`lift-3 pointer-events-auto rounded-lg px-3.5 py-3 ${t.leaving ? 'anim-sink-out' : 'anim-rise-in'}`}
         >
-          <p className="m-0 flex items-baseline gap-2 text-body font-[560] text-fg-1">
+          <p className="m-0 flex items-baseline gap-2 text-[13px] font-[560] leading-[18px] text-fg-1">
             {t.tone === 'live' ? (
-              <span aria-hidden="true" className="anim-pulse-twice h-1.5 w-1.5 shrink-0 -translate-y-0.5 rounded-full bg-match" />
+              <span aria-hidden="true" className="anim-pulse-twice h-1.5 w-1.5 shrink-0 -translate-y-px rounded-full bg-match" />
             ) : null}
-            {t.tone === 'error' ? <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 -translate-y-0.5 rounded-full bg-state-no" /> : null}
+            {t.tone === 'error' ? <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 -translate-y-px rounded-full bg-state-no" /> : null}
             <span className="min-w-0">{t.title}</span>
           </p>
-          {t.body ? <div className="mt-1 text-body text-fg-2">{t.body}</div> : null}
+          {t.body ? <div className="mt-0.5 text-label text-fg-2">{t.body}</div> : null}
         </div>
       ))}
     </div>

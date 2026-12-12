@@ -19,6 +19,10 @@ export interface SheetProps {
   className?: string;
 }
 
+/** The close control of Sheet and Dialog. */
+export const closeButton =
+  'press inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] text-fg-3 hover:bg-tint-2 hover:text-fg-1';
+
 /** The drawer. Radix dialog underneath: focus trapped and restored, Esc closes. */
 export function Sheet({ open, onOpenChange, title, description, side = 'right', width = 'md', footer, children, className }: SheetProps) {
   const restoreFocus = useOpener(open);
@@ -33,31 +37,31 @@ export function Sheet({ open, onOpenChange, title, description, side = 'right', 
           className={cn(
             'lift-3 fixed z-sheet flex flex-col text-fg-1 outline-none',
             'inset-x-0 bottom-0 max-h-[90vh] rounded-t-lg',
+            // From 560 px the drawer floats 8 px inside the window, so its ring and radius read on all sides.
             side === 'right' &&
               (width === 'lg'
-                ? 'sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-[640px] sm:max-w-full sm:rounded-none sm:rounded-l-lg'
-                : 'sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-[480px] sm:max-w-full sm:rounded-none sm:rounded-l-lg'),
+                ? 'sm:inset-y-2 sm:left-auto sm:right-2 sm:max-h-none sm:w-[600px] sm:max-w-[calc(100%-16px)] sm:rounded-lg'
+                : 'sm:inset-y-2 sm:left-auto sm:right-2 sm:max-h-none sm:w-[440px] sm:max-w-[calc(100%-16px)] sm:rounded-lg'),
             className,
           )}
         >
-          <header className="flex items-start justify-between gap-4 px-6 pb-4 pt-6">
+          <header className="flex shrink-0 items-start justify-between gap-4 border-b border-rule-1 px-5 pb-3.5 pt-4">
             <div className="min-w-0">
               <RadixDialog.Title className="m-0 text-h2 text-fg-1">{title}</RadixDialog.Title>
               {description ? (
-                <RadixDialog.Description className="m-0 mt-1 text-body text-fg-3">{description}</RadixDialog.Description>
+                <RadixDialog.Description className="m-0 mt-0.5 text-label text-fg-3">{description}</RadixDialog.Description>
               ) : (
                 <RadixDialog.Description className="sr-only">{title}</RadixDialog.Description>
               )}
             </div>
-            <RadixDialog.Close
-              aria-label="Close"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-fg-2 hover:bg-surface-3 hover:text-fg-1"
-            >
-              <X aria-hidden="true" size={18} />
+            <RadixDialog.Close aria-label="Close" className={cn(closeButton, '-mr-1.5 -mt-0.5')}>
+              <X aria-hidden="true" size={15} />
             </RadixDialog.Close>
           </header>
-          <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">{children}</div>
-          {footer ? <footer className="sticky bottom-0 border-t border-rule-2 bg-surface-2 px-6 py-4">{footer}</footer> : null}
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">{children}</div>
+          {footer ? (
+            <footer className="sticky bottom-0 shrink-0 rounded-b-lg border-t border-rule-1 bg-surface-1 px-5 py-3.5 max-sm:rounded-none">{footer}</footer>
+          ) : null}
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>
