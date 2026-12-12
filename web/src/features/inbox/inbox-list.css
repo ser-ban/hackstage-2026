@@ -12,11 +12,11 @@
   padding: 40px 48px;
 }
 
-/* Block 1: the title with the roster line, and the roster switcher. */
+/* Block 1: the title, and "Who are you?". */
 .inbox-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 20px 32px;
 }
@@ -31,12 +31,6 @@
   line-height: 1;
   letter-spacing: -0.01em;
   text-transform: uppercase;
-}
-.inbox-roster-line {
-  margin: 10px 0 0;
-  color: var(--text-3);
-  font-size: 14px;
-  line-height: 20px;
 }
 /* "Who are you?": a small label and one button that names the point of view; it opens a short list. */
 .inbox-pov {

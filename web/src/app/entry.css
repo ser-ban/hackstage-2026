@@ -22,8 +22,6 @@
   height: clamp(240px, 30vh, 290px);
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
 }
 .entry-field .mf-captions {
   display: none;
@@ -58,22 +56,6 @@
 }
 
 /* The search: one line and its action. The brief goes to the composer. */
-.entry-search {
-  display: flex;
-  max-width: 620px;
-  align-items: center;
-  gap: 10px;
-  margin-top: clamp(16px, 2.8vh, 26px);
-}
-.entry-search-field {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 48px;
-  padding: 0 20px;
-  border-radius: var(--radius-full);
-  font-size: 16px;
-}
-
 /* The three role cards. Their text lines up with the headline: the row reaches out by the cards' own padding. */
 .entry-roles {
   display: grid;

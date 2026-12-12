@@ -1,22 +1,15 @@
-import { useState } from 'react';
-import type { CSSProperties, FormEvent } from 'react';
+import type { CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { inboxPath } from '@/features/inbox/view';
 import { useField } from '@/lib';
-import { Button } from '@/ui';
 import { MatchField } from '@/viz';
-import { briefPrefillPath } from './brief-prefill';
 import './entry.css';
 
 // Checked against docs/16-copy-rules.md and the no-ai-slop skill.
 const copy = {
   headline: "A brand's brief becomes a booked deal.",
   lead: 'Write what you are promoting. See which Romanian artists and creators fit and why, send offers, and get an answer from their manager.',
-  // The search: the same words as the composer it hands the brief to.
-  briefLabel: 'Your brief',
-  briefPlaceholder: 'What are you promoting?',
-  find: 'Find who fits',
 } as const;
 
 const ROLES = [
@@ -31,20 +24,12 @@ const fieldVars = { '--mf-bg': 'transparent', '--mf-caption-min': '0px' } as CSS
 
 /**
  * `/`, under the film (docs/19-frontend-reference.md, section 5). On the left what the product
- * does, in a headline and one sentence, and the search: a brief typed here is handed to the
- * composer (`/brand`), where the search runs. On the right the match visual at rest: every dot is
- * one profile in the data, around the ring they are gathered into when a brief is searched. Then
- * the three ways in, as role cards. A card is one link; it has no fill and no border at rest.
+ * does, in a headline and one sentence. On the right the match visual at rest: every dot is one
+ * profile in the data, on a globe. Then the three ways in, as role cards. A card is one link; it
+ * has no fill and no border at rest. A brief is written on `/brand`, not here.
  */
 export function EntryDoors() {
   const field = useField();
-  const navigate = useNavigate();
-  const [brief, setBrief] = useState('');
-  const onSearch = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const text = brief.trim();
-    navigate(text === '' ? '/brand' : briefPrefillPath(text));
-  };
 
   return (
     <section className="entry">
@@ -52,21 +37,6 @@ export function EntryDoors() {
         <div className="min-w-0">
           <h1 className="entry-title">{copy.headline}</h1>
           <p className="entry-lead">{copy.lead}</p>
-          <form role="search" className="entry-search" onSubmit={onSearch}>
-            <input
-              type="text"
-              className="field entry-search-field"
-              value={brief}
-              onChange={(e) => setBrief(e.target.value)}
-              aria-label={copy.briefLabel}
-              placeholder={copy.briefPlaceholder}
-              maxLength={2000}
-              autoComplete="off"
-            />
-            <Button type="submit" size="lg">
-              {copy.find}
-            </Button>
-          </form>
         </div>
         {/* Decoration for assistive technology: the sentence beside it says what it shows. */}
         <div aria-hidden="true" className="entry-field" style={fieldVars}>

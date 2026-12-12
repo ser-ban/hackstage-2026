@@ -185,7 +185,6 @@ export function InboxIndexLoading() {
       <div className="inbox-head">
         <div className="inbox-head-text">
           <Skeleton width={148} height={36} />
-          <Skeleton width={320} height={12} className="mt-3" />
         </div>
         <Skeleton width={248} height={44} />
       </div>
@@ -196,16 +195,15 @@ export function InboxIndexLoading() {
 }
 
 /**
- * The inbox while no offer is open (docs/07-design.md section 9): the title with the roster line,
- * the small "Who are you?" that sets the point of view, the status filter and one list of offers
- * across the content width.
+ * The inbox while no offer is open (docs/07-design.md section 9): the title, the small "Who are
+ * you?" that sets the point of view, the status filter and one list of offers across the content
+ * width.
  */
 export function InboxIndex({ view, onViewChange, managers, counts, offers, freshIds, filter, onFilterChange }: InboxIndexProps) {
   const povs: Pov[] = [
     ...managers.map((m) => ({ value: m.id as InboxView, label: m.name, avatarId: m.name })),
     { value: 'independent', label: copy.tabIndependents, avatarId: 'independent' },
   ];
-  const manager = managers.find((m) => m.id === view);
   // While another roster's list is still on screen as a placeholder, show the loading rows, not the wrong offers.
   const list = offers.isPlaceholderData ? undefined : offers.data?.offers;
   const totals = list ? filterCounts(list) : undefined;
@@ -238,7 +236,6 @@ export function InboxIndex({ view, onViewChange, managers, counts, offers, fresh
       <div className="inbox-head">
         <div className="inbox-head-text">
           <h1 className="inbox-title">{copy.title}</h1>
-          <p className="inbox-roster-line">{manager ? copy.managerHeader(manager.name, manager.rosterByKind) : copy.independentsNote}</p>
         </div>
         <PovPicker view={view} onViewChange={onViewChange} povs={povs} counts={counts} />
       </div>

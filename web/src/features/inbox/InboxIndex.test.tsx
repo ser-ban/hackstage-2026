@@ -83,9 +83,9 @@ describe('InboxIndex (the inbox while no offer is open)', () => {
     expect(none).toContain('No offers here yet.');
   });
 
-  it('has the title and the roster line the app already showed', () => {
+  it('has the title alone: no roster line under it', () => {
     const html = render('all');
     expect(html).toContain('<h1 class="inbox-title">Inbox</h1>');
-    expect(html).toContain('Velar Music. 13 artists and 10 creators on the roster. Example.');
+    expect(html).not.toContain('on the roster');
   });
 });

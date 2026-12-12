@@ -528,9 +528,9 @@ the feature's own files.
 720 px the padding is 24 px 16 px. In a window shorter than 640 px the top and bottom padding is
 24 px and the gap 20 px, so the four example offers fit a 1024 x 576 screen without scrolling.
 
-1. **Header row**, wraps, aligned to the bottom. Left: the title "Inbox" (40 px, weight 700,
-   line-height 1, tracking -0.01em, capitals by style), and 10 px under it the roster line the app
-   already had, 14 px, `text-3`. Right: a small question, "Who are you?" (14 px, `text-3`), and
+1. **Header row**, wraps, centred on its line. Left: the title "Inbox" (40 px, weight 700,
+   line-height 1, tracking -0.01em, capitals by style), alone: the roster line that stood under it
+   was taken out (Miriam: it crowded the page). Right: a small question, "Who are you?" (14 px, `text-3`), and
    one button that answers it with the point of view in use: 44 px high, radius 999 px, a 1 px
    `line-2` border, a 28 px avatar, the name (14 px, weight 600, `text-1`) and a chevron. Hover
    and open: `surface-2`, a `line-3` border; open turns the chevron over. It opens a short list
@@ -581,5 +581,6 @@ Loading shows three still rows; an error shows the retry in the panel's place.
 hover and colour, 240 ms for the chevron. An offer that arrives while the list is open rises in
 (`rise`). Amounts never move. With reduced motion every transition is off.
 
-**Left out on this screen**, by the request that shaped it: the dashed "example" ring round the
-avatar, the unread dot (the New chip and the heavier name say it) and the time of the offer.
+**Left out on this screen**, by the requests that shaped it: the roster line under the title, the
+dashed "example" ring round the avatar, the unread dot (the New chip and the heavier name say it)
+and the time of the offer.

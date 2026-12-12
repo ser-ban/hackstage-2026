@@ -152,3 +152,31 @@ lead can lift it. Also left as they are, each for its own reason: "Demo. Templat
 paid, signed or filed." on the documents, "AI-generated preview. Fictional example. Not
 published." and "Fictional person. Generated face." on generated pictures, and the line of the
 demo view in the inbox.
+
+## 8. The first page and the brand page, later the same evening
+
+Asked by Miriam on Sat 12 Dec, after the globe:
+
+- **`/`.** The brief search (the "What are you promoting?" field and "Find who fits") is gone from
+  the first page. A brief is written on `/brand`. The globe beside the headline has no mask.
+- **`/brand`, the heading.** "Write a brief. See who fits and why." is the `h1` size (30 px), one
+  line on a wide window, in place of the display size.
+- **`/brand`, the templates.** "Start from a template" is a row of large tiles
+  (`web/src/features/brand/TemplateCards.tsx`): one button per template, at least 118 px wide and
+  112 px high, radius 18 px, a 24 px glyph at the top and the name at the bottom (15 px, weight
+  600), 12 px apart. The one in the brief box carries the accent edge and a tick. The sizes are
+  from Apple's guidance read for this (controls of at least 44 pt, a headline of 15 to 17 pt
+  semibold); a web page takes those as principles, not as platform rules.
+- **`/brand`, sample briefs.** The whole "Sample briefs" row is gone, with `SampleChips.tsx`. The
+  server still holds the samples and their saved results; a brief with the same words still gets
+  its saved result, but nothing on the page offers one. `10-demo-script.md` starts from a sample
+  brief: PITCH has to know.
+- **The globe out of its frame, as a ball.** At rest on `/brand` the Field has no panel round it
+  (`.mf-free` in `matchfield.css`): the globe stands on the page, with the count line centred
+  under it. During a match it is the framed panel again, with its bar. On level 3 the globe is
+  drawn as a solid ball: a body lit from the upper left, a shadow under it, the far dots behind
+  the body and the near ones on it, larger towards the viewer, and the ring in the plane of the
+  equator, passing behind the ball and in front of it. This is one more step away from
+  `08-match-field.md` ("a flat field with depth, not a globe"); the points for the lead in
+  section 6 stand.
+

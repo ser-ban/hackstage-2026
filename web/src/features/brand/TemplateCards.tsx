@@ -1,10 +1,12 @@
+import { BadgeCheck, CalendarDays, Check, FileText, Music, Rocket, Smartphone, type LucideIcon } from 'lucide-react';
 import type { BriefTemplate } from '@shared/contracts';
-import { Chip, Overline, Stagger } from '@/ui';
+import { cn } from '@/lib/cn';
+import { Overline, Stagger } from '@/ui';
 import { copy } from './copy';
 
 export type TemplateLang = 'ro' | 'en';
 
-export interface TemplateChipsProps {
+export interface TemplateCardsProps {
   templates: BriefTemplate[];
   /** Which language's templates are shown; the switch itself sits in the composer's footer bar. */
   lang: TemplateLang;
@@ -12,22 +14,56 @@ export interface TemplateChipsProps {
   onPick: (template: BriefTemplate) => void;
 }
 
-/** "Start from a template": one compact row of chips under its overline, filtered by the RO / EN switch. */
-export function TemplateChips({ templates, lang, text, onPick }: TemplateChipsProps) {
+// One glyph per kind of template, read from its id (`t_launch_ro`, `t_song_en`); a kind this file
+// does not know gets the plain sheet.
+const GLYPHS: Record<string, LucideIcon> = {
+  launch: Rocket,
+  event: CalendarDays,
+  app: Smartphone,
+  song: Music,
+  ambassador: BadgeCheck,
+};
+const glyphOf = (id: string): LucideIcon => GLYPHS[id.replace(/^t_/, '').replace(/_(ro|en)$/, '')] ?? FileText;
+
+/**
+ * "Start from a template": a row of large tiles, one per template of the chosen language. A tile
+ * is one button, at least 118 px wide and 112 px high, with a glyph at the top and the template's
+ * name at the bottom; the one whose text is in the brief box is marked with the accent and a tick.
+ * Sizes follow Apple's guidance for controls and type: a target well above 44 px, a 15 px label.
+ */
+export function TemplateCards({ templates, lang, text, onPick }: TemplateCardsProps) {
   if (templates.length === 0) return null;
   const shown = templates.filter((t) => t.lang === lang);
   return (
-    <div role="group" aria-label={copy.templatesLabel} className="flex flex-col gap-2">
+    <div role="group" aria-label={copy.templatesLabel} className="flex flex-col gap-3">
       <Overline as="span" rule>
         {copy.templatesLabel}
       </Overline>
-      {/* Keyed by language: the other set settles in, chip by chip. */}
-      <Stagger key={lang} className="flex min-h-6 flex-wrap gap-1.5">
-        {shown.map((t) => (
-          <Chip key={t.id} onClick={() => onPick(t)} selected={text === t.text}>
-            {t.label}
-          </Chip>
-        ))}
+      {/* Keyed by language: the other set settles in, tile by tile. */}
+      <Stagger key={lang} className="grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-3">
+        {shown.map((t) => {
+          const Glyph = glyphOf(t.id);
+          const selected = text === t.text;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => onPick(t)}
+              className={cn(
+                'press relative flex min-h-[112px] cursor-pointer flex-col items-start justify-between gap-3 rounded-[18px] border-0 p-3.5 text-left',
+                'transition-[background-color,box-shadow,color] duration-quick ease-stage',
+                selected
+                  ? 'bg-match-wash text-fg-1 shadow-[inset_0_0_0_1.5px_var(--accent)]'
+                  : 'bg-surface-1 text-fg-2 shadow-[inset_0_0_0_1px_var(--rule-1)] hover:bg-surface-2 hover:text-fg-1 hover:shadow-[inset_0_0_0_1px_var(--rule-2)]',
+              )}
+            >
+              <Glyph aria-hidden="true" size={24} strokeWidth={1.8} className={selected ? 'text-match' : 'text-fg-1'} />
+              {selected ? <Check aria-hidden="true" size={16} strokeWidth={2.4} className="absolute right-3.5 top-3.5 text-match" /> : null}
+              <span className="text-[15px] font-[600] leading-5">{t.label}</span>
+            </button>
+          );
+        })}
       </Stagger>
     </div>
   );

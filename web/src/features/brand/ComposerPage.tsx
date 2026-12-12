@@ -12,8 +12,7 @@ import { BriefQuote } from './BriefQuote';
 import { findBracket, hasBrackets } from './brackets';
 import { CandidatePanel } from './CandidatePanel';
 import { copy } from './copy';
-import { SampleChips } from './SampleChips';
-import { TemplateChips, type TemplateLang } from './TemplateChips';
+import { TemplateCards, type TemplateLang } from './TemplateCards';
 
 const MAX_LEN = 2000;
 const MIN_LEN = 5;
@@ -120,12 +119,6 @@ export function ComposerPage() {
     }, 0);
   };
 
-  const pickSample = (sample: { text: string; blank?: { start: number; end: number } }) => {
-    setText(sample.text);
-    setFailure(null);
-    selectIn(sample.blank ?? null);
-  };
-
   const pickTemplate = (value: string) => {
     setText(value);
     setFailure(null);
@@ -165,7 +158,7 @@ export function ComposerPage() {
   const hint = unfilled ? copy.fillBrackets : text.trim().length < MIN_LEN ? copy.submitHint : null;
   return (
     <PageShell area="brand" register={busy ? 'tool' : 'stage'} identity={{ name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact }}>
-      {/* Resting: the composer column and the framed Field beside it from 1150 px (one column below, Field last).
+      {/* Resting: the composer column and the globe, standing free, beside it from 980 px (one column below, globe last).
           Waiting: the Field takes the main column and the brief becomes the side column. */}
       <div
         className={
@@ -182,7 +175,7 @@ export function ComposerPage() {
           // The column starts a fixed step below the Field's top edge on a tall window, so a message that
           // appears in the composer never moves the headline.
           <Stagger className="flex min-w-0 flex-col gap-5 lg:pt-[clamp(0px,calc((100vh-756px)*0.5),88px)]">
-            <h1 className="m-0 text-display text-fg-1 lg:mb-2">{copy.heading}</h1>
+            <h1 className="m-0 text-h1 text-fg-1 [text-wrap:balance]">{copy.heading}</h1>
 
             {/* The composer: the field on top, a footer bar with the count, the template language and the one primary button. */}
             <div
@@ -263,22 +256,15 @@ export function ComposerPage() {
             {meta.isError ? (
               <ErrorState title={copy.pageDataError} onRetry={() => void meta.refetch()} />
             ) : meta.data ? (
-              <div className="flex flex-col gap-4">
-                <TemplateChips templates={meta.data.briefTemplates} lang={lang} text={text} onPick={(t) => pickTemplate(t.text)} />
-                <SampleChips samples={meta.data.sampleBriefs} text={text} onPick={pickSample} />
-              </div>
+              <TemplateCards templates={meta.data.briefTemplates} lang={lang} text={text} onPick={(t) => pickTemplate(t.text)} />
             ) : (
-              <div aria-hidden="true" className="flex flex-col gap-4">
-                {[0, 1].map((row) => (
-                  <div key={row} className="flex flex-col gap-2.5">
-                    <Skeleton width={132} height={10} />
-                    <div className="flex gap-1.5">
-                      {[92, 76, 84, 104].map((w) => (
-                        <Skeleton key={w} width={w} height={24} />
-                      ))}
-                    </div>
-                  </div>
-                ))}
+              <div aria-hidden="true" className="flex flex-col gap-3">
+                <Skeleton width={132} height={10} />
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-3">
+                  {[0, 1, 2, 3, 4].map((i) => (
+                    <Skeleton key={i} shape="block" height={112} className="rounded-[18px]" />
+                  ))}
+                </div>
               </div>
             )}
           </Stagger>
@@ -286,11 +272,12 @@ export function ComposerPage() {
 
         {meta.isError ? null : (
           <figure
+            // At rest the globe stands free on the page; during a match it is the framed panel with its bar.
             className={cn(
-              'mf-frame m-0 flex min-w-0 flex-col',
+              'm-0 flex min-w-0 flex-col',
               busy
-                ? 'h-[clamp(320px,calc(100vh-356px),640px)] lg:col-start-1 lg:row-start-1 lg:h-[calc(100vh_-_var(--nav-h)_-_117px)] lg:max-h-[760px] lg:min-h-[480px]'
-                : 'settle-item h-[340px] lg:h-[calc(100vh_-_var(--nav-h)_-_117px)] lg:max-h-[700px] lg:min-h-[460px]',
+                ? 'mf-frame h-[clamp(320px,calc(100vh-356px),640px)] lg:col-start-1 lg:row-start-1 lg:h-[calc(100vh_-_var(--nav-h)_-_117px)] lg:max-h-[760px] lg:min-h-[480px]'
+                : 'mf-free settle-item h-[340px] lg:h-[calc(100vh_-_var(--nav-h)_-_117px)] lg:max-h-[620px] lg:min-h-[420px]',
             )}
             style={busy ? undefined : ({ '--i': 2 } as CSSProperties)}
           >
@@ -321,8 +308,12 @@ export function ComposerPage() {
                   onResolved={onResolved}
                   className="absolute inset-0"
                 />
-              ) : (
+              ) : busy ? (
                 <Skeleton shape="block" height="100%" className="rounded-none" />
+              ) : (
+                <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
+                  <Skeleton shape="circle" width={240} />
+                </div>
               )}
             </div>
           </figure>
