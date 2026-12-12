@@ -1163,6 +1163,10 @@ button:hover > .nudge {
   @page {
     margin: 16mm;
   }
+  /* The screen is dark; paper is not. Without this a print with background graphics on has a near-black page around the document. */
+  :root {
+    color-scheme: light !important;
+  }
   html,
   html body,
   html body[data-scroll-locked] {
@@ -1199,7 +1203,8 @@ button:hover > .nudge {
   }
   [data-paper] {
     container-type: normal !important;
-    position: static !important;
+    /* In flow, and the frame of its own watermark: with several papers in one print each keeps its mark. */
+    position: relative !important;
     width: auto !important;
     max-width: none !important;
     margin: 0 !important;
@@ -1213,8 +1218,10 @@ button:hover > .nudge {
   [data-paper] + [data-paper] {
     break-before: page;
   }
+  /* Room above the title: the accent of a capital (FACTURĂ) rises above its line, and on a page that
+     starts with a paper it would otherwise be drawn at the foot of the page before. */
   [data-paper-body] {
-    padding: 0 !important;
+    padding: 3mm 0 0 !important;
   }
 }
 
