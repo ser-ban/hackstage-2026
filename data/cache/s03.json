@@ -376,7 +376,7 @@
       },
       {
         "rank": 4,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "Beauty tutorials focus on accessible products and everyday makeup for students and working women.",
         "reasonSource": "ai",
         "evidence": [
@@ -429,7 +429,7 @@
       },
       {
         "rank": 5,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "Beauty reviews cover how products wear on skin, with an audience interested in personal care.",
         "reasonSource": "ai",
         "evidence": [
@@ -475,7 +475,7 @@
       },
       {
         "rank": 6,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "Instagram beauty content features detailed nail designs and salon work.",
         "reasonSource": "ai",
         "evidence": [
@@ -520,7 +520,7 @@
       },
       {
         "rank": 7,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "Instagram beauty tutorials cover grooming and at-home care routines.",
         "reasonSource": "ai",
         "evidence": [

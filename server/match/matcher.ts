@@ -306,7 +306,7 @@ export class Matcher {
       const template = templateCaveat(pick.v, brief, coverage);
       const caveat = pick.ai ? (pick.ai.caveat ?? template) : template;
       return {
-        fitLevel: fitLevelOf(coverage.level, pick.v.violations.length, caveat),
+        fitLevel: capFitLevel(fitLevelOf(coverage.level, pick.v.violations.length, caveat), pick.v, brief),
         reason: pick.ai ? pick.ai.reason : templateReason(pick.v, brief),
         reasonSource: pick.ai ? ("ai" as const) : ("template" as const),
         evidence: pick.ai && pick.ai.evidence.length > 0 ? pick.ai.evidence.slice(0, 3) : templateEvidence(pick.v),
@@ -371,6 +371,36 @@ export function fitLevelOf(level: Coverage["level"], relaxations: number, caveat
   // Under thin coverage the banner says "the closest matches, not good ones": no item is strong.
   if (level === "thin" || relaxations === 1 || caveat !== null) return "partial";
   return "strong";
+}
+
+/** Does the profile's own text speak of the audience the brief names ("18-24", "studenți")? */
+export function audienceMatches(v: Verdict, brief: ParsedBrief): boolean {
+  if (brief.audience === null) return false;
+  const wanted = tokens(brief.audience);
+  // An age range counts when the profile names the same numbers; a word when the profile has it.
+  const numbers = wanted.filter((token) => /^\d+$/.test(token));
+  if (numbers.length > 0 && numbers.every((number) => v.entry.words.includes(number))) return true;
+  return wanted.some((token) => {
+    const root = stem(token);
+    return !/^\d+$/.test(token) && root.length >= 4 && v.entry.words.some((word) => word.startsWith(root));
+  });
+}
+
+/**
+ * Caps on the fit level that a person reading the card would agree with, applied by code after
+ * the rule above and after the model, in both tiers. A level that is always "strong" tells the
+ * brand nothing.
+ * - The brief names cities and the profile is in none of them: at most `partial`.
+ * - The brief names platforms and the profile's platform is none of them: at most `partial`.
+ * - The brief names niches and the profile has none of them, and its own text does not speak of
+ *   the brief's audience either: `loose`.
+ * The reason and the caveat stay as they were written.
+ */
+export function capFitLevel(level: FitLevel, v: Verdict, brief: ParsedBrief): FitLevel {
+  if (brief.niches.length > 0 && v.matched.niche === null && !audienceMatches(v, brief)) return "loose";
+  const offCity = brief.cities.length > 0 && !v.matched.city;
+  const offPlatform = brief.platforms.length > 0 && !brief.platforms.includes(v.entry.profile.card.platform);
+  return level === "strong" && (offCity || offPlatform) ? "partial" : level;
 }
 
 /**

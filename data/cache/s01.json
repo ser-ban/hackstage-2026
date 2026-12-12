@@ -596,7 +596,7 @@
       },
       {
         "rank": 3,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "DJ-ul publică seturi de festival și conținut din backstage, potrivit pentru o activare muzicală de vară.",
         "reasonSource": "ai",
         "evidence": [
@@ -747,7 +747,7 @@
       },
       {
         "rank": 6,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "Sketch-urile despre generația Z includ joburi de vară și situații familiare publicului tânăr.",
         "reasonSource": "ai",
         "evidence": [
@@ -796,7 +796,7 @@
       },
       {
         "rank": 7,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "Antrenamentele de calisthenics în parcuri vizează studenți și începători.",
         "reasonSource": "ai",
         "evidence": [

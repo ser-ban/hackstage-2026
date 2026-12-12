@@ -22,6 +22,7 @@ import { TALK_STILL_SIZE, type ImageAdapter, type ImageReference, type TalkAdapt
 import { describeScene, type SceneContext } from "./preview-scene";
 import type { SavedClips } from "./saved-clips";
 import { soundPrompt, type SoundAdapter } from "./sound";
+import type { ClipTranscoder } from "./transcode";
 import { describeTalk } from "./talk-scene";
 import { spokenText, talkSpokenText, type Pronunciation, type VoiceAdapter } from "./voice";
 
@@ -54,6 +55,12 @@ export interface PreviewRunnerOptions {
    * (likeness matters more than liveliness when a face is on screen). Absent: `voice`.
    */
   talkVoice?: VoiceAdapter | null;
+  /**
+   * What ffmpeg does to a downloaded clip where the runtime has it: a lighter file that plays
+   * from its first bytes, and the camera drift for a talking clip. Null or absent: the clip is
+   * served as the provider returned it.
+   */
+  transcode?: ClipTranscoder | null;
   /** The sound bed of a faceless clip. Null or absent, or no public address: no bed. */
   sound?: SoundAdapter | null;
   bedTimeoutMs?: number;
@@ -284,7 +291,9 @@ export class PreviewRunner {
         if (state === "completed") break;
       }
 
-      const clip = await video.download(job, controller.signal);
+      const raw = await video.download(job, controller.signal);
+      clearTimeout(cap);
+      const clip = this.options.transcode ? await this.options.transcode.slim(raw, { drift: false }) : raw;
       writeFileSync(path.join(runtimeDir, `${name}.mp4`), clip);
       const spoken = await voiceJob;
       const ready: ContentPreview = {
@@ -401,7 +410,10 @@ export class PreviewRunner {
         if (now === "completed") break;
       }
 
-      const clip = await talk.download(job, controller.signal);
+      const raw = await talk.download(job, controller.signal);
+      clearTimeout(cap);
+      // A frame that never moves reads as generated: the drift of the saved clips, when ffmpeg is here.
+      const clip = this.options.transcode ? await this.options.transcode.slim(raw, { drift: true }) : raw;
       writeFileSync(path.join(runtimeDir, `${name}.mp4`), clip);
       // The voice is inside the clip: no separate audio is offered.
       target.update({ ...state, status: "ready", url: `${MEDIA_ROUTE}/${name}.mp4`, posterUrl, voice: voice.kind });
