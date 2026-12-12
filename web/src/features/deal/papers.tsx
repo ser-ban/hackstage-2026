@@ -220,22 +220,25 @@ export function ContractPaper({ brand, line, disclaimer, campaign }: ContractPap
   return (
     <Paper title={copy.contractTitle[line.contractType]} watermark={copy.watermark} footnote={disclaimer}>
       <dl className="m-0 divide-y divide-rule-1 border-y border-rule-1">
-        {brand ? (
-          <div className={ROW}>
-            <dt className={TERM}>{copy.contract.brand}</dt>
-            <dd className="m-0">
-              {brand.name}, {brand.contact}
-            </dd>
-          </div>
-        ) : null}
         <div className={ROW}>
-          <dt className={TERM}>{copy.contract.creator}</dt>
-          <dd className="m-0">{line.viaManager !== null ? copy.contract.viaFor(line.viaManager, line.creator.name) : line.creator.name}</dd>
+          <dt className={TERM}>{copy.contract.parties}</dt>
+          <dd className="m-0">
+            {copy.contract.partiesValue(line.viaManager !== null ? copy.contract.viaFor(line.viaManager, line.creator.name) : line.creator.name)}
+          </dd>
         </div>
         {campaign ? (
           <div className={ROW}>
             <dt className={TERM}>{copy.campaign}</dt>
             <dd className="m-0">{campaign}</dd>
+          </div>
+        ) : null}
+        {brand ? (
+          <div className={ROW}>
+            <dt className={TERM}>{copy.contract.brand}</dt>
+            <dd className="m-0">
+              {brand.name}, {brand.contact}
+              <span className="block text-label text-fg-3">{copy.contract.brandNote}</span>
+            </dd>
           </div>
         ) : null}
         <div className={ROW}>

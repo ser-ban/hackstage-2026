@@ -58,10 +58,11 @@ export const copy = {
     commission: (pct: number) => `Your commission is ${pct}%`,
     tax: (pct: number) => `Income tax withheld at source (${pct}%)`,
     receives: (name: string) => `${name} receives`,
-    noteCompany: 'Invoiced through your company. No withholding.',
-    noteIndividual: 'Copyright-assignment contract (template). Example for an individual with no company.',
+    // Decision B14: the product is the payer of the fee; the company invoices it.
+    noteCompany: `Your company invoices ${APP_NAME}. No withholding.`,
+    noteIndividual: `Copyright-assignment contract with ${APP_NAME} (template). Example for an individual with no company.`,
     // The limits of the 6% (decision B7), as a second line of the note.
-    noteIndividualLimits: 'Applies when the fee is copyright income. Withheld by the payer of the fee. Social contributions not included.',
+    noteIndividualLimits: `Applies when the fee is copyright income. Withheld by ${APP_NAME}, the payer of the fee. Social contributions not included.`,
   },
   priceCheck: {
     below: {

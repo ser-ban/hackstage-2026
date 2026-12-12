@@ -415,6 +415,12 @@ Sanity points (these are unit tests):
 
 `lines` are `DealLine`; `totals` is `DealTotals`.
 
+Who is who (decision B14): {APP_NAME} is the issuer of the invoice and the payer of every line's
+fee. `payee` is who {APP_NAME} passes the fee on to: the manager's company (`viaManager`), which
+invoices {APP_NAME}, or the individual, from whose fee {APP_NAME} withholds `withheldCents`.
+`netToPayeeCents` is what that payee receives. `brand` is who the invoice is billed to and the
+beneficiary named on the contracts; it is not a party that pays a creator. No field changed.
+
 | Quantity | Formula | Worked example (B12) |
 |---|---|---|
 | line fee | `agreedPriceCents` of an accepted offer | 400 000; 150 000 |

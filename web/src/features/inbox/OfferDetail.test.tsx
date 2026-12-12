@@ -107,8 +107,10 @@ describe('OfferDetail, closed offers', () => {
     });
     const html = render(individual);
     expect(html).toContain('Income tax withheld at source (6%)');
-    expect(html).toContain('Applies when the fee is copyright income. Withheld by the payer of the fee. Social contributions not included.');
+    expect(html).toContain('Applies when the fee is copyright income. Withheld by Lyren, the payer of the fee. Social contributions not included.');
     // A company's offer has no withholding, so it does not carry the line.
     expect(render(accepted)).not.toContain('Social contributions');
+    expect(render(accepted)).toContain('Your company invoices Lyren. No withholding.');
+    expect(html).toContain('Copyright-assignment contract with Lyren (template).');
   });
 });

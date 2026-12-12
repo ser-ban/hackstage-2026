@@ -1,4 +1,6 @@
 // Copy for the creator's page. Checked against docs/16-copy-rules.md and the no-ai-slop skill.
+import { APP_NAME } from '@shared/constants';
+
 export const copy = {
   whoAreYou: 'Who are you?',
   independent: 'Independent',
@@ -52,11 +54,11 @@ export const copy = {
 
   // Education: a short explanation where the number is. The tax sentence follows decision B7.
   whyTax: (pct: number) =>
-    `Why ${pct}%: on a copyright-assignment contract, income tax is 10% of 60% of the fee, withheld at source by the payer. Applies when the fee is copyright income. Social contributions not included. Worked out from a template. Not legal or tax advice.`,
+    `Why ${pct}%: on a copyright-assignment contract, income tax is 10% of 60% of the fee, withheld at source by ${APP_NAME}, the payer of the fee. Applies when the fee is copyright income. Social contributions not included. Worked out from a template. Not legal or tax advice.`,
   whyCompany: (manager: string | null) =>
     manager
-      ? `Why no tax line: ${manager}'s company invoices, so nothing is withheld from this amount. The commission is what ${manager} keeps.`
-      : 'Why no tax line: a company invoices, so nothing is withheld from this amount.',
+      ? `Why no tax line: ${manager}'s company invoices ${APP_NAME}, so nothing is withheld from this amount. The commission is what ${manager} keeps.`
+      : `Why no tax line: a company invoices ${APP_NAME}, so nothing is withheld from this amount.`,
   whyAuthority: 'Followers count who could see a post. Authority is how much they act on it. A brand can sort its shortlist by Authority.',
 
   // Recurring revenue, as far as single deals go.

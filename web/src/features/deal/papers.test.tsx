@@ -20,7 +20,9 @@ describe('the papers of the stage example (decision B12)', () => {
   it('the invoice: the campaign, a line per creator, subtotal, fee, total, no VAT amount', () => {
     const page = html(<InvoicePaper deal={deal} />);
     inOrder(page, ['Factură (model)', 'TAVO', '€4,000', 'Ada Solc', '€1,500', 'Talent subtotal', '€5,500', 'Platform fee 10%', '€550', 'Invoice total', '€6,050', deal.vatNote]);
-    expect(page).toContain('The next page shows how each creator is contracted');
+    expect(page).toContain('which Lyren passes on to each payee. The next page shows how each creator is contracted');
+    // No VAT amount and no VAT rate anywhere on the invoice.
+    expect(page.match(/VAT/g)).toHaveLength(1);
   });
 
   it('the statement: each creator with the route, the fee, what is withheld and who receives what', () => {
@@ -28,7 +30,7 @@ describe('the papers of the stage example (decision B12)', () => {
     inOrder(page, [
       'Anexă la factură (model)',
       'TAVO',
-      'Through Velar Music&#x27;s company. They invoice.',
+      'Through Velar Music&#x27;s company, which invoices Lyren.',
       '€4,000',
       'None',
       'to Velar Music',
@@ -42,7 +44,7 @@ describe('the papers of the stage example (decision B12)', () => {
       '€5,500',
       '−€90',
       '€5,410',
-      'Withheld by the payer of the fee. Social contributions not included. Calculated in lei at payment.',
+      'Withheld by Lyren, the payer of the fee. Social contributions not included. Calculated in lei at payment.',
     ]);
   });
 
@@ -60,7 +62,11 @@ describe('the papers of the stage example (decision B12)', () => {
     const page = html(<ContractPaper brand={deal.brand} line={line} disclaimer={deal.disclaimer} campaign={deal.briefTitle} />);
     inOrder(page, [
       'Contract de cesiune a drepturilor de autor (model)',
-      'Ada Solc',
+      'Parties',
+      'Lyren, as payer of the fee, and Ada Solc',
+      'Beneficiary',
+      'ZMEU Energy',
+      'It receives the content and its usage rights.',
       'Rights and uses',
       'To be agreed by the parties. Template placeholder.',
       'Duration and territory',
@@ -72,7 +78,7 @@ describe('the papers of the stage example (decision B12)', () => {
       '−€90',
       'Net',
       '€1,410',
-      'Withheld by the payer of the fee. Social contributions not included. Calculated in lei at payment.',
+      'Withheld by Lyren, the payer of the fee. Social contributions not included. Calculated in lei at payment.',
       deal.disclaimer,
     ]);
   });
@@ -81,8 +87,8 @@ describe('the papers of the stage example (decision B12)', () => {
     const line = deal.lines.find((l) => l.payee === 'company')!;
     const page = html(<ContractPaper brand={deal.brand} line={line} disclaimer={deal.disclaimer} />);
     expect(page).toContain('Contract de prestări servicii (model)');
-    expect(page).toContain('Velar Music for TAVO');
-    expect(page).toContain('Invoiced by Velar Music');
+    expect(page).toContain('Lyren, as payer of the fee, and Velar Music for TAVO');
+    expect(page).toContain('Velar Music invoices Lyren. No withholding.');
     expect(page).not.toContain('withheld');
     expect(page).not.toContain('Withheld');
   });

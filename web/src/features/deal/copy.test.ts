@@ -29,13 +29,21 @@ describe('booking summary copy', () => {
   it('names the tax, shows its working and says what it leaves out (decision B7)', () => {
     expect(copy.individual).toBe('Individual. Copyright-assignment contract. Income tax withheld at source, 6% of the fee: {tax}. Receives {net}.');
     expect(copy.individualNote(6)).toBe(
-      'The 6% is 10% of 60% of the fee (40% flat-rate deduction). Withheld by the payer of the fee. Social contributions not included.',
+      'The 6% is 10% of 60% of the fee (40% flat-rate deduction). Withheld by Lyren, the payer of the fee. Social contributions not included.',
     );
     for (const note of [copy.statement.note, copy.contract.withheldNote]) {
-      expect(note).toContain('Withheld by the payer of the fee.');
+      expect(note).toContain('Withheld by Lyren, the payer of the fee.');
       expect(note).toContain('Social contributions not included.');
       expect(note).toContain('Calculated in lei at payment.');
     }
+  });
+
+  it('says who contracts, who is invoiced and who withholds: the product (decision B14)', () => {
+    expect(copy.company('Velar Music')).toBe("Through Velar Music's company. They invoice Lyren. No withholding.");
+    expect(copy.statement.viaCompany('Velar Music')).toBe("Through Velar Music's company, which invoices Lyren.");
+    expect(copy.contract.partiesValue('Ada Solc')).toBe('Lyren, as payer of the fee, and Ada Solc');
+    expect(copy.contract.invoicedBy('Velar Music')).toBe('Velar Music invoices Lyren. No withholding.');
+    expect(copy.statement.lead).toContain('Lyren is the payer of each fee.');
   });
 
   it('keeps the words of decision B7 out of every string, except the two fixed sentences', () => {

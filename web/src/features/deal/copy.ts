@@ -3,6 +3,9 @@
 import { APP_NAME } from '@shared/constants';
 import { formatCount } from '@shared/format';
 
+/** Who withholds, said the same way wherever the withholding is shown (decision B14). */
+const WITHHELD_BY = `Withheld by ${APP_NAME}, the payer of the fee.`;
+
 export const copy = {
   title: 'Booking summary',
   tag: 'Demo. Templates. Nothing is paid, signed or filed.',
@@ -25,11 +28,12 @@ export const copy = {
 
   // Contracting rows
   contractingHeading: 'How each one is contracted',
-  company: (manager: string) => `Through ${manager}'s company. They invoice. No withholding.`,
+  // Decision B14: the product contracts the creators and is the payer of their fees.
+  company: (manager: string) => `Through ${manager}'s company. They invoice ${APP_NAME}. No withholding.`,
   individual: 'Individual. Copyright-assignment contract. Income tax withheld at source, 6% of the fee: {tax}. Receives {net}.',
   // The working of the 6% and its two limits (decision B7), under the sentence of an individual's row.
   individualNote: (pct: number) =>
-    `The ${pct}% is 10% of 60% of the fee (40% flat-rate deduction). Withheld by the payer of the fee. Social contributions not included.`,
+    `The ${pct}% is 10% of 60% of the fee (40% flat-rate deduction). ${WITHHELD_BY} Social contributions not included.`,
   // One line under the rows: the label every sponsored post carries.
   adLabel: 'Sponsored posts carry a visible advertising label: #publicitate, #ad or "parteneriat plătit".',
   previewContract: 'Preview contract',
@@ -69,17 +73,16 @@ export const copy = {
   // with "(model)", the body English (decision B11). Vocabulary of B7: "worked out".
   statementTitle: 'Anexă la factură (model)',
   statement: {
-    lead: 'Where the talent subtotal of this invoice goes, creator by creator. Worked out from the accepted offers.',
+    lead: `Where the talent subtotal of this invoice goes, creator by creator. ${APP_NAME} is the payer of each fee. Worked out from the accepted offers.`,
     invoice: (number: string) => `Invoice ${number}`,
     creator: 'Creator',
     contracted: 'Contracted',
     fee: 'Fee',
     withheld: (pct: number) => `Income tax withheld at source (${pct}%)`,
     // Under the table, when a line has tax withheld: who withholds, what is left out, the currency.
-    note: 'Withheld by the payer of the fee. Social contributions not included. Calculated in lei at payment.',
+    note: `${WITHHELD_BY} Social contributions not included. Calculated in lei at payment.`,
     toPayee: 'To the payee',
-    // As the contracting row says it: who the company invoices is not said (an open decision).
-    viaCompany: (manager: string) => `Through ${manager}'s company. They invoice.`,
+    viaCompany: (manager: string) => `Through ${manager}'s company, which invoices ${APP_NAME}.`,
     individual: 'Individual. Copyright-assignment contract.',
     due: (date: string) => `Due ${date}`,
     none: 'None',
@@ -87,7 +90,7 @@ export const copy = {
   },
   // One line on the invoice that points at the statement, and the campaign the invoice is for.
   campaign: 'Campaign',
-  seeStatement: 'The next page shows how each creator is contracted, what is withheld and what each payee receives.',
+  seeStatement: `The talent subtotal is the creators' fees, which ${APP_NAME} passes on to each payee. The next page shows how each creator is contracted, what is withheld and what each payee receives.`,
 
   // The pack: the invoice, its statement and every contract in one dialog, one print.
   openPack: 'Open the booking pack',
@@ -96,9 +99,13 @@ export const copy = {
     contracts === 1 ? 'The invoice, its statement and 1 contract. One page each.' : `The invoice, its statement and ${formatCount(contracts)} contracts. One page each.`,
   printPack: 'Print the pack',
 
+  // The parties are the product, as payer of the fee, and the creator or the manager's company
+  // (decision B14). The brand is named as the beneficiary, not as a party.
   contract: {
-    brand: 'Brand',
-    creator: 'Creator',
+    parties: 'Parties',
+    partiesValue: (other: string) => `${APP_NAME}, as payer of the fee, and ${other}`,
+    brand: 'Beneficiary',
+    brandNote: 'The brand of the campaign. It receives the content and its usage rights.',
     viaFor: (manager: string, name: string) => `${manager} for ${name}`,
     deliverable: 'Deliverable',
     due: 'Due date',
@@ -112,7 +119,7 @@ export const copy = {
     withheld: (pct: number) => `Income tax withheld at source (${pct}%)`,
     net: 'Net',
     // Under the terms of an individual's contract: who withholds, what is left out, the currency.
-    withheldNote: 'Withheld by the payer of the fee. Social contributions not included. Calculated in lei at payment.',
-    invoicedBy: (manager: string) => `Invoiced by ${manager}`,
+    withheldNote: `${WITHHELD_BY} Social contributions not included. Calculated in lei at payment.`,
+    invoicedBy: (manager: string) => `${manager} invoices ${APP_NAME}. No withholding.`,
   },
 } as const;
