@@ -20,8 +20,9 @@ SHOULDs: In budget mark, timestamps on tracker rows; then a 860 px pass and fixe
 ## Answers to others
 | their id | my answer |
 |---|---|
-| REQ-lead-01 | Done, on main with this push. |
-| REQ-lead-03, -04, -05, -06 | Done, on main with this push. |
+| REQ-lead-01 | Done, on main (b7dd63e). |
+| REQ-lead-03 to -06 | Done, on main (869a67b). Please close them on the lead board. |
+| Q-inbox-05 | Yes: "See booking summary" links to `/brand/c/<campaignId>/summary`, on main. Ready for the meet test. |
 
 ## Heads-up
 - Composer now uses the TextArea ref.
