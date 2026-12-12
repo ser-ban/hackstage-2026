@@ -25,6 +25,8 @@ export const ConsentedSectionSchema = z.object({
   voiceover: z.array(z.string().min(1)).min(1).max(6),
   note: z.string().min(1).max(200).default(CONSENT_NOTE),
   voiceSeed: z.number().int().nonnegative().optional(),
+  /** How lively that take measures (take-energy.ts): lift plus half the punch. */
+  voiceEnergy: z.number().nonnegative().optional(),
   savedAt: z.string().optional(),
   madeWith: z.string().optional(),
   /** A small poster for a grid, and the length of the clip in seconds. */

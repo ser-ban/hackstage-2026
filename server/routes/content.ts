@@ -40,6 +40,8 @@ import { MEDIA_ROUTE, NO_PREVIEW, PreviewRunner, SONG_ROUTE, type StartResult } 
 import { SONGS_FOLDER } from "./songs";
 import { soundAdapterFromEnv, type SoundAdapter } from "../content/sound";
 import { clipTranscoder, ffmpegAvailable, type ClipTranscoder } from "../content/transcode";
+import { takeEnergyFromEnv, type TakeEnergy } from "../content/take-energy";
+import { transcriberFromEnv, type Transcriber } from "../content/take-heard";
 import { measureTake, type TakeMeasure } from "../content/take-pick";
 import { talkMotionStyle } from "../content/talk-scene";
 import type { SceneContext } from "../content/preview-scene";
@@ -88,6 +90,8 @@ export interface ContentRouteOptions {
     transcode?: ClipTranscoder | null;
     /** Measures a take of the talking voice, so the best of eight is picked. Tests run with one take unless they give it. */
     takes?: ((mp3: Buffer) => TakeMeasure | null) | null;
+    takeEnergy?: { measure: (mp3: Buffer) => TakeEnergy | null; max?: number; low?: number } | null;
+    hears?: Transcriber | null;
     publicBaseUrl?: string | null;
     /** False: no creator has a face reference, whatever data/media/people/ holds. */
     faces?: boolean;
@@ -216,8 +220,13 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     transcode: options.preview ? (options.preview.transcode ?? null) : clipTranscoder(),
     // The voice of a talking clip is picked among eight takes where they can be measured (ffmpeg).
     takes: options.preview ? (options.preview.takes ?? null) : ffmpegAvailable() ? measureTake : null,
-    // ELEVENLABS_TALK_TAKES: how many takes a round makes (default 8; 1 switches the picking off).
+    // ELEVENLABS_TALK_TAKES: how many takes a round makes (default 8, or 16 with the energy step; 1 switches the picking off).
     takeCount: /^\d{1,2}$/.test(options.env?.ELEVENLABS_TALK_TAKES ?? "") ? Number(options.env?.ELEVENLABS_TALK_TAKES) : undefined,
+    // ELEVENLABS_TALK_ENERGY=on: the liveliest take that passes is used, up to ELEVENLABS_TALK_ENERGY_MAX
+    // (default 7.0), with a warning in the log under ELEVENLABS_TALK_ENERGY_LOW (default 5.0). Off by default.
+    takeEnergy: options.preview ? (options.preview.takeEnergy ?? null) : takeEnergyFromEnv(options.env ?? {}),
+    // ELEVENLABS_HEAR_MODEL: the take about to be used is transcribed and listened to for the brand's name.
+    hears: options.preview ? (options.preview.hears ?? null) : transcriberFromEnv(options.env ?? {}),
     // FAL_TALK_MOTION: gestures (default), raise, palm or still.
     talkMotion: talkMotionStyle(options.env?.FAL_TALK_MOTION),
     clipSeconds: clipSeconds(options.env?.FAL_VIDEO_SECONDS),

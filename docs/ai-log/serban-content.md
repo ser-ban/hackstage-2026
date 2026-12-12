@@ -74,3 +74,7 @@ Human changes: none yet
 Sat 23:25 | Claude Code | generated
 The stage clip's picture made again after QA finding Q4-37, and the rule that a product keeps its shape and proportions (server/content/preview-scene.ts, test, docs/15-content-addon.md section 20). Model output committed, not edited: data/media/off_demo_tavo-k1.mp4 and .jpg (image-to-video on fal from the still of the earlier remake, re-encoded with ffmpeg), its sound bed (video-to-audio model on fal) mixed under the kept voice with ffmpeg
 Human changes: none yet
+
+Sat 23:52 | Claude Code | generated
+The excitement of the voice, from the study's addendum, behind a switch that is off by default: server/content/take-energy.ts (the measure, ported from the study's script with its constants), pickTakeByEnergy in take-pick.ts, the sixteen takes and the pick in preview-runner.ts, server/content/take-heard.ts (the brand's name as a transcriber hears it), the wiring in server/routes/content.ts, the three line shapes in prompt.ts (version c9) with the wider bounds in spoken-line.ts and guards.ts, voiceEnergy in saved-clips.ts and consented.ts, tests, docs/15-content-addon.md section 23. Saved runs filed against c9 with their text unchanged; data/media/manifest.json gets the measured energy of six saved voice takes. No model output committed. Scratch only: 16 voice takes of two stock voices, 48 takes to time the step, one live talking preview as proof.
+Human changes: none yet

@@ -4,11 +4,16 @@
 // on a full fall of the voice ("Sunt la Hackstage. În București. Zmeu Energy. Fără zahăr.").
 // The rules, counted in syllables:
 //
-//   1. the opening sentence is one clause with no comma, 8 to 16 syllables;
+//   1. the opening sentence is one clause with no comma, 8 to 22 syllables;
 //   2. no sentence under 8 syllables, and none of one or two words;
 //   3. at most one comma in a sentence, and never one that leaves fewer than 5 syllables at the
 //      start or the end of the sentence;
-//   5. no sentence much past 20 syllables.
+//   5. no sentence past 30 syllables.
+//
+// The first study set the opening at 16 syllables at most. The second (section 23) measured
+// three shapes with openings of 19 and 20 syllables that pass the cadence checks as often or
+// more often, one of them the line the lead called the better hook, so the bound is 22 here.
+// The same lines have a second sentence of 22 and 23 syllables; rule 5 is the study's own 30.
 //
 // They are proven for Romanian only, so only Romanian lines are judged and repaired. What a
 // comma breaks is repaired when the line is sent to the voice (`talkSpokenText` in voice.ts):
@@ -17,7 +22,7 @@
 // way (a sentence that is itself a fragment, or far too long) fails the concept in the guard.
 import { syllablesOf } from "./syllables";
 
-export const LINE_RULES = { openingMin: 8, openingMax: 16, sentenceMin: 8, sentenceMax: 22, wordsMin: 3, fragmentMin: 5 } as const;
+export const LINE_RULES = { openingMin: 8, openingMax: 22, sentenceMin: 8, sentenceMax: 30, wordsMin: 3, fragmentMin: 5 } as const;
 
 /** The sentences of the lines, in order, each with its closing mark. */
 export function sentencesOf(lines: readonly string[]): string[] {

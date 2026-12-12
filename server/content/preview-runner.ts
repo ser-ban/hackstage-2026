@@ -18,7 +18,9 @@ import { nanoid } from "nanoid";
 import { conceptPreviewKind, type Concept, type ContentPreview, type PreviewClipKind } from "../../shared/contracts";
 import { mp3DurationMs } from "./captions";
 import { CLIP_MAX_SECONDS, clipSecondsFor, holdSecondsFor, TALK_PAD_SECONDS } from "./clip-timing";
-import { judgeTake, MORE_TAKE_SEEDS, pickTake, TAKE_SEEDS, type TakeMeasure, type TakeVerdict } from "./take-pick";
+import type { TakeEnergy } from "./take-energy";
+import { HEARD_TRIES, hearsNames, namesInLines, type Transcriber } from "./take-heard";
+import { ENERGY_LOW, ENERGY_MAX, judgeTake, MORE_TAKE_SEEDS, pickTake, pickTakeByEnergy, TAKE_SEEDS, type TakeMeasure, type TakeVerdict } from "./take-pick";
 import type { AiRuntime } from "../ai/runtime";
 import type { FaceReference } from "./face-refs";
 import { TALK_STILL_SIZE, type ImageAdapter, type ImageReference, type TalkAdapter, type VideoAdapter, type VideoJob } from "./preview-adapters";
@@ -80,8 +82,17 @@ export interface PreviewRunnerOptions {
    * talking clip is made eight times and the best take is picked; null or absent: one take.
    */
   takes?: ((mp3: Buffer) => TakeMeasure | null) | null;
-  /** How many takes are made in a round, 1 to 16. Default 8; 1 is one take with no picking. */
+  /** How many takes are made in a round, 1 to 16. Default 8, or 16 with `takeEnergy`; 1 is one take with no picking. */
   takeCount?: number;
+  /**
+   * Measures how lively a take is (take-energy.ts, needs ffmpeg and `takes`). With it all sixteen
+   * takes are made up front and the liveliest that passes the cadence checks is used, up to
+   * `max`; the log warns under `low`. Only for the voice of the environment: a creator's stock
+   * voice keeps the pick by cadence. Null or absent: the lowest cadence score, as before.
+   */
+  takeEnergy?: { measure: (mp3: Buffer) => TakeEnergy | null; max?: number; low?: number } | null;
+  /** Transcribes a take, to listen for the brand's name in the one about to be used (take-heard.ts). Null or absent: no take is transcribed. */
+  hears?: Transcriber | null;
   /** How the body moves in a talking clip (talk-scene.ts). Absent: the default style. */
   talkMotion?: TalkMotionStyle;
   /** The talking-video model. Null: no live talking preview. */
@@ -376,13 +387,17 @@ export class PreviewRunner {
   }
 
   /**
-   * The voice of a talking clip, picked among eight takes (take-pick.ts): three at a time, each
-   * measured, the best of those that pass. When none passes, eight more are made once; then the
-   * lowest score is used and the log says so. Takes that fail to arrive are left out.
+   * The voice of a talking clip, picked among its takes (take-pick.ts): three at a time, each
+   * measured. Without the energy step, eight takes and the lowest cadence score of those that
+   * pass; when none passes, eight more are made once, then the lowest score is used and the log
+   * says so. With the energy step (take-energy.ts), sixteen takes up front and the liveliest
+   * passing take under the bound. With a transcriber, the take about to be used is listened to
+   * for the brand's name (take-heard.ts). Takes that fail to arrive are left out.
    */
-  private async pickedTake(target: PreviewTarget, say: (seed: number) => Promise<Buffer>, text: string, measure: (mp3: Buffer) => TakeMeasure | null, count: number): Promise<Buffer> {
+  private async pickedTake(target: PreviewTarget, say: (seed: number) => Promise<Buffer>, text: string, measure: (mp3: Buffer) => TakeMeasure | null, count: number, signal: AbortSignal, step: NonNullable<PreviewRunnerOptions["takeEnergy"]> | null): Promise<Buffer> {
     const made: Array<{ seed: number; audio: Buffer; verdict: TakeVerdict | null }> = [];
     const all = [...TAKE_SEEDS, ...MORE_TAKE_SEEDS];
+    const label = `[content] talking preview ${target.planKey} ${target.concept.id}`;
     for (const seeds of [all.slice(0, count), all.slice(count, 2 * count)]) {
       for (let i = 0; i < seeds.length; i += 3) {
         const batch = await Promise.all(seeds.slice(i, i + 3).map((seed) => say(seed).then((audio) => ({ seed, audio }), () => null)));
@@ -395,12 +410,61 @@ export class PreviewRunner {
       if (made.some((take) => take.verdict?.passes)) break;
     }
     if (made.length === 0) throw new Error("No take of the voice arrived.");
-    const at = pickTake(made.map((take) => take.verdict));
-    const chosen = made[at >= 0 ? at : 0];
+    const verdicts = made.map((take) => take.verdict);
     const passed = made.filter((take) => take.verdict?.passes).length;
+
+    // The energy of the takes that pass, one at a time so that other requests are served in between.
+    const energies: Array<TakeEnergy | null> = made.map(() => null);
+    if (step) {
+      for (let i = 0; i < made.length; i += 1) {
+        if (!made[i].verdict?.passes) continue;
+        energies[i] = step.measure(made[i].audio);
+        await new Promise<void>((resolve) => setImmediate(resolve));
+      }
+      console.log(
+        `${label}: takes ${made
+          .map((take, i) => `${take.seed} ${take.verdict ? (take.verdict.passes ? `passes, score ${take.verdict.score}${energies[i] ? `, energy ${energies[i].energy}` : ", energy not measured"}` : `fails (${take.verdict.reasons.join(", ")})`) : "not measured"}`)
+          .join("; ")}`,
+      );
+    }
+    const pick = (left: ReadonlySet<number>) => (step ? pickTakeByEnergy(verdicts, energies, step.max ?? ENERGY_MAX, left) : pickTake(verdicts.map((verdict, i) => (left.has(i) ? null : verdict))));
+    const first = Math.max(0, pick(new Set()));
+    let at = first;
+
+    // The brand's name, as a transcriber hears it in the take about to be used.
+    const hears = this.options.hears ?? null;
+    const names = hears ? namesInLines(target.concept.voiceover, [target.speak?.brand]) : [];
+    let heard = "";
+    if (hears && names.length > 0) {
+      const misheard = new Set<number>();
+      for (;;) {
+        const transcript = await hears({ mp3: made[at].audio, lang: target.speak?.lang ?? "en", signal });
+        if (transcript === null) {
+          heard = "; the take could not be transcribed";
+          break;
+        }
+        if (hearsNames(transcript, names)) {
+          heard = `; a transcriber hears ${names.join(" and ")} in it${misheard.size > 0 ? ` and did not in the take${misheard.size > 1 ? "s" : ""} of seed ${[...misheard].map((i) => made[i].seed).join(", ")}` : ""}`;
+          break;
+        }
+        misheard.add(at);
+        const next = pick(misheard);
+        if (misheard.size >= HEARD_TRIES || next < 0 || made[next].verdict?.passes !== made[first].verdict?.passes) {
+          at = first;
+          heard = `; a transcriber did not hear ${names.join(" and ")} in ${misheard.size} take${misheard.size > 1 ? "s" : ""} (seed ${[...misheard].map((i) => made[i].seed).join(", ")}), so the first pick is used`;
+          break;
+        }
+        at = next;
+      }
+    }
+
+    const chosen = made[at];
+    const energy = energies[at];
     console.log(
-      `[content] talking preview ${target.planKey} ${target.concept.id}: voice take of seed ${chosen.seed} picked among ${made.length} (${passed} passed)${chosen.verdict ? `: pauses ${Math.round(chosen.verdict.pauseShare * 100)}% of the line, ${chosen.verdict.rate} syllables a second${chosen.verdict.passes ? "" : `; none passed, this one has ${chosen.verdict.reasons.join(", ")}`}` : "; not measured"}`,
+      `${label}: voice take of seed ${chosen.seed} picked among ${made.length} (${passed} passed)${chosen.verdict ? `: pauses ${Math.round(chosen.verdict.pauseShare * 100)}% of the line, ${chosen.verdict.rate} syllables a second${chosen.verdict.passes ? "" : `; none passed, this one has ${chosen.verdict.reasons.join(", ")}`}` : "; not measured"}${energy ? `; energy ${energy.energy} (lift ${energy.lift}, punch ${energy.punch})` : ""}${heard}`,
     );
+    const low = step?.low ?? ENERGY_LOW;
+    if (step && energy && energy.energy < low) console.warn(`${label}: the voice take has energy ${energy.energy}, under ${low}: the liveliest take that passes is still on the flat side.`);
     return chosen.audio;
   }
 
@@ -462,11 +526,16 @@ export class PreviewRunner {
       const text = talkSpokenText(target.concept.voiceover, this.options.pronunciation, { lang, brand: target.speak?.brand });
       const say = (seed?: number) => voice.synthesize({ text, lang, signal: controller.signal, voice: target.speak?.voice ?? null, ...(seed === undefined ? {} : { seed }) });
       const measure = this.options.takes ?? null;
-      const count = Math.max(1, Math.min(TAKE_SEEDS.length + MORE_TAKE_SEEDS.length, Math.round(this.options.takeCount ?? TAKE_SEEDS.length)));
+      // The energy step is for the voice of the environment only: its bounds are numbers of that one
+      // voice. A creator's stock voice measures on another scale (eight takes each of two of them on
+      // 12 Dec: 3.4 to 10.4), so there the take is picked by its cadence, as without the step.
+      const energy = target.speak?.voice ? null : (this.options.takeEnergy ?? null);
+      // Eight takes; all sixteen up front when their energy is measured too, unless the count is set.
+      const count = Math.max(1, Math.min(TAKE_SEEDS.length + MORE_TAKE_SEEDS.length, Math.round(this.options.takeCount ?? (energy ? TAKE_SEEDS.length + MORE_TAKE_SEEDS.length : TAKE_SEEDS.length))));
       // The picker never costs the preview: when it cannot give a take, one plain take is made, as before.
       const take = await within(TALK_VOICE_TIMEOUT_MS, () =>
         measure && count > 1
-          ? this.pickedTake(target, say, text, measure, count).catch((error: unknown) => {
+          ? this.pickedTake(target, say, text, measure, count, controller.signal, energy).catch((error: unknown) => {
               console.warn(`[content] talking preview ${target.planKey} ${target.concept.id}: the take picker gave nothing (${error instanceof Error ? error.message.slice(0, 120) : "it failed"}); one take is made instead.`);
               return say();
             })

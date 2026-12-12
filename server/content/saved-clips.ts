@@ -41,6 +41,8 @@ export const SavedClipSchema = z.object({
   talkPromptVersion: z.string().optional(),
   /** The seed of the voice take a talking clip was made from: the same seed gives the same take. */
   voiceSeed: z.number().int().nonnegative().optional(),
+  /** How lively that take measures (take-energy.ts): lift plus half the punch. */
+  voiceEnergy: z.number().nonnegative().optional(),
   /** True when the light camera drift was baked into a talking clip after it was generated. */
   drift: z.boolean().optional(),
   /**

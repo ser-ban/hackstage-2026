@@ -1545,7 +1545,8 @@ measured for English):
   repair for the opening sentence; using it for the other commas is our extension of the same idea.
 - The guard (`talkingLineProblems`, in `inspectConcepts`, so for what a model has just written
   and not for saved runs): a concept with the creator on camera whose lines no comma repair can
-  save (an opening outside 8 to 16 syllables, a sentence that is a fragment, one too long) is
+  save (an opening outside 8 to 16 syllables, widened to 22 in section 23; a sentence that is a
+  fragment; one too long) is
   replaced by a template. Four Romanian template lines were rewritten as full sentences so the
   templates pass too.
 
@@ -1564,8 +1565,8 @@ score of all, and the log says so. The log names the seed and the numbers of eve
   as before. The picker never fails a preview.
 - The picked take has its trailing silence cut and 0.5 s added before the talking model gets it.
 - Left out: the pitch at the end of a stretch (the study's own script, with a pitch tracker; the
-  five checks do not need it) and the optional check that the brand word is recognised by a
-  speech-to-text service (unproven in the study).
+  five checks do not need it). The check that the brand word is recognised by a speech-to-text
+  service was left out here and came with section 23.
 
 **The picture** (`server/content/talk-scene.ts`, version `t5`):
 
@@ -1667,3 +1668,101 @@ Less revisions on each deal's ideas.
 - Less revisions: "One concept is approved before anyone films."
 
 Not built, on purpose: live audience data, a trend feed, a series deal or retainer, a course.
+
+## 23. The excitement of the voice (12 Dec, 23:55)
+
+An addendum of the same study (`SPEC-2.md` beside the first, read on 12 Dec at 23:39): two takes
+that both pass the cadence checks of section 21 can still differ in how lively they sound, and
+the cadence score does not see it. On the line the lead liked, eight takes and the lowest score
+reach the level he calls right about one time in four. This section builds the addendum's
+measure and its step in the picker **behind a switch that is off by default**, because the
+measure has been set against his ear on five takes only.
+
+**The measure** (`server/content/take-energy.ts`, ported as it is, constants included): the take
+is decoded with ffmpeg to mono at 16 kHz; in frames of 40 ms every 10 ms the loudness and, by
+autocorrelation between 75 and 400 Hz, the pitch are found; frames an octave off the median are
+dropped. Over the frames with a pitch, `lift` is the 90th centile of the pitch minus its median
+in semitones, `punch` the same for the loudness in dB, and `energy = lift + punch / 2`. A lively
+take keeps returning to a low resting pitch and jumps up and gets louder on the stressed words;
+a flat one sits high and even. The port gives the study's numbers on its five test files
+(5.61, 5.62, 3.60, 6.97, 3.97); the one that is in the repository,
+`data/media/consented-serban.mp3`, is a test (lift 2.42, punch 6.37, energy 5.61), and so is a
+made signal whose expected numbers come from the study's own script.
+
+**The pick** (`pickTakeByEnergy` in `take-pick.ts`, `pickedTake` in `preview-runner.ts`): with
+the switch on, all 16 seeds are made up front, three at a time. The five cadence checks decide
+which takes may be used, unchanged. Among those that pass, the takes with energy at most 7.0
+are kept; the liveliest of them is the top, and among the takes within 0.3 of the top the one
+with the lowest cadence score is used. With every passing take above 7.0, the least lively of
+them; with no passing take, the lowest cadence score of all, as before. The log lists every
+take (passes or why not, score, energy) and the seed, energy, lift and punch of the one used,
+and warns when that energy is under 5.0. Nothing is rejected for being flat.
+
+**Only the voice of the environment.** Every number of the study comes from one cloned voice.
+Eight takes each of two stock voices of the roster, measured on 12 Dec with the same request,
+gave 3.4 to 10.4 and 5.9 to 9.7: another scale, on which a bound of 7.0 would pick the flattest
+take that passes. So a creator who speaks with a stock voice (`data/voices.json`) keeps the pick
+by cadence, eight takes, exactly as in section 21, whatever the switch says.
+
+**The name, heard** (`server/content/take-heard.ts`): energy does not catch a slip of the
+tongue, and a transcriber wrote the event's name wrongly in 3 of the study's 20 takes. Where a
+speech-to-text model is named in the environment, the take about to be used is transcribed
+(0.6 s here) and the brand's name has to be in what comes back, letter for letter, capitals,
+diacritics and spaces aside: the slip heard earlier that day, "zemeu", is one letter away. When
+it is not, the take is set aside and the next pick is tried, three takes at most; after three,
+or when the transcriber gives no answer, the first pick is used, since the transcriber may be
+the one that is wrong. Only the brand's name is listened for, and only when the written lines
+contain it: a deal has no other name on record, so the event of the study's slips is not covered.
+It works with either picker and is off without the variable.
+
+**Settings.** None of them is needed; without them the picker is the one of section 21.
+
+| Variable | What it does | Default |
+|---|---|---|
+| `ELEVENLABS_TALK_ENERGY` | `on` switches the energy step on | off |
+| `ELEVENLABS_TALK_ENERGY_MAX` | the bound above which a take is too much; when the lead names a level on the five-take ladder, that level plus 0.5 | 7.0 |
+| `ELEVENLABS_TALK_ENERGY_LOW` | under it the log warns | 5.0 |
+| `ELEVENLABS_TALK_TAKES` | takes in a round | 8, or 16 with the energy step; 8 with the step is the faster fallback (eight more are made only when none passes) |
+| `ELEVENLABS_HEAR_MODEL` | the name of the provider's speech-to-text model; with it the brand's name is listened for | none: no take is transcribed |
+
+**The line** (`server/content/prompt.ts`, version `c9`; `spoken-line.ts`; `guards.ts`). The
+prompt for lines spoken on camera now names three shapes and prefers the first two, which
+measured about half a point more energy and pass the cadence checks at least as often: (a) a
+question to the viewer as the hook, then one sentence that opens with the brand and runs on
+after one comma; (b) a long opening statement, the brand with one fact as its own exclaimed
+sentence, a short close; (c) two flowing statements with the brand carried inside the second,
+which stays because the lead called it the better hook. The brand may stand alone only after a
+long opening, three short statements in a row are still out, and the opening never ends with an
+exclamation mark; it may end with a question mark. Every cadence rule of section 21 stands,
+with two bounds moved so that the study's own lines pass the guard: the opening sentence may
+have up to 22 syllables (was 16; the three example openings have 19, 20 and 20, and the guard as
+shipped rejected the line the lead called best overall), and a sentence up to 30 (the first
+study's own number; the guard had 22). A line of a creator on camera may have 14 words (12 off
+camera; the question hook as measured has 13); the total stays 30. Saved runs were filed
+against `c9` with their text unchanged.
+
+**The energy beside the seed.** A saved talking clip records `voiceEnergy` next to `voiceSeed`
+in `data/media/manifest.json`: the consented clip 5.61, TAVO's talking clip 5.79, and the four
+stock-voice clips 5.08 to 8.5, which are on that other scale.
+
+**Proof** (12 Dec, 23:50, a local server with the switch on and the transcriber named; a new
+deal, the plan written by the text model with the new prompt, a talking preview): the model
+opened the talking concept with a question ("V-ați prins vreodată de o piesă din primele
+secunde?") but did not open the answer with the brand, and wrote three sentences; the other
+concept with the creator on camera is three statements. One plan is not a measure of how often
+the model follows the shapes. 16 takes, 6 passed the cadence checks, with energies 5.13, 5.27, 4.45, 4.73, 3.36
+and 4.14. The top is 5.27 (seed 33); seed 7 is within 0.3 of it at 5.13 (lift 2.44, punch 5.37)
+and has the better cadence score (1.43 against 1.53), so seed 7 was used: stretches of 2.48,
+2.94 and 1.26 s, pauses of 0.15 and 0.35 s, 7% of the line, 6.28 syllables a second. The
+transcriber heard the brand in it. The lowest cadence score of the sixteen was seed 5 at 4.73,
+which is what the step changed; the first eight alone would also have given seed 7. The voice
+step took 6.2 s; the same line timed on its own took 2.2 to 2.5 s for eight takes with the
+cadence checks and 5.2 to 5.6 s for sixteen with their energy, so the step adds 3 to 4 s. The
+preview was ready 72 s after the request (still 12.9 s, the talking model 49.5 s for a 7.6 s
+clip), under the 100 s that would call for the eight-take fallback.
+
+**Not proven.** The measure against his ear beyond five judgements; both bounds; any voice but
+the cloned one and any language but Romanian; whether what the transcriber mishears is audible.
+If his order of the five-take ladder is not the order of the numbers, the switch stays off.
+The study's insertion route (a video model first, lip-sync after) is another pipeline and is
+not built.

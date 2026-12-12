@@ -9,7 +9,8 @@
 //      exclamation mark and a lower-case start are allowed, one emoji in the caption when the
 //      creator uses emoji, the caption ends with the brand or song tag and "#ad", and never a
 //      superlative, fake urgency, "link in bio" or a promise. Everywhere: no em dash, no money;
-//      spoken lines of at most 12 words each and 30 together, none shared by two concepts;
+//      spoken lines of at most 12 words each (14 with the creator on camera) and 30 together,
+//      none shared by two concepts;
 //   4a. what a model has just written is also judged by `voiceProblem`: a caption or spoken
 //      lines that only describe the video are rejected;
 //   5. `sound` is a direction, never a title or an artist;
@@ -75,6 +76,12 @@ export function normaliseConcept(candidate: unknown, id: Concept["id"], input?: 
 }
 
 export const VOICEOVER_WORDS_PER_LINE = 12;
+/**
+ * With the creator on camera a line may be a question hook or a long opening statement: the
+ * shapes that came out liveliest when spoken (section 23) open with 11 and 13 words. The prompt
+ * asks for 12 at most; the total stays 30.
+ */
+export const VOICEOVER_WORDS_PER_LINE_ON_CAMERA = 14;
 export const VOICEOVER_WORDS_TOTAL = 30;
 /**
  * The spoken lines of a faceless concept have to fit its clip, whose length the video model sets
@@ -206,7 +213,8 @@ export function conceptProblem(candidate: unknown, input: ConceptInput): string 
   const texts = conceptTexts(concept);
   // Spoken lines are short: at most 12 words each and 30 together, about six seconds out loud.
   const words = (line: string) => line.split(/\s+/).filter(Boolean).length;
-  if (concept.voiceover.some((line) => words(line) > VOICEOVER_WORDS_PER_LINE)) return `a spoken line of more than ${VOICEOVER_WORDS_PER_LINE} words`;
+  const perLine = concept.previewable ? VOICEOVER_WORDS_PER_LINE : VOICEOVER_WORDS_PER_LINE_ON_CAMERA;
+  if (concept.voiceover.some((line) => words(line) > perLine)) return `a spoken line of more than ${perLine} words`;
   const spokenWords = concept.voiceover.reduce((sum, line) => sum + words(line), 0);
   if (spokenWords > VOICEOVER_WORDS_TOTAL) return `spoken lines of more than ${VOICEOVER_WORDS_TOTAL} words together`;
   if (concept.previewable && spokenWords > VOICEOVER_WORDS_FACELESS) return `spoken lines of a faceless concept of more than ${VOICEOVER_WORDS_FACELESS} words together: they would not fit the clip`;

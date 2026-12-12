@@ -9,6 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { sentencesOf } from "./spoken-line";
 import { syllablesOf } from "./syllables";
+import type { TakeEnergy } from "./take-energy";
 import { ffmpegAvailable } from "./transcode";
 
 /** The seeds of the eight takes, and of the eight more that are made once when none passes. */
@@ -105,4 +106,31 @@ export function pickTake(verdicts: ReadonlyArray<TakeVerdict | null>): number {
     if (!current || (verdict.passes && !current.passes) || (verdict.passes === current.passes && verdict.score < current.score)) best = i;
   }
   return best;
+}
+
+/**
+ * The bounds of the energy step (take-energy.ts). Above ENERGY_MAX a take is more than the lead
+ * has heard and let pass; below ENERGY_LOW sits everything he has called lower or flat, and the
+ * log warns. Takes within ENERGY_NEAR of the top one count as equally lively. Set without his
+ * ear on more than five takes: the first two can be moved in the environment.
+ */
+export const ENERGY_MAX = 7.0;
+export const ENERGY_LOW = 5.0;
+export const ENERGY_NEAR = 0.3;
+
+/**
+ * The take to use when the energy of the takes is measured: among the takes that pass the
+ * cadence checks, the liveliest that is not above `max`, and among those within ENERGY_NEAR of
+ * it the one with the lowest cadence score. With every passing take above `max`, the one with
+ * the least energy. With no passing take, or none whose energy could be measured, the pick of
+ * the cadence score alone. `left` are takes that must not be picked. -1 for no takes.
+ */
+export function pickTakeByEnergy(verdicts: ReadonlyArray<TakeVerdict | null>, energies: ReadonlyArray<TakeEnergy | null>, max: number = ENERGY_MAX, left: ReadonlySet<number> = new Set()): number {
+  const open = verdicts.map((verdict, i) => (left.has(i) ? null : verdict));
+  const passing = open.flatMap((verdict, i) => (verdict?.passes && energies[i] ? [{ at: i, score: verdict.score, energy: (energies[i] as TakeEnergy).energy }] : []));
+  if (passing.length === 0) return pickTake(open);
+  const inBound = passing.filter((take) => take.energy <= max);
+  if (inBound.length === 0) return passing.reduce((least, take) => (take.energy < least.energy ? take : least)).at;
+  const top = Math.max(...inBound.map((take) => take.energy));
+  return inBound.filter((take) => take.energy >= top - ENERGY_NEAR).reduce((best, take) => (take.score < best.score ? take : best)).at;
 }
