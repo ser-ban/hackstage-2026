@@ -17,3 +17,7 @@ Human changes: none yet
 Sat 11:31 | Claude Code (Fable 5.2) | generated
 web/src/features/inbox/OfferDetail.tsx: an open offer that no longer exists shows the missing state; docs/board/inbox.md: the meet test with the brand flow, run in a browser by the agent, and the Stepper request
 Human changes: none yet
+
+Sat 11:43 | Claude Code (Fable 5.2) | generated
+web/src/features/inbox/OfferActions.tsx, OfferDetail.tsx: keyboard focus for the counter field and the header at phone width; docs/board/inbox.md: the keyboard, 390 px, reduced-motion and staging read-only checks, run in a browser by the agent
+Human changes: none yet
