@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
+import { offerTotals } from '@shared/money';
 import { EXAMPLE_BRAND } from '@/app/example-brand';
 import { useCampaignStore, useOffers, useShortlist } from '@/lib';
 import { newId } from '@/lib/ids';
@@ -20,16 +21,28 @@ import { BookingPanel, BudgetPanel, Tracker, TRACKER_HEADING_ID, useTrackerSide 
 /** Moves focus to an element once it is in the page (it may wait for a refetch). Keyboard users keep their place. */
 function focusWhenReady(id: string, tries = 20) {
   const el = document.getElementById(id);
-  if (el) el.focus({ preventScroll: true });
-  else if (tries > 0) window.setTimeout(() => focusWhenReady(id, tries - 1), 100);
+  if (el) {
+    el.focus({ preventScroll: true });
+    // The panel the element heads is brought under the top bar (its scroll margin), so the offers that were just
+    // sent are in view whatever the layout. A jump under reduced motion.
+    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const panel = el.closest('section') ?? el;
+    const top = panel.getBoundingClientRect().top;
+    // Already in the upper part of the window: nothing moves.
+    if (top < 56 || top > window.innerHeight * 0.3) panel.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+  } else if (tries > 0) window.setTimeout(() => focusWhenReady(id, tries - 1), 100);
 }
 
 type Origin = { x: number; y: number; size: number };
 
-// The page: a main column and a 360 px side column from 1150 px. Below that the side column is a strip on top.
-const PAGE = 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start';
+// The page: a main column and a side column of 300 to 360 px from 980 px. Below that the side column is a strip on top.
+const PAGE = 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_clamp(300px,28vw,360px)] lg:items-start';
 // The side column stays in view while the list scrolls. The pixel of padding keeps the panels' rings inside the scroll box.
-const SIDE = 'flex min-w-0 flex-col gap-4 lg:sticky lg:top-[68px] lg:-m-px lg:max-h-[calc(100vh-84px)] lg:overflow-y-auto lg:p-px';
+const SIDE = 'flex min-w-0 flex-col gap-4 lg:sticky lg:top-16 lg:-m-px lg:max-h-[calc(100dvh-80px)] lg:overflow-y-auto lg:p-px';
+// A short window (the stage at 125% zoom is 1024 x 576) gives up 12 px above the page.
+const SHORT_TOP = '[@media(max-height:640px)]:pt-4';
+// The AI mark is drawn at 10 px by the primitive; on these pages nothing is smaller than `micro` (11 px).
+const MARK_11 = '[&_[data-ai]>span:first-child]:text-[11px]';
 const GRID = 'grid gap-4 sm:grid-cols-2';
 
 function originsFrom(state: unknown): Map<string, Origin> {
@@ -87,10 +100,21 @@ export function CampaignPage() {
 
   const own = campaignId === store.campaignId && store.shortlist !== null && store.brief !== null;
   const listHeading = useRef<HTMLHeadingElement>(null);
-  // Arriving from the wait, focus starts at the list, not on the page body.
+  // Focus starts in the page, not on its body: at the list, or, when the campaign already has offers (a
+  // reload), at the Offers heading, the first thing on the page, so the rows and the way to the booking
+  // summary are the next Tab stops. It waits for the first answer of the offers poll to know which.
+  const placed = useRef(false);
+  const knownOffers = offersQuery.data?.offers.length;
+  const offersFailed = offersQuery.isError;
   useEffect(() => {
-    if (own) listHeading.current?.focus({ preventScroll: true });
-  }, [own]);
+    if (!own || placed.current) return;
+    if (knownOffers === undefined && !offersFailed) return;
+    placed.current = true;
+    // Someone who has already moved focus keeps it.
+    if (document.activeElement !== null && document.activeElement !== document.body) return;
+    if (knownOffers !== undefined && knownOffers > 0) focusWhenReady(TRACKER_HEADING_ID);
+    else listHeading.current?.focus({ preventScroll: true });
+  }, [own, knownOffers, offersFailed]);
   const identity = { name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact };
 
   if (!own || store.shortlist === null || store.brief === null) {
@@ -98,13 +122,14 @@ export function CampaignPage() {
     const briefText = offersQuery.data?.offers[0]?.brief.text ?? null;
     const hasSide = side.totals !== null || briefText !== null;
     return (
-      <PageShell area="brand" identity={identity}>
-        <div className="flex flex-col gap-5">
+      <PageShell area="brand" identity={identity} className={cn(SHORT_TOP, 'flex flex-col')}>
+        <div className="flex flex-1 flex-col gap-5 [@media(max-height:640px)]:gap-4">
           <h1 className="m-0 text-h1 text-fg-1">{copy.offersHeading}</h1>
-          <div className={hasSide ? PAGE : undefined}>
+          {/* The columns reach the fold: the offers panel takes the height, the side column stays at its own. */}
+          <div className={hasSide ? cn(PAGE, 'flex-1 lg:items-stretch') : 'flex flex-1 flex-col'}>
             <Tracker campaignId={campaignId} standalone />
             {hasSide ? (
-              <Stagger as="aside" className={SIDE}>
+              <Stagger as="aside" className={cn(SIDE, 'lg:self-start')}>
                 <BudgetPanel campaignId={campaignId} />
                 <BookingPanel campaignId={campaignId} />
                 {/* The brief as the offers carry it: this browser did not write it, so there are no parsed slots. */}
@@ -162,15 +187,26 @@ export function CampaignPage() {
       return next;
     });
 
+  // "In budget" on a card is the plain comparison a viewer can check: this profile's price, with the platform
+  // fee, is within what is left of the budget (the brief's budget until the deal has totals).
+  const budgetLeftCents = side.totals?.budgetLeftCents ?? brief.budgetCents;
+  const fitsBudget = (anchorCents: number) => {
+    if (budgetLeftCents === null) return false;
+    const left = offerTotals([anchorCents], budgetLeftCents).budgetLeftCents;
+    return left !== null && left >= 0;
+  };
+
   const flying = origins.size > 0;
   const List = flying ? 'div' : Stagger;
   const noOffersYet = offersQuery.data !== undefined && offerRows.length === 0 && !anyJustSent;
 
   return (
-    <PageShell area="brand" identity={identity}>
-      <div className={PAGE}>
-        {/* The brief, collapsed to a quoted panel: the side column from 1150 px, a strip above the page below that. */}
+    <PageShell area="brand" identity={identity} className={SHORT_TOP}>
+      <div className={cn(PAGE, MARK_11)}>
+        {/* The side column from 980 px, a strip above the page below that: the budget first, so its line is
+            above the fold in a short window, then the brief collapsed to a quoted panel. */}
         <aside className={cn(SIDE, 'lg:col-start-2 lg:row-start-1')}>
+          {onIndexTab ? null : <BudgetPanel campaignId={campaignId} briefBudgetCents={brief.budgetCents} />}
           <BriefQuote
             text={store.briefText}
             brief={brief}
@@ -183,13 +219,12 @@ export function CampaignPage() {
               ) : undefined
             }
           />
-          {onIndexTab ? null : <BudgetPanel campaignId={campaignId} briefBudgetCents={brief.budgetCents} summaryLink />}
         </aside>
 
-        <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-1">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-1 [@media(max-height:640px)]:gap-5">
           {onIndexTab ? null : <Tracker campaignId={campaignId} />}
 
-          <section className="flex flex-col gap-4">
+          <section className="flex flex-col gap-4 [@media(max-height:640px)]:gap-3">
             <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
               {onIndexTab ? null : (
                 <h2 ref={listHeading} tabIndex={-1} className="m-0 text-h1 text-fg-1 outline-none">
@@ -234,6 +269,8 @@ export function CampaignPage() {
                     onOpen={setProfileId}
                     offer={offerOf(item.creator.id)}
                     justSent={justSent(item.creator.id)}
+                    inBudget={fitsBudget(item.anchorCents)}
+                    underTray={chosen.length > 0}
                   />
                 ))}
               </List>
@@ -269,10 +306,7 @@ export function CampaignPage() {
           campaignId={campaignId}
           brief={brief}
           briefText={store.briefText}
-          onSent={(id) => {
-            setSentAt((prev) => new Map(prev).set(id, Date.now()));
-            window.scrollTo({ top: 0 });
-          }}
+          onSent={(id) => setSentAt((prev) => new Map(prev).set(id, Date.now()))}
           onAllSent={allSent}
         />
       </div>
