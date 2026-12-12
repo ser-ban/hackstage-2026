@@ -36,6 +36,9 @@ const OUTPUT_ITEMS: { value: MediaPolicy; label: string }[] = [
 // A preview that has not been asked for yet: the card shows the control that starts it.
 const NOT_STARTED: ContentPreview = { status: 'none', kind: null, url: null, posterUrl: null, saved: false, available: true, audioUrl: null, voice: null, clipKind: null, face: null, bed: false, bedUrl: null, music: false };
 
+// A list that settles inside a section that settles: its own order starts at zero, not at the section's place.
+const FIRST = { '--i': 0 } as CSSProperties;
+
 /** A value that follows its source after a pause, so typing does not ask the server on every key. */
 function useSettled<T>(value: T, ms: number): T {
   const [settled, setSettled] = useState(value);
@@ -82,7 +85,7 @@ function NowPlaying({ song, mood, playing }: { song: string; mood: string; playi
           ))}
         </span>
       </div>
-      <dl className="relative m-0 grid grid-cols-[auto_minmax(0,0.75fr)_minmax(0,1.25fr)] divide-x divide-rule-1 border-t border-rule-1">
+      <dl className="relative m-0 grid divide-y divide-rule-1 border-t border-rule-1 sm:grid-cols-[auto_minmax(0,0.75fr)_minmax(0,1.25fr)] sm:divide-x sm:divide-y-0">
         <Fact label={copy.label} value={STUDIO_PRESET.label} />
         <Fact label={copy.song} value={song.trim()} />
         <Fact label={copy.mood} value={mood.trim()} />
@@ -103,14 +106,14 @@ function ConceptSlots({ pending }: { pending: boolean }) {
       <div className="grid gap-3 md:grid-cols-3" aria-hidden={pending ? undefined : true}>
         {[1, 2, 3].map((n) =>
           pending ? (
-            <Surface key={n} level={1} className="flex min-h-[208px] flex-col gap-4">
+            <Surface key={n} level={1} className="flex min-h-[120px] flex-col gap-4 md:min-h-[208px]">
               <Skeleton width={96} height={24} />
               <Skeleton width="62%" height={20} />
               <Skeleton lines={2} />
               <Skeleton lines={3} />
             </Surface>
           ) : (
-            <div key={n} className="concept-slot flex min-h-[208px] flex-col gap-4 p-4">
+            <div key={n} className="concept-slot flex min-h-[120px] flex-col gap-4 p-4 md:min-h-[208px]">
               <div className="flex items-center justify-between">
                 <span className="h-6 w-24 rounded-sm bg-tint-1" />
                 <span className="text-figure-sm text-fg-4">0{n}</span>
@@ -164,7 +167,7 @@ function RosterFits({ mood, manager, action }: { mood: string; manager: string |
       ) : list.length === 0 ? (
         <EmptyState title={copy.rosterEmpty} />
       ) : (
-        <Stagger as="ul" solid className="m-0 grid list-none gap-3 p-0 md:grid-cols-2 lg:grid-cols-3">
+        <Stagger as="ul" solid style={FIRST} className="m-0 grid list-none gap-3 p-0 md:grid-cols-2 lg:grid-cols-3">
           {list.map(({ creator, reason }, i) => (
             <LightCard as="li" key={creator.id} interactive={false} padding="none" className="flex flex-col gap-3 p-4">
               <div className="flex items-center gap-3">
@@ -314,9 +317,9 @@ export function StudioPage() {
               <Segmented label={copy.language} size="md" value={lang} onChange={setLang} items={LANG_ITEMS} />
             </div>
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex max-w-full flex-col gap-1.5">
             <Overline as="span">{copy.output}</Overline>
-            <div className="flex h-[38px] items-center">
+            <div className="flex h-[38px] max-w-full items-center overflow-x-auto">
               {/* The second option, with a generated preview, is rendered only when a preview is available. */}
               {previewAvailable ? <Segmented label={copy.output} size="md" value={output} onChange={setOutput} items={OUTPUT_ITEMS} /> : <Chip tone="match">{copy.strategyOnly}</Chip>}
             </div>
@@ -343,7 +346,7 @@ export function StudioPage() {
                   {card(staged)}
                 </div>
               ) : null}
-              <Stagger solid className={staged ? 'grid items-stretch gap-3 lg:grid-cols-2' : 'grid items-stretch gap-3 lg:grid-cols-3'}>
+              <Stagger solid style={FIRST} className={staged ? 'grid items-stretch gap-3 lg:grid-cols-2' : 'grid items-stretch gap-3 lg:grid-cols-3'}>
                 {result.concepts.filter((concept) => concept.id !== staged?.id).map(card)}
               </Stagger>
             </div>

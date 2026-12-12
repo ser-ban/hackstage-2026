@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { ArrowLeft, CalendarDays, Info } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { ConceptId, MediaPolicy, Offer } from '@shared/contracts';
@@ -43,6 +43,8 @@ function LoadingCards() {
             <Skeleton shape="block" height={72} />
             <Skeleton lines={4} />
             <Skeleton lines={2} />
+            <Skeleton shape="block" height={24} width="70%" />
+            <Skeleton lines={3} />
             <Skeleton shape="block" height={28} className="mt-auto" />
           </Surface>
         ))}
@@ -186,7 +188,9 @@ export function ContentPlanPage() {
                 {/* The reason for the default is said while the choice is strategy only. */}
                 {allowed ? null : <span className="text-[12px] font-[420] leading-4 text-fg-3">{copy.mediaSwitchNote}</span>}
               </div>
-              <Segmented label={copy.mediaSwitch} size="md" value={plan.mediaPolicy} onChange={setMediaPolicy} items={POLICY_ITEMS} className={action.isPending ? 'opacity-60' : undefined} />
+              <div className="max-w-full overflow-x-auto">
+                <Segmented label={copy.mediaSwitch} size="md" value={plan.mediaPolicy} onChange={setMediaPolicy} items={POLICY_ITEMS} className={action.isPending ? 'opacity-60' : undefined} />
+              </div>
             </>
           ) : (
             <p className="m-0 text-label text-fg-2">{allowed ? copy.mediaPreviewAllowed : copy.mediaStrategyOnly}</p>
@@ -207,7 +211,8 @@ export function ContentPlanPage() {
             <Info aria-hidden="true" size={13} className="shrink-0" />
             {copy.addOnNote}
           </p>
-          <Stagger solid className={onStage ? 'grid items-stretch gap-3 lg:grid-cols-2' : 'grid items-stretch gap-3 lg:grid-cols-3'}>
+          {/* The cards settle in their own order: it starts at zero, not at this block's place on the page. */}
+          <Stagger solid style={{ '--i': 0 } as CSSProperties} className={onStage ? 'grid items-stretch gap-3 lg:grid-cols-2' : 'grid items-stretch gap-3 lg:grid-cols-3'}>
             {rest.map(card)}
           </Stagger>
         </div>

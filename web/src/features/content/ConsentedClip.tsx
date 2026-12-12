@@ -30,7 +30,7 @@ export function ConsentedClip({ className }: { className?: string }) {
           {clip.voiceover.length > 0 ? (
             <>
               <Overline as="span">{copy.voiceover}</Overline>
-              <blockquote className="relative m-0 flex max-w-[25ch] flex-col pl-5 text-[26px] font-[540] leading-[35px] tracking-[-0.02em] text-fg-1 xl:text-[30px] xl:leading-[40px]">
+              <blockquote className="relative m-0 flex flex-col pl-5 text-[22px] font-[540] leading-[31px] tracking-[-0.02em] text-fg-1 lg:text-[26px] lg:leading-[36px] xl:text-[30px] xl:leading-[41px]">
                 <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-[2px] rounded-full bg-gradient-to-b from-rule-3 via-rule-3 to-rule-1" />
                 {clip.voiceover.map((line, i) => (
                   <span key={i} className="text-balance">
