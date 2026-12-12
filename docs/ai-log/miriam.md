@@ -25,3 +25,7 @@ Human changes: none yet
 Sat 12:03 | Claude Code (Fable 5.2) | generated
 web/src/features/inbox/ (view.ts, InboxLayout.tsx, InboxList.tsx, OfferDetail.tsx, OfferActions.tsx, copy.ts, copy.test.ts, view.test.ts): tab counts, the brand's message, the note on decline and counter, the manager header from rosterByKind (REQ-lead-07). Copy checked against the no-ai-slop skill and docs/16-copy-rules.md
 Human changes: none yet
+
+Sat 12:05 | Claude Code (Fable 5.2) | generated
+web/src/features/deal/ (InvoicePreview.tsx, PrintButton.tsx, InvoiceBlock.tsx, ContractPreview.tsx, DealPage.tsx, copy.ts): the invoice preview on paper and the Print button, built from docs/02-product.md A5 and docs/07-design.md. Copy checked against the no-ai-slop skill and docs/16-copy-rules.md
+Human changes: none yet

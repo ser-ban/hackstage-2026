@@ -1,14 +1,14 @@
 # Board: INBOX (Miriam)
-Updated: Sat 12:03
+Updated: Sat 12:05
 
 ## Now
-- REQ-lead-07 done with this push: the header of a manager view reads from `rosterByKind` ("Velar Music. 13 artists and 10 creators on the roster. Example."; "Vireo Talent. 8 creators on the roster. Example."; singular forms covered by a test).
-- SHOULD rows of B0 and B1 done with this push: counts on the tabs; the brand's message under the brief ("Message from {brand}"); an optional note (280 chars) with a decline (in the confirm dialog) and with a counter (behind "Add a note" in the counter field). The note goes out as `note` on the action and is stored on the event. 390 px was checked earlier (no sideways scroll).
-- Already on main: every MUST row of B0, B1 and A5. Checked on localhost in a browser after each change; `pnpm verify` green.
+- Every MUST and SHOULD row of B0, B1 and A5 is on main with this push. Last two, A5: "Preview invoice" opens the invoice on paper ("Factură (model)", number, issue and due date, issuer, billed to, a line per accepted offer, subtotal, fee, total with "+ VAT where applicable", MODEL watermark, the deal's disclaimer as footnote); "Print" in both previews calls the browser's print dialog, and the shared print rules leave only the sheet on white.
+- Checked on localhost in a browser, on `cmp_demo`: the invoice shows 4 000, 1 500, 5 500, 550, 6 050 and no VAT amount; under print media only the sheet is visible; Escape returns focus to "Preview invoice"; at 390 px the table fits the sheet; the summary still fits 1280 x 720 with the counters row in view.
+- REQ-lead-07 (header by kind), tab counts, the brand's message and the note on decline and counter went to main at 12:05.
 
 ## Next
-- A5 SHOULD rows: the invoice preview on paper ("Factură (model)"), then "Print".
-- Then the findings of the lead's audit, when they arrive.
+- The findings of the lead's audit when they arrive on the lead board.
+- Until then: each "done when" line of B0, B1 and A5 once more on staging, read only.
 
 ## Requests
 | id | to | what I need and why | blocking | status |
@@ -31,4 +31,5 @@ Updated: Sat 12:03
 - Reading choices in the SHOULD rows. Tab counts: the number of offers waiting for the manager in that view (New and Opened), hidden at zero and in the 360 px pane beside an open offer, where three tabs with numbers do not fit. Counter note: kept behind the quiet button "Add a note" (a string 02 does not have), so the counter on the stage path stays stepper, "Send counter", "Cancel" and the primary button stays above the fold at 1280 x 720.
 - The action bar of the offer detail now stays at the bottom edge of the window at every width when it would fall below it (before: under 1240 px only).
 - A reset on `/ops` while an offer detail is open in the inbox leaves that page on "This offer does not exist."; go back to the list before the demo starts.
+- A5 strings that 02 does not have, added with the invoice preview: "Preview invoice", "Issuer", "Billed to", "Issued {date}", "Due {date}", "Description", "Amount". "Print" is from 02.
 - This laptop has no global pnpm; commands run as `corepack pnpm <cmd>`.

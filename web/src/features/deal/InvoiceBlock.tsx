@@ -1,21 +1,32 @@
 import type { DealDocuments } from '@shared/contracts';
 import { deliverableLabel } from '@shared/format';
-import { Money, Surface } from '@/ui';
+import { Button, Money, Surface } from '@/ui';
 import { copy } from './copy';
 
+export interface InvoiceBlockProps {
+  deal: DealDocuments;
+  /** Opens the invoice on paper. */
+  onPreview: () => void;
+}
+
 /** One invoice for the whole campaign: a line per accepted offer, subtotal, platform fee, total. No VAT figure. */
-export function InvoiceBlock({ deal }: { deal: DealDocuments }) {
+export function InvoiceBlock({ deal, onPreview }: InvoiceBlockProps) {
   const { totals } = deal;
   return (
     <Surface as="section" level={2} aria-labelledby="deal-invoice" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="deal-invoice" className="m-0 text-h2 text-fg-1">
-          {copy.invoiceHeading}
-        </h2>
-        <p className="m-0 text-label text-fg-3">
-          {copy.issuer}
-          {deal.invoice ? ` · ${deal.invoice.number}` : null}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex min-w-0 flex-col">
+          <h2 id="deal-invoice" className="m-0 text-h2 text-fg-1">
+            {copy.invoiceHeading}
+          </h2>
+          <p className="m-0 text-label text-fg-3">
+            {copy.issuer}
+            {deal.invoice ? ` · ${deal.invoice.number}` : null}
+          </p>
+        </div>
+        <Button variant="ghost" onClick={onPreview}>
+          {copy.previewInvoice}
+        </Button>
       </div>
       <dl className="m-0 flex flex-col gap-2">
         {deal.lines.map((line) => (

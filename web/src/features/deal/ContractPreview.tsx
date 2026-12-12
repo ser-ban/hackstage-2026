@@ -3,6 +3,7 @@ import type { DealDocuments, DealLine } from '@shared/contracts';
 import { deliverableLabel, formatDate } from '@shared/format';
 import { Dialog, Money, Paper } from '@/ui';
 import { copy } from './copy';
+import { PrintButton } from './PrintButton';
 
 export interface ContractPreviewProps {
   deal: DealDocuments;
@@ -14,7 +15,7 @@ export interface ContractPreviewProps {
 /** The contract of one line as a template on paper, filled from the deal object. Nothing is computed here. */
 export function ContractPreview({ deal, line, onClose }: ContractPreviewProps) {
   return (
-    <Dialog open={line !== null} onOpenChange={(open) => !open && onClose()} title={copy.previewContract} size="md">
+    <Dialog open={line !== null} onOpenChange={(open) => !open && onClose()} title={copy.previewContract} size="md" footer={<PrintButton />}>
       {line !== null ? (
         <Paper title={copy.contractTitle[line.contractType]} watermark={copy.watermark} footnote={deal.disclaimer}>
           <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-8 gap-y-3">

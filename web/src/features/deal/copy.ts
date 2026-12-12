@@ -21,6 +21,7 @@ export const copy = {
   subtotal: 'Talent subtotal',
   fee: (pct: number) => `Platform fee ${pct}%`,
   total: 'Invoice total',
+  previewInvoice: 'Preview invoice',
 
   // Contracting rows
   contractingHeading: 'How each one is contracted',
@@ -45,6 +46,18 @@ export const copy = {
     services_agreement: 'Contract de prestări servicii (model)',
   },
   watermark: 'MODEL',
+  print: 'Print',
+
+  // The invoice preview on paper
+  invoiceTitle: 'Factură (model)',
+  invoice: {
+    issuer: 'Issuer',
+    billedTo: 'Billed to',
+    issued: (date: string) => `Issued ${date}`,
+    due: (date: string) => `Due ${date}`,
+    description: 'Description',
+    amount: 'Amount',
+  },
   contract: {
     brand: 'Brand',
     creator: 'Creator',

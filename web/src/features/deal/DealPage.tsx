@@ -9,6 +9,7 @@ import { ContractPreview } from './ContractPreview';
 import { copy } from './copy';
 import { CountersRow } from './CountersRow';
 import { InvoiceBlock } from './InvoiceBlock';
+import { InvoicePreview } from './InvoicePreview';
 
 /** `/brand/c/:campaignId/summary`: what was booked, rendered from one server-computed object. */
 export function DealPage() {
@@ -16,6 +17,7 @@ export function DealPage() {
   const query = useDeal(campaignId);
   const deal = query.data;
   const [previewId, setPreviewId] = useState<string | null>(null);
+  const [invoiceOpen, setInvoiceOpen] = useState(false);
 
   const trackerPath = `/brand/c/${encodeURIComponent(campaignId)}`;
   const brand = deal?.brand ?? EXAMPLE_BRAND;
@@ -46,7 +48,7 @@ export function DealPage() {
       <>
         {deal.state === 'partial' ? <Banner tone="info">{copy.partial(deal.openOffers)}</Banner> : null}
         <div className="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
-          <InvoiceBlock deal={deal} />
+          <InvoiceBlock deal={deal} onPreview={() => setInvoiceOpen(true)} />
           <ContractingRows deal={deal} onPreview={setPreviewId} />
         </div>
         <CountersRow totals={deal.totals} />
@@ -55,6 +57,7 @@ export function DealPage() {
           line={deal.lines.find((line) => line.offerId === previewId) ?? null}
           onClose={() => setPreviewId(null)}
         />
+        <InvoicePreview deal={deal} open={invoiceOpen} onClose={() => setInvoiceOpen(false)} />
       </>
     );
   }
