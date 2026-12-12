@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import type { ParsedBrief, RosterItem } from '@shared/contracts';
 import { PLATFORM_FEE_BPS } from '@shared/constants';
+import { formatEur } from '@shared/format';
 import { useCampaignStore, useCreateOffer } from '@/lib';
 import { Button, Money, Sheet } from '@/ui';
 import { OfferBlock } from './OfferBlock';
@@ -67,15 +68,19 @@ export function OfferDrawer({ open, onOpenChange, items, blocks, onBlock, campai
     if (!failed) onAllSent();
   };
 
+  const totalsTitle =
+    `${copy.totalsOffers} ${formatEur(totals.subtotalCents)} + ${PLATFORM_FEE_BPS / 100}% ${copy.totalsFee} ${formatEur(totals.feeCents)}` +
+    ` = ${formatEur(totals.totalCents)}` +
+    (totals.budgetCents !== null ? ` ${copy.totalsOf} ${formatEur(totals.budgetCents)}` : '');
+
   const footer = (
     <div className="flex flex-col gap-3">
       <p className="m-0 text-body text-fg-3">{copy.footnote}</p>
-      <p className="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-body-lg text-fg-2">
+      {/* Short on screen so the line fits the footer at 1280; the full wording is in the title (REQ-lead-22g). */}
+      <p className="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-body-lg text-fg-2" title={totalsTitle}>
         <span>{copy.totalsOffers}</span>
         <Money cents={totals.subtotalCents} size="lg" />
-        <span>
-          + {PLATFORM_FEE_BPS / 100}% {copy.totalsFee}
-        </span>
+        <span>+ {copy.totalsFeeShort}</span>
         <Money cents={totals.feeCents} size="lg" />
         <span>=</span>
         <Money cents={totals.totalCents} size="lg" tone="gold" />

@@ -66,7 +66,9 @@ export function CampaignPage() {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [blocks, setBlocks] = useState<Record<string, OfferBlockState>>({});
-  const [sentCreators, setSentCreators] = useState<ReadonlySet<string>>(new Set());
+  // When each creator's offer was sent from this page. It only bridges the gap until the next poll:
+  // after that the server's offers decide the pill and "Edit brief", so a Reset clears both (REQ-lead-22d).
+  const [sentAt, setSentAt] = useState<ReadonlyMap<string, number>>(new Map());
   const [profileId, setProfileId] = useState<string | null>(null);
   const offersQuery = useOffers({ campaignId });
   const [tab, setTab] = useState<'roster' | 'index'>('roster');
@@ -98,7 +100,12 @@ export function CampaignPage() {
   const retrying = retry.isPending;
   const offerRows = offersQuery.data?.offers ?? [];
   const offerOf = (creatorId: string) => offerRows.find((o) => o.creator.id === creatorId);
-  const chosen = shortlist.roster.filter((r) => selected.has(r.creator.id) && !offerOf(r.creator.id) && !sentCreators.has(r.creator.id));
+  const justSent = (creatorId: string) => {
+    const at = sentAt.get(creatorId);
+    return at !== undefined && offersQuery.dataUpdatedAt <= at;
+  };
+  const anyJustSent = [...sentAt.keys()].some(justSent);
+  const chosen = shortlist.roster.filter((r) => selected.has(r.creator.id) && !offerOf(r.creator.id) && !justSent(r.creator.id));
 
   const openDrawer = () => {
     setBlocks((prev) => {
@@ -144,7 +151,7 @@ export function CampaignPage() {
                 {copy.budgetSuffix}
               </span>
             ) : null}
-            {store.sentOfferIds.length === 0 && offerRows.length === 0 ? (
+            {offersQuery.data !== undefined && offerRows.length === 0 && !anyJustSent ? (
               <Button asChild variant="quiet" size="sm">
                 <Link to="/brand">{copy.editBrief}</Link>
               </Button>
@@ -191,7 +198,7 @@ export function CampaignPage() {
                     onToggle={toggle}
                     onOpen={setProfileId}
                     offer={offerOf(item.creator.id)}
-                    justSent={sentCreators.has(item.creator.id)}
+                    justSent={justSent(item.creator.id)}
                   />
                 ))}
               </div>
@@ -213,7 +220,7 @@ export function CampaignPage() {
           selected={profileId !== null && selected.has(profileId)}
           onToggle={toggle}
           offer={profileId === null ? undefined : offerOf(profileId)}
-          justSent={profileId !== null && sentCreators.has(profileId)}
+          justSent={profileId !== null && justSent(profileId)}
         />
         <OfferDrawer
           open={drawerOpen}
@@ -225,7 +232,7 @@ export function CampaignPage() {
           brief={brief}
           briefText={store.briefText}
           onSent={(id) => {
-            setSentCreators((prev) => new Set(prev).add(id));
+            setSentAt((prev) => new Map(prev).set(id, Date.now()));
             window.scrollTo({ top: 0 });
           }}
           onAllSent={allSent}

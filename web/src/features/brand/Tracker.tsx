@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDeal, useOfferAction, useOffers } from '@/lib';
-import { Button, EmptyState, ErrorState, Money, Skeleton, toast } from '@/ui';
+import { Button, Dialog, EmptyState, ErrorState, Money, Skeleton, toast } from '@/ui';
 import { copy } from './copy';
 import { TrackerRow } from './TrackerRow';
 
@@ -17,10 +18,20 @@ export function Tracker({ campaignId, standalone = false }: TrackerProps) {
   const offers = useOffers({ campaignId });
   const deal = useDeal(campaignId);
   const action = useOfferAction();
-  const rows = offers.data?.offers;
+  // Newest first by creation, so a row never moves when an offer is viewed or answered (REQ-lead-22a).
+  const rows = offers.data?.offers.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  // Declining a counter ends the offer, so it is confirmed first, as in the inbox (REQ-lead-22c).
+  const [confirmDecline, setConfirmDecline] = useState<string | null>(null);
 
-  const act = (offerId: string, type: 'accept' | 'decline') =>
-    action.mutate({ offerId, actor: 'brand', type }, { onError: () => toast({ title: copy.actionError, tone: 'error' }) });
+  const run = (offerId: string, type: 'accept' | 'decline') =>
+    action.mutate(
+      { offerId, actor: 'brand', type },
+      {
+        onSuccess: () => setConfirmDecline(null),
+        onError: () => toast({ title: copy.actionError, tone: 'error' }),
+      },
+    );
+  const act = (offerId: string, type: 'accept' | 'decline') => (type === 'decline' ? setConfirmDecline(offerId) : run(offerId, type));
 
   if (rows === undefined) {
     if (offers.isError) return <ErrorState title={copy.offersError} onRetry={() => void offers.refetch()} />;
@@ -81,6 +92,28 @@ export function Tracker({ campaignId, standalone = false }: TrackerProps) {
           </li>
         ))}
       </ul>
+      <Dialog
+        open={confirmDecline !== null}
+        onOpenChange={(open) => {
+          if (!open && !action.isPending) setConfirmDecline(null);
+        }}
+        title={copy.declineDialog.title}
+        description={copy.declineDialog.body}
+        footer={
+          <div className="flex flex-wrap justify-end gap-3">
+            <Button variant="ghost" disabled={action.isPending} onClick={() => setConfirmDecline(null)}>
+              {copy.declineDialog.keep}
+            </Button>
+            <Button
+              variant="danger"
+              loading={action.isPending}
+              onClick={() => (confirmDecline === null ? undefined : run(confirmDecline, 'decline'))}
+            >
+              {copy.declineDialog.confirm}
+            </Button>
+          </div>
+        }
+      />
     </section>
   );
 }
