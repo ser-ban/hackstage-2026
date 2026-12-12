@@ -21,6 +21,19 @@ export function contentRefetchInterval(error: { status: number } | null | undefi
   return error?.status === 404 ? false : CONTENT_POLL_MS;
 }
 
+/** A tracker row asks less often than the plan's own page: it only waits for a preview to be shared. */
+export const CONTENT_ROW_POLL_MS = 6_000;
+export const CONTENT_ROW_SHARED_POLL_MS = 20_000;
+
+/**
+ * The pace of a tracker row: every 6 s until the creator's side has shared a preview, every 20 s
+ * after that (the row has what it shows; a preview made again is rare), never after a 404.
+ */
+export function contentRowRefetchInterval(error: { status: number } | null | undefined, preview: { status: string; released?: boolean } | undefined): number | false {
+  if (error?.status === 404) return false;
+  return preview?.status === 'ready' && preview.released === true ? CONTENT_ROW_SHARED_POLL_MS : CONTENT_ROW_POLL_MS;
+}
+
 /** Who the plan is read for. The brand is given nothing of a preview the manager has not shared. */
 export type ContentPlanViewer = 'brand' | 'manager';
 
@@ -37,13 +50,14 @@ const planPath = (offerId: string) => `/api/offers/${encodeURIComponent(offerId)
  * `viewer` says whose page asks (default the brand). Until the manager has shared a preview
  * (`preview.released`), the brand's plan carries its status and nothing of the clip.
  */
-export function useContentPlan(offerId: string, options: { enabled?: boolean; viewer?: ContentPlanViewer } = {}): UseQueryResult<ContentPlan, ClientError> {
+export function useContentPlan(offerId: string, options: { enabled?: boolean; viewer?: ContentPlanViewer; pace?: 'page' | 'row' } = {}): UseQueryResult<ContentPlan, ClientError> {
   const viewer = options.viewer ?? 'brand';
   return useQuery<ContentPlan, ClientError>({
     queryKey: contentPlanKey(offerId, viewer),
     queryFn: ({ signal }) => api<ContentPlan>(`${planPath(offerId)}?viewer=${viewer}`, { signal, poll: true }),
     enabled: offerId.length > 0 && (options.enabled ?? true),
-    refetchInterval: (query) => contentRefetchInterval(query.state.error),
+    // `pace: 'row'` is the tracker's: one row per accepted offer, so each asks less often than the page does.
+    refetchInterval: (query) => (options.pace === 'row' ? contentRowRefetchInterval(query.state.error, query.state.data?.preview) : contentRefetchInterval(query.state.error)),
     refetchIntervalInBackground: true,
     retry: false,
   });

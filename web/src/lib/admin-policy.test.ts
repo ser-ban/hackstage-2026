@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONTENT_POLL_MS, contentRefetchInterval } from './content-hooks';
+import { CONTENT_POLL_MS, CONTENT_ROW_POLL_MS, CONTENT_ROW_SHARED_POLL_MS, contentRefetchInterval, contentRowRefetchInterval } from './content-hooks';
 import { adminQueryEnabled, adminRefetchInterval, offerRefetchInterval, POLL_MS } from './hooks';
 
 describe('admin stats request policy (/ops)', () => {
@@ -35,5 +35,18 @@ describe('content plan request policy (/deal/:offerId/content)', () => {
     expect(contentRefetchInterval({ status: 409 })).toBe(CONTENT_POLL_MS);
     expect(contentRefetchInterval({ status: 500 })).toBe(CONTENT_POLL_MS);
     expect(contentRefetchInterval({ status: 404 })).toBe(false);
+  });
+});
+
+describe('content plan request policy of a tracker row (/brand/c/:campaignId)', () => {
+  it('asks every six seconds until a preview is shared, then every twenty, and never after a 404', () => {
+    expect(contentRowRefetchInterval(null, undefined)).toBe(CONTENT_ROW_POLL_MS);
+    expect(contentRowRefetchInterval(null, { status: 'none' })).toBe(CONTENT_ROW_POLL_MS);
+    expect(contentRowRefetchInterval(null, { status: 'rendering', released: false })).toBe(CONTENT_ROW_POLL_MS);
+    // Ready and still the manager's alone: the row is waiting for the share.
+    expect(contentRowRefetchInterval(null, { status: 'ready', released: false })).toBe(CONTENT_ROW_POLL_MS);
+    expect(contentRowRefetchInterval(null, { status: 'ready', released: true })).toBe(CONTENT_ROW_SHARED_POLL_MS);
+    expect(contentRowRefetchInterval({ status: 404 }, { status: 'ready', released: true })).toBe(false);
+    expect(CONTENT_ROW_POLL_MS).toBeGreaterThan(CONTENT_POLL_MS);
   });
 });
