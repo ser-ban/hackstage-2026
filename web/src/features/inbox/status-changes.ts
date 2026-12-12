@@ -5,59 +5,72 @@ type Status = Offer['status'];
 type Row = Pick<Offer, 'id' | 'status'>;
 
 /** How long a changed row keeps its mark: the wash is gone after 1 400 ms. */
-const HOLD_MS = 1_800;
+export const CHANGE_MS = 1_800;
+
+export interface ChangeState {
+  key: string | null;
+  /** The last response for `key`: id -> status. Null until the first response. */
+  last: Map<string, Status> | null;
+  /** id -> the status it moved to and the time at which the mark is dropped. */
+  changed: Map<string, { status: Status; until: number }>;
+}
+
+export function emptyChangeState(): ChangeState {
+  return { key: null, last: null, changed: new Map() };
+}
+
+/**
+ * Takes one render's `offers` for `key`. Returns true when the set of changed ids moved.
+ * An offer is changed when its status differs from the previous response for the same key. Never
+ * on the first response for a key, never for an offer that was not there before (that is an
+ * arrival), and not for sent to viewed: opening an offer is the viewer's own click.
+ */
+export function observeStatusChanges(state: ChangeState, offers: readonly Row[] | undefined, key: string, now: number): boolean {
+  let moved = false;
+  if (state.key !== key) {
+    state.key = key;
+    state.last = null;
+    moved = state.changed.size > 0;
+    state.changed.clear();
+  }
+  if (!offers) return moved;
+  const previous = state.last;
+  const next = new Map<string, Status>();
+  for (const offer of offers) next.set(offer.id, offer.status);
+  state.last = next;
+  if (!previous) return moved;
+  for (const [id, status] of next) {
+    const before = previous.get(id);
+    if (before === undefined || before === status) continue;
+    if (before === 'sent' && status === 'viewed') continue;
+    state.changed.set(id, { status, until: now + CHANGE_MS });
+    moved = true;
+  }
+  return moved;
+}
 
 /**
  * The offers whose status changed while the list was on screen, with the status they moved to.
  * A row moves to another group when its status changes, so the row itself cannot remember.
- * Opening an offer (sent to viewed) is the viewer's own click and is not a change to announce.
- * Never the first response for `key`; each id stays for 1 800 ms.
+ * Each id stays for 1 800 ms. The rule is `observeStatusChanges`.
  */
 export function useStatusChanges(offers: readonly Row[] | undefined, key: string): ReadonlyMap<string, Status> {
   const [, bump] = useReducer((n: number) => n + 1, 0);
-  const mem = useRef<{ key: string | null; last: Map<string, Status> | null; changed: Map<string, { status: Status; until: number }> }>({
-    key: null,
-    last: null,
-    changed: new Map(),
-  });
+  const mem = useRef<ChangeState>(emptyChangeState());
 
   useEffect(() => {
-    const m = mem.current;
-    if (m.key !== key) {
-      m.key = key;
-      m.last = null;
-      if (m.changed.size > 0) {
-        m.changed.clear();
-        bump();
-      }
-    }
-    if (!offers) return;
-    const previous = m.last;
-    const next = new Map<string, Status>();
-    for (const offer of offers) next.set(offer.id, offer.status);
-    m.last = next;
-    if (!previous) return;
-    let moved = false;
-    const now = Date.now();
-    for (const [id, status] of next) {
-      const before = previous.get(id);
-      if (before === undefined || before === status) continue;
-      if (before === 'sent' && status === 'viewed') continue;
-      m.changed.set(id, { status, until: now + HOLD_MS });
-      moved = true;
-    }
-    if (moved) bump();
+    if (observeStatusChanges(mem.current, offers, key, Date.now())) bump();
   }, [offers, key]);
 
   // One timer for the next expiry; re-armed after every render.
   useEffect(() => {
-    const m = mem.current;
+    const { changed } = mem.current;
     const now = Date.now();
     let next = Infinity;
     let dropped = false;
-    for (const [id, entry] of m.changed) {
+    for (const [id, entry] of changed) {
       if (entry.until <= now) {
-        m.changed.delete(id);
+        changed.delete(id);
         dropped = true;
       } else if (entry.until < next) next = entry.until;
     }

@@ -11,6 +11,7 @@ import { breakdownModel, wasCountered } from './breakdown';
 import { copy } from './copy';
 import { MoneyBreakdown } from './MoneyBreakdown';
 import { OfferActions } from './OfferActions';
+import { STILL_PILL } from './OfferRow';
 import { PriceCheck } from './PriceCheck';
 import { DEFAULT_VIEW, inboxPath, viewOfOffer, type InboxView } from './view';
 
@@ -75,7 +76,7 @@ export function OfferDetail() {
       <div className={article} aria-hidden="true">
         <Surface level={1} padding="none" className={pane}>
           <div className="flex items-center gap-3.5 border-b border-rule-1 px-5 py-4">
-            <Skeleton shape="circle" width={40} />
+            <Skeleton shape="circle" width={40} className="shrink-0" />
             <span className="flex flex-1 flex-col gap-2.5">
               <Skeleton width={180} height={16} />
               <Skeleton width={260} height={9} />
@@ -89,7 +90,7 @@ export function OfferDetail() {
               <Skeleton width={64} height={8} className="mt-4" />
               <Skeleton lines={2} height={10} width="70%" />
             </div>
-            <div className="flex flex-col gap-3 border-t border-rule-1 p-5 lg:border-l lg:border-t-0 lg:p-4">
+            <div className="flex flex-col gap-3 border-t border-rule-1 p-5 lg:border-l lg:border-t-0 lg:px-4 lg:pb-4 lg:pt-[18px]">
               <Skeleton width={72} height={8} />
               <Skeleton shape="block" height={148} />
               <Skeleton shape="block" height={44} />
@@ -150,7 +151,10 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
               </span>
             </p>
           </div>
-          <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="manager" />
+          {/* The pill pops when the status changes while the offer is open, and is still when the offer is opened (see OfferRow). */}
+          <span className={cn('inline-flex', offer.status === openedAs.current && STILL_PILL)}>
+            <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="manager" />
+          </span>
         </header>
 
         {/*
@@ -175,7 +179,7 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
             </section>
 
             <div className="min-w-0 border-t border-rule-1 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-l lg:border-t-0 lg:bg-[rgba(255,255,255,0.014)]">
-              <div className="flex flex-col gap-3 p-5 lg:sticky lg:top-0 lg:p-4">
+              <div className="flex flex-col gap-3 p-5 lg:sticky lg:top-0 lg:px-4 lg:pb-4 lg:pt-[18px] lg:[@media(min-height:820px)]:pt-6">
                 <MoneyBreakdown model={model} name={creator.name} signed={signed} />
                 {showPriceCheck ? <PriceCheck offer={offer} /> : null}
               </div>
@@ -222,7 +226,7 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
           counterPrefillCents={check.suggestedCounterCents ?? offer.currentPriceCents}
           signed={signed}
           className={cn(
-            'shrink-0 rounded-b-md border-t border-rule-1 bg-surface-1 bg-[linear-gradient(var(--tint-1),var(--tint-1))] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]',
+            'shrink-0 rounded-b-md border-t border-rule-1 bg-surface-1 bg-[linear-gradient(var(--tint-1),var(--tint-1))] shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_-14px_18px_-16px_rgba(0,0,0,0.9)]',
             // Under 900 px the page scrolls: with buttons, the bar stays at the bottom edge of the window.
             // A status line has nothing to keep in reach, so it stays in the flow and covers no amount.
             canAct && 'max-[899px]:sticky max-[899px]:bottom-0 max-[899px]:z-sticky',

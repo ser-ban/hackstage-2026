@@ -126,7 +126,7 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
             <ArrowLeftRight size={12} strokeWidth={2.2} />
           )}
         </span>
-        <p role="status" className="m-0 min-w-[12rem] flex-1 text-body text-fg-1">
+        <p role="status" className="rise m-0 min-w-[12rem] flex-1 text-body text-fg-1">
           {line}
         </p>
         {/* The next step rises in once the offer is accepted; after the sweep when that happened on screen. */}

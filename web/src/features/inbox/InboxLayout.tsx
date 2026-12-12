@@ -3,7 +3,7 @@ import { Outlet, useNavigate, useParams, useSearchParams } from 'react-router-do
 import { cn, useMeta, useNewOfferIds, useOffer, useOffers } from '@/lib';
 import { ErrorState, PageShell, Skeleton, Surface } from '@/ui';
 import { EmptySelection } from './EmptySelection';
-import { InboxHeader, InboxList } from './InboxList';
+import { InboxHeader, InboxList, RowSkeletons } from './InboxList';
 import { useStatusChanges } from './status-changes';
 import { DEFAULT_VIEW, inboxPath, parseView, viewOfOffer, waitingCounts, type InboxView } from './view';
 
@@ -56,7 +56,11 @@ export function InboxLayout() {
     <PageShell area="inbox" identity={manager ? { name: manager.name, detail: manager.contact } : undefined} className="pb-4 pt-4">
       {managers === undefined ? (
         meta.isError ? (
-          <ErrorState onRetry={() => void meta.refetch()} />
+          <div className={frame}>
+            <Surface level={1} padding="none" className="flex flex-1 items-center justify-center px-6 py-12">
+              <ErrorState onRetry={() => void meta.refetch()} className="rise py-0" />
+            </Surface>
+          </div>
         ) : (
           <div className={frame} aria-hidden="true">
             <div className="flex h-10 shrink-0 items-center gap-5 border-b border-rule-1">
@@ -65,7 +69,9 @@ export function InboxLayout() {
               <Skeleton width={84} height={10} />
             </div>
             <div className={panes}>
-              <Surface level={1} padding="none" className="max-[899px]:flex-1" />
+              <Surface level={1} padding="none" className="overflow-hidden max-[899px]:flex-1">
+                <RowSkeletons />
+              </Surface>
               <Surface level={1} padding="none" className="max-[899px]:hidden" />
             </div>
           </div>

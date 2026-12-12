@@ -22,6 +22,7 @@ export interface OfferRowProps {
 
 /** How a row travels when the list reorders: 320 ms, the stage easing. */
 const GLIDE = { type: 'tween', duration: 0.32, ease: [0.16, 1, 0.3, 1] } as const;
+export const STILL_PILL = '[&>[data-status]]:![animation:none]';
 const BAR = { type: 'tween', duration: 0.26, ease: [0.16, 1, 0.3, 1] } as const;
 
 /**
@@ -88,7 +89,14 @@ export function OfferRow({ offer, fresh = false, changedTo, selected = false, se
               {/* Beside the detail pane the row has no room for the time; alone on a narrow screen it has. */}
               <span className="min-[900px]:hidden"> · {time}</span>
             </span>
-            <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="manager" live={fresh} size="sm" className="shrink-0" />
+            {/*
+              The pill's own pop also runs on its first re-render after it appears, which blinks every
+              pill a second after the list opens. Here the row says when a status changed: then the
+              pill pops as the row lands, otherwise it stays still.
+            */}
+            <span className={cn('inline-flex shrink-0', changedTo !== undefined ? 'pop' : STILL_PILL)}>
+              <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="manager" live={fresh} size="sm" />
+            </span>
           </span>
         </span>
       </Link>

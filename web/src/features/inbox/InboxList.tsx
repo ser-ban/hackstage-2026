@@ -59,7 +59,8 @@ function PopCount({ value }: { value: number }) {
   );
 }
 
-function RowSkeletons() {
+/** The list while it loads: a group overline and three rows. */
+export function RowSkeletons() {
   return (
     <div className="divide-y divide-rule-1" aria-hidden="true">
       <div className="flex h-8 items-center px-4">
@@ -67,7 +68,7 @@ function RowSkeletons() {
       </div>
       {[148, 112, 132].map((w) => (
         <div key={w} className="flex min-h-[56px] items-center gap-3 px-4">
-          <Skeleton shape="circle" width={32} />
+          <Skeleton shape="circle" width={32} className="shrink-0" />
           <span className="flex flex-1 flex-col gap-2">
             <Skeleton width={w} height={10} />
             <Skeleton width={w + 36} height={8} />
