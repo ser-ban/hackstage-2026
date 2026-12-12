@@ -66,6 +66,8 @@ export const copy = {
   goesTo: (name: string) => `Goes to ${name}'s inbox`,
   quantity: 'Quantity',
   dueDate: 'Due date',
+  pastDate: 'Pick a date from tomorrow on.',
+  overBudget: 'over budget',
   yourOffer: 'Your offer',
   footnote: 'An offer is not an agreement until it is accepted.',
   messageLabel: 'Message to the manager (optional)',
@@ -86,4 +88,5 @@ export const copy = {
   budgetLeft: 'left',
   actionError: 'Could not update the offer. Try again.',
   due: 'Due',
+  noteFrom: (who: string) => `${who}:`,
 } as const;

@@ -2,10 +2,11 @@ import { useRef } from 'react';
 import type { ParsedBrief, RosterItem } from '@shared/contracts';
 import { PLATFORM_FEE_BPS } from '@shared/constants';
 import { useCampaignStore, useCreateOffer } from '@/lib';
+import { TriangleAlert } from 'lucide-react';
 import { Button, Money, Sheet } from '@/ui';
 import { OfferBlock } from './OfferBlock';
 import { copy } from './copy';
-import { buildOfferRequest, totalsOf, type OfferBlockState } from './offer-blocks';
+import { buildOfferRequest, localIsoDate, totalsOf, type OfferBlockState } from './offer-blocks';
 
 export interface OfferDrawerProps {
   open: boolean;
@@ -30,7 +31,10 @@ export function OfferDrawer({ open, onOpenChange, items, blocks, onBlock, campai
   const sending = shown.some((i) => blocks[i.creator.id].state === 'sending');
   const todo = shown.filter((i) => blocks[i.creator.id].state !== 'sent').length;
   const totals = totalsOf(shown.map((i) => blocks[i.creator.id].amountCents), brief.budgetCents);
-  const dateOk = shown.every((i) => blocks[i.creator.id].dueDate !== '');
+  // The date input's `min` is advisory: a typed or pasted past date is caught here (REQ-lead-08).
+  const tomorrow = localIsoDate(new Date(), 1);
+  const dateOk = shown.every((i) => blocks[i.creator.id].dueDate >= tomorrow);
+  const overCents = totals.budgetCents !== null && totals.totalCents > totals.budgetCents ? totals.totalCents - totals.budgetCents : 0;
 
   const send = async () => {
     if (running.current) return;
@@ -61,20 +65,28 @@ export function OfferDrawer({ open, onOpenChange, items, blocks, onBlock, campai
     <div className="flex flex-col gap-3">
       <p className="m-0 flex flex-wrap items-baseline gap-x-2 text-body-lg text-fg-2">
         <span>{copy.totalsOffers}</span>
-        <Money cents={totals.subtotalCents} size="md" />
+        <Money cents={totals.subtotalCents} size="lg" />
         <span>+ {PLATFORM_FEE_BPS / 100}% {copy.totalsFee}</span>
-        <Money cents={totals.feeCents} size="md" />
+        <Money cents={totals.feeCents} size="lg" />
         <span>=</span>
-        <Money cents={totals.totalCents} size="md" tone="gold" />
+        <Money cents={totals.totalCents} size="lg" tone="gold" />
         {totals.budgetCents !== null ? (
           <>
             <span>{copy.totalsOf}</span>
-            <Money cents={totals.budgetCents} size="md" />
+            <Money cents={totals.budgetCents} size="lg" />
           </>
         ) : null}
       </p>
+      {overCents > 0 ? (
+        <p role="status" className="m-0 flex flex-wrap items-center gap-x-2 text-body-lg text-fg-1">
+          <TriangleAlert aria-hidden="true" size={20} className="shrink-0" />
+          <Money cents={overCents} size="md" />
+          <span>{copy.overBudget}</span>
+        </p>
+      ) : null}
       <Button size="lg" onClick={() => void send()} disabled={sending || todo === 0 || !dateOk} loading={sending}>
-        {sending ? copy.sending : copy.sendN(todo)}
+        {/* All sent: the sheet is closing; never read "Send 0 offers" (REQ-lead-09). */}
+        {sending ? copy.sending : todo === 0 ? copy.sent : copy.sendN(todo)}
       </Button>
     </div>
   );
@@ -85,6 +97,7 @@ export function OfferDrawer({ open, onOpenChange, items, blocks, onBlock, campai
         {shown.map((item) => (
           <OfferBlock key={item.creator.id} item={item} block={blocks[item.creator.id]} onChange={(next) => onBlock(item.creator.id, next)} />
         ))}
+        <p className="m-0 text-body text-fg-3">{copy.footnote}</p>
       </div>
     </Sheet>
   );
