@@ -1,5 +1,6 @@
 // What every route file receives, plus the error envelope helpers.
 import type { z } from "zod";
+import type { AiRuntime } from "./ai/runtime";
 import type { Matcher } from "./match/matcher";
 import type { Dataset } from "./store/dataset";
 import type { OfferStore } from "./store/offers";
@@ -11,7 +12,7 @@ export interface AppContext {
   bootId: string;
   startedAtMs: number;
   sha: string;
-  ai: { mode: "live" | "cache_only"; provider: "openai" | "anthropic" | null };
+  ai: AiRuntime;
   adminToken: string | null;
   /** Hold instant answers of the brief endpoints to their minimum duration, so the visual can play. */
   holdResults: boolean;
