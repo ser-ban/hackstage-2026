@@ -41,8 +41,9 @@ of templates, pricing of the add-on on screen, anything that claims a trend.
    generate the voice of a real person. A generated preview may carry an AI voice-over reading
    those lines only as a clearly labelled placeholder ("AI voice placeholder. The creator records
    the real one."), only for fictional profiles, under the same opt-in switch as the clip, and
-   only if the lead has listened to a Romanian sample and approved it. The Song studio never
-   generates a voice.
+   only if the lead has listened to a Romanian sample and approved it. The Song studio may carry
+   a stock placeholder voice reading the creator's lines on a saved clip, with the same label; it
+   never generates the artist's voice, and a live studio preview makes no voice.
 3a. **Generation is opt-in.** A plan is strategy only until the manager (on a deal) or the label
    (in the studio) switches the preview on. With the switch off, no generation control is
    rendered and the preview endpoint refuses.
@@ -494,3 +495,28 @@ line were compared by ear.
     - Stage legibility: card labels, chips, the tier and the controls of the preview are 16 px.
       The field labels and counters of `TextArea` and the attribution of `Quote` stay 14 px;
       they belong to `@/ui`.
+20. **Frozen (12 Dec, 12:15).** The saved runs of `off_demo_tavo`, `off_demo_ada` and the two
+    studio presets are final. `warm.ts` keeps a saved run that exists and says so; only
+    `--force` replaces it, because a new run detaches the text from its saved clip and voice. A
+    change to `CONTENT_PROMPT_VERSION` or `SCENE_PROMPT_VERSION` still switches the saved runs
+    and clips off (they are ignored with a warning at boot), so after such a change run
+    `warm.ts --force`, then make and file the clips again.
+    - The TAVO run was edited by hand after the run, and its file says so in `note`: the hook
+      and beats of k1 (one continuous action in the rehearsal room: he takes the can from beside
+      the amp, opens it, drinks, sets it down by the setlist) and the spoken lines of k2 and k3
+      (the product is mentioned in a different sentence shape in each concept).
+    - The TAVO clip is 7 s so the spoken lines (6.1 s) end before it does. `FAL_VIDEO_SECONDS`
+      (5 to 10, default 5) sets the length of a clip.
+    - When someone drinks, the scene keeps the phone at chest height or behind the shoulder and
+      the can leaves the top of the frame: the face never enters it.
+21. **Voices of the saved clips (12 Dec, 12:20).**
+    - TAVO: the cloned voice of the environment, label "Voice cloned from a sample given with
+      consent." Ada Solc and the studio clip: a stock voice each, named in the manifest
+      (`voiceId`), label "AI voice placeholder. The creator records the real one." A stock voice
+      is a parameter of the tools (`speak.ts --voice <id>`), never a constant in code; a live
+      preview uses `ELEVENLABS_VOICE_ID`.
+    - The audio of a saved clip ends at least 0.3 s before the video does. `save-clip.ts` speeds
+      the audio up by 6%, cuts its trailing silence, measures both and refuses the clip
+      otherwise; the remedy is a longer clip (`FAL_VIDEO_SECONDS`, up to 8), not a faster voice.
+    - In a clip with paper in frame the hands only take, open, lift and set down the product; no
+      tapping on the paper.

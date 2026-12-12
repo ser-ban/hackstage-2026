@@ -25,3 +25,7 @@ Human changes: none yet
 Sat 12:08 | Claude Code | generated
 Studio roster section (web/src/features/content/StudioPage.tsx), spoken-line guard and prompt change, the 300 s cap, copy changes, server/content/speak.ts, 16 px pass on the content pages. Model output committed, not edited: the four saved runs made again; off_demo_tavo-k1.mp3 made again from the new lines (ElevenLabs speech API, sped up 6% with ffmpeg). The three clips are the accepted ones, filed again against the new concepts
 Human changes: none yet
+
+Sat 12:22 | Claude Code | generated
+Freeze of the saved runs (warm.ts --force), speak.ts --voice, save-clip.ts (trailing silence, the 0.3 s tail check, voice id), FAL_VIDEO_SECONDS, the drinking rule of the scene prompt, docs/15-content-addon.md items 20 and 21 and rule 3b. Edited by hand in data/cache/content/off_demo_tavo.json: the hook and beats of k1 and the spoken lines of k2 and k3 (noted in the file). Model output committed, not edited: the TAVO clip (7 s) and the Ada Solc clip (8 s) made again with their stills, the spoken tracks of all three clips (ElevenLabs speech API: the cloned voice for TAVO, a stock voice each for Ada Solc and the studio clip; sped up 6% and trimmed with ffmpeg)
+Human changes: none yet
