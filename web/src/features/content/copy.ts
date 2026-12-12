@@ -183,7 +183,7 @@ export const wallCopy = {
   emptyFilter: 'No clips match this filter.',
   error: 'The clips could not be loaded.',
   // The accessible name of a tile: it opens the clip.
-  open: (title: string, creator: string, brand: string) => `Open the clip ${title}, ${creator}${brand ? ` for ${brand}` : ''}`,
+  open: (title: string, who: string, brand: string | null) => `Open the clip ${title}${who && who !== title ? `, ${who}` : ''}${brand ? ` for ${brand}` : ''}`,
   for: (brand: string) => `for ${brand}`,
   openPlan: "Open the deal's content plan",
   clip: 'Clip',

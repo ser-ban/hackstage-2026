@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Clapperboard } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import type { ConceptFormat } from '@shared/contracts';
 import { cn } from '@/lib';
+import { useGallery, type GalleryViewer } from '@/lib/gallery-hooks';
 import { AuthorityRing, Avatar, Button, Chip, Dialog, EmptyState, ErrorState, Overline, PlatformIcon, Segmented } from '@/ui';
 import { ClipPlayer } from './ClipPlayer';
-import { copy, formatLabel, wallCopy } from './copy';
-import { brandsOf, clipLength, filterClips, NO_FILTER, useGalleryClips, type GalleryClip, type GalleryViewer, type KindFilter, type WallFilter } from './gallery';
+import { copy, wallCopy } from './copy';
+import { brandsOf, clipLength, filterClips, formatOf, NO_FILTER, tileTags, whoOf, type GalleryClip, type KindFilter, type WallFilter } from './gallery';
 import { joinClips, othersRunning, pauseOthers } from './one-clip';
 import './content.css';
 
-const TIER_LABEL = { nano: 'Nano', micro: 'Micro', mid: 'Mid', macro: 'Macro' } as const;
+const TIER_LABEL: Record<string, string> = { nano: 'Nano', micro: 'Micro', mid: 'Mid', macro: 'Macro' };
+const PLATFORMS = ['instagram', 'tiktok', 'youtube'] as const;
+const platformOf = (platform: string) => PLATFORMS.find((known) => known === platform) ?? null;
 const KIND_ITEMS: { value: KindFilter; label: string }[] = [
   { value: 'all', label: wallCopy.kinds.all },
   { value: 'talking', label: wallCopy.kinds.talking },
@@ -19,11 +21,6 @@ const KIND_ITEMS: { value: KindFilter; label: string }[] = [
 
 /** How long the wall stays on one clip before it moves to the next, while nobody points at a tile. */
 const TURN_MS = 4_200;
-
-/** The format of a clip in words: the concept formats have names; anything else is shown as sent. */
-export const formatOf = (format: string): string => formatLabel[format as ConceptFormat] ?? format;
-/** What a clip is called: its concept's title, or its format when it has none. */
-export const titleOf = (clip: Pick<GalleryClip, 'title' | 'format'>): string => clip.title || formatOf(clip.format);
 
 /**
  * The one moving picture of the wall: the clip of the tile that has the turn, over its poster. It
@@ -118,7 +115,8 @@ export function ClipTiles({ clips, onOpen, turns = true, dense = false, classNam
   return (
     <ul className={cn('wall-grid', dense && 'wall-grid-dense', className)} data-wall-tiles="">
       {clips.map((clip) => {
-        const title = titleOf(clip);
+        const who = whoOf(clip);
+        const format = formatOf(clip.format);
         const length = clipLength(clip.durationS);
         return (
           <li
@@ -135,7 +133,7 @@ export function ClipTiles({ clips, onOpen, turns = true, dense = false, classNam
               data-kind={clip.clipKind}
               data-playing={active === clip.id || undefined}
               aria-haspopup="dialog"
-              aria-label={wallCopy.open(title, clip.creator.name, clip.brand)}
+              aria-label={wallCopy.open(clip.title, who, clip.brand)}
               onClick={() => onOpen(clip)}
               onPointerEnter={(event) => (event.pointerType === 'touch' ? undefined : setPointed(clip.id))}
               onPointerLeave={() => setPointed((was) => (was === clip.id ? null : was))}
@@ -153,7 +151,7 @@ export function ClipTiles({ clips, onOpen, turns = true, dense = false, classNam
                 />
               ) : null}
               <span className="wall-tags">
-                {clip.labels.map((label) => (
+                {tileTags(clip).map((label) => (
                   <span key={label} className="clip-tag">
                     {label}
                   </span>
@@ -161,13 +159,13 @@ export function ClipTiles({ clips, onOpen, turns = true, dense = false, classNam
               </span>
               <span className="wall-foot">
                 <span className="wall-format">
-                  <span className="clip-tag">{formatOf(clip.format)}</span>
+                  {format ? <span className="clip-tag">{format}</span> : <span />}
                   {length ? <span className="wall-length figure">{length}</span> : null}
                 </span>
                 <span className="wall-who">
-                  <Avatar id={clip.creator.id} name={clip.creator.name} size={28} />
+                  {clip.creator ? <Avatar id={clip.creator.id} name={clip.creator.name} size={28} /> : null}
                   <span className="wall-names">
-                    <span className="wall-name">{clip.creator.name}</span>
+                    <span className="wall-name">{who || clip.title}</span>
                     {clip.brand ? <span className="wall-brand">{clip.brand}</span> : null}
                   </span>
                 </span>
@@ -186,45 +184,62 @@ export function ClipDialog({ clip, viewer = 'manager', onClose }: { clip: Galler
   const last = useRef(clip);
   if (clip) last.current = clip;
   const shown = clip ?? last.current;
+  const creator = shown?.creator ?? null;
+  const platform = creator ? platformOf(creator.platform) : null;
+  const format = shown ? formatOf(shown.format) : null;
   return (
-    <Dialog open={clip !== null} onOpenChange={(open) => (open ? undefined : onClose())} title={shown ? titleOf(shown) : wallCopy.clip} size="md">
+    <Dialog open={clip !== null} onOpenChange={(open) => (open ? undefined : onClose())} title={shown ? shown.title : wallCopy.clip} size="md">
       {shown ? (
         <div className="grid gap-x-6 gap-y-5 sm:grid-cols-[auto_minmax(0,1fr)]" data-clip-open={shown.id}>
           <div className="flex justify-center">
             {clip ? (
-              <ClipPlayer url={shown.url} poster={shown.posterUrl} label={titleOf(shown)} talking={shown.clipKind === 'talking'} audioUrl={shown.audioUrl} bedUrl={shown.bedUrl} className="wall-dialog-frame" />
+              <ClipPlayer
+                url={shown.url}
+                poster={shown.posterUrl}
+                label={shown.title}
+                talking={shown.clipKind === 'talking'}
+                audioUrl={shown.audioUrl}
+                bedUrl={shown.bedUrl}
+                cues={shown.cues}
+                className="wall-dialog-frame"
+              />
             ) : null}
           </div>
           <div className="flex min-w-0 flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <Avatar id={shown.creator.id} name={shown.creator.name} />
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-h3 text-fg-1">{shown.creator.name}</span>
-                <span className="flex items-center gap-2 text-label text-fg-3">
-                  {shown.creator.handle ? <span className="truncate">@{shown.creator.handle}</span> : null}
-                  <PlatformIcon platform={shown.creator.platform} size={16} />
-                </span>
+            {creator ? (
+              <div className="flex items-center gap-3">
+                <Avatar id={creator.id} name={creator.name} />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-h3 text-fg-1">{creator.name}</span>
+                  <span className="flex items-center gap-2 text-label text-fg-3">
+                    {creator.handle ? <span className="truncate">@{creator.handle}</span> : null}
+                    {platform ? <PlatformIcon platform={platform} size={16} /> : null}
+                  </span>
+                </div>
+                {TIER_LABEL[creator.tier] ? <Chip>{TIER_LABEL[creator.tier]}</Chip> : null}
+                <AuthorityRing value={creator.authority} />
               </div>
-              <Chip>{TIER_LABEL[shown.creator.tier]}</Chip>
-              <AuthorityRing value={shown.creator.authority} />
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Chip>{formatOf(shown.format)}</Chip>
-              {shown.brand ? <Chip tone="evidence">{wallCopy.for(shown.brand)}</Chip> : null}
-            </div>
+            ) : shown.displayName && shown.displayName !== shown.title ? (
+              <p className="m-0 text-h3 text-fg-1">{shown.displayName}</p>
+            ) : null}
+            {format || shown.brand ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {format ? <Chip>{format}</Chip> : null}
+                {shown.brand ? <Chip tone="evidence">{wallCopy.for(shown.brand)}</Chip> : null}
+              </div>
+            ) : null}
             {shown.caption ? (
               <div className="flex flex-col gap-1.5">
                 <Overline as="span">{copy.caption}</Overline>
                 <p className="m-0 text-body text-fg-1">{shown.caption}</p>
               </div>
             ) : null}
-            {shown.labels.length > 0 ? (
-              <ul className="m-0 flex list-none flex-col gap-1 p-0 text-label text-fg-3">
-                {shown.labels.map((label) => (
-                  <li key={label}>{label}</li>
-                ))}
-              </ul>
-            ) : null}
+            {/* The lines that go with the clip, whole: what it is, whose face and voice, that it is not published. */}
+            <ul className="m-0 flex list-none flex-col gap-1 p-0 text-label text-fg-3" data-clip-labels="">
+              {shown.labels.map((label) => (
+                <li key={label}>{label}</li>
+              ))}
+            </ul>
             {shown.offerId ? (
               <div className="mt-auto pt-1">
                 <Button asChild variant="ghost" iconRight={<ArrowRight aria-hidden="true" />}>
@@ -264,12 +279,12 @@ export interface ClipWallProps {
  * brand, and the dialog that opens one. The parts are handed to the caller, which lays them out.
  */
 export function ClipWall({ viewer = 'manager', children }: ClipWallProps) {
-  const query = useGalleryClips(viewer);
-  const clips = query.data;
+  const query = useGallery(viewer);
+  const clips = query.data?.items;
   const [filter, setFilter] = useState<WallFilter>(NO_FILTER);
   const [open, setOpen] = useState<GalleryClip | null>(null);
   const brands = useMemo(() => brandsOf(clips ?? []), [clips]);
-  const shown = useMemo(() => filterClips(clips ?? [], filter), [clips, filter]);
+  const shown = useMemo(() => filterClips<GalleryClip>(clips ?? [], filter), [clips, filter]);
 
   const filters =
     clips && clips.length > 0 ? (
