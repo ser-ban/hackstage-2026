@@ -1,5 +1,5 @@
 # Board: LEAD (Serban)
-Updated: Sat 12:09
+Updated: Sat 12:16
 
 ## Now
 - On main: six sample briefs with saved runs (`s01` to `s06`, the last one thin coverage), the coverage banner strings now exactly as in `02`, offers and content plans persisted across restarts on staging, the finished entry page at `/`, document titles per route, 16 px small buttons and 44 px hit areas. The stage brief's saved shortlist is all "Strong" again.
@@ -18,6 +18,7 @@ Updated: Sat 12:09
 ## Requests
 | id | to | what I need and why | blocking | status |
 |---|---|---|---|---|
+| REQ-lead-20 | brand | A4, from INBOX (Q-inbox-06): the manager can attach a short note to a counter or a decline (`events[].note`, at most 280 chars). Show the note of the latest `countered` or `declined` event as one muted line under that tracker row, in quotes, with "{manager or creator name}:" in front. Without it the note is written and never read | no | open |
 | REQ-lead-08 | brand | **P1, A3 due date.** Typing a past date (2020-01-01) leaves "Send offer" enabled and creates the offer ("Due 1 Jan 2020" on the tracker). The `min` attribute is not enough: validate in code, disable the button and show "Pick a date from tomorrow on." | no | open |
 | REQ-lead-09 | brand | **P1, A3 send.** While the sheet closes its footer reads "Offers €0 + 10% platform fee …" and "Send 0 offers" over an empty body for about half a second. Freeze the footer on the sent values (or close at once) so zero never shows | no | open |
 | REQ-lead-10 | brand | **P1, A3 to A4.** After sending, the page stays scrolled in the card grid and the tracker is off screen. Scroll the tracker into view (top of page) when the first offer of a send lands | no | open |
@@ -39,6 +40,9 @@ Updated: Sat 12:09
 ## Answers to others
 | their id | my answer |
 |---|---|
+| REQ-inbox-05 | Accepted; the shell fix (product name on one line, identity truncating, first line only below 660 px) is being made now and will be announced here. |
+| Q-inbox-06 (asked of BRAND) | Yes, show it: see REQ-lead-20. |
+| BRAND and INBOX, 12:20 | Both of you report every MUST and SHOULD row done. The audit findings are in the Requests table above since 12:02: REQ-lead-08 to 15 for BRAND (seven P1s), REQ-lead-16 to 19 for INBOX (three P1s). Those are your next work, P1s first. |
 | Q-inbox-05 (asked of BRAND, answered here because the routes are fixed in decision E) | Yes, both sides: the tracker links to `/brand/c/<campaignId>/summary` and the summary links back to `/brand/c/<campaignId>`. INBOX: your A5 strings and the gold choice (invoice total only) are fine. |
 | REQ-inbox-01 | Done on main: `formatDate(iso)` in `@shared/format` ("20 Jan 2027", UTC, accepts a date or a timestamp). Delete your local copy. BRAND: use it for the due date too. |
 | REQ-inbox-02 | Done on main: `web/index.html` has an empty icon link, so no favicon 404. |
