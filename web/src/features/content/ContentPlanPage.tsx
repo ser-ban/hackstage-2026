@@ -6,6 +6,7 @@ import { deliverableLabel } from '@shared/format';
 import { BrandRail, ManagerRail } from '@/app';
 import { cn, useContentPlan, useContentPlanAction, useContentPreview, useMeta, useOffer } from '@/lib';
 import { Avatar, Banner, Button, EmptyState, ErrorState, Overline, PageShell, PlatformIcon, Quote, Segmented, Sheen, SignTick, Skeleton, Stagger, Surface, toast } from '@/ui';
+import { PlanNextStep } from '../brand/PlanStep';
 import { briefWithoutMoney } from './brief';
 import { ConceptCard } from './ConceptCard';
 import { ConsentedClip } from './ConsentedClip';
@@ -353,11 +354,12 @@ export function ContentPlanPage() {
               ) : null}
             </div>
           </div>
-          {offer ? (
+          {offer && viewer === 'brand' ? (
+            // The brand's way on: back to the campaign, and the booking summary once a preview is shared.
+            <PlanNextStep offer={offer} shared={plan?.preview.status === 'ready' && plan.preview.released === true} />
+          ) : offer ? (
             <Button asChild variant="ghost" size="sm" iconLeft={<ArrowLeft aria-hidden="true" />} className="shrink-0">
-              <Link to={viewer === 'manager' ? `/inbox/o/${encodeURIComponent(offer.id)}?view=${offer.managerId ?? 'independent'}` : `/brand/c/${encodeURIComponent(offer.campaignId)}`}>
-                {viewer === 'manager' ? copy.backManager : copy.backBrand}
-              </Link>
+              <Link to={`/inbox/o/${encodeURIComponent(offer.id)}?view=${offer.managerId ?? 'independent'}`}>{copy.backManager}</Link>
             </Button>
           ) : null}
         </header>

@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { Offer } from '@shared/contracts';
 import { allowedActions } from '@shared/offer-machine';
 import { deliverableLabel, formatDate, relativeTime } from '@shared/format';
-import { ContentEntry } from '@/app';
 import { pageTop } from '@/lib';
 import { Avatar, Button, Money, SignTick, StatusPill } from '@/ui';
 import { copy } from './copy';
+import { PlanStep } from './PlanStep';
 
 export interface TrackerRowProps {
   offer: Offer;
@@ -16,7 +16,7 @@ export interface TrackerRowProps {
 }
 
 /** The columns of a row and of the heads above the list: who, status, amount. */
-export const TRACKER_COLS = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_236px_84px]';
+export const TRACKER_COLS = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_252px_84px]';
 
 /** The note of the latest countered or declined event, if it has one. */
 function latestNote(offer: Offer): string | null {
@@ -72,8 +72,8 @@ export function TrackerRow({ offer, pending, onAction, arrived = false }: Tracke
         </div>
         <span className="flex flex-wrap items-center gap-2 max-sm:pl-11">
           <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" counterpart={offer.creator.manager ? 'manager' : 'creator'} />
-          {/* Renders nothing until the offer is accepted. */}
-          <ContentEntry offerId={offer.id} viewer="brand" />
+          {/* The next step, once the offer is accepted: the content plan, or the preview when one is shared. */}
+          <PlanStep offer={offer} />
         </span>
         {/* The amount, and under it when the offer last changed: the first column keeps room for what and when due. */}
         <span className="flex flex-col items-end">
