@@ -54,6 +54,14 @@ export const copy = {
   fit: 'Fit',
   // The score is supplied with the profile data. The line says what it means, not how it is made.
   authority: 'Authority',
+  // The shortlist's order: the matcher's, or by the Authority score, highest first. Not stored.
+  // "50 for the price of one": the strip above the cards. Plain arithmetic on the shortlist's own numbers.
+  fiftyTitle: '50 for the price of one',
+  fiftyOne: (name: string, followers: string) => `This budget books ${name}, ${followers} followers`,
+  fiftyMany: (k: number, followers: string) => `or ${k} creators, ${followers} followers together`,
+  fiftyPick: (k: number) => `Pick these ${k}`,
+  sortLabel: 'Sort',
+  sortFit: 'Best fit',
   authorityLine: "How much this creator's audience acts on what they post. Followers alone do not show it.",
   whyFits: 'Why this fits',
   addToOffer: 'Add to offer',
@@ -89,6 +97,13 @@ export const copy = {
   accept: 'Accept',
   decline: 'Decline',
   summary: 'See booking summary',
+  // The next step, said where it is taken (A4). The demo has two sides: an offer is answered in the inbox.
+  waitingInInbox: (n: number) => (n === 1 ? '1 offer waits for an answer in the inbox.' : `${n} offers wait for an answer in the inbox.`),
+  openInbox: { manager: 'Open the inbox as the manager', creator: 'Open the inbox as the creator' },
+  newTab: 'Opens in a new tab.',
+  seePlan: 'See the content plan',
+  watchPreview: 'Watch the preview',
+  backToCampaign: 'Open the campaign',
   budgetOf: 'of',
   budgetUsed: 'used,',
   budgetLeft: 'left',

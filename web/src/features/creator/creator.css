@@ -1,0 +1,173 @@
+/* The creator's page. Colours are tokens; gold appears on the amount a creator receives, on a
+   pressed choice and in the focus ring (docs/07-design.md, the Accent rule). */
+
+/* "Who are you?": a small label and one button that names the creator; it opens a short list.
+   The same control as the inbox's (docs/07-design.md section 9), with its own classes. */
+.who {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.who-label {
+  color: var(--text-3);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.who-button,
+.who-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-quick) var(--ease),
+    border-color var(--dur-quick) var(--ease);
+}
+.who-button {
+  height: 44px;
+  padding: 0 14px 0 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: transparent;
+}
+.who-button:hover,
+.who-button[aria-expanded='true'] {
+  border-color: var(--line-3);
+  background: var(--surface-2);
+}
+.who-button:focus-visible,
+.who-option:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.who-chevron {
+  color: var(--text-3);
+  transition: rotate var(--dur-quick) var(--ease);
+}
+.who-button[aria-expanded='true'] .who-chevron {
+  rotate: 180deg;
+}
+.who-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: var(--layer-sticky);
+  display: flex;
+  min-width: 280px;
+  max-height: min(420px, calc(100vh - 200px));
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  background: var(--surface-1);
+  box-shadow: var(--lift-3-shadow);
+}
+.who-option {
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 10px 4px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+}
+.who-option:hover {
+  background: var(--surface-2);
+}
+.who-option-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+.who-option-note {
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+.who-check {
+  flex: none;
+  color: var(--text-1);
+  opacity: 0;
+}
+.who-option[aria-pressed='true'] .who-check {
+  opacity: 1;
+}
+@media (max-width: 719px) {
+  .who {
+    flex-wrap: wrap;
+  }
+  .who-list {
+    right: auto;
+    left: 0;
+  }
+}
+
+/* An offer of the list: the whole row shows its money; the link at its end opens it in the inbox. */
+.creator-offer {
+  display: flex;
+  width: 100%;
+  min-height: 68px;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-quick) var(--ease);
+}
+.creator-offer:hover,
+.creator-offer[aria-pressed='true'] {
+  background: var(--surface-2);
+}
+.creator-offer:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+/* The offer whose money is shown: the accent edge on its left, as a selected row carries it. */
+.creator-offer-row {
+  position: relative;
+}
+.creator-offer-row[data-selected]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+}
+
+/* A section with nothing in it: one quiet line in a dashed box. */
+.creator-empty {
+  margin: 0;
+  padding: 18px 16px;
+  border: 1px dashed var(--rule-2);
+  border-radius: var(--radius-md);
+  color: var(--fg-2);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .who-button,
+  .who-option,
+  .who-chevron,
+  .creator-offer {
+    transition: none;
+  }
+}

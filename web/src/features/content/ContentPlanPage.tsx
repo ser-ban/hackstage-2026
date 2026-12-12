@@ -3,8 +3,10 @@ import { ArrowLeft, ArrowRight, CalendarDays, CircleSlash, EyeOff, Info, Send } 
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { ConceptId, MediaPolicy, Offer } from '@shared/contracts';
 import { deliverableLabel } from '@shared/format';
+import { BrandRail, ManagerRail } from '@/app';
 import { cn, useContentPlan, useContentPlanAction, useContentPreview, useMeta, useOffer } from '@/lib';
 import { Avatar, Banner, Button, EmptyState, ErrorState, Overline, PageShell, PlatformIcon, Quote, Segmented, Sheen, SignTick, Skeleton, Stagger, Surface, toast } from '@/ui';
+import { PlanNextStep } from '../brand/PlanStep';
 import { briefWithoutMoney } from './brief';
 import { ConceptCard } from './ConceptCard';
 import { ConsentedClip } from './ConsentedClip';
@@ -210,6 +212,7 @@ export function ContentPlanPage() {
           captionStyle={dealCaptions(plan.captionStyle, offer.creator)}
           consent={plan.likenessConsent}
           waitingFor={viewer === 'brand' && awaitsRelease(plan.preview) ? managerSide(offer) : undefined}
+          tryFor={viewer === 'brand' ? offer.creator.name : undefined}
           {...extra}
         />
       );
@@ -308,7 +311,18 @@ export function ContentPlanPage() {
   return (
     // In a short window (the stage at 125 % zoom is 1024 x 576) the header is one line and the gaps
     // are tighter, so a player on the stage and its controls stay above the fold.
-    <PageShell area={viewer === 'manager' ? 'inbox' : 'brand'} identity={identity} className="[@media(max-height:640px)]:pt-3">
+    <PageShell
+      area={viewer === 'manager' ? 'inbox' : 'brand'}
+      identity={identity}
+      rail={
+        viewer === 'manager' ? (
+          <ManagerRail page="content" offer={offer} preview={plan ? { ready: plan.preview.status === 'ready', released: plan.preview.released === true } : null} />
+        ) : (
+          <BrandRail page="preview" campaignId={offer?.campaignId} offers={offer ? [offer] : undefined} />
+        )
+      }
+      className="[@media(max-height:640px)]:pt-3"
+    >
       <Stagger className="flex flex-col gap-5 [@media(max-height:640px)]:gap-3">
         {/* In a short window the title is a step smaller and the way back keeps its place beside it: the
             deliverable and the date go under the title when the row has no room for them. */}
@@ -340,11 +354,12 @@ export function ContentPlanPage() {
               ) : null}
             </div>
           </div>
-          {offer ? (
+          {offer && viewer === 'brand' ? (
+            // The brand's way on: back to the campaign, and the booking summary once a preview is shared.
+            <PlanNextStep offer={offer} shared={plan?.preview.status === 'ready' && plan.preview.released === true} />
+          ) : offer ? (
             <Button asChild variant="ghost" size="sm" iconLeft={<ArrowLeft aria-hidden="true" />} className="shrink-0">
-              <Link to={viewer === 'manager' ? `/inbox/o/${encodeURIComponent(offer.id)}?view=${offer.managerId ?? 'independent'}` : `/brand/c/${encodeURIComponent(offer.campaignId)}`}>
-                {viewer === 'manager' ? copy.backManager : copy.backBrand}
-              </Link>
+              <Link to={`/inbox/o/${encodeURIComponent(offer.id)}?view=${offer.managerId ?? 'independent'}`}>{copy.backManager}</Link>
             </Button>
           ) : null}
         </header>

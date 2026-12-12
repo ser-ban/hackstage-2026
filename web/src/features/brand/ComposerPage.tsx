@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { ParseResponse } from '@shared/contracts';
-import { readBriefPrefill } from '@/app';
+import { BrandRail, readBriefPrefill } from '@/app';
 import { EXAMPLE_BRAND } from '@/app/example-brand';
 import { useCampaignStore, useField, useMeta, useParseBrief, useShortlist } from '@/lib';
 import { ArrowRight, CircleAlert } from 'lucide-react';
@@ -178,6 +178,7 @@ export function ComposerPage() {
     <PageShell
       area="brand"
       register={busy ? 'tool' : 'stage'}
+      rail={<BrandRail page={busy ? 'match' : 'brief'} />}
       identity={{ name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact }}
       className="[@media(max-height:640px)]:pt-4"
     >

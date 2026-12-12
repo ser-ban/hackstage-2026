@@ -114,6 +114,9 @@ export const previewCopy = {
   // The talent side sees a preview first (docs/15-content-addon.md section 15). The manager's
   // side: one line and one button, then the line that says it is done. The brand's side until then.
   onlyYou: 'Only you can see this preview.',
+  // The brand's title of the preview on the stage, and the one line under it. `side` is the creator's name.
+  tryTitle: 'Try before you buy',
+  tryLine: (creator: string) => `A generated preview of the approved concept. ${creator}'s side shares it before anyone films.`,
   share: (brand: string) => `Share with ${brand}`,
   shared: (brand: string) => `Shared with ${brand}.`,
   shareError: 'The preview could not be shared.',

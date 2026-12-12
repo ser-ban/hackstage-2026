@@ -72,6 +72,8 @@ export const copy = {
     cancelCounter: 'Cancel',
     addNote: 'Add a note',
     noteLabel: 'Note (optional)',
+    // The next step after an acceptance: the content plan, as the bar's one button.
+    planContent: 'Plan the content',
   },
   declineDialog: {
     title: 'Decline this offer?',

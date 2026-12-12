@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { offerTotals } from '@shared/money';
+import { BrandRail } from '@/app';
 import { EXAMPLE_BRAND } from '@/app/example-brand';
-import { navHeight, useCampaignStore, useOffers, useShortlist } from '@/lib';
+import { pageTop, useCampaignStore, useOffers, useShortlist } from '@/lib';
 import { newId } from '@/lib/ids';
 import { cn } from '@/lib/cn';
-import { AnchorLabel, Button, ErrorState, PageShell, Skeleton, Stagger, Surface, Tabs } from '@/ui';
+import { AnchorLabel, Button, ErrorState, PageShell, Segmented, Skeleton, Stagger, Surface, Tabs } from '@/ui';
 import { receiptCounts } from './receipt';
 import { BriefQuote } from './BriefQuote';
 import { copy } from './copy';
+import { fiftyForOne } from './fifty';
+import { FiftyStrip } from './FiftyStrip';
 import { IndexCard } from './IndexCard';
 import { ProfileSheet } from './ProfileSheet';
 import { RosterCard } from './RosterCard';
@@ -29,7 +32,7 @@ function focusWhenReady(id: string, tries = 20) {
     const panel = el.closest('section') ?? el;
     const top = panel.getBoundingClientRect().top;
     // Already in the upper part of the window: nothing moves.
-    if (top < navHeight() || top > window.innerHeight * 0.3) panel.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+    if (top < pageTop() || top > window.innerHeight * 0.3) panel.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
   } else if (tries > 0) window.setTimeout(() => focusWhenReady(id, tries - 1), 100);
 }
 
@@ -39,8 +42,8 @@ type Origin = { x: number; y: number; size: number };
 const PAGE = 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_clamp(300px,28vw,360px)] lg:items-start';
 // The side column stays in view while the list scrolls. The pixel of padding keeps the panels' rings inside the scroll box.
 const SIDE = 'flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--nav-h)_+_8px)] lg:-m-px lg:max-h-[calc(100dvh_-_var(--nav-h)_-_24px)] lg:overflow-y-auto lg:p-px';
-// A short window (the stage at 125% zoom is 1024 x 576) gives up 12 px above the page.
-const SHORT_TOP = '[@media(max-height:640px)]:pt-4';
+// A short window (the stage at 125% zoom is 1024 x 576) gives up 16 px above the page: the step rail stands there.
+const SHORT_TOP = '[@media(max-height:640px)]:pt-3';
 // The AI mark is drawn at 10 px by the primitive; on these pages nothing is smaller than `micro` (11 px).
 const MARK_11 = '[&_[data-ai]>span:first-child]:text-[11px]';
 // Two cards per row at every width from 560 px: the side column is 300 px at 1024 wide, and in a card the
@@ -99,6 +102,9 @@ export function CampaignPage() {
   const offersQuery = useOffers({ campaignId });
   const side = useTrackerSide(campaignId);
   const [tab, setTab] = useState<'roster' | 'index'>('roster');
+  // The order of the cards: the matcher's (the default), or by Authority. A choice for this visit only.
+  const [sort, setSort] = useState<'fit' | 'authority'>('fit');
+  const [sortRuns, setSortRuns] = useState(0);
 
   const own = campaignId === store.campaignId && store.shortlist !== null && store.brief !== null;
   const listHeading = useRef<HTMLHeadingElement>(null);
@@ -124,7 +130,7 @@ export function CampaignPage() {
     const briefText = offersQuery.data?.offers[0]?.brief.text ?? null;
     const hasSide = side.totals !== null || briefText !== null;
     return (
-      <PageShell area="brand" identity={identity} className={cn(SHORT_TOP, 'flex flex-col')}>
+      <PageShell area="brand" identity={identity} rail={<BrandRail page="campaign" campaignId={campaignId} offers={offersQuery.data?.offers} />} className={cn(SHORT_TOP, 'flex flex-col')}>
         <div className="flex flex-1 flex-col gap-5 [@media(max-height:640px)]:gap-4">
           <h1 className="m-0 text-h1 text-fg-1">{copy.offersHeading}</h1>
           {/* The columns reach the fold: the offers panel takes the height, the side column stays at its own. */}
@@ -198,17 +204,26 @@ export function CampaignPage() {
     return left !== null && left >= 0;
   };
 
-  const flying = origins.size > 0;
-  const List = flying ? 'div' : Stagger;
   const noOffersYet = offersQuery.data !== undefined && offerRows.length === 0 && !anyJustSent;
+  // "50 for the price of one": what the brief's budget books, one creator or several. Shown until an offer is
+  // out; "Pick these" ticks the set.
+  const fifty = !onIndexTab && noOffersYet ? fiftyForOne(shortlist.roster, brief.budgetCents) : null;
+  const pickMany = fifty ? () => setSelected(new Set(fifty.many.items.map((item) => item.creator.id))) : undefined;
+
+  // Once the order has been changed the cards settle into their new places; nothing flies in from the Field again.
+  const flying = origins.size > 0 && sortRuns === 0;
+  const List = flying ? 'div' : Stagger;
+  const rosterShown = sort === 'authority' ? [...shortlist.roster].sort((a, b) => b.creator.authority - a.creator.authority || a.rank - b.rank) : shortlist.roster;
 
   return (
-    <PageShell area="brand" identity={identity} className={SHORT_TOP}>
+    <PageShell area="brand" identity={identity} rail={<BrandRail page="campaign" campaignId={campaignId} offers={offerRows} />} className={SHORT_TOP}>
       <div className={cn(PAGE, MARK_11)}>
         {/* The side column from 980 px, a strip above the page below that: the budget first, so its line is
             above the fold in a short window, then the brief collapsed to a quoted panel. */}
         <aside className={cn(SIDE, 'lg:col-start-2 lg:row-start-1')}>
           {onIndexTab ? null : <BudgetPanel campaignId={campaignId} briefBudgetCents={brief.budgetCents} />}
+          {/* In a window up to 760 px high the strip stands here, so the first row of cards stays above the fold. */}
+          {fifty ? <FiftyStrip fifty={fifty} layout="stack" onPick={pickMany} className="hidden [@media(max-height:760px)]:lg:flex" /> : null}
           <BriefQuote
             text={store.briefText}
             brief={brief}
@@ -227,17 +242,35 @@ export function CampaignPage() {
           {onIndexTab ? null : <Tracker campaignId={campaignId} />}
 
           <section className="flex flex-col gap-4 [@media(max-height:640px)]:gap-3">
-            <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <header className="flex flex-col gap-1">
               {onIndexTab ? null : (
-                <h2 ref={listHeading} tabIndex={-1} className="m-0 text-h1 text-fg-1 outline-none">
-                  {copy.listHeading}
-                </h2>
+                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5">
+                  {/* In a short window the title is a step smaller, so the sort control stands beside it and costs no height. */}
+                  <h2 ref={listHeading} tabIndex={-1} className="m-0 text-h1 text-fg-1 outline-none [@media(max-height:640px)]:text-[24px] [@media(max-height:640px)]:leading-[28px]">
+                    {copy.listHeading}
+                  </h2>
+                  <Segmented
+                    label={copy.sortLabel}
+                    value={sort}
+                    onChange={(next) => {
+                      if (next === sort) return;
+                      setSort(next);
+                      setSortRuns((runs) => runs + 1);
+                    }}
+                    items={[
+                      { value: 'fit', label: copy.sortFit },
+                      { value: 'authority', label: copy.authority },
+                    ]}
+                  />
+                </div>
               )}
               <p className="m-0 text-label text-fg-3">{copy.receipt(counts.w, counts.c, counts.t)}</p>
             </header>
 
             <ShortlistBanners shortlist={shortlist} retrying={retrying} onRetry={doRetry} />
             {retry.isError ? <ErrorState compact title={copy.refetchError} onRetry={doRetry} /> : null}
+
+            {fifty ? <FiftyStrip fifty={fifty} layout="row" onPick={pickMany} className="[@media(max-height:760px)]:lg:hidden" /> : null}
 
             {hasIndex ? (
               <Tabs
@@ -259,13 +292,13 @@ export function CampaignPage() {
             ) : retrying ? (
               <CardSkeletons />
             ) : (
-              <List key="roster" className={GRID}>
-                {shortlist.roster.map((item, i) => (
+              <List key={`roster-${sortRuns}`} className={GRID}>
+                {rosterShown.map((item, i) => (
                   <RosterCard
                     key={item.creator.id}
                     item={item}
                     index={i}
-                    origin={origins.get(item.creator.id)}
+                    origin={flying ? origins.get(item.creator.id) : undefined}
                     selected={selected.has(item.creator.id)}
                     onToggle={toggle}
                     onOpen={setProfileId}

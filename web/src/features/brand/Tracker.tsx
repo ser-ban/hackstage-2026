@@ -1,11 +1,13 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Send } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Send } from 'lucide-react';
+import type { Offer } from '@shared/contracts';
 import { useDeal, useOfferAction, useOffers } from '@/lib';
 import { cn } from '@/lib/cn';
 import { Button, Dialog, EmptyState, ErrorState, Meter, Money, Overline, Skeleton, Stagger, Surface, toast } from '@/ui';
 import { formatEur } from '@shared/format';
 import { copy as dealCopy } from '../deal/copy';
+import { inboxPath } from '../inbox/view';
 import { copy } from './copy';
 import { TRACKER_COLS, TrackerRow } from './TrackerRow';
 
@@ -30,6 +32,32 @@ function SummaryLink({ campaignId }: { campaignId: string }) {
       {copy.summary}
       <ArrowRight aria-hidden="true" size={14} className="nudge" />
     </Link>
+  );
+}
+
+/**
+ * Where an offer is answered: the demo has two sides, and the other one is the inbox. One line at the
+ * panel's foot while an offer waits there, with the way in, in a new tab so this side stays open.
+ */
+function InboxLine({ waiting }: { waiting: readonly Pick<Offer, 'managerId'>[] }) {
+  // The way in is the manager's view when one of the waiting offers has a manager, else the creator's own.
+  const first = waiting.find((o) => o.managerId !== null) ?? waiting[0];
+  if (!first) return null;
+  return (
+    <p className="m-0 flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-rule-1 px-4 py-2 text-[13px] font-[500] leading-[18px] text-fg-3">
+      <span>{copy.waitingInInbox(waiting.length)}</span>
+      <a
+        href={inboxPath(first.managerId ?? 'independent')}
+        target="_blank"
+        rel="noreferrer"
+        title={copy.newTab}
+        className="press group inline-flex items-center gap-1.5 rounded-sm font-[600] text-fg-1 underline decoration-rule-3 underline-offset-4 hover:decoration-fg-1"
+      >
+        {first.managerId ? copy.openInbox.manager : copy.openInbox.creator}
+        <ArrowUpRight aria-hidden="true" size={14} className="nudge" />
+        <span className="sr-only">{copy.newTab}</span>
+      </a>
+    </p>
   );
 }
 
@@ -127,6 +155,7 @@ export function Tracker({ campaignId, standalone = false }: TrackerProps) {
             />
           ))}
         </Stagger>
+        <InboxLine waiting={rows.filter((o) => o.awaiting === 'manager')} />
         {/* From the first acceptance the way to the booking summary is the panel's foot: next to the rows on
             screen and right after them for the keyboard. The tracker-only view has it in its booking panel. */}
         {!standalone && rows.some((o) => o.status === 'accepted') ? <SummaryLink campaignId={campaignId} /> : null}

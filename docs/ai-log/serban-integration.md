@@ -7,3 +7,7 @@ Human changes: none yet
 Sat 20:20 | Claude Code | generated
 After the merge, as separate commits: web/src/ui/AuthorityRing.tsx (arc in neutral ink, 480 ms), web/src/lib/nav-height.ts and the scroll offsets in brand and studio (64 px bar), web/src/features/content/ContentPlanPage.tsx and content.css (the player bar above the fold at 1024 x 576), web/src/features/inbox/InboxLayout.tsx (panes to the foot of the window), web/src/app/EntryStory.tsx removed (unused). Checked in Chromium at 1024 x 576, 1152 x 720 and 1440 x 900 with a two-screen walk script; no test was changed
 Human changes: none yet
+
+Sat 21:30 | Claude Code | generated
+Branch lead/flow, three increments: web/src/features/brand/ (template-samples.ts and its test, TemplateCards.tsx, ComposerPage.tsx: a tile fills its saved sample, the disabled reason beside the button), docs/10-demo-script.md; web/src/app/HeroFilm.tsx, RoleEntry.tsx, entry.css, server/app.ts and static.test.ts (the film in its slot, a week of cache for /hero/), docs/13-submission.md item 11, docs/19 section 5; web/src/features/brand/ (PlanStep.tsx and its test, Tracker.tsx, TrackerRow.tsx, copy.ts), web/src/app/ContentEntry.tsx, web/src/features/inbox/ (OfferActions.tsx, copy.ts), six lines of web/src/features/content/ContentPlanPage.tsx (the next step at the end of each step). The film itself (web/public/hero/) and docs/hero-film-sources.md were made outside this repository and are copied in as they are
+Human changes: none yet

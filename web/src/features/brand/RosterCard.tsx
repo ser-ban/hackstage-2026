@@ -107,7 +107,7 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
                 {c.niches[0]} · {compactFollowers(c.followers)}
               </span>
             </div>
-            <AuthorityRing value={c.authority} caption="under" />
+            <AuthorityRing value={c.authority} caption="under" hint={copy.authorityLine} />
           </div>
         </div>
       </div>
