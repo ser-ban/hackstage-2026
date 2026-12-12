@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CONTENT_POLL_MS, contentRefetchInterval } from './content-hooks';
 import { adminQueryEnabled, adminRefetchInterval, offerRefetchInterval, POLL_MS } from './hooks';
 
 describe('admin stats request policy (/ops)', () => {
@@ -23,5 +24,16 @@ describe('one offer request policy (/inbox/o/:id)', () => {
     expect(offerRefetchInterval({ status: 500 })).toBe(POLL_MS);
     expect(offerRefetchInterval({ status: 0 })).toBe(POLL_MS);
     expect(offerRefetchInterval({ status: 404 })).toBe(false);
+  });
+});
+
+describe('content plan request policy (/deal/:offerId/content)', () => {
+  it('polls every two seconds and stops once the offer is known not to exist (a reset on stage)', () => {
+    expect(contentRefetchInterval(null)).toBe(CONTENT_POLL_MS);
+    expect(contentRefetchInterval(undefined)).toBe(CONTENT_POLL_MS);
+    // Not accepted yet, or a server error: the plan may still come.
+    expect(contentRefetchInterval({ status: 409 })).toBe(CONTENT_POLL_MS);
+    expect(contentRefetchInterval({ status: 500 })).toBe(CONTENT_POLL_MS);
+    expect(contentRefetchInterval({ status: 404 })).toBe(false);
   });
 });

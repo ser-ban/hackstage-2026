@@ -13,6 +13,14 @@ import { api, type ClientError } from './client';
 
 export const CONTENT_POLL_MS = 2_000;
 
+/**
+ * Poll every 2 000 ms; after a 404 stop asking. A plan whose offer is gone (a reset on stage) is not
+ * coming back under that id, and each further answer would be one more red line in the console.
+ */
+export function contentRefetchInterval(error: { status: number } | null | undefined): number | false {
+  return error?.status === 404 ? false : CONTENT_POLL_MS;
+}
+
 /** Who the plan is read for. The brand is given nothing of a preview the manager has not shared. */
 export type ContentPlanViewer = 'brand' | 'manager';
 
@@ -23,7 +31,8 @@ const contentPlanKeys = (offerId: string) => ['content-plan', offerId] as const;
 const planPath = (offerId: string) => `/api/offers/${encodeURIComponent(offerId)}/content-plan`;
 
 /**
- * Polls every 2 000 ms while the page is open, also unfocused. An offer that is not accepted
+ * Polls every 2 000 ms while the page is open, also unfocused, until the server says the offer does
+ * not exist (404). An offer that is not accepted
  * answers 409 `not_accepted` (an error with that `code`); pass `enabled: false` to wait for it.
  * `viewer` says whose page asks (default the brand). Until the manager has shared a preview
  * (`preview.released`), the brand's plan carries its status and nothing of the clip.
@@ -34,7 +43,7 @@ export function useContentPlan(offerId: string, options: { enabled?: boolean; vi
     queryKey: contentPlanKey(offerId, viewer),
     queryFn: ({ signal }) => api<ContentPlan>(`${planPath(offerId)}?viewer=${viewer}`, { signal, poll: true }),
     enabled: offerId.length > 0 && (options.enabled ?? true),
-    refetchInterval: CONTENT_POLL_MS,
+    refetchInterval: (query) => contentRefetchInterval(query.state.error),
     refetchIntervalInBackground: true,
     retry: false,
   });
@@ -110,7 +119,8 @@ export function useStudioPlanById(planId: string | null): UseQueryResult<StudioP
     staleTime: Infinity,
     refetchInterval: (query) => {
       const status = query.state.data?.preview?.status;
-      return status === 'queued' || status === 'rendering' ? CONTENT_POLL_MS : false;
+      // A plan the server no longer keeps (a reset) ends the polling, whatever its last answer said.
+      return status === 'queued' || status === 'rendering' ? contentRefetchInterval(query.state.error) : false;
     },
     refetchIntervalInBackground: true,
     retry: false,
