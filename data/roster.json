@@ -1,5 +1,5 @@
 {
-  "version": "roster-2026-12-12",
+  "version": "roster-2026-12-12.2",
   "rows": [
     {
       "id": "tiktok:tavo",
@@ -223,8 +223,8 @@
         "Rutina mea de dimineață înainte de primul client",
         "Tur în studio: cum arată o clasă de 50 de minute"
       ],
-      "managerId": null,
-      "rateFromCents": null,
+      "managerId": "mgr_label",
+      "rateFromCents": 70000,
       "synthetic": true
     },
     {
@@ -290,8 +290,8 @@
         "Antrenament de piept care m-a lăsat fără aer",
         "Cum arată o zi completă de mâncare pe 3200 kcal"
       ],
-      "managerId": null,
-      "rateFromCents": null,
+      "managerId": "mgr_label",
+      "rateFromCents": 170000,
       "synthetic": true
     },
     {
@@ -835,8 +835,8 @@
         "Ce porți la prima zi într-o corporație",
         "Cum alegi un sacou care nu te arată ca un sac"
       ],
-      "managerId": null,
-      "rateFromCents": null,
+      "managerId": "mgr_label",
+      "rateFromCents": 190000,
       "synthetic": true
     },
     {
@@ -881,8 +881,8 @@
         "Fond de ten de drogherie sub 50 de lei, testat 8 ore",
         "Cum îți găsești nuanța potrivită fără să te iei după poze"
       ],
-      "managerId": null,
-      "rateFromCents": null,
+      "managerId": "mgr_label",
+      "rateFromCents": 40000,
       "synthetic": true
     },
     {
@@ -1131,8 +1131,8 @@
         "Colecția de machiaj de sezon: ce merită și ce nu",
         "Un weekend în Milano la un eveniment beauty"
       ],
-      "managerId": null,
-      "rateFromCents": null,
+      "managerId": "mgr_label",
+      "rateFromCents": 310000,
       "synthetic": true
     },
     {
@@ -1836,8 +1836,8 @@
         "Cum înveți să tragi cu sensibilitate mică",
         "Cele 3 greșeli pe care le fac toți jucătorii din Silver"
       ],
-      "managerId": null,
-      "rateFromCents": null,
+      "managerId": "mgr_label",
+      "rateFromCents": 80000,
       "synthetic": true
     },
     {
@@ -2467,8 +2467,8 @@
         "Cel mai picant sos din magazin, testat în direct",
         "Ce mănânci în aeroport cu 50 de lei"
       ],
-      "managerId": null,
-      "rateFromCents": null,
+      "managerId": "mgr_label",
+      "rateFromCents": 240000,
       "synthetic": true
     },
     {
@@ -2808,8 +2808,8 @@
         "Cămin vs. chirie în Cluj, cifrele mele",
         "Cum învăț pentru restanță în 3 zile"
       ],
-      "managerId": null,
-      "rateFromCents": null,
+      "managerId": "mgr_label",
+      "rateFromCents": 40000,
       "synthetic": true
     },
     {
@@ -2920,8 +2920,8 @@
         "Ce mănânc într-o zi la birou",
         "Seara de vineri cu prietenele: mereu aceeași terasă"
       ],
-      "managerId": null,
-      "rateFromCents": null,
+      "managerId": "mgr_label",
+      "rateFromCents": 80000,
       "synthetic": true
     },
     {
@@ -6015,8 +6015,8 @@
         "Cum arată o mamă care caută telefonul în mână",
         "Vecinul de la etajul 4"
       ],
-      "managerId": null,
-      "rateFromCents": null,
+      "managerId": "mgr_label",
+      "rateFromCents": 450000,
       "synthetic": true
     },
     {

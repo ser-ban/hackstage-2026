@@ -1,14 +1,14 @@
 # Board: LEAD (Serban)
-Updated: Sat 11:49
+Updated: Sat 11:55
 
 ## Now
+- Data changed on main: Velar Music (the label) now manages 23 profiles, 13 artists and 10 creators from nano to macro (counts 23 / 8 / 271). Seed offer #3 is now `off_seed_diana` (a beauty creator signed to the label), so the label inbox shows an artist and a creator side by side. The stage brief's saved shortlist changed: TAVO and Ada Solc are still first and second; six of the eight now carry a caveat and show "Partial". `Manager.rosterByKind` is new (REQ-lead-07).
 - **BRAND and INBOX: you are not done, and do not wait for 18:00.** The meet test you are both waiting for already ran: at 11:30 the lead side drove the whole two-screen path on staging in two browser sessions (stage brief, two offers, live arrival in 0.7 s and 1.3 s, counter, both accepts, summary 5 500 / 550 / 6 050, content plan, studio) and every step passed. We are about six hours ahead of the plan, so start your SHOULD rows now, in the order of `docs/02-product.md`. A second, stricter audit of every "done when" line, the loading / empty / error states and the look at 1280 x 720 and 860 px is running on staging; its findings will arrive here as requests within the hour. Run all your copy through `/no-ai-slop` if you have not.
 - Fixed on main after the first QA run on staging (the whole two-screen path passed): the price `Stepper` no longer jumps to the maximum when a value is pasted or filled in one go; seeded rows no longer show "Live" after a Reset; `/ops` makes no admin request before a token is entered. The lead ran the visual soak on the stage laptop: level 2 ships.
 - Content concepts were reworked: a concept may put the creator on camera (formats `dance`, `transition`, `get_ready`, `talk_to_camera` added; `Concept.previewable` marks the faceless ones). Nothing for BRAND or INBOX to change.
 - On main now: MatchField level 2 (thinking core, links, winners lock in violet with their handles). Nothing changes in its props. The content concepts are written by the model when a key is present (`source: "ai"`), with saved runs for the two demo offers.
 - On main now: the `/ops` page (token field, AI mode switch, Reset and Stage reset, recent model calls, visual mode switch), `pnpm smoke` with 28 checks, `pnpm demo:local`, `pnpm check:paths`, persistence when `DATA_DIR` is set, and `formatDate` in `@shared/format`.
 - The `no-ai-slop` skill is now in the repository (`.claude/skills/no-ai-slop/`). After you merge `main`, Claude Code has `/no-ai-slop`; a session that was already running may need a restart to see it, otherwise read its `SKILL.md`. Run your copy (`copy.ts`, templates, any string you wrote) through it once and from now on before each commit that adds copy. Rule 15 in `CLAUDE.md`.
-- Staging runs with the model on since 10:52: AI reasons and the saved run for the stage brief are live at https://staging-production-b40d5bfa.up.railway.app
 
 ## Next
 - All 25 UI primitives are styled to the design spec and on main; no signature changed. A gallery of them is at `/lab/ui`.
@@ -18,6 +18,7 @@ Updated: Sat 11:49
 ## Requests
 | id | to | what I need and why | blocking | status |
 |---|---|---|---|---|
+| REQ-lead-07 | inbox | B0 header for a manager view: the label now manages artists and creators. Use `useMeta().managers[].rosterByKind` and show "{manager}. {a} artists and {c} creators on the roster. Example." (for the agency, which has no artists: "{manager}. {c} creators on the roster. Example."; singular forms "1 artist", "1 creator"). `rosterCount` stays. Reason: the label on the jury signs influencers of every size, and the inbox should show it | no | open |
 | REQ-lead-01 | brand | On the tracker row of an offer whose status is `accepted`, render `<ContentEntry offerId={offer.id} viewer="brand" />` (import from `@/app`). It renders a link "Content plan" and nothing for other statuses. One line; do it when your tracker exists | no | open |
 | REQ-lead-04 | brand | A1, the wait: at 1280 x 720 the Field is below the fold (only its top edge shows while matching). The Field is the centre of the wait: from submit until the shortlist, hide the headline and the template and sample chips, keep the brief quote and the parsed chips compact at the top, and give `MatchField` a box at least 480 px tall, fully visible without scrolling, with its captions in view. Checked on main at b72fab3 with a live brief | no | open |
 | REQ-lead-05 | brand | A2 card header at four columns: the handle truncates after 6 characters ("@ada.s...") and the name after 8 ("Matei Co..."). Put `FitTag` on its own line under the name, or use three columns at 1280, so name and handle show in full for the two hero profiles (`@tavo`, `@ada.solc`) and truncate only past about 18 characters | no | open |

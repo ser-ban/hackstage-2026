@@ -60,7 +60,10 @@ describe("system endpoints", () => {
   it("meta", async () => {
     const body = MetaSchema.parse((await get("/api/meta")).json());
     expect(body.niches).toHaveLength(25);
-    expect(body.managers.map((m) => [m.id, m.rosterCount])).toEqual([["mgr_label", 13], ["mgr_agency", 8]]);
+    expect(body.managers.map((m) => [m.id, m.rosterCount, m.rosterByKind])).toEqual([
+      ["mgr_label", 23, { artist: 13, creator: 10 }],
+      ["mgr_agency", 8, { artist: 0, creator: 8 }],
+    ]);
     expect(body.sampleBriefs.map((s) => s.id)).toEqual(["s01"]);
     const s01 = body.sampleBriefs[0];
     expect(s01.text.slice(s01.blank!.start, s01.blank!.end)).toBe("o băutură energizantă fără zahăr");
@@ -188,18 +191,18 @@ describe("offers", () => {
     expect([...times].sort().reverse()).toEqual(times);
     const status = Object.fromEntries(all.offers.map((o) => [o.id, o.status]));
     expect(status).toEqual({
-      off_demo_tavo: "accepted", off_demo_ada: "accepted", off_seed_veda: "sent", off_seed_blocul7: "viewed",
+      off_demo_tavo: "accepted", off_demo_ada: "accepted", off_seed_diana: "sent", off_seed_blocul7: "viewed",
       off_seed_irina: "declined", off_seed_dani: "sent", off_seed_cosmin: "countered", off_seed_radu: "sent", off_seed_oana: "accepted",
     });
     const anchors = Object.fromEntries(all.offers.map((o) => [o.id, [o.anchorCents, o.anchorKind]]));
     expect(anchors).toEqual({
-      off_demo_tavo: [400000, "rate_card"], off_demo_ada: [150000, "rate_card"], off_seed_veda: [90000, "rate_card"],
+      off_demo_tavo: [400000, "rate_card"], off_demo_ada: [150000, "rate_card"], off_seed_diana: [310000, "rate_card"],
       off_seed_blocul7: [170000, "rate_card"], off_seed_irina: [180000, "rate_card"], off_seed_dani: [100000, "rate_card"],
       off_seed_cosmin: [220000, "rate_card"], off_seed_radu: [75000, "estimate"], off_seed_oana: [55000, "estimate"],
     });
     const ids = async (query: string) =>
       OffersResponseSchema.parse((await get(`/api/offers?${query}`)).json()).offers.map((o) => o.id).sort();
-    expect(await ids("inbox=mgr_label")).toEqual(["off_demo_tavo", "off_seed_blocul7", "off_seed_irina", "off_seed_veda"]);
+    expect(await ids("inbox=mgr_label")).toEqual(["off_demo_tavo", "off_seed_blocul7", "off_seed_diana", "off_seed_irina"]);
     expect(await ids("inbox=mgr_agency")).toEqual(["off_seed_cosmin", "off_seed_dani"]);
     expect(await ids("inbox=independent")).toEqual(["off_demo_ada", "off_seed_oana", "off_seed_radu"]);
     expect(await ids("campaignId=cmp_demo")).toEqual(["off_demo_ada", "off_demo_tavo"]);

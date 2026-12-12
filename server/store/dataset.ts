@@ -1,5 +1,5 @@
 // Dataset loader: roster (required), index (optional) and managers into memory.
-// `lane`, `tier` and each manager's `rosterCount` are derived here, never read from the files.
+// `lane`, `tier` and each manager's `rosterCount` and `rosterByKind` are derived here, never read from the files.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,7 +44,7 @@ const RowSchema = z.object({
 export type DataRow = z.infer<typeof RowSchema>;
 
 const DataFileSchema = z.object({ version: z.string().min(1), rows: z.array(RowSchema) });
-const ManagersFileSchema = z.array(ManagerSchema.omit({ rosterCount: true })).length(2);
+const ManagersFileSchema = z.array(ManagerSchema.omit({ rosterCount: true, rosterByKind: true })).length(2);
 const BriefsFileSchema = z.object({
   samples: z.array(SampleBriefSchema),
   templates: z.array(BriefTemplateSchema).optional(),
@@ -102,8 +102,9 @@ export function loadDataset(dataDir: string = DEFAULT_DATA_DIR): Dataset {
 
   const managers = new Map<string, Manager>();
   for (const row of managerRows) {
-    const rosterCount = rosterFile.rows.filter((r) => r.managerId === row.id).length;
-    managers.set(row.id, { ...row, rosterCount });
+    const own = rosterFile.rows.filter((r) => r.managerId === row.id);
+    const artist = own.filter((r) => r.kind === "artist").length;
+    managers.set(row.id, { ...row, rosterCount: own.length, rosterByKind: { artist, creator: own.length - artist } });
   }
 
   const byId = new Map<string, LoadedProfile>();
