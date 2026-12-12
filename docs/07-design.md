@@ -212,7 +212,7 @@ Purpose: the only picture of a person or company: a generated monogram. There is
 |---|---|---|
 | `id` | `string` | hashed to pick the colour; same id, same colour, everywhere |
 | `name` | `string` | initials: first letters of the first two words; one word gives its first two letters; uppercase |
-| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`, default `'md'` | 24, 32, 40, 56, 72 px circle |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` or a number, default `'md'` | 24, 32, 40, 56, 72 px circle; a number is a diameter in px, for a screen whose own rules give one (the inbox list: 44) |
 | `ring` | `'none' \| 'example' \| 'match'`, default `'none'` | `example`: 1.5 px dashed `fg-3` ring (roster-lane profiles). `match`: 2 px solid `match` ring (a winner, a selected profile) |
 
 Colour rule: FNV-1a 32-bit hash of `id`, modulo 10, into ten fixed hues: 0, 18, 95, 140, 165, 190, 210, 225, 75, 350 degrees; fill `hsl(h 32% 22%)`, initials `hsl(h 60% 84%)`, weight 600. The palette has no hue between blue and red (no purple, magenta or pink) and none near the accent's gold, so an avatar can never read as "matched" or "money". The same file exports `monogram(id, name)` returning `{ initials, fill, text }` so the Field can draw identical monograms on canvas.
@@ -511,3 +511,71 @@ Calm and quick: things respond at once and settle softly. No bounce, no overshoo
 - **What stays still.** Money never animates: amounts, fees and totals change at once, no counting, no sliding digits. Body text does not move after the page has entered. No scroll-driven effect, parallax or decorative loop. (A skeleton's shimmer and a "working" pulse are loading indicators, not decoration; the match visual is the product's own picture and keeps its sequence.)
 - **Reduced motion.** With `prefers-reduced-motion: reduce` nothing moves or scales; short opacity and colour changes stay.
 
+## 9. Inbox list
+
+The inbox while no offer is open: one list of offers across the content width, no empty pane and
+no block per status. Built in `web/src/features/inbox/InboxIndex.tsx` with the classes of
+`inbox-list.css`. With an offer open the screen is as before (the tabs, the list as a pane, the
+offer beside it); nothing in the opened offer changed.
+
+**Tokens.** Page `surface-0` `#0F0F0F`, panel `surface-1` `#161618`, hover `surface-2` `#1C1C1F`.
+Lines `line-1` `#272727`, `line-2` `#2A2A2D`, `line-3` `#3A3A3A`. Text `text-1` `#FFFFFF`,
+`text-2` `#C9C9D1`, `text-3` `#A1A1AA`. Gold `accent`, text on it `on-accent`. Green `state-ok`
+`#4CCB8F` with `ok-line` (50%), red `no` `#FF6166` with `no-line` (50%). No colour is written in
+the feature's own files.
+
+**Page.** A column of at most 1040 px, centred, padding 40 px 48 px, 28 px between blocks. Under
+720 px the padding is 24 px 16 px. In a window shorter than 640 px the top and bottom padding is
+24 px and the gap 20 px, so the four example offers fit a 1024 x 576 screen without scrolling.
+
+1. **Header row**, wraps, aligned to the bottom. Left: the title "Inbox" (40 px, weight 700,
+   line-height 1, tracking -0.01em, capitals by style), and 10 px under it the roster line the app
+   already had, 14 px, `text-3`. Right: the roster switcher, one pill group (`role="group"`,
+   named "Roster"): a 1 px `line-2` border, radius 999 px, padding 4 px, gap 4 px. Each roster is
+   a button, 44 px high, padding 0 18 px, 14 px, weight 600, with the number of offers waiting for
+   an answer after its name (12 px, weight 700, `text-3`, tabular figures). Rest: no fill,
+   `text-2`. Hover: `surface-2`. Selected: `surface-2`, a 1 px `line-3` border, `text-1`,
+   `aria-pressed="true"`.
+2. **Status filter** (`role="group"`, named "Filter by status"): All, New, Accepted, Declined, each
+   with its count for the selected roster, over a 1 px `line-2` bottom line. A button is 44 px
+   high, padding 0 16 px, no fill, 13 px, weight 700, capitals, tracking 0.08em, `text-2`, the
+   count in `text-3`. Selected: `text-1` and a 2 px gold bottom edge, `aria-pressed="true"`. All
+   is the default; another roster starts from All again; coming back from an offer keeps the
+   filter.
+3. **The list**: one panel, `surface-1`, a 1 px `line-1` border, radius 16 px, one row per offer
+   with a 1 px `line-1` line between rows. Order: New, then countered, Accepted, Declined; inside
+   each, newest first, as before.
+
+**Row.** The whole row is the link to the offer. 76 px high, padding 0 24 px, 16 px between its
+parts. Left to right: the avatar, 44 px (hidden from assistive technology); the name (16 px,
+weight 700 while the offer is New, 500 otherwise) over "Brand · deliverable" (14 px, `text-3`),
+each on one line with an ellipsis; the amount, in a 96 px column, right-aligned, 18 px, weight 700,
+tabular figures, through `Money`; the status chip, right-aligned in a 128 px column; a chevron,
+18 px, `text-3`. Hover: `surface-2`, and the chevron moves 4 px to the right and turns gold.
+Pressed: scale 0.985. Focus: a 2 px gold outline. The row's name, as read aloud, is the name, the
+brand, the deliverable, the amount and the status. Under 720 px the chevron is hidden, the amount
+sits above the chip, and the row may grow.
+
+**Status chip.** 28 px high, padding 0 10 px, radius 999 px, 12 px, weight 700, tracking 0.06em,
+capitals, a 14 px icon and the word, never colour alone.
+
+| Offer | Chip |
+|---|---|
+| sent, viewed | "New": gold fill, `on-accent` text, a filled dot |
+| countered | "Countered": no fill, a `line-3` border, `text-2`, two arrows. The word is the status pill's own; the filter has no button for it, so it shows under All |
+| accepted | "Accepted": no fill, an `ok-line` border, `state-ok`, a check |
+| declined | "Declined": no fill, a `no-line` border, `no`, an x |
+
+**Gold on this screen**: the New chip, the selected filter's edge, the focus ring and the chevron of
+the row under the pointer.
+
+**Empty.** A roster or filter with no offers shows one box in place of the panel: padding
+28 px 24 px, a 1 px dashed `line-3` border, radius 16 px, 15 px, `text-2`, "No offers here yet."
+Loading shows three still rows; an error shows the retry in the panel's place.
+
+**Motion.** Fill, border colour and transform on the one curve: 120 ms for the press, 180 ms for
+hover and colour, 240 ms for the chevron. An offer that arrives while the list is open rises in
+(`rise`). Amounts never move. With reduced motion every transition is off.
+
+**Left out on this screen**, by the request that shaped it: the dashed "example" ring round the
+avatar, the unread dot (the New chip and the heavier name say it) and the time of the offer.

@@ -32,7 +32,8 @@ export interface AvatarProps {
   /** Hashed to pick the colour; same id, same colour, everywhere. */
   id: string;
   name: string;
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  /** A named size, or a diameter in px where a screen's own rules give one (the inbox list: 44). */
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number;
   ring?: 'none' | 'example' | 'match';
   /**
    * The trial with faces: a profile of the example roster shows its face. Pass `false` for a
@@ -46,7 +47,7 @@ const sizes = { xs: 24, sm: 32, md: 40, lg: 56, xl: 72 } as const;
 
 export function Avatar({ id, name, size = 'md', ring = 'none', photo, className }: AvatarProps) {
   const m = monogram(id, name);
-  const px = sizes[size];
+  const px = typeof size === 'number' ? size : sizes[size];
   const cell = photo === false ? -1 : faceCell(id);
   return (
     <span

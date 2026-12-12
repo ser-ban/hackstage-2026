@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Offer } from '@shared/contracts';
-import { groupOffers, inboxPath, offerPath, parseView, viewOfOffer, waitingCounts } from './view';
+import { filterCounts, groupOffers, inboxPath, listRows, offerPath, parseView, viewOfOffer, waitingCounts } from './view';
 
 const offer = (id: string, status: Offer['status'], createdAt = '2026-12-12T10:00:00.000Z') => ({ id, status, createdAt }) as Offer;
 
@@ -68,5 +68,34 @@ describe('groupOffers', () => {
 
   it('returns nothing for no offers', () => {
     expect(groupOffers([])).toEqual([]);
+  });
+});
+
+describe('the one list while no offer is open (07-design.md section 9)', () => {
+  const offers = [
+    offer('acc-old', 'accepted', '2026-12-12T08:00:00.000Z'),
+    offer('dec', 'declined'),
+    offer('sent', 'sent', '2026-12-12T09:00:00.000Z'),
+    offer('cnt', 'countered'),
+    offer('acc-new', 'accepted', '2026-12-12T11:00:00.000Z'),
+    offer('seen', 'viewed', '2026-12-12T10:00:00.000Z'),
+  ];
+
+  it('counts every offer under All, and an opened offer still as New', () => {
+    expect(filterCounts(offers)).toEqual({ all: 6, new: 2, accepted: 2, declined: 1 });
+    expect(filterCounts([])).toEqual({ all: 0, new: 0, accepted: 0, declined: 0 });
+  });
+
+  it('puts New first, then the countered offers, Accepted, Declined, each in the order of the groups', () => {
+    const rows = listRows(offers, 'all');
+    expect(rows.map((r) => r.offer.id)).toEqual(['seen', 'sent', 'cnt', 'acc-new', 'acc-old', 'dec']);
+    expect(rows.map((r) => r.group)).toEqual(['new', 'new', 'waiting', 'accepted', 'accepted', 'declined']);
+  });
+
+  it('shows only the rows of the chosen filter', () => {
+    expect(listRows(offers, 'new').map((r) => r.offer.id)).toEqual(['seen', 'sent']);
+    expect(listRows(offers, 'accepted').map((r) => r.offer.id)).toEqual(['acc-new', 'acc-old']);
+    expect(listRows(offers, 'declined').map((r) => r.offer.id)).toEqual(['dec']);
+    expect(listRows([offer('cnt', 'countered')], 'new')).toEqual([]);
   });
 });

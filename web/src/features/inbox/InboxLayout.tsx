@@ -1,17 +1,19 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Outlet, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { cn, useMeta, useNewOfferIds, useOffer, useOffers } from '@/lib';
+import { useMeta, useNewOfferIds, useOffer, useOffers } from '@/lib';
 import { ErrorState, PageShell, Skeleton, Surface } from '@/ui';
-import { EmptySelection } from './EmptySelection';
+import { InboxIndex, InboxIndexLoading } from './InboxIndex';
 import { InboxHeader, InboxList, RowSkeletons } from './InboxList';
 import { useStatusChanges } from './status-changes';
-import { DEFAULT_VIEW, inboxPath, parseView, viewOfOffer, waitingCounts, type InboxView } from './view';
+import { DEFAULT_VIEW, inboxPath, parseView, viewOfOffer, waitingCounts, type InboxView, type ListFilter } from './view';
 
 /**
- * The frame of both inbox routes, laid out like a mail client. The list and its poll stay mounted
- * when an offer is opened. From 900 px: the tabs across the top, the list as a pane on the left and
- * the open offer (or the empty selection) on the right, both as tall as the window with their own
- * scroll. Under 900 px one of the two fills the page and the page scrolls.
+ * The frame of both inbox routes. The offers and their poll stay mounted when an offer is opened.
+ *
+ * While no offer is open: one list across the content width (`InboxIndex`, docs/07-design.md
+ * section 9). With an offer open, as before: from 900 px the tabs across the top, the list as a pane
+ * on the left and the offer on the right, both as tall as the window with their own scroll; under
+ * 900 px the offer fills the page and the page scrolls.
  */
 export function InboxLayout() {
   const { offerId } = useParams();
@@ -41,6 +43,16 @@ export function InboxLayout() {
   const managers = meta.data?.managers;
   const manager = managers?.find((m) => m.id === view);
 
+  // The status filter of the list. It lives here so it is still set when the viewer comes back
+  // from an offer; another roster starts from "All" again.
+  const [filter, setFilter] = useState<ListFilter>('all');
+  const filterView = useRef(view);
+  useEffect(() => {
+    if (filterView.current === view) return;
+    filterView.current = view;
+    setFilter('all');
+  }, [view]);
+
   const onViewChange = (next: InboxView) => {
     if (detailOpen) navigate(inboxPath(next));
     else setSearch({ view: next }, { replace: true });
@@ -52,8 +64,37 @@ export function InboxLayout() {
   const panes =
     'flex min-h-0 flex-1 flex-col gap-3 min-[900px]:grid min-[900px]:grid-cols-[320px_minmax(0,1fr)] min-[1184px]:grid-cols-[344px_minmax(0,1fr)]';
 
+  const identity = manager ? { name: manager.name, detail: manager.contact } : undefined;
+
+  if (!detailOpen) {
+    return (
+      <PageShell area="inbox" identity={identity} width="wide" className="!p-0">
+        {managers === undefined ? (
+          meta.isError ? (
+            <div className="inbox-page">
+              <ErrorState onRetry={() => void meta.refetch()} className="rise" />
+            </div>
+          ) : (
+            <InboxIndexLoading />
+          )
+        ) : (
+          <InboxIndex
+            view={view}
+            onViewChange={onViewChange}
+            managers={managers}
+            counts={counts}
+            offers={offers}
+            freshIds={freshIds}
+            filter={filter}
+            onFilterChange={setFilter}
+          />
+        )}
+      </PageShell>
+    );
+  }
+
   return (
-    <PageShell area="inbox" identity={manager ? { name: manager.name, detail: manager.contact } : undefined} className="pb-4 pt-4">
+    <PageShell area="inbox" identity={identity} className="pb-4 pt-4">
       {managers === undefined ? (
         meta.isError ? (
           <div className={frame}>
@@ -78,17 +119,10 @@ export function InboxLayout() {
         )
       ) : (
         <div className={frame}>
-          <InboxHeader view={view} onViewChange={onViewChange} managers={managers} counts={counts} className={cn(detailOpen && 'max-[899px]:hidden')} />
+          <InboxHeader view={view} onViewChange={onViewChange} managers={managers} counts={counts} className="max-[899px]:hidden" />
           <div className={panes}>
-            <InboxList
-              view={view}
-              offers={offers}
-              freshIds={freshIds}
-              changes={changes}
-              selectedId={offerId}
-              className={cn('max-[899px]:flex-1', detailOpen && 'max-[899px]:hidden')}
-            />
-            {detailOpen ? <Outlet /> : <EmptySelection offers={list} className="hidden min-[900px]:flex" />}
+            <InboxList view={view} offers={offers} freshIds={freshIds} changes={changes} selectedId={offerId} className="max-[899px]:hidden" />
+            <Outlet />
           </div>
         </div>
       )}

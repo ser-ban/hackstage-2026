@@ -89,6 +89,18 @@
   --state-no-wash: rgba(242, 118, 107, 0.14);
   --state-no-rule: rgba(242, 118, 107, 0.4);
 
+  /* The inbox list (docs/07-design.md section 9): solid lines, three text steps, and the red and
+     the two chip outlines of that screen. The page, the panel and the hover fill are surface-0 to 2. */
+  --line-1: #272727;
+  --line-2: #2a2a2d;
+  --line-3: #3a3a3a;
+  --text-1: #ffffff;
+  --text-2: #c9c9d1;
+  --text-3: #a1a1aa;
+  --ok-line: rgba(76, 203, 143, 0.5);
+  --no: #ff6166;
+  --no-line: rgba(255, 97, 102, 0.5);
+
   --doc: #f5f4f0;
   --doc-fg: #16161a;
   --doc-fg-2: #55545c;

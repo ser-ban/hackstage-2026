@@ -2,7 +2,7 @@
 // Marks such as {diff} are filled with `Money` components by `fill()`.
 import { APP_NAME } from '@shared/constants';
 import { formatCount } from '@shared/format';
-import type { GroupKey } from './view';
+import type { GroupKey, ListFilter } from './view';
 
 export const copy = {
   // B0, the list
@@ -24,8 +24,15 @@ export const copy = {
   } satisfies Record<GroupKey, string>,
   empty: 'No offers yet. They appear here the moment a brand sends one.',
   unread: 'Unread',
-  /** The detail pane while no offer is open. */
-  noSelection: 'Select an offer to read it.',
+  // The list while no offer is open (docs/07-design.md section 9). The style sets the title, the
+  // filters and the chips in capitals.
+  title: 'Inbox',
+  rosterGroup: 'Roster',
+  filterGroup: 'Filter by status',
+  filters: { all: 'All', new: 'New', accepted: 'Accepted', declined: 'Declined' } satisfies Record<ListFilter, string>,
+  /** The chip on a row. A countered offer keeps the word the status pill already uses. */
+  chips: { new: 'New', waiting: 'Countered', accepted: 'Accepted', declined: 'Declined' } satisfies Record<GroupKey, string>,
+  emptyList: 'No offers here yet.',
 
   // B1, the offer detail
   back: 'Back to the inbox',
