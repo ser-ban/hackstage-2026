@@ -1,0 +1,14 @@
+[
+  {
+    "id": "mgr_label",
+    "name": "Velar Music",
+    "type": "label",
+    "contact": "Mara Dinu, Brand Partnerships"
+  },
+  {
+    "id": "mgr_agency",
+    "name": "Vireo Talent",
+    "type": "agency",
+    "contact": "Talent desk"
+  }
+]
