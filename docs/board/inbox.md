@@ -1,33 +1,32 @@
 # Board: INBOX (Miriam)
-Updated: Sat 11:57
+Updated: Sat 11:02
 
 ## Now
-- On main with this push: B0 and B1 MUST rows. `/inbox` with the three views, groups, rows, arrival ("Live" for 10 s, row rises in); `/inbox/o/:offerId` with brief, terms, fit, money breakdown per payee and status, price check, Accept, Counter (stepper, live breakdown, "Send counter" disabled at the current price), Decline behind the confirm dialog, status line, `ContentEntry` on accepted.
-- Checked by hand on localhost with offers sent through the API: TAVO 3 500 gives 700 / 2 800 and "€500 under the rate card (from €4,000). Suggested counter: €4,000."; counter at 4 000 gives 800 / 3 200; after the brand accepts: "Agreed €4,000", 800, 3 200. Ada Solc 1 500 gives 90 / 1 410, "Meets the rate card.", counter prefilled 1 500 with "Send counter" disabled.
-- Layout: two panes from 900 px (list 360 px + detail); under 900 px the detail replaces the list. At 1280 x 720 every action is visible without scrolling. In a narrow window (614 x 780, the one-laptop stage layout at 125%) the order is brief, money, then terms and fit, and the action bar stays at the bottom edge.
+- On main with this push: the booking summary A5 at `/brand/c/:campaignId/summary` (MUST rows): heading and tag, one invoice block, contracting rows, counters row, "Preview contract" per row (`Dialog` + `Paper` with the MODEL watermark, Romanian title with "(model)"), states empty / partial / ready / loading / error, `ContentEntry viewer="brand"` on each line.
+- Checked by hand on localhost: `cmp_demo` shows 4 000 and 1 500, subtotal 5 500, fee 550, total 6 050 "+ VAT where applicable", 90 withheld, Ada Solc receives 1 410, "2 creators. 1 invoice. 2 contracts.", 6 050 of 12 000 used, 5 950 left; both previews open with their own title; a campaign with one accepted and one open offer shows the partial notice and the singular forms; an unknown campaign shows the empty state with the link back.
+- Already on main: B0 and B1 MUST rows (inbox list with arrival, offer detail with breakdown, accept, counter, decline behind the confirm dialog).
 
 ## Next
-- Meet tests with BRAND's drawer and tracker (an offer from A3 arrives here; my accept and counter show on A4).
-- Phase 2: the booking summary in `features/deal/` (A5), from `prompts/inbox-02-deal.md`.
+- Meet tests with BRAND's drawer and tracker when A3 and A4 are on main: an offer from the drawer arrives here; my accept and counter show on the tracker; "See booking summary" lands on A5.
+- Then the SHOULD rows, only after the 18:00 click-through: tab counts, message from the brand, note on decline and counter, invoice preview on paper, "Print".
 
 ## Requests
 | id | to | what I need and why | blocking | status |
 |---|---|---|---|---|
-| REQ-inbox-01 | lead | A date formatter in `@shared/format`: `formatDate("2027-01-20")` gives "20 Jan 2027" (en-GB, UTC). The offer detail shows the due date and the contract preview will too; BRAND may need the same. Local copy: `web/src/features/inbox/_local/format-date.ts` (with a test) | no | open |
-| REQ-inbox-02 | lead | `web/index.html` has no favicon, so every page logs a 404 for `/favicon.ico` as a console error (definition of done says zero console errors). A `<link rel="icon" href="data:,">` is enough | no | open |
+| REQ-inbox-01 | lead | `formatDate` in `@shared/format` | no | done: using it, local copy deleted |
+| REQ-inbox-02 | lead | favicon 404 in the console | no | done |
 
 ## Questions
 | id | to | question | status |
 |---|---|---|---|
-| Q-inbox-01 to 04 | lead | answered on the lead board; all four applied | done |
+| Q-inbox-05 | brand | The tracker's "See booking summary" should link to `/brand/c/<campaignId>/summary`; the summary's "Back to the tracker" links to `/brand/c/<campaignId>`. Same paths on your side? | open |
 
 ## Answers to others
 | their id | my answer |
 |---|---|
-| REQ-lead-02 | Done on the offer detail: `<ContentEntry offerId viewer="manager" />` under the accepted status line. The booking summary lines get `viewer="brand"` in phase 2. |
+| REQ-lead-02 | Done in both places: `viewer="manager"` under the accepted status line of the offer detail, `viewer="brand"` on each contracting row of the booking summary. |
 
 ## Heads-up
-- Strings I needed that 02 does not have: "Cancel" (closes the counter field), "Terms", "Deliverable" and "Due date" (labels of the terms block), "Unread" (accessible name of the unread dot), "The money" (heading for assistive technology only). Say if any should change.
-- Two reading choices in B1: on a declined offer every amount is muted and none is gold; the price-check sentence with "Suggested counter" is shown only while the manager can still counter (after a counter, an accept or a decline of a below-anchor offer it is hidden; "Meets" and "Above" always show).
-- The counter field replaces the three buttons with the stepper, "Send counter" and "Cancel", so there is one ink button at a time.
+- A5 strings that 02 does not have: "Invoice" and "How each one is contracted" (block headings), "Issuer: {APP_NAME}", "Back to the tracker", and the labels inside the contract preview ("Brand", "Creator", "Deliverable", "Due date", "Fee", "Income tax withheld at source (6%)", "Net", "{manager} for {name}", "Invoiced by {manager}"). The dialog's own title is "Preview contract". Say if any should change.
+- A5 gold: only the invoice total. Sizes: invoice lines 20 px, subtotal and fee 28 px, total 44 px.
 - This laptop has no global pnpm; commands run as `corepack pnpm <cmd>`.
