@@ -1,7 +1,7 @@
 // Content plans, in memory, one per accepted offer. They live beside the offers: created on the
 // first read, approved once, cleared whenever the offers are reset.
 import { ContentPlanSchema, type ConceptId, type ContentPlan, type MediaPolicy } from "../../shared/contracts";
-import { generateConcepts } from "./generate";
+import { generateConcepts, type ConceptGenerator } from "./generate";
 import type { ContentInput } from "./input";
 import { fallbackConcepts } from "./templates";
 
@@ -15,7 +15,11 @@ export class ContentPlanStore {
   /** Bumped by clear(): a plan still being written when the reset happened is not stored. */
   private epoch = 0;
 
-  constructor(private readonly now: () => number = Date.now) {}
+  constructor(
+    private readonly now: () => number = Date.now,
+    /** Model call 3 with its saved runs and fallback. Default: the templates. */
+    private readonly generate: ConceptGenerator = (input) => generateConcepts(input),
+  ) {}
 
   get size(): number {
     return this.plans.size;
@@ -56,7 +60,7 @@ export class ContentPlanStore {
       createdAt: new Date(this.now()).toISOString(),
     };
     try {
-      const generated = await generateConcepts(input);
+      const generated = await this.generate(input);
       const plan = ContentPlanSchema.safeParse({ ...base, source: generated.source, concepts: generated.concepts });
       if (plan.success) return plan.data;
       console.error(`[content] the generated plan for ${input.offerId} does not match the contract; using the templates.`);

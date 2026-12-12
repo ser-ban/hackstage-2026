@@ -123,7 +123,7 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   registerBriefRoutes(app, ctx);
   registerCreatorRoutes(app, ctx);
   registerOfferRoutes(app, ctx);
-  registerContentRoutes(app, ctx);
+  registerContentRoutes(app, ctx, { dataDir, savedRuns: options.committedCache });
   registerCampaignRoutes(app, ctx);
   registerAdminRoutes(app, ctx);
 

@@ -1,7 +1,8 @@
 // The provider-neutral shape of a model call (docs/05-ai-pipeline.md section 3).
 // One function, two adapters: an adapter owns its provider's quirks and nothing else.
 
-export type ModelTask = "parse" | "rerank";
+// "content_plan" and "studio_plan" are model call 3 (docs/15-content-addon.md section 4), added by CONTENT.
+export type ModelTask = "parse" | "rerank" | "content_plan" | "studio_plan";
 export type ProviderName = "openai" | "anthropic";
 
 export interface ModelRequest {
