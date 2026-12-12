@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Concept, ContentPlan } from '@shared/contracts';
 import { cn } from '@/lib';
-import { AiMark, Button, Chip, Surface } from '@/ui';
+import { AiMark, Button, Chip, Quote, Surface } from '@/ui';
 import { copy, formatLabel } from './copy';
 
 export interface ConceptCardProps {
@@ -57,6 +57,18 @@ export function ConceptCard({ concept, source, state, approvedBy, onApprove, app
         <p className="m-0 text-body-lg text-fg-1">
           <AiMark source={mark}>{concept.hook}</AiMark>
         </p>
+      </Part>
+
+      <Part label={copy.voiceover}>
+        <Quote>
+          <AiMark source={mark}>
+            {concept.voiceover.map((line, i) => (
+              <span key={i} className="block">
+                {line}
+              </span>
+            ))}
+          </AiMark>
+        </Quote>
       </Part>
 
       <ol className="m-0 flex list-none flex-col gap-2 p-0">

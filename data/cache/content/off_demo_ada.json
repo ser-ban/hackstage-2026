@@ -1,66 +1,78 @@
 {
   "key": "off_demo_ada",
-  "promptVersion": "2026-12-12.c2",
+  "promptVersion": "2026-12-12.c3",
   "inputHash": "62487a6cf8d841658fc0f5546c2e4bef",
-  "savedAt": "2026-12-12T09:14:35.762Z",
+  "savedAt": "2026-12-12T09:33:40.807Z",
   "source": "ai",
   "concepts": [
     {
       "id": "k1",
       "format": "pov",
       "title": "Rucsacul pentru festival",
-      "hook": "Ada Solc își deschide rucsacul și scoate ZMEU Energy.",
+      "hook": "Ada Solc pune ZMEU Energy în rucsacul deschis.",
       "beats": [
-        "Ada Solc așază hainele împăturite pe pat",
-        "Mâinile ei pun ZMEU Energy lângă lucrurile de festival",
-        "Ada Solc închide rucsacul cu băutura înăuntru"
+        "Ada Solc așază hainele împăturite lângă rucsac",
+        "Mâinile ei pun băutura și lucrurile de festival în rucsac",
+        "Ada Solc trage fermoarul rucsacului și îl ridică"
       ],
       "onScreenText": [
-        "rucsac pentru festival",
-        "ZMEU Energy fără zahăr"
+        "rucsacul pentru festival",
+        "gata de plecare"
       ],
       "caption": "Îmi pregătesc rucsacul de festival cu ZMEU Energy. #ad",
-      "sound": "pop electronic discret, ritm mediu, sunet de fermoar",
-      "whyItFits": "Ada Solc a postat „Ce pun în rucsac pentru trei zile de festival” și spune că vara merge la festivaluri.",
+      "sound": "pop cu ritm mediu, vesel și lejer",
+      "whyItFits": "Ada Solc spune în descriere că vara merge la festivaluri și a postat despre ce pune în rucsac pentru trei zile.",
+      "voiceover": [
+        "Îmi pun ZMEU Energy în rucsac înainte să plec.",
+        "Verific dacă am tot ce-mi trebuie pentru festival."
+      ],
       "previewable": true
     },
     {
       "id": "k2",
-      "format": "day_in_life",
+      "format": "get_ready",
       "title": "Înainte de cursuri",
-      "hook": "Ada Solc își leagă pantofii de sală lângă geanta de antrenament.",
+      "hook": "Ada Solc își prinde părul în fața telefonului.",
       "beats": [
-        "Ada Solc își pune echipamentul de sală înainte de cursuri",
-        "Deschide ZMEU Energy și bea câteva înghițituri",
-        "Își ia geanta și iese pe ușă"
+        "Ada Solc își pune echipamentul de antrenament",
+        "Deschide doza și bea lângă geanta de cursuri",
+        "Își ia geanta și iese din cadru"
       ],
       "onScreenText": [
-        "înainte de cursuri",
-        "ZMEU Energy fără zahăr"
+        "dimineață la sală",
+        "apoi la cursuri"
       ],
-      "caption": "Încep dimineața cu antrenament și ZMEU Energy. #ad",
-      "sound": "beat lo-fi alert, tempo mediu, pași și fermoar",
-      "whyItFits": "Bio-ul Adei Solc spune că face antrenamente scurte înainte de cursuri și merge la sală la 6 dimineața.",
+      "caption": "Îmi încep dimineața cu antrenament și ZMEU Energy. #ad",
+      "sound": "beat electronic lent, calm și matinal",
+      "whyItFits": "Ada Solc se descrie ca studentă la Cluj, cu antrenamente scurte înainte de cursuri și sală la 6 dimineața.",
+      "voiceover": [
+        "Îmi iau ZMEU Energy după antrenamentul de dimineață.",
+        "Apoi îmi pun lucrurile pentru cursuri în geantă."
+      ],
       "previewable": false
     },
     {
       "id": "k3",
-      "format": "get_ready",
-      "title": "Pregătire pentru sală",
-      "hook": "Ada Solc își prinde părul în fața telefonului sprijinit pe birou.",
+      "format": "product_in_hand",
+      "title": "Pauză între seturi",
+      "hook": "Ada Solc deschide doza lângă banca de antrenament.",
       "beats": [
-        "Ada Solc își pune tricoul de antrenament",
-        "Deschide ZMEU Energy și ia o înghițitură",
-        "Își strânge șireturile și ridică geanta de sală"
+        "Mâna ei așază prosopul pe banca de antrenament",
+        "Ada Solc ridică doza și bea, filmată de aproape",
+        "Își strânge prosopul și pornește spre ieșire"
       ],
       "onScreenText": [
-        "pregătire de dimineață",
-        "ZMEU Energy fără zahăr"
+        "pauză între seturi",
+        "antrenament scurt"
       ],
-      "caption": "Mă pregătesc de sală cu ZMEU Energy. #ad",
-      "sound": "percuție ușoară, tempo mediu, sunet ambiental de dimineață",
-      "whyItFits": "Ada Solc se descrie ca studentă la Cluj, cu cafea și sală la 6 dimineața.",
-      "previewable": false
+      "caption": "Îmi iau pauza de la sală cu ZMEU Energy. #ad",
+      "sound": "hip-hop instrumental, tempo mediu și concentrat",
+      "whyItFits": "Ada Solc postează despre antrenamentele de la 6 dimineața și spune că face antrenamente scurte înainte de cursuri.",
+      "voiceover": [
+        "Deschid ZMEU Energy între seturi.",
+        "Mai am câteva exerciții și apoi plec la cursuri."
+      ],
+      "previewable": true
     }
   ]
 }

@@ -12,6 +12,7 @@ const k1 = {
   format: "pov",
   title: "Înainte de scenă",
   hook: "POV: mai sunt 10 minute până urci pe scenă.",
+  voiceover: ["Mai am zece minute până urc pe scenă."],
   beats: [
     "Culise, lumină slabă, mâna ia doza din frigider",
     "Deschide doza, sunetul în prim-plan",
@@ -76,6 +77,11 @@ describe("content plan contract (docs/15-content-addon.md section 3)", () => {
     expect(ConceptSchema.safeParse({ ...k1, sound: "x".repeat(81) }).success).toBe(false);
     expect(ConceptSchema.safeParse({ ...k1, whyItFits: "x".repeat(181) }).success).toBe(false);
     expect(ConceptSchema.safeParse({ ...k1, format: "talking_head" }).success).toBe(false);
+    expect(ConceptSchema.safeParse({ ...k1, voiceover: [] }).success).toBe(false);
+    expect(ConceptSchema.safeParse({ ...k1, voiceover: ["a", "b", "c", "d"] }).success).toBe(false);
+    expect(ConceptSchema.safeParse({ ...k1, voiceover: ["x".repeat(111)] }).success).toBe(false);
+    const { voiceover: _voiceover, ...silent } = k1;
+    expect(ConceptSchema.safeParse(silent).success).toBe(false);
   });
 
   it("the action and preview requests", () => {

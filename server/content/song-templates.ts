@@ -29,6 +29,8 @@ interface SongTemplate {
   onScreenText: (v: Vars) => string[];
   caption: (v: Vars) => string;
   sound: string;
+  /** What the creator says or mouths while the song plays. Never a lyric. */
+  voiceover: (v: Vars) => string[];
   /** The closing sentence of `whyItFits`, after the mood line. */
   fit: string;
 }
@@ -47,6 +49,7 @@ const TEMPLATES: Record<Lang, Record<SongTemplateFormat, SongTemplate>> = {
       onScreenText: (v) => [`prima ascultare: ${clamp(v.song, 23)}`, "cu sonorul pornit"],
       caption: (v) => `Prima ascultare: ${v.song}. Dă sonorul mai tare.`,
       sound: "piesa, de la prima bătaie a refrenului",
+      voiceover: (v) => [`Prima dată când ascult ${v.song}.`],
       fit: "O primă ascultare filmată subiectiv îl lasă pe privitor să o audă la fel.",
     },
     transition: {
@@ -60,6 +63,7 @@ const TEMPLATES: Record<Lang, Record<SongTemplateFormat, SongTemplate>> = {
       onScreenText: (v) => [v.song, "așteaptă refrenul"],
       caption: (v) => `Am schimbat ținuta pe refrenul de la ${v.song}.`,
       sound: "ultimul vers din strofă, apoi refrenul",
+      voiceover: (v) => [`Stați să vină refrenul.`],
       fit: "Schimbarea de ținută pe refren îi dă stării un singur moment clar.",
     },
     get_ready: {
@@ -73,6 +77,7 @@ const TEMPLATES: Record<Lang, Record<SongTemplateFormat, SongTemplate>> = {
       onScreenText: (v) => ["mă pregătesc", v.song],
       caption: (v) => `Mă pregătesc de ieșit cu ${v.song} pe fundal.`,
       sound: "piesa, din strofă în refren, cam 20 de secunde",
+      voiceover: (v) => [`Mă pregătesc de ieșit și am pus ${v.song}.`],
       fit: "Pregătirea de ieșit, tăiată pe ritm, arată cum sună piesa într-o seară obișnuită.",
     },
     day_in_life: {
@@ -87,6 +92,7 @@ const TEMPLATES: Record<Lang, Record<SongTemplateFormat, SongTemplate>> = {
       onScreenText: (v) => ["o zi cu piesa", v.song],
       caption: (v) => `Ziua mea, cu ${v.song} pe fundal.`,
       sound: "piesa, din strofă în refren, cam 20 de secunde",
+      voiceover: (v) => [`Azi am avut ${v.song} pe fundal toată ziua.`],
       fit: "O zi obișnuită cu piesa pe fundal arată unde își are locul.",
     },
     text_overlay: {
@@ -101,6 +107,7 @@ const TEMPLATES: Record<Lang, Record<SongTemplateFormat, SongTemplate>> = {
       onScreenText: (v) => ["un vers, cuvânt cu cuvânt", v.song],
       caption: (v) => `Versul pe care îl tot aud din ${v.song}.`,
       sound: "piesa, versul care apare pe ecran",
+      voiceover: (v) => [`Versul ăsta nu-mi mai iese din cap.`],
       fit: "Un vers pe ecran îi ajută pe oameni să prindă cuvintele.",
     },
   },
@@ -117,6 +124,7 @@ const TEMPLATES: Record<Lang, Record<SongTemplateFormat, SongTemplate>> = {
       onScreenText: (v) => [`first listen: ${clamp(v.song, 26)}`, "sound on"],
       caption: (v) => `First listen of ${v.song}. Sound on.`,
       sound: "the song itself, from the first beat of the chorus",
+      voiceover: (v) => [`My first time hearing ${v.song}.`],
       fit: "A first listen filmed point-of-view lets the viewer hear it the same way.",
     },
     transition: {
@@ -130,6 +138,7 @@ const TEMPLATES: Record<Lang, Record<SongTemplateFormat, SongTemplate>> = {
       onScreenText: (v) => [v.song, "wait for the chorus"],
       caption: (v) => `I changed outfits on the chorus of ${v.song}.`,
       sound: "the last line of the verse, then the chorus",
+      voiceover: (v) => [`Wait for the chorus.`],
       fit: "The outfit change on the chorus gives that mood one clear moment.",
     },
     get_ready: {
@@ -143,6 +152,7 @@ const TEMPLATES: Record<Lang, Record<SongTemplateFormat, SongTemplate>> = {
       onScreenText: (v) => ["getting ready", v.song],
       caption: (v) => `I am getting ready to go out with ${v.song} on.`,
       sound: "the song, verse into chorus, about 20 seconds",
+      voiceover: (v) => [`I am getting ready to go out and I put ${v.song} on.`],
       fit: "Getting ready, cut on the beat, shows how the song sounds on an ordinary evening.",
     },
     day_in_life: {
@@ -157,6 +167,7 @@ const TEMPLATES: Record<Lang, Record<SongTemplateFormat, SongTemplate>> = {
       onScreenText: (v) => ["a day with the song", v.song],
       caption: (v) => `My day, with ${v.song} under it.`,
       sound: "the song, verse into chorus, about 20 seconds",
+      voiceover: (v) => [`I had ${v.song} on in the background all day.`],
       fit: "An ordinary day with the song under it shows where it belongs.",
     },
     text_overlay: {
@@ -171,6 +182,7 @@ const TEMPLATES: Record<Lang, Record<SongTemplateFormat, SongTemplate>> = {
       onScreenText: (v) => ["one line, word by word", v.song],
       caption: (v) => `The line I keep hearing from ${v.song}.`,
       sound: "the song, the line that is shown on screen",
+      voiceover: (v) => [`This line will not leave my head.`],
       fit: "One line on screen helps people pick up the words.",
     },
   },
@@ -215,6 +227,7 @@ export function songTemplateConcept(format: ConceptFormat, id: ConceptId, input:
     onScreenText: template.onScreenText(v).map((text) => clamp(text, CONCEPT_LIMITS.onScreenText)),
     caption: `${clamp(template.caption(v), CONCEPT_LIMITS.caption - 4)} #ad`,
     sound: clamp(template.sound, CONCEPT_LIMITS.sound),
+    voiceover: template.voiceover(v).map((line) => clamp(line, CONCEPT_LIMITS.voiceover)),
     whyItFits: clamp(why, CONCEPT_LIMITS.whyItFits),
   };
 }

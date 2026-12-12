@@ -57,7 +57,7 @@ async function main(): Promise<void> {
         }
         console.log(`\n${key}: ${result.ms} ms${dry ? " (dry run)" : ""}`);
         for (const c of report.concepts) {
-          console.log(`  [${c.id} ${c.format}] ${c.title}\n    hook: ${c.hook}\n    beats: ${c.beats.join(" | ")}\n    on screen: ${c.onScreenText.join(" | ")}\n    caption: ${c.caption}\n    sound: ${c.sound}\n    why: ${c.whyItFits}`);
+          console.log(`  [${c.id} ${c.format}] ${c.title}\n    hook: ${c.hook}\n    says: ${c.voiceover.join(" | ")}\n    beats: ${c.beats.join(" | ")}\n    on screen: ${c.onScreenText.join(" | ")}\n    caption: ${c.caption}\n    sound: ${c.sound}\n    why: ${c.whyItFits}`);
         }
         if (!dry) console.log(`  written: ${writeSavedRun(DEFAULT_DATA_DIR, input, report.concepts, new Date().toISOString())}`);
         written = true;

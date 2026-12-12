@@ -87,7 +87,7 @@ async function appWith(options: { states?: VideoState[]; capMs?: number; ceiling
 }
 
 describe("the scene description", () => {
-  const concept = { id: "k1", format: "pov", previewable: true, title: "t", hook: "TAVO deschide doza", beats: ["a", "b", "c"], onScreenText: ["x"], caption: "c. #ad", sound: "s", whyItFits: "w" } as Concept;
+  const concept = { id: "k1", format: "pov", previewable: true, title: "t", hook: "TAVO deschide doza", voiceover: ["v"], beats: ["a", "b", "c"], onScreenText: ["x"], caption: "c. #ad", sound: "s", whyItFits: "w" } as Concept;
 
   it("is asked for under the task preview, with the beats and the names to leave out", () => {
     const request = sceneRequest(concept, { subject: "a product clip", never: ["ZMEU Energy", "TAVO"] });
@@ -329,7 +329,7 @@ describe("the studio preview", () => {
 });
 
 describe("saved clips", () => {
-  const concept = { id: "k1", format: "pov", previewable: true, title: "t", hook: "h", beats: ["a", "b", "c"], onScreenText: ["x"], caption: "c. #ad", sound: "s", whyItFits: "w" } as Concept;
+  const concept = { id: "k1", format: "pov", previewable: true, title: "t", hook: "h", voiceover: ["v"], beats: ["a", "b", "c"], onScreenText: ["x"], caption: "c. #ad", sound: "s", whyItFits: "w" } as Concept;
   const withManifest = (over: Record<string, unknown> = {}) => {
     const dir = tmp();
     mkdirSync(path.join(dir, "media"), { recursive: true });

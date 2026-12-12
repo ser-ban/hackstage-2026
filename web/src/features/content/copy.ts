@@ -21,6 +21,7 @@ export const copy = {
   approveError: 'The concept could not be approved.',
   refetchError: 'The content plan could not be refreshed.',
   hook: 'Hook',
+  voiceover: 'What you say',
   onScreen: 'On screen',
   caption: 'Caption',
   sound: 'Sound',

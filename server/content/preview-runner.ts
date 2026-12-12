@@ -3,7 +3,8 @@
 // A saved clip for exactly this plan and concept answers at once, in every mode. Otherwise a live
 // job: the scene description (text model, task `preview`), a still (image model), the motion
 // (image-to-video, queued at the provider), a poll every 3 s, the mp4 downloaded to the runtime
-// media folder. States on the plan: queued, rendering, ready, or failed after 180 s or any error.
+// media folder. States on the plan: queued, rendering, ready, or failed on any error or when the
+// clip has not arrived 180 s after it was submitted (the still before it has 60 s of its own).
 // One job per plan at a time, a ceiling of 12 live jobs per process, and the kill switch
 // (cache_only) refuses live jobs. Nothing here throws to a route.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -125,7 +126,7 @@ export class PreviewRunner {
     const video = this.options.video as VideoAdapter;
     const started = Date.now();
     const controller = new AbortController();
-    const cap = setTimeout(() => controller.abort(), this.capMs);
+    let cap: ReturnType<typeof setTimeout> | undefined;
     const name = `${target.planKey.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 40)}-${target.concept.id}-${nanoid(8).replace(/[^A-Za-z0-9]/g, "x")}`;
     const fail = (why: string) => {
       console.warn(`[content] preview ${target.planKey} ${target.concept.id}: failed after ${Date.now() - started} ms: ${why}`);
@@ -149,6 +150,9 @@ export class PreviewRunner {
       const posterUrl = `${MEDIA_ROUTE}/${name}.jpg`;
 
       // 3. The motion: submitted, then polled.
+      // The cap counts from here: the scene has its own 8 s and the still its own 60 s.
+      const submitted = Date.now();
+      cap = setTimeout(() => controller.abort(), this.capMs);
       const job = await video.submit({ prompt: scene.motion, still, signal: controller.signal });
       console.log(`[content] preview ${target.planKey} ${target.concept.id}: submitted as ${job.requestId} after ${Date.now() - started} ms`);
       let shown: "queued" | "rendering" = "queued";
@@ -156,7 +160,7 @@ export class PreviewRunner {
 
       for (;;) {
         await new Promise<void>((resolve) => setTimeout(resolve, this.pollMs));
-        if (controller.signal.aborted || Date.now() - started > this.capMs) return fail(`no clip within ${this.capMs} ms`);
+        if (controller.signal.aborted || Date.now() - submitted > this.capMs) return fail(`no clip within ${this.capMs} ms of submitting`);
         const state = await video.status(job, controller.signal);
         if (state === "failed") return fail("the video provider reported a failure");
         if (state === "rendering" && shown !== "rendering") {
@@ -171,9 +175,9 @@ export class PreviewRunner {
       target.update({ status: "ready", kind: "video", url: `${MEDIA_ROUTE}/${name}.mp4`, posterUrl, saved: false, available: false });
       console.log(`[content] preview ${target.planKey} ${target.concept.id}: ready after ${Date.now() - started} ms, ${clip.length} bytes`);
     } catch (error) {
-      fail(controller.signal.aborted ? `no clip within ${this.capMs} ms` : error instanceof Error ? error.message.slice(0, 200) : "the job failed");
+      fail(controller.signal.aborted ? "the still or the clip did not arrive in time" : error instanceof Error ? error.message.slice(0, 200) : "the job failed");
     } finally {
-      clearTimeout(cap);
+      if (cap) clearTimeout(cap);
     }
   }
 }

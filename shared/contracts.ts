@@ -569,6 +569,9 @@ export const CONCEPT_LIMITS = {
   caption: 220,
   sound: 80,
   whyItFits: 180,
+  voiceover: 110,
+  voiceoverMin: 1,
+  voiceoverMax: 3,
 } as const;
 
 export function isPreviewableFormat(format: string): boolean {
@@ -592,6 +595,11 @@ export const ConceptSchema = z
     .refine((text) => text.endsWith("#ad"), 'the caption ends with "#ad"'),
   sound: z.string().min(1).max(CONCEPT_LIMITS.sound),
   whyItFits: z.string().min(1).max(CONCEPT_LIMITS.whyItFits),
+    // What the creator says, for them to record in their own voice. No voice is generated.
+    voiceover: z
+      .array(z.string().min(1).max(CONCEPT_LIMITS.voiceover))
+      .min(CONCEPT_LIMITS.voiceoverMin)
+      .max(CONCEPT_LIMITS.voiceoverMax),
     // Accepted on the way in, never trusted: the value is always worked out from the format.
     previewable: z.boolean().optional(),
   })
