@@ -27,6 +27,8 @@ event's rules. `docs/00-decisions.md` is the source of truth when documents disa
    a real handle and a euro amount. Items from the `index` lane have no money fields; do not
    invent any. The index lane, when on, is its own tab with no money anywhere on screen.
 9. **People.** No photo, voice or likeness of a real person. Avatars are the `<Avatar>` monogram.
+   One exception, decided by Serban on Sat 12 Dec: his own face and voice, from samples he gave, in the
+   one saved clip `data/media/consented-serban.mp4` (face reference row `kind: "consented"`). Nobody else.
 10. **AI mark.** Every sentence written by a model at run time is shown with `<AiMark>`.
 11. **No dead controls.** Nothing clickable that does nothing. What is not built is not rendered.
 12. **Colour.** Violet only for matched, live or the active choice. Gold only for money.
