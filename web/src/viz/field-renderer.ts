@@ -96,6 +96,8 @@ export class FieldRenderer {
   private rankAt = 0;
   private resolveAt = 0;
   private focusAt = 0;
+  /** Width of the focused handle label, measured once per focus change, never per frame. */
+  private focusLabelW = -1;
   private step = 0;
 
   constructor(
@@ -177,7 +179,10 @@ export class FieldRenderer {
         this.resolveAt = now;
       }
     }
-    if (scene.focusId !== prev.focusId) this.focusAt = now;
+    if (scene.focusId !== prev.focusId) {
+      this.focusAt = now;
+      this.focusLabelW = -1;
+    }
     this.buildNodes();
     const winnersKey = scene.winners.join('\u0000');
     if (winnersKey !== this.winnersKey) {
@@ -432,8 +437,12 @@ export class FieldRenderer {
       ctx.beginPath();
       ctx.arc(focus.x, focus.y, r + 3, 0, TAU);
       ctx.stroke();
-      const right = focus.x >= cx;
       ctx.font = `520 16px ${FONT}`;
+      if (this.focusLabelW < 0) this.focusLabelW = ctx.measureText(focus.handle).width;
+      // Outward from the core, unless the label would leave the box on that side.
+      let right = focus.x >= cx;
+      if (right && focus.x + r + 10 + this.focusLabelW > width - 4) right = false;
+      else if (!right && focus.x - r - 10 - this.focusLabelW < 4) right = true;
       ctx.textBaseline = 'middle';
       ctx.textAlign = right ? 'left' : 'right';
       ctx.fillStyle = this.colors.bright;
