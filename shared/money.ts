@@ -106,6 +106,7 @@ export function dealTotals(lines: DealLine[], budgetCents: number | null): DealT
     platformFeeCents: totals.platformFeeCents,
     totalCents: totals.totalCents,
     withheldTotalCents: lines.reduce((sum, line) => sum + line.withheldCents, 0),
+    netToPayeesCents: lines.reduce((sum, line) => sum + line.netToPayeeCents, 0),
     copyrightContracts,
     servicesAgreements,
     budgetCents,

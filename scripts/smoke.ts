@@ -63,6 +63,7 @@ async function checkDemoCampaign(): Promise<void> {
   check("cmp_demo platform fee 550 EUR", t.platformFeeCents === 55000, String(t.platformFeeCents));
   check("cmp_demo total 6 050 EUR", t.totalCents === 605000, String(t.totalCents));
   check("cmp_demo withheld 90 EUR", t.withheldTotalCents === 9000, String(t.withheldTotalCents));
+  check("cmp_demo 5 410 EUR to the payees", t.netToPayeesCents === 541000, String(t.netToPayeesCents));
   check("cmp_demo 1 copyright contract + 1 services agreement", t.copyrightContracts === 1 && t.servicesAgreements === 1);
   check("cmp_demo 5 950 EUR left of 12 000", t.budgetLeftCents === 595000 && t.budgetCents === 1200000, String(t.budgetLeftCents));
 }

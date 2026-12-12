@@ -378,6 +378,8 @@ export const DealTotalsSchema = z.object({
   platformFeeCents: centsNonNeg,
   totalCents: centsNonNeg,
   withheldTotalCents: centsNonNeg,
+  // What the payees receive together: the subtotal minus what is withheld at source.
+  netToPayeesCents: centsNonNeg,
   copyrightContracts: count,
   servicesAgreements: count,
   budgetCents: centsNonNeg.nullable(),

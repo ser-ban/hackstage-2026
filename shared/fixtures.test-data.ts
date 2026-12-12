@@ -173,6 +173,7 @@ export const demoDeal = {
     platformFeeCents: 55000,
     totalCents: 605000,
     withheldTotalCents: 9000,
+    netToPayeesCents: 541000,
     copyrightContracts: 1,
     servicesAgreements: 1,
     budgetCents: 1200000,

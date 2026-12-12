@@ -97,3 +97,63 @@ describe("deal states", () => {
     expect(deal.totals.totalCents).toBe(440000);
   });
 });
+
+// Beyond the stage example: several creators, two managers, a counter, a quantity of 2, an estimate.
+// The numbers of the audit of Sat 12 Dec (five accepted, one open, one declined).
+describe("a campaign with five accepted creators", () => {
+  const line = (id: string, name: string, managed: "label" | "agency" | null, cents: number, at: string): Offer => ({
+    ...tavo,
+    id,
+    campaignId: "cmp_five",
+    createdAt: at,
+    updatedAt: at,
+    budgetCents: 2000000,
+    creator: { ...tavo.creator, id: `tiktok:${name.toLowerCase().replace(/\s+/g, ".")}`, handle: name.toLowerCase().replace(/\s+/g, "."), name, manager: managed === null ? null : { id: managed === "label" ? "mgr_label" : "mgr_agency", name: managed === "label" ? "Velar Music" : "Vireo Talent", type: managed } },
+    managerId: managed === null ? null : managed === "label" ? "mgr_label" : "mgr_agency",
+    payee: managed === null ? "individual" : "company",
+    proposedPriceCents: cents,
+    currentPriceCents: cents,
+    agreedPriceCents: cents,
+    status: "accepted",
+    awaiting: null,
+  });
+  const offers: Offer[] = [
+    line("off_five_1", "TAVO", "label", 400000, "2026-12-12T14:00:00.000Z"),
+    line("off_five_2", "Kaiser Nord", "label", 110000, "2026-12-12T14:01:00.000Z"),
+    line("off_five_3", "Matei Costache", "agency", 180000, "2026-12-12T14:02:00.000Z"),
+    line("off_five_4", "Ada Solc", null, 300000, "2026-12-12T14:03:00.000Z"),
+    line("off_five_5", "Radu Pe Bara", null, 75000, "2026-12-12T14:04:00.000Z"),
+    { ...line("off_five_6", "DJ Veghe", "label", 100000, "2026-12-12T14:05:00.000Z"), status: "viewed", awaiting: "manager", agreedPriceCents: null },
+    { ...line("off_five_7", "Stefan Zilnic", "label", 170000, "2026-12-12T14:06:00.000Z"), status: "declined", agreedPriceCents: null },
+  ];
+  const deal = computeDeal("cmp_five", offers);
+
+  it("is partial, with a line per accepted offer and totals that are sums of the lines", () => {
+    expect(DealDocumentsSchema.safeParse(deal).success).toBe(true);
+    expect(deal.state).toBe("partial");
+    expect(deal.openOffers).toBe(1);
+    expect(deal.lines.map((l) => [l.creator.name, l.feeCents, l.payee, l.viaManager, l.withheldCents, l.netToPayeeCents])).toEqual([
+      ["TAVO", 400000, "company", "Velar Music", 0, 400000],
+      ["Kaiser Nord", 110000, "company", "Velar Music", 0, 110000],
+      ["Matei Costache", 180000, "company", "Vireo Talent", 0, 180000],
+      ["Ada Solc", 300000, "individual", null, 18000, 282000],
+      ["Radu Pe Bara", 75000, "individual", null, 4500, 70500],
+    ]);
+    expect(deal.totals).toMatchObject({
+      creators: 5, documents: 5, copyrightContracts: 2, servicesAgreements: 3,
+      subtotalCents: 1065000, platformFeeCents: 106500, totalCents: 1171500,
+      withheldTotalCents: 22500, netToPayeesCents: 1042500,
+      budgetCents: 2000000, budgetUsedCents: 1171500, budgetLeftCents: 828500,
+    });
+  });
+
+  it("what the payees receive and what is withheld add up to the talent subtotal", () => {
+    expect(deal.totals.netToPayeesCents + deal.totals.withheldTotalCents).toBe(deal.totals.subtotalCents);
+    expect(demoDeal.totals.netToPayeesCents + demoDeal.totals.withheldTotalCents).toBe(demoDeal.totals.subtotalCents);
+  });
+
+  it("over budget: what is left is negative, by the amount over", () => {
+    const over = computeDeal("cmp_five", offers.slice(0, 1).map((offer) => ({ ...offer, budgetCents: 300000 })));
+    expect(over.totals).toMatchObject({ totalCents: 440000, budgetCents: 300000, budgetLeftCents: -140000 });
+  });
+});

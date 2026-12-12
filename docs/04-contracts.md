@@ -403,7 +403,7 @@ Sanity points (these are unit tests):
     "subtotalCents": 550000,
     "platformFeeBps": 1000, "platformFeeCents": 55000,
     "totalCents": 605000,
-    "withheldTotalCents": 9000,
+    "withheldTotalCents": 9000, "netToPayeesCents": 541000,
     "copyrightContracts": 1, "servicesAgreements": 1,
     "budgetCents": 1200000, "budgetUsedCents": 605000, "budgetLeftCents": 595000
   },
@@ -428,6 +428,7 @@ Sanity points (these are unit tests):
 | manager commission, per managed line | `round(fee * 2000 / 10000)`; null when unmanaged | 80 000 (800 EUR) |
 | to talent, per managed line | fee - manager commission; null when unmanaged | 320 000 (3 200 EUR) |
 | withheld total | sum | 9 000 |
+| net to payees | sum of the lines' net to payee = subtotal - withheld total | 541 000 (5 410 EUR) |
 | copyrightContracts | count of `individual` lines | 1 |
 | servicesAgreements | count of `company` lines | 1 |
 | documents | copyrightContracts + servicesAgreements | 2 |
