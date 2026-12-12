@@ -1261,6 +1261,10 @@ export class FieldRenderer {
       tx = cx + R * (0.46 * Math.sin(a) + 0.14 * Math.sin(a * 2.7 + 1));
       ty = cy + R * (0.4 * Math.cos(a * 0.83 + 0.4) + 0.12 * Math.sin(a * 2.1));
     }
+    // The lens stays whole inside the Field: its rim never meets the edge of the canvas.
+    const pad = tr + 6;
+    if (this.width > pad * 2) tx = Math.min(this.width - pad, Math.max(pad, tx));
+    if (this.geo.stageH > pad * 2) ty = Math.min(this.geo.stageH - pad, Math.max(pad, ty));
     if (!this.lensSet) {
       this.lensSet = true;
       this.lensX = tx;
