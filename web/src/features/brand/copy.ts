@@ -10,6 +10,7 @@ export const copy = {
   submitHint: 'A sentence or two is enough.',
   samplesLabel: 'Sample briefs',
   templatesLabel: 'Start from a template',
+  templateLang: 'Template language',
   fillBrackets: 'Fill in the brackets.',
   parsedBrief: 'Parsed brief',
   cancel: 'Cancel',
@@ -51,6 +52,8 @@ export const copy = {
   engagement: (pct: number) => `${pct}% engagement`,
   profileError: 'Could not load this profile.',
   inBudget: 'In budget',
+  fit: 'Fit',
+  whyFits: 'Why this fits',
   addToOffer: 'Add to offer',
   disclosure: 'Reasons marked AI are generated from profile data and can be wrong.',
   // Tracker-only
@@ -95,4 +98,7 @@ export const copy = {
     keep: 'Keep it',
   },
   due: 'Due',
+  colOffer: 'Offer',
+  colAmount: 'Amount',
+  colStatus: 'Status',
 } as const;
