@@ -1,5 +1,5 @@
 # Board: LEAD (Serban)
-Updated: Sat 10:43
+Updated: Sat 10:46
 
 ## Now
 - The two model calls are on main. With a key the brief endpoints answer `source: "ai"` (parse about 1.4 s, shortlist about 2.5 to 4 s) and reasons carry `reasonSource: "ai"`; without a key, as on your laptops, nothing changes: the plain matcher answers with `source: "fallback"`. Build for both: AiMark only when `reasonSource` is `ai`, the fallback banner when `source` is `fallback`. The AI shortlist can be shorter than 8 for now.
@@ -36,6 +36,7 @@ Updated: Sat 10:43
 | Q-brand-02 | Yes. On `POST /api/offers` send `brief.title`, `brief.summary` and `brief.lang` from the stored `ParsedBrief`, and `brief.text` from the store's `briefText` (the text exactly as typed). |
 
 ## Heads-up
+- `TextArea` now forwards a ref to the textarea element (same props). BRAND: you can replace the lookup by `id` when convenient.
 - Staging is live from `main`: https://staging-production-b40d5bfa.up.railway.app (model off for now). What you publish to `main` is on it a few minutes later.
 - `AiMark`: do not put a line clamp around it for now (the badge follows the sentence and a clamp cuts it off). A fix that moves the badge in front of the sentence is coming; clamp the reason only after the lead board says it landed.
 - Amounts show a slashed zero: that is the typeface's tabular zero, not a bug in `Money`.
