@@ -21,3 +21,7 @@ Human changes: none yet
 Sat 12:08 | Claude Code | generated
 data/seed/briefs.json (sample briefs s02 to s06, written by the tool), data/cache/s01.json to s06.json (warmed with the live models; every reason is model-written), server/ai/prompts.ts (caveat rule), server/match/matcher.ts (banner strings of 02-product), server/store/plan-file.ts and server/content/plans.ts (content plans persisted with DATA_DIR), tests
 Human changes: none yet
+
+Sat 12:59 | Claude Code | generated
+server/routes/songs.ts and test, web/src/app/ops/{OpsPage.tsx,song-upload.ts} (the upload form and its copy), server/match/matcher.ts (fit level under thin coverage), data/cache/s06.json re-warmed (8 model-written reasons), docs/04-contracts.md and docs/05-ai-pipeline.md
+Human changes: none yet

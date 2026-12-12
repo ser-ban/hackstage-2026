@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { adminQueryEnabled, useAdminReset, useAdminStats, useAiMode, useHealth, type ClientError } from '@/lib';
 import { Banner, Button, Chip, ErrorState, PageShell, Skeleton, Surface, toast } from '@/ui';
+import { uploadSong } from './song-upload';
 
 // Keys fixed by docs/03-architecture.md section 3 and docs/08-match-field.md section 3.
 const TOKEN_KEY = 'ops.token';
@@ -36,6 +37,11 @@ const copy = {
   callsDenied: 'Enter the admin token to see the calls.',
   visualTitle: 'Match visual',
   visualHelp: 'Applies to this browser. Reload the brand page after changing it.',
+  songTitle: 'Song excerpt for the studio',
+  songLabel: 'Audio file, mp3 or m4a, at most 2 MB',
+  songUpload: 'Upload',
+  songHelp: 'The file is kept on the server volume, not in the repository. Reset does not delete it.',
+  songNoDataDir: 'This server has no data folder, so it cannot keep the file.',
   failed: 'Not done',
   denied: 'The admin token is missing or wrong.',
 } as const;
@@ -102,6 +108,10 @@ export function OpsPage() {
     return stored === 'canvas' || stored === 'dom' ? stored : 'auto';
   });
 
+  const [song, setSong] = useState<File | null>(null);
+  const [songBusy, setSongBusy] = useState(false);
+  const [songResult, setSongResult] = useState<{ ok: boolean; text: string } | null>(null);
+
   const health = useHealth();
   const stats = useAdminStats(token);
   // No admin request goes out before a token is saved; a refused token is reported once, not retried.
@@ -145,6 +155,23 @@ export function OpsPage() {
         onError: reportError,
       },
     );
+  };
+
+  const sendSong = (event: FormEvent) => {
+    event.preventDefault();
+    if (!song || songBusy) return;
+    if (!hasToken) {
+      setSongResult({ ok: false, text: copy.tokenFirst });
+      return;
+    }
+    setSongBusy(true);
+    setSongResult(null);
+    uploadSong(song, token)
+      .then((answer) => setSongResult({ ok: true, text: `Stored as ${answer.name}, ${Math.ceil(answer.bytes / 1024)} KB. Served at ${answer.url}` }))
+      .catch((error: ClientError) =>
+        setSongResult({ ok: false, text: error.status === 401 ? copy.denied : error.code === 'no_data_dir' ? copy.songNoDataDir : error.message }),
+      )
+      .finally(() => setSongBusy(false));
   };
 
   const chooseVisual = (mode: VisualMode) => {
@@ -247,6 +274,34 @@ export function OpsPage() {
             ))}
           </div>
           <p className="m-0 text-label text-fg-3">{copy.visualHelp}</p>
+        </Section>
+
+        <Section title={copy.songTitle}>
+          <form onSubmit={sendSong} className="flex flex-wrap items-end gap-3">
+            <label className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="text-label text-fg-3">{copy.songLabel}</span>
+              <input
+                type="file"
+                name="song"
+                accept=".mp3,.m4a,.mp4,audio/mpeg,audio/mp4"
+                onChange={(event) => {
+                  setSong(event.target.files?.[0] ?? null);
+                  setSongResult(null);
+                }}
+                className="w-full text-label text-fg-1 file:mr-3 file:h-9 file:cursor-pointer file:rounded-full file:border file:border-solid file:border-rule-3 file:bg-transparent file:px-4 file:text-label file:text-fg-1"
+              />
+            </label>
+            <Button type="submit" variant="ghost" loading={songBusy} disabled={!song || songBusy}>
+              {copy.songUpload}
+            </Button>
+          </form>
+          {songResult ? (
+            <p role="status" className="m-0 break-all text-label text-fg-1">
+              {songResult.ok ? songResult.text : `${copy.failed}. ${songResult.text}`}
+            </p>
+          ) : (
+            <p className="m-0 text-label text-fg-3">{copy.songHelp}</p>
+          )}
         </Section>
 
         <Section title={copy.callsTitle}>

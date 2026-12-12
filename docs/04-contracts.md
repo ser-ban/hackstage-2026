@@ -23,7 +23,7 @@ example is complete enough to parse against its schema unless it says "arrays sh
 | Text comparison | Dataset text has Romanian diacritics. Every comparison of text (keywords, cities, cache keys) normalises both sides first: Unicode NFD, strip combining marks, lowercase. Display always uses the original text |
 | Language | `ro` or `en`. UI copy is English. Model-written text follows the brief's language |
 | Product name | `APP_NAME` from `shared/constants.ts` (default "Lyren Market"). Every server string that names the product is built from it |
-| Errors | `ApiError` = `{ "error": { "code": string, "message": string, "details"?: object } }`. 400 `invalid_request` (schema), 400 `invalid_price`, 400 `not_bookable`, 401 `unauthorized` (admin routes), 404 `not_found`, 409 `invalid_transition`, 409 `not_your_turn`, 429 `rate_limited`. `POST /api/briefs/parse` and `POST /api/shortlists` never answer 5xx: every failure degrades to a result with `source: "fallback"` |
+| Errors | `ApiError` = `{ "error": { "code": string, "message": string, "details"?: object } }`. 400 `invalid_request` (schema), 400 `invalid_price`, 400 `not_bookable`, 401 `unauthorized` (admin routes), 404 `not_found`, 409 `invalid_transition`, 409 `not_your_turn`, 409 `no_data_dir` (song upload without `DATA_DIR`), 429 `rate_limited`. `POST /api/briefs/parse` and `POST /api/shortlists` never answer 5xx: every failure degrades to a result with `source: "fallback"` |
 | Validation | The server parses every request body and every response with the schema from `shared/contracts.ts` |
 | Acting side | No login. Action requests carry `actor`: `brand` or `manager`, set by the client from the route prefix. Every inbox view, including independents, acts as `manager` |
 
@@ -193,7 +193,7 @@ index file loaded: up to 16 roster + up to 24 index. Without: up to 40 roster.
 | Field | Rule |
 |---|---|
 | rank | 1-based, per lane |
-| fitLevel | `strong` \| `partial` \| `loose`. Computed by server code only, never by the model, the same way in the AI tier and the fallback tier: `loose` when `coverage.level` is `none` or the profile entered the candidates through two or more relaxations; `partial` when it entered through exactly one relaxation or its `caveat` is not null; `strong` otherwise. Rendered with `FitTag` |
+| fitLevel | `strong` \| `partial` \| `loose`. Computed by server code only, never by the model, the same way in the AI tier and the fallback tier: `loose` when `coverage.level` is `none` or the profile entered the candidates through two or more relaxations; `partial` when it entered through exactly one relaxation, or its `caveat` is not null, or `coverage.level` is `thin` (under thin coverage an item is at most `partial`); `strong` otherwise. Rendered with `FitTag` |
 | reason | one sentence, at most 180 chars, in the brief's language |
 | reasonSource | `ai` (written by the model; carries the AI mark) or `template` (built by code; no mark) |
 | evidence | 1 to 3 `Evidence` chips, always rendered by the server from dataset fields, original text with diacritics. kinds: `caption` (a quoted caption), `bio` (a quoted fragment, at most 60 chars), `city`, `niche`, `engagement` ("4.1% engagement"), `reach` ("205k followers") |
@@ -479,6 +479,8 @@ Rules:
 | `POST /api/admin/reset` | `AdminResetRequest` = optional `{ includeDemoCampaign?: boolean }` (default true) | `AdminResetResponse` | `{ ok: true, offers: number }`. Restores the seed; with `false` the two `cmp_demo` offers are left out (the "Stage reset" on `/ops`) |
 | `POST /api/admin/ai-mode` | `AiModeRequest` = `{ mode: "live" \| "cache_only" }` | `AiModeResponse` | `{ mode }`. The kill switch |
 | `GET /api/admin/stats` | | `AdminStats` | `{ calls: { task, provider, model, ms, outcome: "ok" \| "timeout" \| "provider_error" \| "invalid_output", at }[], breaker: "closed" \| "open", cacheHits: number, modelCalls: number }`; `calls` holds the last 20 |
+| `PUT /api/admin/media/songs/:name` | the audio file as the body, `Content-Type: audio/mpeg` (`.mp3`) or `audio/mp4` (`.m4a`, `.mp4`), at most 2 MB | `SongUploadResponse` | `{ ok: true, name, bytes, url }`. Admin token required. `name` is 1 to 40 of `[a-z0-9-]` plus the extension. Stores a licensed song excerpt under `<DATA_DIR>/songs/`; the file never enters the repository and the admin reset does not delete it. Without `DATA_DIR`: 409 `no_data_dir`. A bad name, a content type that does not match the extension, an empty body or a body over 2 MB: 400 `invalid_request` |
+| `GET /api/media/songs/:name` | | the audio file | Public. `audio/mpeg` or `audio/mp4` by extension, with `Range` support (206, `Content-Range`; 416 past the end). 404 `not_found` for an unknown name |
 
 - `CreateOfferRequest` = `{ id, campaignId, brand: Brand, brief: { title, summary, text, lang }, budgetCents: number | null, creatorId, fit, deliverable: Deliverable, dueDate, message: string | null, priceCents }`.
   The server fills `creator`, `managerId`, `payee`, `anchorCents`, `anchorKind`, `events`.
