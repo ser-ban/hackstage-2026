@@ -103,6 +103,31 @@
   }
 }
 
+/* Elevation as classes: the ring colour is a variable so Surface can raise or select it. */
+@layer components {
+  .lift-1 {
+    background-color: var(--surface-1);
+    box-shadow:
+      0 0 0 1px var(--lift-ring, var(--rule-1)),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  .lift-2 {
+    background-color: var(--surface-2);
+    box-shadow:
+      0 0 0 1px var(--lift-ring, var(--rule-2)),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 18px 40px -24px rgba(0, 0, 0, 0.9);
+  }
+  .lift-3 {
+    background-color: var(--surface-2);
+    box-shadow:
+      0 0 0 1px var(--lift-ring, var(--rule-2)),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 40px 80px -30px rgba(0, 0, 0, 0.95);
+  }
+}
+
+/* Motion: one easing, three durations; opacity and transform only (07-design.md section 5). */
 @keyframes ui-pulse {
   0%,
   100% {
@@ -112,12 +137,114 @@
     opacity: 0.6;
   }
 }
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ui-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ui-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes ui-sink-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes ui-from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes ui-to-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes ui-from-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes ui-to-bottom {
+  to {
+    transform: translateY(100%);
+  }
+}
 
+.anim-pulse {
+  animation: ui-pulse 900ms ease-in-out infinite;
+}
+.anim-pulse-twice {
+  animation: ui-pulse 900ms ease-in-out 2;
+}
+.anim-fade-in {
+  animation: ui-fade-in var(--dur-press) var(--ease-stage) both;
+}
+.anim-fade-out {
+  animation: ui-fade-out var(--dur-press) var(--ease-stage) both;
+}
+.anim-rise-in {
+  animation: ui-rise-in var(--dur-move) var(--ease-stage) both;
+}
+.anim-sink-out {
+  animation: ui-sink-out var(--dur-move) var(--ease-stage) both;
+}
+
+/* Scrim, Sheet and Dialog: Radix keeps the node mounted until the exit animation ends. */
+[data-ui='scrim'][data-state='open'] {
+  animation: ui-fade-in var(--dur-move) var(--ease-stage) both;
+}
+[data-ui='scrim'][data-state='closed'] {
+  animation: ui-fade-out var(--dur-move) var(--ease-stage) both;
+}
+[data-ui='dialog'][data-state='open'] {
+  animation: ui-rise-in var(--dur-move) var(--ease-stage) both;
+}
+[data-ui='dialog'][data-state='closed'] {
+  animation: ui-sink-out var(--dur-move) var(--ease-stage) both;
+}
+[data-ui='sheet'][data-state='open'] {
+  animation: ui-from-bottom var(--dur-move) var(--ease-stage) both;
+}
+[data-ui='sheet'][data-state='closed'] {
+  animation: ui-to-bottom var(--dur-move) var(--ease-stage) both;
+}
+@media (min-width: 560px) {
+  [data-ui='sheet'][data-side='right'][data-state='open'] {
+    animation-name: ui-from-right;
+  }
+  [data-ui='sheet'][data-side='right'][data-state='closed'] {
+    animation-name: ui-to-right;
+  }
+}
+
+/* Reduced motion: no travel, no pulse; everything cross-fades in dur-press. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+  .anim-pulse,
+  .anim-pulse-twice {
+    animation: none;
+  }
+  .anim-rise-in,
+  [data-ui='scrim'][data-state='open'],
+  [data-ui='dialog'][data-state='open'],
+  [data-ui='sheet'][data-state='open'],
+  [data-ui='sheet'][data-side='right'][data-state='open'] {
+    animation: ui-fade-in var(--dur-press) var(--ease-stage) both;
+  }
+  .anim-sink-out,
+  [data-ui='scrim'][data-state='closed'],
+  [data-ui='dialog'][data-state='closed'],
+  [data-ui='sheet'][data-state='closed'],
+  [data-ui='sheet'][data-side='right'][data-state='closed'] {
+    animation: ui-fade-out var(--dur-press) var(--ease-stage) both;
   }
 }
