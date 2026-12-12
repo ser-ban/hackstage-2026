@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { formatEur } from '@shared/format';
 import { cn } from '@/lib/cn';
 
@@ -17,16 +18,31 @@ const sizes = { sm: 'text-figure-sm', md: 'text-figure-md', lg: 'text-figure-lg'
 // Inside Paper the --fg and --money variables are re-pointed to the doc set, so these classes stay legible there.
 const tones = { plain: 'text-fg-1', gold: 'text-money', muted: 'text-fg-3' } as const;
 
-/** Every euro amount on every screen. */
+/** Every euro amount on every screen. A new value cross-fades in; digits never roll or count up. */
 export function Money({ cents, size = 'md', tone = 'plain', negative = false, strike = false, className }: MoneyProps) {
-  const abs = formatEur(Math.abs(cents));
-  const text = negative ? `−${abs}` : formatEur(cents);
+  const text = negative ? `−${formatEur(Math.abs(cents))}` : formatEur(cents);
+
+  // The value on screen, and the one it replaced while that one fades out.
+  const [shown, setShown] = useState(text);
+  const [leaving, setLeaving] = useState<string | null>(null);
+  if (shown !== text) {
+    setLeaving(shown);
+    setShown(text);
+  }
+
   return (
     <span
       data-money=""
-      className={cn('figure whitespace-nowrap', sizes[size], tones[tone], strike && 'text-fg-3 line-through', className)}
+      className={cn('figure relative inline-block whitespace-nowrap', sizes[size], tones[tone], strike && 'text-fg-3 line-through', className)}
     >
-      {text}
+      {leaving !== null ? (
+        <span aria-hidden="true" className="anim-fade-out pointer-events-none absolute inset-0" style={{ textAlign: 'inherit' }} onAnimationEnd={() => setLeaving(null)}>
+          {leaving}
+        </span>
+      ) : null}
+      <span key={text} className={leaving !== null ? 'anim-fade-in' : undefined}>
+        {text}
+      </span>
     </span>
   );
 }

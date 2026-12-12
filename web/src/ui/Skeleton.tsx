@@ -9,8 +9,6 @@ export interface SkeletonProps {
   className?: string;
 }
 
-const pulse = { animation: 'ui-pulse 900ms ease-in-out infinite' } as const;
-
 /** The loading look. Spinners do not exist in this app. */
 export function Skeleton({ shape = 'line', width, height, lines, className }: SkeletonProps) {
   if (shape === 'line' && lines && lines > 1) {
@@ -19,8 +17,8 @@ export function Skeleton({ shape = 'line', width, height, lines, className }: Sk
         {Array.from({ length: lines }, (_, i) => (
           <span
             key={i}
-            className="block rounded-sm bg-surface-3"
-            style={{ ...pulse, width: i === lines - 1 ? '60%' : '100%', height: height ?? '1em' }}
+            className="anim-pulse block rounded-sm bg-surface-3"
+            style={{ width: i === lines - 1 ? '60%' : '100%', height: height ?? '1em' }}
           />
         ))}
       </span>
@@ -35,8 +33,8 @@ export function Skeleton({ shape = 'line', width, height, lines, className }: Sk
   return (
     <span
       aria-hidden="true"
-      className={cn('block bg-surface-3', shape === 'circle' ? 'rounded-full' : shape === 'block' ? 'rounded-md' : 'rounded-sm', className)}
-      style={{ ...pulse, ...base }}
+      className={cn('anim-pulse block bg-surface-3', shape === 'circle' ? 'rounded-full' : shape === 'block' ? 'rounded-md' : 'rounded-sm', className)}
+      style={base}
     />
   );
 }
