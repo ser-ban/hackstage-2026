@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { ArrowLeftRight, ArrowUpRight, Check, Eye, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
@@ -42,10 +42,10 @@ export function StatusPill({ status, awaiting, viewer, live = false, size = 'md'
     awaiting === null ? null : awaiting === viewer ? 'Waiting for you' : awaiting === 'manager' ? 'Waiting for the manager' : 'Waiting for the brand';
   const full = turn ? `${word} · ${turn}` : word;
   // A status that changes while the pill is on screen pops in; the first one is simply there.
-  const mounted = useRef(false);
-  useEffect(() => {
-    mounted.current = true;
-  }, []);
+  // Decided against the status seen at mount, so a re-render with the same status never replays the pop.
+  const first = useRef(status);
+  const changed = useRef(false);
+  if (status !== first.current) changed.current = true;
   return (
     <span
       key={status}
@@ -55,7 +55,7 @@ export function StatusPill({ status, awaiting, viewer, live = false, size = 'md'
         'inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-transparent text-[12px] font-[520] leading-4 transition-colors duration-press ease-stage',
         size === 'sm' ? 'h-5 px-2' : 'h-6 px-2.5',
         looks[status],
-        mounted.current && 'pop',
+        changed.current && 'pop',
         className,
       )}
     >
