@@ -30,9 +30,9 @@ export interface MatchFieldProps {
 }
 
 /** The one canvas level `canvas` means. Changes only by a commit, after that level passed its gate. */
-export const STAGE_LEVEL = 1;
+export const STAGE_LEVEL = 2;
 /** The highest canvas level that exists in this folder. */
-const BUILT_LEVEL = 1;
+export const BUILT_LEVEL = 2;
 export const MODE_STORAGE_KEY = 'matchfield.mode';
 
 const CORE_DOTS = 12;
@@ -160,6 +160,19 @@ function Field({ status, field, coverage, candidates, winnerIds, onFocus, onReso
   const wanted = useMemo(() => chosenMode(mode), [mode]);
   const level = wanted === 'dom' || reduced || failed ? 0 : Math.max(0, Math.min(BUILT_LEVEL, debug?.level ?? STAGE_LEVEL));
 
+  // The captions' own height, so the canvas keeps its orbit and labels above them at any size.
+  const captionsRef = useRef<HTMLDivElement>(null);
+  const [reserve, setReserve] = useState(104);
+  useEffect(() => {
+    const el = captionsRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const read = () => setReserve(el.offsetHeight);
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    read();
+    return () => ro.disconnect();
+  }, []);
+
   const fail = useRef(() => {
     canvasFailed = true;
     setFailed(true);
@@ -171,13 +184,13 @@ function Field({ status, field, coverage, candidates, winnerIds, onFocus, onReso
       {level >= 1 ? (
         <LevelGuard fallback={dom} onError={fail}>
           <Suspense fallback={dom}>
-            <FieldCanvas run={run} field={field} onFail={fail} chunkMs={readChunkMs} />
+            <FieldCanvas run={run} field={field} level={level} reserve={reserve} onFail={fail} chunkMs={readChunkMs} />
           </Suspense>
         </LevelGuard>
       ) : (
         dom
       )}
-      <div className="mf-captions" aria-live="polite">
+      <div ref={captionsRef} className="mf-captions" aria-live="polite">
         {run.phase ? <p className="mf-phase">{run.phase}</p> : null}
         {run.line ? <p className="mf-count">{run.line}</p> : null}
       </div>

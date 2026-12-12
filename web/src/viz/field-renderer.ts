@@ -1,8 +1,37 @@
-// Level 1 painter: the canvas field. One canvas, no shadowBlur, no per-frame allocation, no layout
-// reads inside a frame. Paints black (transparent), neutrals and violet only.
+// The canvas painter of the Field, levels 1 and 2. One canvas, no shadowBlur, no layout reads inside
+// a frame. Paints black (transparent), neutrals and violet only; violet appears when winners lock.
+//
+// Level 1: the field, candidates on the orbit, one handle label; the core is a DOM element drawn by
+//          the owner. Level 2 adds the drawn core, attention that visibly travels, several labels
+//          that never overlap, and the winner lock.
+//
+// thinking-orbs/engine, confirmed on the installed 0.3.2 by reading its type declarations and by
+// running the geometry functions (probe at size 64 and 180, 12 Dec):
+//   - MODE_FRAMES[mode](size, t, opts) returns a finished frame: dots already z-sorted, lines first.
+//     It does not need finalizeFrame.
+//   - Coordinates are CSS px in a size x size box with the origin top-left; the geometry scales with
+//     `size` (at 180 the globe spans 17 to 163), dot radii scale sub-linearly (0.5 to 1.9 px there).
+//   - `t` is in seconds; the React component's preset `speed` is a multiplier on it.
+//   - `white` is an ink value (0 = darkest ink on paper); on black it is mirrored, so 1 - white is
+//     the brightness. `a` is an optional alpha.
+//   - resolvePreset only takes sizes 64, 32 and 20; the 64 preset is used and drawn larger.
+//   - The geometry functions allocate their arrays on every call; that part of the "no per-frame
+//     allocation" rule cannot be met while the library's geometry is used.
+import { MODE_FRAMES, resolvePreset, type OrbFrame } from 'thinking-orbs/engine';
 import type { CreatorCard, FieldTuple } from '@shared/contracts';
 import { monogram } from '@/ui';
-import { easeStage, layoutField, lockDelay, nodeRadius, orbitAngleAt, orbitRadii, orbitTable, type FieldLayout } from './field-layout';
+import {
+  easeStage,
+  layoutField,
+  lockDelay,
+  nodeRadius,
+  orbitAngleAt,
+  orbitStride,
+  orbitTable,
+  stageGeometry,
+  type FieldLayout,
+  type StageGeometry,
+} from './field-layout';
 import type { MatchFieldStatus } from './match-run';
 
 export interface FieldScene {
@@ -14,7 +43,7 @@ export interface FieldScene {
 }
 
 export interface FieldColors {
-  /** Candidates, focus ring, labels. */
+  /** Candidates, focus ring, labels, the core. */
   bright: string;
   /** Field dots. */
   quiet: string;
@@ -31,7 +60,10 @@ interface Bucket {
 
 interface NodeState {
   id: string;
+  index: number;
   handle: string;
+  /** Width of the handle at the label font, measured when the candidates arrive. */
+  labelW: number;
   /** Index of the profile's dot in the field, or -1 when the field does not hold it. */
   fi: number;
   sx: number;
@@ -52,6 +84,7 @@ interface NodeState {
 
 const TAU = Math.PI * 2;
 const ARRIVE_MS = 600;
+const LEAVE_MS = 400;
 const DRIFT_PX = 2.2;
 const DRIFT_W1 = 0.00045;
 const DRIFT_W2 = 0.00037;
@@ -60,17 +93,34 @@ const PULSE_MS = 1200;
 const PULSE_BAND = 18;
 const FOCUS_R = 15;
 const WINNER_R = 12;
-const CORE_CLEAR = 40;
 const SPRITE_R = 16;
 const ALPHA_STEPS = [0.58, 0.66, 0.74, 0.8];
 const DIM_ALPHA = 0.3;
 const FONT = '"Mona Sans Variable", system-ui, sans-serif';
+const LABEL_FONT = `520 16px ${FONT}`;
+const LABEL_H = 22;
+const LABEL_GAP = 6;
+const MAX_LABELS = 6;
+const MAX_DISCS = 48;
+const TRAIL = 3;
+const TRAIL_MS = 2_100;
+const TRAVEL_MS = 280;
+const LOCK_PULSE_MS = 260;
+const RIPPLE_MS = 440;
+const CORE_FADE_MS = 300;
+const CORE_DOT_SCALE = 1.4;
+const CORE_ALPHA_STEPS = 6;
+
+type CoreMode = 'still' | 'searching' | 'connecting';
 
 export class FieldRenderer {
   private ctx: CanvasRenderingContext2D;
   private width = 0;
   private height = 0;
   private dpr = 1;
+  private level = 1;
+  private reserve = 0;
+  private geo: StageGeometry = stageGeometry(1, 1, 0);
   private field: readonly FieldTuple[] | undefined;
   private layout: FieldLayout | null = null;
   private buckets: Bucket[] = [];
@@ -78,8 +128,6 @@ export class FieldRenderer {
   private isCand = new Uint8Array(0);
   private maxDist = 1;
   private orbit = orbitTable(1, 1);
-  private rx = 1;
-  private ry = 1;
 
   private scene: FieldScene = { status: 'idle', nodes: [], focusId: null, winners: [], handedOff: false };
   private nodes: NodeState[] = [];
@@ -96,9 +144,37 @@ export class FieldRenderer {
   private rankAt = 0;
   private resolveAt = 0;
   private focusAt = 0;
-  /** Width of the focused handle label, measured once per focus change, never per frame. */
-  private focusLabelW = -1;
+  /** Candidates on their way back after an error: the time it started, or 0. */
+  private leaveAt = 0;
   private step = 0;
+
+  // Attention: the node under it, and the few it visited just before (their labels linger).
+  private focus: NodeState | null = null;
+  private trail: (NodeState | null)[] = [null, null, null];
+  private trailAt = new Float64Array(TRAIL);
+
+  // Labels accepted in this frame: x, y, w, h each. Reused, never reallocated.
+  private rects = new Float32Array(MAX_LABELS * 4);
+  private rectCount = 0;
+  // Large discs of this frame (x, y, r each) that handles must not cover.
+  private discs = new Float32Array(MAX_DISCS * 3);
+  private discCount = 0;
+  private discOwner = new Int16Array(MAX_DISCS);
+  private labelX = 0;
+  private labelY = 0;
+
+  // The drawn core (level 2).
+  private presets = {
+    still: resolvePreset('breathing', 64),
+    searching: resolvePreset('searching', 64),
+    connecting: resolvePreset('connecting', 64),
+  };
+  private coreMode: CoreMode = 'still';
+  private coreFrame: OrbFrame | null = null;
+  private corePrev: OrbFrame | null = null;
+  private coreSwapAt = 0;
+  private coreT = 3;
+  private coreSize = 0;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -112,6 +188,27 @@ export class FieldRenderer {
   /** Degrade step: 1 pixel ratio 1 (set by the owner), 2 no links, 3 half of the non-candidate dots. */
   setStep(step: number): void {
     this.step = step;
+  }
+
+  setLevel(level: number): void {
+    if (level === this.level) return;
+    this.level = level;
+    this.coreFrame = null;
+    this.corePrev = null;
+    this.nodesKey = '';
+    this.buildNodes();
+  }
+
+  /** Height the captions take at the bottom of the box; the orbit and the labels stay above it. */
+  setReserve(reserve: number): void {
+    if (Math.abs(reserve - this.reserve) < 1) return;
+    this.reserve = reserve;
+    this.relayout();
+  }
+
+  /** Centre of the core in CSS px, for the level 1 DOM core. */
+  coreCentre(): { x: number; y: number } {
+    return { x: this.geo.cx, y: this.geo.cy };
   }
 
   resize(width: number, height: number, dpr: number): void {
@@ -131,16 +228,17 @@ export class FieldRenderer {
 
   private relayout(): void {
     if (this.width <= 0 || this.height <= 0) return;
-    const layout = this.field && this.field.length > 0 ? layoutField(this.field, this.width, this.height) : null;
+    const geo = stageGeometry(this.width, this.height, this.reserve);
+    this.geo = geo;
+    this.orbit = orbitTable(geo.rx, geo.ry);
+    const layout =
+      // Laid out inside the stage, so no profile's dot lies under the captions.
+      this.field && this.field.length > 0 ? layoutField(this.field, this.width, geo.stageH) : null;
     this.layout = layout;
     this.buckets = [];
     this.isCand = new Uint8Array(layout ? layout.count : 0);
     this.sortedDist = new Float32Array(layout ? layout.count : 0);
-    this.maxDist = Math.hypot(this.width, this.height) / 2;
-    const radii = orbitRadii(this.width, this.height);
-    this.rx = radii.rx;
-    this.ry = radii.ry;
-    this.orbit = orbitTable(radii.rx, radii.ry);
+    this.maxDist = Math.hypot(this.width, geo.stageH) / 2 + 40;
     if (layout) {
       const groups = new Map<string, number[]>();
       for (let i = 0; i < layout.count; i += 1) {
@@ -160,6 +258,7 @@ export class FieldRenderer {
       }
       for (let k = 0; k < layout.count; k += 1) this.sortedDist[k] = layout.dist[layout.byDist[k]];
     }
+    this.coreSize = 0; // the core geometry is asked again at the new size
     this.nodesKey = '';
     this.buildNodes();
   }
@@ -167,6 +266,7 @@ export class FieldRenderer {
   setScene(scene: FieldScene, now: number): void {
     const prev = this.scene;
     this.scene = scene;
+    let keepLeaving = false;
     if (scene.status !== prev.status) {
       if (scene.status === 'parsing') this.parseAt = now;
       if (scene.status === 'ranking') {
@@ -178,52 +278,84 @@ export class FieldRenderer {
         if (prev.status !== 'ranking') this.rankAt = now - ARRIVE_MS;
         this.resolveAt = now;
       }
+      // An error (or a cancel) in the middle of ranking: the candidates travel back, they do not vanish.
+      if ((scene.status === 'error' || scene.status === 'idle') && prev.status === 'ranking' && this.nodes.length > 0) {
+        this.leaveAt = now;
+        keepLeaving = true;
+      } else if (scene.status !== 'error' && scene.status !== 'idle') {
+        this.leaveAt = 0;
+      }
+    } else if (this.leaveAt > 0) {
+      keepLeaving = true;
     }
+
     if (scene.focusId !== prev.focusId) {
+      // The node attention just left keeps its label for a moment.
+      if (this.focus) {
+        for (let k = TRAIL - 1; k > 0; k -= 1) {
+          this.trail[k] = this.trail[k - 1];
+          this.trailAt[k] = this.trailAt[k - 1];
+        }
+        this.trail[0] = this.focus;
+        this.trailAt[0] = now;
+      }
       this.focusAt = now;
-      this.focusLabelW = -1;
     }
-    this.buildNodes();
+    if (!keepLeaving) this.buildNodes();
+    this.focus = scene.focusId ? (this.byId.get(scene.focusId) ?? null) : null;
+    if (scene.status !== 'ranking') this.trail.fill(null);
+
     const winnersKey = scene.winners.join('\u0000');
-    if (winnersKey !== this.winnersKey) {
+    if (winnersKey !== this.winnersKey && !keepLeaving) {
       this.winnersKey = winnersKey;
       if (scene.status === 'resolved' && prev.status === 'resolved') this.resolveAt = now;
-      for (const node of this.nodes) {
-        node.order = -1;
-        node.back = false;
-      }
-      scene.winners.forEach((id, i) => {
-        const node = this.byId.get(id);
-        if (node && node.order < 0) node.order = i;
-      });
+      this.readWinners();
     }
+  }
+
+  private readWinners(): void {
+    for (const node of this.nodes) {
+      node.order = -1;
+      node.back = false;
+    }
+    this.scene.winners.forEach((id, i) => {
+      const node = this.byId.get(id);
+      if (node && node.order < 0) node.order = i;
+    });
   }
 
   private buildNodes(): void {
     const list = this.scene.nodes;
-    let key = `${this.width}x${this.height}:${this.layout ? this.layout.count : 0}:`;
+    let key = `${this.level}:${this.width}x${this.height}:${this.reserve}:${this.layout ? this.layout.count : 0}:`;
     for (const c of list) key += `${c.id}\u0000`;
     if (key === this.nodesKey) return;
     this.nodesKey = key;
-    this.winnersKey = '\u0001'; // forces the winner orders to be re-read
+    this.leaveAt = 0;
     this.isCand.fill(0);
     this.byId.clear();
+    this.trail.fill(null);
+    this.focus = null;
     const layout = this.layout;
-    const cx = this.width / 2;
-    const cy = this.height / 2;
+    const { cx, cy } = this.geo;
+    this.ctx.font = LABEL_FONT;
+    // From level 2 consecutive candidates sit far apart on the orbit; level 1 keeps them side by side.
+    const stride = this.level >= 2 ? orbitStride(list.length) : 1;
     this.nodes = list.map((c, i) => {
       const fi = layout ? (layout.index.get(c.id) ?? -1) : -1;
       if (fi >= 0) this.isCand[fi] = 1;
+      const handle = `@${c.handle}`;
       const node: NodeState = {
         id: c.id,
-        handle: `@${c.handle}`,
+        index: i,
+        handle,
+        labelW: this.ctx.measureText(handle).width,
         fi,
         sx: fi >= 0 && layout ? layout.x[fi] : cx,
         sy: fi >= 0 && layout ? layout.y[fi] : cy,
         restR: fi >= 0 && layout ? layout.r[fi] : 0,
         restAlpha: fi >= 0 && layout ? layout.alpha[fi] : 0,
         nodeR: nodeRadius(c.followers),
-        slot: list.length > 0 ? i / list.length : 0,
+        slot: list.length > 0 ? ((i * stride) % list.length) / list.length : 0,
         x: cx,
         y: cy,
         order: -1,
@@ -233,12 +365,9 @@ export class FieldRenderer {
       if (!this.byId.has(c.id)) this.byId.set(c.id, node);
       return node;
     });
-    const winnersKey = this.scene.winners.join('\u0000');
-    this.winnersKey = winnersKey;
-    this.scene.winners.forEach((id, i) => {
-      const node = this.byId.get(id);
-      if (node && node.order < 0) node.order = i;
-    });
+    this.winnersKey = this.scene.winners.join('\u0000');
+    this.readWinners();
+    this.focus = this.scene.focusId ? (this.byId.get(this.scene.focusId) ?? null) : null;
   }
 
   /** Monogram bitmap, prepared when the candidates arrive, never during a transition. */
@@ -271,7 +400,7 @@ export class FieldRenderer {
     const node = this.byId.get(id);
     if (!node || this.width <= 0) return null;
     const a = orbitAngleAt(this.orbit, node.slot + this.spin);
-    return { x: this.width / 2 + Math.cos(a) * this.rx, y: this.height / 2 + Math.sin(a) * this.ry, size: WINNER_R * 2 };
+    return { x: this.geo.cx + Math.cos(a) * this.geo.rx, y: this.geo.cy + Math.sin(a) * this.geo.ry, size: WINNER_R * 2 };
   }
 
   /** True when nothing will change any more until the scene does: the loop may stop. */
@@ -281,13 +410,15 @@ export class FieldRenderer {
 
   frame(now: number): void {
     const ctx = this.ctx;
-    const { width, height, scene, layout } = this;
+    const { width, height, scene, layout, geo } = this;
     if (width <= 0 || height <= 0) return;
     const dt = this.last === 0 ? 16 : Math.min(100, Math.max(0, now - this.last));
     this.last = now;
 
-    const active = (scene.status === 'ranking' || scene.status === 'resolved') && this.nodes.length > 0;
-    const dimTarget = active ? 1 : scene.status === 'parsing' ? 0.25 : 0;
+    const leaving = this.leaveAt > 0;
+    const kLeave = leaving ? easeStage((now - this.leaveAt) / LEAVE_MS) : 0;
+    const active = ((scene.status === 'ranking' || scene.status === 'resolved') && this.nodes.length > 0) || leaving;
+    const dimTarget = active && !leaving ? 1 : scene.status === 'parsing' ? 0.25 : 0;
     const speedTarget = scene.status === 'idle' || scene.status === 'error' ? 1 : scene.status === 'parsing' ? 0.5 : 0.3;
     const ease = 1 - Math.exp(-dt / 130);
     this.dim += (dimTarget - this.dim) * ease;
@@ -297,8 +428,8 @@ export class FieldRenderer {
 
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    const cx = width / 2;
-    const cy = height / 2;
+    const cx = geo.cx;
+    const cy = geo.cy;
     const t1 = this.drift * DRIFT_W1;
     const t2 = this.drift * DRIFT_W2;
 
@@ -335,7 +466,7 @@ export class FieldRenderer {
         const from = this.lowerBound(radius - PULSE_BAND);
         const to = this.lowerBound(radius + PULSE_BAND);
         if (to > from) {
-          ctx.globalAlpha = 0.4 * (1 - p);
+          ctx.globalAlpha = 0.45 * (1 - p);
           ctx.fillStyle = this.colors.bright;
           ctx.beginPath();
           for (let k = from; k < to; k += 1) {
@@ -352,26 +483,35 @@ export class FieldRenderer {
       }
     }
 
+    // 3. The drawn core (level 2). Neutral; never violet.
+    if (this.level >= 2) this.paintCore(now, dt);
+
     if (!active) {
       ctx.globalAlpha = 1;
       return;
     }
 
-    // 3. Candidates: from their dots to the orbit; after resolve the ones not chosen go back.
-    const rx = this.rx;
-    const ry = this.ry;
+    // 4. Candidates: from their dots to the orbit; the ones not chosen go back after resolve, all of them after an error.
+    const rx = geo.rx;
+    const ry = geo.ry;
+    const clear = this.level >= 2 ? geo.coreD / 2 + 8 : 40;
     const kIn = easeStage((now - this.rankAt) / ARRIVE_MS);
-    const resolved = scene.status === 'resolved';
+    const resolved = scene.status === 'resolved' && !leaving;
     const kOut = resolved ? easeStage((now - this.resolveAt) / ARRIVE_MS) : 0;
     const winnerCount = scene.winners.length;
-    let focus: NodeState | null = null;
+    const focus = resolved || leaving ? null : this.focus;
 
     for (let n = 0; n < this.nodes.length; n += 1) {
       const node = this.nodes[n];
       const a = orbitAngleAt(this.orbit, node.slot + this.spin);
       const ox = cx + Math.cos(a) * rx;
       const oy = cy + Math.sin(a) * ry;
-      if (resolved && node.order < 0) {
+      if (leaving) {
+        const hx = node.sx + (ox - node.sx) * kIn;
+        const hy = node.sy + (oy - node.sy) * kIn;
+        node.x = hx + (node.sx - hx) * kLeave;
+        node.y = hy + (node.sy - hy) * kLeave;
+      } else if (resolved && node.order < 0) {
         node.x = ox + (node.sx - ox) * kOut;
         node.y = oy + (node.sy - oy) * kOut;
         if (kOut >= 1 && !node.back) {
@@ -382,26 +522,44 @@ export class FieldRenderer {
         node.x = node.sx + (ox - node.sx) * kIn;
         node.y = node.sy + (oy - node.sy) * kIn;
       }
-      if (!resolved && node.id === scene.focusId) focus = node;
     }
 
     // Links: thin, neutral, "under consideration". Dropped on the second degrade step.
     if (this.step < 2) {
       ctx.strokeStyle = this.colors.bright;
       ctx.lineWidth = 1;
-      ctx.globalAlpha = 0.25 * kIn * (1 - kOut);
+      ctx.globalAlpha = 0.25 * kIn * (1 - kOut) * (1 - kLeave);
       ctx.beginPath();
       for (let n = 0; n < this.nodes.length; n += 1) {
         const node = this.nodes[n];
         if (node === focus || (resolved && node.order >= 0)) continue;
-        this.link(cx, cy, node.x, node.y);
+        this.link(cx, cy, node.x, node.y, clear);
       }
       ctx.stroke();
       if (focus) {
         ctx.globalAlpha = 0.5;
+        ctx.lineWidth = this.level >= 2 ? 1.5 : 1;
         ctx.beginPath();
-        this.link(cx, cy, focus.x, focus.y);
+        this.link(cx, cy, focus.x, focus.y, clear);
         ctx.stroke();
+        // Attention arrives: a bright packet runs from the core to the node it now rests on.
+        if (this.level >= 2) {
+          const p = (now - this.focusAt) / TRAVEL_MS;
+          if (p < 1) this.packet(cx, cy, focus.x, focus.y, clear, easeStage(p));
+        }
+      }
+      // The node attention just left: its link settles back from bright to thin.
+      const left = this.level >= 2 && !resolved && !leaving ? this.trail[0] : null;
+      if (left && left !== focus) {
+        const k = (now - this.trailAt[0]) / LEAVE_MS;
+        if (k < 1) {
+          ctx.globalAlpha = 0.25 * (1 - k);
+          ctx.strokeStyle = this.colors.bright;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          this.link(cx, cy, left.x, left.y, clear);
+          ctx.stroke();
+        }
       }
     }
 
@@ -414,16 +572,27 @@ export class FieldRenderer {
       if (isWinner && (scene.handedOff || now >= this.resolveAt + lockDelay(node.order, winnerCount))) continue;
       let r = node.restR + (node.nodeR - node.restR) * kIn;
       let alpha = 1;
-      if (resolved && !isWinner) {
+      if (leaving) {
+        r += (node.restR - r) * kLeave;
+        alpha = node.fi >= 0 ? 1 + (node.restAlpha - 1) * kLeave : 1 - kLeave;
+      } else if (resolved && !isWinner) {
         r = node.nodeR + (node.restR - node.nodeR) * kOut;
-        alpha = 1 + (DIM_ALPHA - 1) * kOut;
-        if (node.fi < 0) alpha = 1 - kOut; // not a dot of the field: it leaves
+        alpha = node.fi >= 0 ? 1 + (DIM_ALPHA - 1) * kOut : 1 - kOut; // not a dot of the field: it leaves
       }
       if (r <= 0 || alpha <= 0) continue;
       ctx.globalAlpha = alpha;
       ctx.beginPath();
       ctx.arc(node.x, node.y, r, 0, TAU);
       ctx.fill();
+    }
+
+    this.rectCount = 0;
+    this.discCount = 0;
+    const labels = geo.labels;
+    if (labels) {
+      ctx.font = LABEL_FONT;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
     }
 
     // The candidate under attention: monogram, white ring, handle. Never violet.
@@ -437,45 +606,238 @@ export class FieldRenderer {
       ctx.beginPath();
       ctx.arc(focus.x, focus.y, r + 3, 0, TAU);
       ctx.stroke();
-      ctx.font = `520 16px ${FONT}`;
-      if (this.focusLabelW < 0) this.focusLabelW = ctx.measureText(focus.handle).width;
-      // Outward from the core, unless the label would leave the box on that side.
-      let right = focus.x >= cx;
-      if (right && focus.x + r + 10 + this.focusLabelW > width - 4) right = false;
-      else if (!right && focus.x - r - 10 - this.focusLabelW < 4) right = true;
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = right ? 'left' : 'right';
-      ctx.fillStyle = this.colors.bright;
-      ctx.fillText(focus.handle, focus.x + (right ? r + 10 : -(r + 10)), focus.y);
+      if (labels && this.placeLabel(focus, FOCUS_R + 3, true)) this.drawLabel(focus, 1);
+      this.keepClear(focus.index, focus.x, focus.y, FOCUS_R + 3);
+
+      // The few candidates attention visited just before keep their handle, so several are named at once.
+      if (labels && this.level >= 2) {
+        for (let k = 0; k < TRAIL; k += 1) {
+          const node = this.trail[k];
+          if (!node || node === focus) continue;
+          const age = now - this.trailAt[k];
+          if (age > TRAIL_MS) {
+            this.trail[k] = null;
+            continue;
+          }
+          if (!this.placeLabel(node, node.nodeR + 2, false)) {
+            this.trail[k] = null; // it would overlap: it goes, and does not come back
+            continue;
+          }
+          // Legible while it is there (never under 0.6), then a short fade out.
+          const fade = age > TRAIL_MS - 300 ? (TRAIL_MS - age) / 300 : 1;
+          this.drawLabel(node, 0.72 * fade);
+        }
+      }
     }
 
     // Winners: the first and only violet. They lock in order and are gone once handed off.
     if (resolved && !scene.handedOff) {
+      const strong = this.level >= 2;
       for (let n = 0; n < this.nodes.length; n += 1) {
         const node = this.nodes[n];
         if (node.order < 0) continue;
         const since = now - (this.resolveAt + lockDelay(node.order, winnerCount));
         if (since < 0) continue;
-        const bump = since < 300 ? Math.sin((since / 300) * Math.PI) * 0.35 : 0;
+        const bump = since < LOCK_PULSE_MS ? Math.sin((since / LOCK_PULSE_MS) * Math.PI) * 0.35 : 0;
         const r = WINNER_R * (1 + bump);
         if (this.step < 2) {
           ctx.globalAlpha = 0.9;
           ctx.strokeStyle = this.colors.match;
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = strong ? 2 : 1.5;
           ctx.beginPath();
-          this.link(cx, cy, node.x, node.y);
+          this.link(cx, cy, node.x, node.y, clear);
+          ctx.stroke();
+        }
+        if (strong && since < RIPPLE_MS) {
+          // The lock: one violet ring opens from the node and is gone.
+          const e = since / RIPPLE_MS;
+          ctx.globalAlpha = 1 - e;
+          ctx.strokeStyle = this.colors.match;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, WINNER_R + 4 + 26 * easeStage(e), 0, TAU);
           ctx.stroke();
         }
         ctx.globalAlpha = 1;
         this.disc(node, r);
         ctx.strokeStyle = this.colors.match;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = strong ? 2.5 : 2;
         ctx.beginPath();
         ctx.arc(node.x, node.y, r + 3, 0, TAU);
         ctx.stroke();
       }
+      if (strong && labels) {
+        for (let n = 0; n < this.nodes.length; n += 1) {
+          const node = this.nodes[n];
+          if (node.order >= 0) this.keepClear(node.index, node.x, node.y, WINNER_R + 3);
+        }
+        // Their handles, in winner order, as many as fit without touching each other or a winner.
+        for (let i = 0; i < winnerCount && this.rectCount < MAX_LABELS; i += 1) {
+          const node = this.byId.get(scene.winners[i]);
+          if (!node || node.order !== i) continue;
+          const since = now - (this.resolveAt + lockDelay(i, winnerCount));
+          if (since < 0) continue;
+          if (this.placeLabel(node, WINNER_R + 3, false)) this.drawLabel(node, Math.min(1, since / 150));
+        }
+      }
+    }
+
+    if (leaving && kLeave >= 1) {
+      // Back in the field: the dots are ordinary dots again.
+      this.leaveAt = 0;
+      this.nodesKey = '';
+      this.buildNodes();
     }
     ctx.globalAlpha = 1;
+  }
+
+  /** The thinking core from the library's geometry, in our neutrals, at the core's place. */
+  private paintCore(now: number, dt: number): void {
+    const status = this.scene.status;
+    const mode: CoreMode = status === 'parsing' ? 'searching' : status === 'ranking' || status === 'resolved' ? 'connecting' : 'still';
+    const size = this.geo.coreD;
+    const moving = status === 'parsing' || status === 'ranking';
+    if (mode !== this.coreMode || size !== this.coreSize) {
+      if (mode !== this.coreMode && this.coreFrame && size === this.coreSize) {
+        this.corePrev = this.coreFrame;
+        this.coreSwapAt = now;
+      } else {
+        this.corePrev = null;
+      }
+      this.coreMode = mode;
+      this.coreSize = size;
+      this.coreFrame = null;
+    }
+    const preset = this.presets[mode];
+    if (moving) this.coreT += (dt / 1000) * preset.speed;
+    // Still when idle, frozen when resolved: the geometry is asked again only while it moves.
+    if (moving || !this.coreFrame) this.coreFrame = MODE_FRAMES[preset.mode](size, this.coreT, preset.opts);
+
+    const ox = this.geo.cx - size / 2;
+    const oy = this.geo.cy - size / 2;
+    const gain = mode === 'still' ? 0.8 : 1;
+    // The core sits on black: the few field dots that lie behind it do not show through.
+    this.ctx.globalAlpha = 1;
+    this.ctx.fillStyle = '#000';
+    this.ctx.beginPath();
+    this.ctx.arc(this.geo.cx, this.geo.cy, size / 2 + 4, 0, TAU);
+    this.ctx.fill();
+    const k = this.corePrev ? Math.min(1, (now - this.coreSwapAt) / CORE_FADE_MS) : 1;
+    if (this.corePrev && k < 1) this.paintOrb(this.corePrev, ox, oy, 1 - k);
+    else this.corePrev = null;
+    this.paintOrb(this.coreFrame, ox, oy, k * gain);
+  }
+
+  private paintOrb(frame: OrbFrame, ox: number, oy: number, gain: number): void {
+    const ctx = this.ctx;
+    ctx.strokeStyle = this.colors.bright;
+    ctx.fillStyle = this.colors.bright;
+    const lines = frame.lines;
+    for (let i = 0; i < lines.length; i += 1) {
+      const l = lines[i];
+      const alpha = (1 - l.white) * (l.a === undefined ? 1 : l.a) * gain;
+      if (alpha <= 0.02) continue;
+      ctx.globalAlpha = alpha > 1 ? 1 : alpha;
+      ctx.lineWidth = Math.max(0.75, l.w);
+      ctx.beginPath();
+      ctx.moveTo(ox + l.x1, oy + l.y1);
+      ctx.lineTo(ox + l.x2, oy + l.y2);
+      ctx.stroke();
+    }
+    // Dots arrive far to near; neighbours share a brightness, so each run of one level is one path.
+    const dots = frame.dots;
+    let level = -1;
+    let open = false;
+    for (let i = 0; i < dots.length; i += 1) {
+      const d = dots[i];
+      const alpha = (1 - d.white) * (d.a === undefined ? 1 : d.a);
+      const q = Math.min(CORE_ALPHA_STEPS, Math.max(1, Math.round(alpha * CORE_ALPHA_STEPS)));
+      if (q !== level) {
+        if (open) ctx.fill();
+        level = q;
+        ctx.globalAlpha = (q / CORE_ALPHA_STEPS) * gain;
+        ctx.beginPath();
+        open = true;
+      }
+      const r = Math.max(0.9, d.r * CORE_DOT_SCALE);
+      const x = ox + d.x;
+      const y = oy + d.y;
+      ctx.moveTo(x + r, y);
+      ctx.arc(x, y, r, 0, TAU);
+    }
+    if (open) ctx.fill();
+  }
+
+  /**
+   * Finds the place of a node's handle and reserves it: outward from the core, beyond the node, so a
+   * handle lies outside the orbit and never over another candidate. False when it would leave the
+   * stage, touch a handle already placed in this frame or cover a disc (unless `force`, which only
+   * the focused node uses and which is always placed first).
+   */
+  private placeLabel(node: NodeState, r: number, force: boolean): boolean {
+    if (this.rectCount >= MAX_LABELS) return false;
+    const geo = this.geo;
+    const w = node.labelW;
+    const dx = node.x - geo.cx;
+    const dy = node.y - geo.cy;
+    const d = Math.hypot(dx, dy) || 1;
+    const nx = dx / d;
+    const ny = dy / d;
+    const ax = node.x + nx * (r + 10);
+    const mid = node.y + ny * (r + 10) + ny * (LABEL_H / 2 + 2);
+    let x = nx > 0.35 ? ax : nx < -0.35 ? ax - w : ax - w / 2;
+    const y = mid - LABEL_H / 2;
+    if (force) x = Math.min(this.width - 4 - w, Math.max(4, x));
+    if (!force) {
+      if (x < 4 || x + w > this.width - 4 || y < 2 || y + LABEL_H > geo.stageH - 2) return false;
+      const rects = this.rects;
+      for (let k = 0; k < this.rectCount; k += 1) {
+        const o = k * 4;
+        if (
+          x < rects[o] + rects[o + 2] + LABEL_GAP &&
+          x + w + LABEL_GAP > rects[o] &&
+          y < rects[o + 1] + rects[o + 3] + LABEL_GAP &&
+          y + LABEL_H + LABEL_GAP > rects[o + 1]
+        ) {
+          return false;
+        }
+      }
+      const discs = this.discs;
+      for (let k = 0; k < this.discCount; k += 1) {
+        const o = k * 3;
+        if (this.discOwner[k] === node.index) continue; // its own disc: the handle starts beside it
+        const reach = discs[o + 2] + 4;
+        if (x < discs[o] + reach && x + w > discs[o] - reach && y < discs[o + 1] + reach && y + LABEL_H > discs[o + 1] - reach) return false;
+      }
+    }
+    this.labelX = x;
+    this.labelY = mid;
+    const o = this.rectCount * 4;
+    this.rects[o] = x;
+    this.rects[o + 1] = y;
+    this.rects[o + 2] = w;
+    this.rects[o + 3] = LABEL_H;
+    this.rectCount += 1;
+    return true;
+  }
+
+  /** Remembers a large disc (the focused node, a winner) so no other node's handle is put over it. */
+  private keepClear(owner: number, x: number, y: number, r: number): void {
+    if (this.discCount >= MAX_DISCS) return;
+    this.discOwner[this.discCount] = owner;
+    const o = this.discCount * 3;
+    this.discs[o] = x;
+    this.discs[o + 1] = y;
+    this.discs[o + 2] = r;
+    this.discCount += 1;
+  }
+
+  /** Draws the handle at the place `placeLabel` just found. */
+  private drawLabel(node: NodeState, alpha: number): void {
+    const ctx = this.ctx;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = this.colors.bright;
+    ctx.fillText(node.handle, this.labelX, this.labelY);
   }
 
   private disc(node: NodeState, r: number): void {
@@ -491,13 +853,37 @@ export class FieldRenderer {
   }
 
   /** A segment from the edge of the core's clear zone to a node. */
-  private link(cx: number, cy: number, x: number, y: number): void {
+  private link(cx: number, cy: number, x: number, y: number, clear: number): void {
     const dx = x - cx;
     const dy = y - cy;
     const d = Math.hypot(dx, dy);
-    if (d <= CORE_CLEAR + 4) return;
-    this.ctx.moveTo(cx + (dx / d) * CORE_CLEAR, cy + (dy / d) * CORE_CLEAR);
+    if (d <= clear + 4) return;
+    this.ctx.moveTo(cx + (dx / d) * clear, cy + (dy / d) * clear);
     this.ctx.lineTo(x, y);
+  }
+
+  /** A short bright stroke at fraction `p` of the way from the core to a node. */
+  private packet(cx: number, cy: number, x: number, y: number, clear: number, p: number): void {
+    const ctx = this.ctx;
+    const dx = x - cx;
+    const dy = y - cy;
+    const d = Math.hypot(dx, dy);
+    if (d <= clear + 4) return;
+    const ux = dx / d;
+    const uy = dy / d;
+    const head = clear + (d - clear) * p;
+    const tail = Math.max(clear, head - 26);
+    ctx.globalAlpha = 0.95;
+    ctx.strokeStyle = this.colors.bright;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx + ux * tail, cy + uy * tail);
+    ctx.lineTo(cx + ux * head, cy + uy * head);
+    ctx.stroke();
+    ctx.fillStyle = this.colors.bright;
+    ctx.beginPath();
+    ctx.arc(cx + ux * head, cy + uy * head, 2.5, 0, TAU);
+    ctx.fill();
   }
 
   private lowerBound(value: number): number {

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Avatar, Button, Chip, FlyIn, PageShell } from '@/ui';
 import { FieldDebugContext, type FieldDebug } from './debug';
 import { makeCoverage, makeFixture } from './lab-fixture';
-import { MatchField, type MatchFieldOrigin, type MatchFieldStatus } from './MatchField';
+import { BUILT_LEVEL, MatchField, STAGE_LEVEL, type MatchFieldOrigin, type MatchFieldStatus } from './MatchField';
 
 const STATUSES: MatchFieldStatus[] = ['idle', 'parsing', 'ranking', 'resolved', 'error'];
 const SOAK_RUNS = 20;
@@ -92,7 +92,7 @@ export function LabMatchField() {
 
   // Renderer choices
   const [mode, setMode] = useState<'auto' | 'canvas' | 'dom'>('canvas');
-  const [level, setLevel] = useState<0 | 1>(1);
+  const [level, setLevel] = useState<0 | 1 | 2 | 3>(STAGE_LEVEL as 0 | 1 | 2 | 3);
   const [degradeStep, setDegradeStep] = useState<0 | 1 | 2 | 3>(0);
   const [autoDegrade, setAutoDegrade] = useState<'on' | 'off'>('on');
   const [reduced, setReduced] = useState<'system' | 'reduce'>('system');
@@ -311,7 +311,10 @@ export function LabMatchField() {
         <Row label="Renderer">
           <Pick name="mode" value={mode} options={['auto', 'canvas', 'dom'] as const} onPick={setMode} />
           <span className="text-label text-fg-3">level</span>
-          <Pick name="level" value={level} options={[0, 1] as const} onPick={setLevel} />
+          <Pick name="level" value={level} options={[0, 1, 2, 3] as const} onPick={setLevel} />
+          <span className="text-label text-fg-3">
+            (stage level {STAGE_LEVEL}; built up to {BUILT_LEVEL}, a higher choice draws {BUILT_LEVEL})
+          </span>
           <span className="text-label text-fg-3">degrade step</span>
           <Pick name="step" value={degradeStep} options={[0, 1, 2, 3] as const} onPick={setDegradeStep} />
           <span className="text-label text-fg-3">ladder</span>

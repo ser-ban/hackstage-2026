@@ -10,7 +10,7 @@
 }
 .mf-stage {
   position: absolute;
-  inset: 0 0 96px 0;
+  inset: 0 0 104px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -101,15 +101,19 @@
 }
 .mf-captions {
   position: absolute;
-  left: 24px;
-  right: 24px;
-  bottom: 20px;
-  min-height: 56px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Two lines of room even when only the count line shows, so the stage above never jumps. */
+  min-height: 104px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px 24px 20px;
   pointer-events: none;
-  /* Keeps the caption legible where it lies over dots: black, never a tint. */
-  text-shadow:
-    0 0 6px #000,
-    0 0 14px #000;
+  /* The captions sit on black, never on dots: a plain black band that fades in at its top edge. */
+  background: linear-gradient(to top, #000 0, #000 72%, transparent 100%);
 }
 .mf-phase {
   margin: 0;

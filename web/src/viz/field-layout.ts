@@ -34,7 +34,8 @@ export function nodeRadius(followers: number): number {
 export function clusterCentre(nicheIndex: number): { ux: number; uy: number } {
   const k = ((Math.trunc(nicheIndex) % CLUSTER_SLOTS) + CLUSTER_SLOTS) % CLUSTER_SLOTS;
   const angle = k * GOLDEN_ANGLE + 0.5;
-  const reach = Math.sqrt((k + 1.5) / (CLUSTER_SLOTS + 1.5));
+  // From 0.42 outward, so no cluster is centred under the core.
+  const reach = 0.36 + 0.64 * Math.sqrt((k + 0.5) / CLUSTER_SLOTS);
   return { ux: Math.cos(angle) * reach, uy: Math.sin(angle) * reach };
 }
 
@@ -64,7 +65,12 @@ export interface FieldLayout {
 }
 
 /** Lays out one dot per tuple. Never pads: fewer than 150 profiles are drawn 1.5 times larger instead. */
-export function layoutField(field: readonly FieldTuple[], width: number, height: number): FieldLayout {
+export function layoutField(
+  field: readonly FieldTuple[],
+  width: number,
+  height: number,
+  core?: { x: number; y: number },
+): FieldLayout {
   const count = field.length;
   const x = new Float32Array(count);
   const y = new Float32Array(count);
@@ -104,7 +110,7 @@ export function layoutField(field: readonly FieldTuple[], width: number, height:
     r[i] = tierRadius(followers) * scale;
     phase[i] = ((h2 & 0xffff) / 0xffff) * Math.PI * 2;
     alpha[i] = 0.55 + (((h2 >>> 16) & 0xff) / 0xff) * 0.25;
-    dist[i] = Math.hypot(x[i] - cx, y[i] - cy);
+    dist[i] = Math.hypot(x[i] - (core ? core.x : cx), y[i] - (core ? core.y : cy));
     hollow[i] = bothLanes && laneCode === 0 ? 1 : 0;
     keep[i] = h & 1;
     if (!index.has(id)) index.set(id, i);
@@ -117,9 +123,53 @@ export function layoutField(field: readonly FieldTuple[], width: number, height:
   return { count, width, height, x, y, r, phase, alpha, dist, hollow, keep, byDist, index, bothLanes };
 }
 
-/** Radii of the ellipse the candidates gather on, around the core. */
-export function orbitRadii(width: number, height: number): { rx: number; ry: number } {
-  return { rx: Math.max(70, width * 0.3), ry: Math.max(56, height * 0.3) };
+export interface StageGeometry {
+  /** Centre of the core and of the orbit, CSS px. */
+  cx: number;
+  cy: number;
+  /** Height left for the core, the orbit and the labels once the captions have their room. */
+  stageH: number;
+  /** Diameter of the drawn core. */
+  coreD: number;
+  /** Radii of the ellipse the candidates gather on. */
+  rx: number;
+  ry: number;
+  /** Labels are drawn from 640 x 360 up; below that only the captions carry text. */
+  labels: boolean;
+}
+
+/**
+ * Where everything around the core goes. `reserve` is the height the captions take at the bottom:
+ * the orbit and every label stay above it at any size.
+ */
+export function stageGeometry(width: number, height: number, reserve: number): StageGeometry {
+  const stageH = Math.max(120, height - Math.max(0, reserve));
+  const coreD = Math.min(170, Math.max(64, Math.min(width, stageH) * 0.36));
+  const ry = Math.max(coreD / 2 + 26, Math.min(stageH * 0.5 - 74, stageH * 0.36));
+  const rx = Math.max(coreD / 2 + 40, Math.min(width * 0.3, width / 2 - 150));
+  return {
+    cx: width / 2,
+    cy: stageH / 2,
+    stageH,
+    coreD,
+    rx,
+    ry,
+    labels: width >= 640 && height >= 360,
+  };
+}
+
+/**
+ * Stride that turns the server's order into places on the orbit: candidate i sits at place
+ * (i * stride) mod count. Coprime with count, so every place is used once, and close to 0.382 of the
+ * way round, so consecutive candidates sit far apart: attention then crosses the network instead of
+ * creeping to a neighbour, and the labels of the last few visited never crowd.
+ */
+export function orbitStride(count: number): number {
+  if (count < 5) return 1;
+  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+  let stride = Math.max(2, Math.round(count * 0.382));
+  while (gcd(stride, count) !== 1) stride += 1;
+  return stride % count;
 }
 
 const ORBIT_SAMPLES = 720;
