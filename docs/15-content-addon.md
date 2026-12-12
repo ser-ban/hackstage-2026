@@ -661,8 +661,11 @@ the plan is read:
 
 `align.ts` also prints the proportional timing (over the speech found with ffmpeg's
 `silencedetect`) beside the aligned one. On the four saved mp3s the proportional chunk starts are
-off by 130 to 250 ms on average and by up to 620 ms, mostly after the pause between two
-sentences.
+off by 130 to 220 ms on average and by up to 480 ms, mostly after the pause between two
+sentences. A talking clip has the voice inside the mp4; its cues are filed under the mp3 the clip
+was made from (the word starts in the two differ by at most 20 ms). After a saved mp3 is replaced,
+run `align.ts <file.mp3>` again: cues answer only while their text matches the spoken lines, but
+they cannot tell that the audio changed.
 
 *The player* (`web/src/features/content/captions/`). `CaptionOverlay` takes the cues, the
 preset, the emoji policy and the clip's current time and draws the active chunk; the four presets
