@@ -2,10 +2,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import type { OffersResponse } from '@shared/contracts';
-import { tavoOffer } from '@shared/fixtures.test-data';
+import { OfferSchema, type OffersResponse } from '@shared/contracts';
+import { tavoOffer as tavoFixture } from '@shared/fixtures.test-data';
 import { queryKeys } from '@/lib';
 import { ContentEntry, contentPlanPath } from './ContentEntry';
+
+const tavoOffer = OfferSchema.parse(tavoFixture);
 
 function render(offers: OffersResponse['offers'], offerId: string, viewer: 'brand' | 'manager'): string {
   const client = new QueryClient();
