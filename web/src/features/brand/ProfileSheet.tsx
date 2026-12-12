@@ -29,7 +29,7 @@ function Body({ item }: BodyProps) {
   return (
     <Stagger className="flex flex-col gap-5">
       <div className="flex items-center gap-3.5 pb-1 pl-0.5 pt-0.5">
-        <Avatar id={c.id} name={c.name} size="lg" ring={roster ? 'example' : 'none'} />
+        <Avatar id={c.id} name={c.name} size="lg" ring={roster ? 'example' : 'none'} photo={roster} />
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="flex min-w-0 items-start gap-1.5 text-h3 text-fg-1">
             <PlatformIcon platform={c.platform} size={16} className="mt-0.5 shrink-0" />

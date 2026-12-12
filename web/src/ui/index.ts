@@ -3,6 +3,7 @@
 export { Button, type ButtonProps } from './Button';
 export { Surface, type SurfaceProps } from './Surface';
 export { Avatar, monogram, type AvatarProps } from './Avatar';
+export { FACE_CELL, FACE_COLS, FACE_COUNT, FACE_ROWS, FACES_ON, faceCell, facesUrl } from './faces';
 export { Chip, type ChipProps } from './Chip';
 export { Money, type MoneyProps } from './Money';
 export { AnchorLabel, type AnchorLabelProps } from './AnchorLabel';

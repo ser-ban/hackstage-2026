@@ -1,53 +1,21 @@
-// A trial, asked by Miriam on Sat 12 Dec (CLAUDE.md rule 9, docs/19-frontend-reference.md section 6):
-// on level 3 of the Field a candidate of the example roster is drawn with a face instead of its
-// monogram. Every face is of a person who does not exist; where they come from is written in
-// faces/README.md. A profile of the index lane is a real account and never gets a face.
+// The trial with faces, as the Field uses it (level 3): which face each candidate's circle shows,
+// and the picture that holds them. The faces and the table "profile -> face" are the product's own
+// (web/src/ui/faces), so a circle in the Field and the avatar on a card show the same person.
 import type { CreatorCard } from '@shared/contracts';
-import atlasUrl from './faces/faces.jpg';
-import { hash32 } from './field-layout';
+import { FACES_ON, faceCell, facesUrl } from '@/ui';
 
-/** The one switch of the trial. Off: every circle is the profile's monogram again. */
-export const FACES_ON = true;
-/** The atlas: FACE_COUNT square pictures of FACE_CELL px, FACE_COLS to a row. */
-export const FACE_COLS = 8;
-export const FACE_CELL = 96;
-export const FACE_COUNT = 64;
-/** Profiles of the example roster that already have a portrait of their own (data/media/people) keep it. */
-export const OWN_FACE: Readonly<Record<string, number>> = { 'tiktok:tavo': 0, 'tiktok:ada.solc': 1 };
-const FIRST_SHARED = 2;
+export { FACE_CELL, FACE_COLS } from '@/ui';
 
 /**
  * The face of each candidate, by position in the list: a cell of the atlas, or -1 for the monogram.
- * Only the example roster gets one. A profile's face comes from its id, so it is the same in every
- * match; two candidates of one match never share a face (the later one in the server's order takes
- * the next free one), and past the number of faces the rest keep the monogram.
+ * Only a profile of the example roster can have one. A profile of the index lane is a real account
+ * and never does, whatever its id.
  */
 export function assignFaces(candidates: readonly Pick<CreatorCard, 'id' | 'lane'>[]): Int16Array {
   const out = new Int16Array(candidates.length).fill(-1);
-  if (!FACES_ON) return out;
-  const used = new Uint8Array(FACE_COUNT);
-  const seen = new Set<string>();
   for (let i = 0; i < candidates.length; i += 1) {
     const c = candidates[i];
-    const own = OWN_FACE[c.id];
-    if (c.lane !== 'roster' || own === undefined || seen.has(c.id)) continue;
-    seen.add(c.id);
-    out[i] = own;
-    used[own] = 1;
-  }
-  const shared = FACE_COUNT - FIRST_SHARED;
-  for (let i = 0; i < candidates.length; i += 1) {
-    const c = candidates[i];
-    if (c.lane !== 'roster' || out[i] >= 0 || seen.has(c.id)) continue;
-    seen.add(c.id);
-    const start = hash32(c.id) % shared;
-    for (let step = 0; step < shared; step += 1) {
-      const cell = FIRST_SHARED + ((start + step) % shared);
-      if (used[cell] === 1) continue;
-      used[cell] = 1;
-      out[i] = cell;
-      break;
-    }
+    if (c.lane === 'roster') out[i] = faceCell(c.id);
   }
   return out;
 }
@@ -86,7 +54,7 @@ export function loadFaces(onReady: () => void): () => void {
     };
     // If the picture cannot be loaded the circles stay monograms.
     img.onerror = () => waiting.clear();
-    img.src = atlasUrl;
+    img.src = facesUrl;
   }
   return () => {
     waiting.delete(onReady);

@@ -1,4 +1,5 @@
 import { cn } from '@/lib/cn';
+import { FACE_COLS, FACE_ROWS, faceCell, facesUrl } from './faces';
 
 // Ten hues, none between blue and red and none near the gold of the accent.
 const HUES = [0, 18, 95, 140, 165, 190, 210, 225, 75, 350] as const;
@@ -33,20 +34,26 @@ export interface AvatarProps {
   name: string;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   ring?: 'none' | 'example' | 'match';
+  /**
+   * The trial with faces: a profile of the example roster shows its face. Pass `false` for a
+   * profile that is, or may be, a real account (the index lane): it always shows the monogram.
+   */
+  photo?: boolean;
   className?: string;
 }
 
 const sizes = { xs: 24, sm: 32, md: 40, lg: 56, xl: 72 } as const;
 
-export function Avatar({ id, name, size = 'md', ring = 'none', className }: AvatarProps) {
+export function Avatar({ id, name, size = 'md', ring = 'none', photo, className }: AvatarProps) {
   const m = monogram(id, name);
   const px = sizes[size];
+  const cell = photo === false ? -1 : faceCell(id);
   return (
     <span
       role="img"
       aria-label={name}
       data-ring={ring}
-      className={cn('inline-flex shrink-0 select-none items-center justify-center rounded-full font-[600]', className)}
+      className={cn('relative inline-flex shrink-0 select-none items-center justify-center rounded-full font-[600]', className)}
       style={{
         width: px,
         height: px,
@@ -64,6 +71,22 @@ export function Avatar({ id, name, size = 'md', ring = 'none', className }: Avat
       }}
     >
       {m.initials}
+      {cell >= 0 ? (
+        // The face lies over the monogram: until the picture has loaded, and if it never does, the initials show.
+        <span
+          aria-hidden="true"
+          data-face={cell}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            borderRadius: 'inherit',
+            backgroundImage: `url(${facesUrl})`,
+            backgroundSize: `${FACE_COLS * px}px ${FACE_ROWS * px}px`,
+            backgroundPosition: `-${(cell % FACE_COLS) * px}px -${Math.floor(cell / FACE_COLS) * px}px`,
+            boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.16)',
+          }}
+        />
+      ) : null}
     </span>
   );
 }

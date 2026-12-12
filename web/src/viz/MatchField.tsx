@@ -126,7 +126,7 @@ function Level0({ run }: { run: MatchRun }) {
                 title={`@${creator.handle}`}
                 style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
               >
-                <Avatar id={creator.id} name={creator.name} size="md" />
+                <Avatar id={creator.id} name={creator.name} size="md" photo={creator.lane === 'roster'} />
               </span>
             );
           })}
