@@ -1,6 +1,6 @@
 # 18. Lyren's DNA map
 
-Given by Serban on Sat 12 Dec, about 22:30, as the core of the product. It is locked: the landing
+Given by Serban on Sat 12 Dec, about 16:50, as the core of the product. It is locked: the landing
 page, the demo and the features say this and nothing that contradicts it. Sections 1 to 4 are his
 words. Section 5 is the lead's reading of where the build stands against them.
 
@@ -44,7 +44,7 @@ The hero carries it as three beats: "Connecting brands" / "To their real communi
 - AI UGC, for creators.
 - AI influencers, for restricted brands (cigarettes, gambling, alcohol and the like).
 
-## 5. Where the build stands (lead's reading, 12 Dec 22:40; Authority rows updated after Serban's decision)
+## 5. Where the build stands (lead's reading, 12 Dec 16:50; Authority rows updated after Serban's decision)
 
 | DNA item | In the product today | Gap |
 |---|---|---|
