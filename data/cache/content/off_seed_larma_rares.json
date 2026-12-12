@@ -1,8 +1,8 @@
 {
   "key": "off_seed_larma_rares",
-  "promptVersion": "2026-12-12.c6",
+  "promptVersion": "2026-12-12.c7",
   "inputHash": "9d7182f4274357b5b090f74c27155749",
-  "savedAt": "2026-12-12T18:20:09.434Z",
+  "savedAt": "2026-12-12T19:34:21.202Z",
   "source": "ai",
   "concepts": [
     {
@@ -16,16 +16,16 @@
         "He slips the festival wristband onto his wrist"
       ],
       "onScreenText": [
-        "pov: my food critic has plans",
-        "weekend notes, no star ratings yet"
+        "pov: my plans changed",
+        "Constanța, what’s your comfort food?"
       ],
-      "caption": "I’m letting curiosity lead my festival food picks this August. #LarmaFest #ad",
+      "caption": "I came for a change of pace and now I’m thinking about what I’ll crave on the way home. #LarmaFest #ad",
       "sound": "light indie pop, mid-tempo, relaxed",
       "whyItFits": "Rareș Zotescu reviews restaurants and prices, so his honest food notes suit a festival weekend.",
       "voiceover": [
-        "I came for the food, then remembered I’m meant to review it.",
-        "Larma Fest gives my inner food critic a weekend out.",
-        "What would you order first?"
+        "I planned a quiet weekend. That lasted minutes.",
+        "Now I’m curious what Constanța serves up.",
+        "Tell me what I should try!"
       ],
       "previewable": true
     },

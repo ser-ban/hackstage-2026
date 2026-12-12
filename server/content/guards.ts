@@ -21,6 +21,7 @@ import { normalizeText } from "../../shared/format";
 import { hasBannedWord, hasVoiceBan } from "./banned";
 import { captionTag, EMOJI, emojiAllowed, finishCaption, voiceProblem } from "./creator-voice";
 import { fallbackFor, formatOrderFor, templateFor } from "./fallback";
+import { formatFitProblem, repairForFormat } from "./format-fit";
 import { isSongInput, type ConceptInput } from "./input";
 import { SONG_GROUPS } from "./song-templates";
 
@@ -52,14 +53,17 @@ export function normaliseConcept(candidate: unknown, id: Concept["id"], input?: 
         ? finishCaption(raw.caption, input)
         : `${raw.caption.replace(/#ad\b/gi, " ").replace(/\s+/g, " ").trim()} #ad`.trim()
       : raw.caption;
+  // A faceless concept asks only for what hands and a product can show (format-fit.ts): a hook
+  // or a shot that ends in a sip or a smile loses that part here, before it is judged.
+  const shots = repairForFormat({ format: raw.format, hook: tidy(raw.hook), beats: tidyList(raw.beats, CONCEPT_LIMITS.beatsMax) }, input?.lang ?? "en");
   return {
     id,
     format: raw.format,
     // Set by code from the format, never taken from the model.
     previewable: typeof raw.format === "string" && isPreviewableFormat(raw.format),
     title: tidy(raw.title),
-    hook: tidy(raw.hook),
-    beats: tidyList(raw.beats, CONCEPT_LIMITS.beatsMax),
+    hook: input ? shots.hook : tidy(raw.hook),
+    beats: input ? shots.beats : tidyList(raw.beats, CONCEPT_LIMITS.beatsMax),
     onScreenText: tidyList(raw.onScreenText, CONCEPT_LIMITS.onScreenMax),
     caption,
     sound: tidy(raw.sound),
@@ -71,6 +75,14 @@ export function normaliseConcept(candidate: unknown, id: Concept["id"], input?: 
 
 export const VOICEOVER_WORDS_PER_LINE = 12;
 export const VOICEOVER_WORDS_TOTAL = 30;
+/**
+ * The spoken lines of a faceless concept have to fit its clip, whose length the video model sets
+ * (ten seconds at most). Measured on 12 Dec with the voice of the faceless clips: 17 words took
+ * 6.5 s, 23 words 7.3 s and 24 words 6.9 s, the silence at both ends included. 26 words stay
+ * under nine seconds. A concept with the creator on camera has a clip as long as its voice, so
+ * it keeps the general limit.
+ */
+export const VOICEOVER_WORDS_FACELESS = 26;
 
 // Whole words only, also next to Romanian letters: "ronțăi" is not "RON".
 const MONEY = /€|\$|(?<![\p{L}\p{N}])(?:eur|euro|euros|ron|lei|leu|usd|dolari|dollars?)(?![\p{L}\p{N}])/iu;
@@ -194,7 +206,12 @@ export function conceptProblem(candidate: unknown, input: ConceptInput): string 
   // Spoken lines are short: at most 12 words each and 30 together, about six seconds out loud.
   const words = (line: string) => line.split(/\s+/).filter(Boolean).length;
   if (concept.voiceover.some((line) => words(line) > VOICEOVER_WORDS_PER_LINE)) return `a spoken line of more than ${VOICEOVER_WORDS_PER_LINE} words`;
-  if (concept.voiceover.reduce((sum, line) => sum + words(line), 0) > VOICEOVER_WORDS_TOTAL) return `spoken lines of more than ${VOICEOVER_WORDS_TOTAL} words together`;
+  const spokenWords = concept.voiceover.reduce((sum, line) => sum + words(line), 0);
+  if (spokenWords > VOICEOVER_WORDS_TOTAL) return `spoken lines of more than ${VOICEOVER_WORDS_TOTAL} words together`;
+  if (concept.previewable && spokenWords > VOICEOVER_WORDS_FACELESS) return `spoken lines of a faceless concept of more than ${VOICEOVER_WORDS_FACELESS} words together: they would not fit the clip`;
+  // A faceless clip shows hands and a product: no sip, no smile, no look to the camera.
+  const unfit = formatFitProblem(concept, input.lang);
+  if (unfit) return unfit;
   const banned = texts.find(hasBannedWord);
   if (banned) return `banned word in "${banned}"`;
   // The plan (title, hook, beats, sound, whyItFits) is interface copy: plain and quiet.

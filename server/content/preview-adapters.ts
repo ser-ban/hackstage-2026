@@ -35,8 +35,8 @@ export interface VideoJob {
 export type VideoState = "queued" | "rendering" | "completed" | "failed";
 
 export interface VideoAdapter {
-  /** Submits one job: five seconds, 9:16, from the still. */
-  submit(input: { prompt: string; still: Buffer; signal: AbortSignal }): Promise<VideoJob>;
+  /** Submits one job: 9:16, from the still, `seconds` long (the adapter's own length when absent). */
+  submit(input: { prompt: string; still: Buffer; seconds?: number; signal: AbortSignal }): Promise<VideoJob>;
   status(job: VideoJob, signal: AbortSignal): Promise<VideoState>;
   /** The finished clip, as MP4 bytes. */
   download(job: VideoJob, signal: AbortSignal): Promise<Buffer>;
@@ -188,14 +188,15 @@ export function falQueue(options: { apiKey: string; endpoint: string; baseURL?: 
 export function createFalVideoAdapter(options: { apiKey: string; endpoint: string; baseURL?: string; seconds?: number }): VideoAdapter {
   const queue = falQueue(options);
   return {
-    submit: ({ prompt, still, signal }) =>
+    submit: ({ prompt, still, seconds, signal }) =>
       queue.submit(
         {
           prompt,
           start_image_url: `data:image/jpeg;base64,${still.toString("base64")}`,
           resolution: "720p",
           aspect_ratio: "9:16",
-          duration: options.seconds ?? CLIP_SECONDS,
+          // The length that covers the voice (clip-timing.ts), else the configured one.
+          duration: seconds ?? options.seconds ?? CLIP_SECONDS,
           audio: false,
         },
         signal,

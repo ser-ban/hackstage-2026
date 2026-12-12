@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { DEFAULT_DATA_DIR } from "../store/dataset";
+import { loadSeedRows } from "../store/offers";
 import { SAVED_RUNS_FOLDER, SavedRunSchema } from "./saved-runs";
 import { loadPronunciation, spokenText, talkSpokenText, voiceAdapterFromEnv } from "./voice";
 
@@ -38,6 +39,8 @@ if (!concept) {
 }
 const text = (talk ? talkSpokenText : spokenText)(concept.voiceover, loadPronunciation(DEFAULT_DATA_DIR));
 const started = Date.now();
-const audio = await voice.synthesize({ text, lang: key.startsWith("studio_en") ? "en" : "ro", signal: new AbortController().signal, seed });
+// The language of the lines: the deal's brief for an offer of the seed, the key for a studio run.
+const lang = key.startsWith("studio_") ? (key.startsWith("studio_en") ? "en" : "ro") : (loadSeedRows(DEFAULT_DATA_DIR).find((row) => row.id === key)?.brief.lang ?? "ro");
+const audio = await voice.synthesize({ text, lang, signal: new AbortController().signal, seed });
 writeFileSync(out, audio);
 console.log(`${out}: ${audio.length} bytes in ${Date.now() - started} ms (${voice.kind}${seed === undefined ? "" : `, seed ${seed}`}). Sent: ${JSON.stringify(text)}`);

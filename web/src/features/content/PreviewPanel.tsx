@@ -198,6 +198,8 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
       tagsHidden
       talking={talking}
       audioUrl={preview.audioUrl}
+      // A song excerpt runs on while the clip loops; a voice or a bed shares the clip's timeline.
+      soundRunsOn={preview.music}
       bedUrl={preview.bedUrl}
       cues={cues}
       captionStyle={captionStyle}

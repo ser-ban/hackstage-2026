@@ -1,6 +1,6 @@
 {
   "key": "off_demo_ada",
-  "promptVersion": "2026-12-12.c6",
+  "promptVersion": "2026-12-12.c7",
   "inputHash": "62487a6cf8d841658fc0f5546c2e4bef",
   "savedAt": "2026-12-12T12:46:14.988Z",
   "source": "ai",
@@ -60,7 +60,7 @@
       "hook": "Ada Solc lasă ganterele jos și se așază.",
       "beats": [
         "Ada Solc își șterge palmele cu prosopul",
-        "Ridică doza și ia o gură",
+        "Ridică doza",
         "Se ridică și își potrivește mănușile"
       ],
       "onScreenText": [
@@ -78,5 +78,5 @@
       "previewable": true
     }
   ],
-  "note": "Written again with prompt 2026-12-12.c6. Kept as they were, because a saved clip was made from them: the format, hook and beats of k1, and their spoken lines where a voice is recorded. Their caption and on-screen texts are new. The other concepts are new. On 12 Dec, later: the spoken lines, on-screen texts and captions of the concepts with a recorded voice were written again by hand, by the creator-voice rules and inside a word budget that fits the clip (the model did not keep to the budget and dropped the brand); their voice was recorded again."
+  "note": "Written again with prompt 2026-12-12.c6. Kept as they were, because a saved clip was made from them: the format, hook and beats of k1, and their spoken lines where a voice is recorded. Their caption and on-screen texts are new. The other concepts are new. On 12 Dec, later: the spoken lines, on-screen texts and captions of the concepts with a recorded voice were written again by hand, by the creator-voice rules and inside a word budget that fits the clip (the model did not keep to the budget and dropped the brand); their voice was recorded again. On 12 Dec a shot that asked for a sip, a taste or a bite in a faceless concept was reworded by hand: a faceless clip cannot show it."
 }

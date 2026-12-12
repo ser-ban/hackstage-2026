@@ -63,6 +63,30 @@ describe.skipIf(!ffmpegAvailable())("with ffmpeg on this machine", () => {
     return spawnSync("ffprobe", ["-v", "error", "-show_entries", "stream=codec_name,width,height", "-of", "csv=p=0", file], { encoding: "utf8" }).stdout.trim().split("\n");
   };
 
+  const seconds = (bytes: Buffer, name: string) => {
+    const file = path.join(tmp(), name);
+    writeFileSync(file, bytes);
+    return Number(spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { encoding: "utf8" }).stdout.trim());
+  };
+
+  it("a picture shorter than its voice is held on its last frame to the length asked for; one that is long enough is left at its length", async () => {
+    const clip = heavy();
+    expect(seconds(clip, "in.mp4")).toBeCloseTo(2, 1);
+    const held = await clipTranscoder()!.slim(clip, { drift: false, holdTo: 3.4 });
+    expect(seconds(held, "held.mp4")).toBeCloseTo(3.4, 1);
+    expect(boxes(held).indexOf("moov")).toBeLessThan(boxes(held).indexOf("mdat"));
+    expect(seconds(await clipTranscoder()!.slim(clip, { drift: false, holdTo: 1.5 }), "same.mp4")).toBeCloseTo(2, 1);
+    expect(seconds(await clipTranscoder()!.slim(clip, { drift: false, holdTo: null }), "none.mp4")).toBeCloseTo(2, 1);
+  });
+
+  it("a voice gets silence at its end, so a clip made from it does not stop on its last word; junk comes back as it was", async () => {
+    const voice = readFileSync(path.join(DEFAULT_DATA_DIR, "media", "off_demo_tavo-k1.mp3"));
+    const padded = await clipTranscoder()!.padVoice(voice, 0.4);
+    expect(seconds(padded, "padded.mp3") - seconds(voice, "voice.mp3")).toBeCloseTo(0.4, 1);
+    const junk = Buffer.from("not-a-voice");
+    expect((await clipTranscoder()!.padVoice(junk, 0.4)).equals(junk)).toBe(true);
+  });
+
   it("a clip comes back lighter, playable from its first bytes, the same size on screen, with its sound", async () => {
     const clip = heavy();
     const slim = await clipTranscoder()!.slim(clip, { drift: false });
@@ -139,6 +163,9 @@ describe("a live job with and without a transcoder", () => {
       async slim(clip, { drift }) {
         calls.push({ drift, bytes: clip.length });
         return SLIM;
+      },
+      async padVoice(mp3) {
+        return mp3;
       },
     };
     const faceless = await run(transcode, false);

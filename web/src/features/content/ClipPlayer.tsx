@@ -5,7 +5,8 @@ import { cn } from '@/lib';
 import { PhoneFrame } from '@/ui';
 import { previewCopy as copy } from './copy';
 import { STUDIO_CAPTIONS, type PlayerCaptionStyle } from './captions/captions';
-import { joinClips, othersRunning, pauseOthers } from './one-clip';
+import { joinClips, othersRunning, pauseOthers, setResting, YIELD_EVENT } from './one-clip';
+import { holdsLastFrame, pictureSeconds, positionSeconds, timelineSeconds, type Tail } from './timeline';
 import { CaptionToggle, PlayerCaptions } from './captions/PlayerCaptions';
 import './content.css';
 
@@ -23,6 +24,11 @@ export interface ClipPlayerProps {
   talking?: boolean;
   /** The sound of a faceless clip, its own track, started with the clip. */
   audioUrl?: string | null;
+  /**
+   * The sound is a song excerpt, not a part of the clip: it runs on while the clip loops under it.
+   * Without it the sound belongs to the clip, and picture and sound share one timeline.
+   */
+  soundRunsOn?: boolean;
   /** A live preview's sound bed: its own track, quiet under the voice. */
   bedUrl?: string | null;
   cues?: readonly CaptionCue[];
@@ -67,7 +73,9 @@ function IconButton({ label, pressed, onClick, children }: { label: string; pres
 /**
  * A clip in the phone frame with its bar of controls: play and pause, the sound, the clock, the
  * captions, full screen. The line along the foot of the frame shows the position and can be
- * dragged. The clip loops; the sound never starts on its own. Under reduced motion the clip does
+ * dragged. The clip loops; the sound never starts on its own. Picture and sound share one
+ * timeline (timeline.ts): when the sound is longer than the picture, the picture rests on its
+ * last frame until the sound has ended, and both start again together. Under reduced motion the clip does
  * not start on its own either: it rests on its poster or first frame until Play is pressed.
  */
 export function ClipPlayer({
@@ -78,6 +86,7 @@ export function ClipPlayer({
   tagsHidden = false,
   talking = false,
   audioUrl = null,
+  soundRunsOn = false,
   bedUrl = null,
   cues = [],
   captionStyle = STUDIO_CAPTIONS,
@@ -99,6 +108,13 @@ export function ClipPlayer({
   const bedRef = useRef<HTMLAudioElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
   const sound = useRef(false);
+  // One timeline for picture and sound (timeline.ts). `total` is its length once the lengths are
+  // known; `tail` is set while the picture rests on its last frame and the sound finishes.
+  const [hold, setHold] = useState(false);
+  const total = useRef(0);
+  const tail = useRef<Tail | null>(null);
+  // The timeline's position in seconds, for the captions: it runs on while the picture rests.
+  const clockRef = useRef({ currentTime: 0 });
   const notify = useRef(onSoundChange);
   notify.current = onSoundChange;
 
@@ -123,24 +139,45 @@ export function ClipPlayer({
 
   // The separate tracks of a faceless clip: the spoken lines or the song, and the bed.
   const tracks = () => [audioRef.current, bedRef.current].filter((track): track is HTMLAudioElement => track !== null);
-  // A track longer than the clip (a song excerpt) keeps running while the clip loops under it.
-  const runsOn = (track: HTMLAudioElement, video: HTMLVideoElement) => Number.isFinite(track.duration) && track.duration > video.duration + 1;
+  // A song excerpt keeps running while the clip loops under it: it is not on the clip's timeline.
+  const runsOn = (track: HTMLAudioElement) => soundRunsOn && track === audioRef.current;
+  const position = (video: HTMLVideoElement) => positionSeconds(video.currentTime, video.duration, tail.current, performance.now());
+  const running = (video: HTMLVideoElement) => (tail.current ? tail.current.running : !video.paused);
   // Puts every track at the clip's position and, with the sound on and the clip running, plays it.
   const follow = (video: HTMLVideoElement) => {
+    const at = position(video);
     for (const track of tracks()) {
-      const over = Number.isFinite(track.duration) && video.currentTime >= track.duration;
-      if (!runsOn(track, video)) {
-        if (over) {
+      if (!runsOn(track)) {
+        if (Number.isFinite(track.duration) && at >= track.duration) {
           track.pause();
           continue;
         }
-        track.currentTime = video.currentTime;
+        track.currentTime = at;
       }
-      if (sound.current && !video.paused) void track.play().catch(() => undefined);
+      if (sound.current && running(video)) void track.play().catch(() => undefined);
     }
   };
+  // The timeline is as long as the longer of the picture and the sound that belongs to it.
+  const measure = () => {
+    const video = videoRef.current;
+    if (!video || !(video.duration > 0)) return;
+    const length = timelineSeconds(video.duration, tracks().filter((track) => !runsOn(track)).map((track) => track.duration));
+    total.current = length;
+    setHold(holdsLastFrame(video.duration, length));
+  };
+  const setTail = (video: HTMLVideoElement, next: Tail | null) => {
+    tail.current = next;
+    setResting(video, next !== null && next.running);
+  };
+  // Picture and sound start again together, from the start.
+  const restart = (video: HTMLVideoElement) => {
+    setTail(video, null);
+    video.currentTime = 0;
+    for (const track of tracks()) if (!runsOn(track)) track.currentTime = 0;
+    void video.play().catch(() => undefined);
+  };
 
-  // The clip's own clock draws the position line (a transform, no render) and the clock (once a second).
+  // The timeline's clock draws the position line (a transform, no render) and the clock (once a second).
   useEffect(() => {
     let frame = 0;
     let shown = -1;
@@ -148,14 +185,22 @@ export function ClipPlayer({
     const tick = () => {
       const video = videoRef.current;
       if (video && video.duration > 0) {
-        if (fillRef.current) fillRef.current.style.transform = `scaleX(${Math.min(1, video.currentTime / video.duration).toFixed(4)})`;
-        // The clip went back to its start: the tracks go with it.
-        if (video.currentTime + 0.25 < last) follow(video);
-        last = video.currentTime;
-        const now = Math.floor(video.currentTime);
+        const length = total.current > 0 ? total.current : video.duration;
+        const at = position(video);
+        clockRef.current.currentTime = at;
+        if (fillRef.current) fillRef.current.style.transform = `scaleX(${Math.min(1, at / length).toFixed(4)})`;
+        if (tail.current && at >= length) {
+          // The sound has ended: one loop point for both.
+          restart(video);
+        } else if (at + 0.25 < last) {
+          // The clip went back to its start: the tracks go with it.
+          follow(video);
+        }
+        last = at;
+        const now = Math.floor(at);
         if (now !== shown) {
           shown = now;
-          setTime({ now, total: Math.round(video.duration) });
+          setTime({ now, total: Math.round(length) });
         }
       }
       frame = requestAnimationFrame(tick);
@@ -163,6 +208,27 @@ export function ClipPlayer({
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, []);
+
+  // Another clip started while this one rested on its last frame: this one stops.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return undefined;
+    const stop = () => {
+      const rest = tail.current;
+      if (!rest || !rest.running) return;
+      setTail(video, { since: performance.now(), elapsed: rest.elapsed + (performance.now() - rest.since) / 1000, running: false });
+      for (const track of tracks()) track.pause();
+      setPlaying(false);
+    };
+    video.addEventListener(YIELD_EVENT, stop);
+    return () => video.removeEventListener(YIELD_EVENT, stop);
+  }, [url]);
+  // A new clip starts its timeline from nothing.
+  useEffect(() => {
+    tail.current = null;
+    total.current = 0;
+    setHold(false);
+  }, [url, audioUrl, bedUrl]);
 
   useEffect(() => {
     const changed = () => setFull(document.fullscreenElement !== null && document.fullscreenElement === rootRef.current);
@@ -180,6 +246,7 @@ export function ClipPlayer({
     if (!video) return;
     if (soundOn) return silence(video);
     // From the start, so the lines are heard whole.
+    setTail(video, null);
     video.currentTime = 0;
     if (talking) video.muted = false;
     for (const track of tracks()) {
@@ -195,25 +262,56 @@ export function ClipPlayer({
   const togglePlay = () => {
     const video = videoRef.current;
     if (!video) return;
+    const rest = tail.current;
+    if (rest) {
+      // The picture rests on its last frame: play and pause act on the rest of the timeline.
+      const now = performance.now();
+      if (rest.running) {
+        setTail(video, { since: now, elapsed: rest.elapsed + (now - rest.since) / 1000, running: false });
+        for (const track of tracks()) track.pause();
+        setPlaying(false);
+      } else {
+        pauseOthers(video);
+        setTail(video, { since: now, elapsed: rest.elapsed, running: true });
+        setPlaying(true);
+        follow(video);
+      }
+      return;
+    }
     if (video.paused) void video.play().catch(() => undefined);
     else video.pause();
   };
+  const length = (video: HTMLVideoElement) => (total.current > 0 ? total.current : video.duration);
   const seek = (seconds: number) => {
     const video = videoRef.current;
     if (!video || !(video.duration > 0)) return;
-    video.currentTime = Math.max(0, Math.min(video.duration - 0.05, seconds));
+    const to = Math.max(0, Math.min(length(video) - 0.05, seconds));
+    const was = running(video);
+    if (holdsLastFrame(video.duration, length(video)) && to >= video.duration - 0.05) {
+      // Past the end of the picture: it shows its last frame and the sound goes on from there.
+      video.pause();
+      video.currentTime = pictureSeconds(to, video.duration);
+      setTail(video, { since: performance.now(), elapsed: Math.max(0, to - video.duration), running: was });
+      setPlaying(was);
+    } else {
+      const rested = tail.current !== null;
+      setTail(video, null);
+      video.currentTime = to;
+      if (rested && was) void video.play().catch(() => undefined);
+    }
     follow(video);
   };
   const seekAt = (event: PointerEvent<HTMLDivElement>) => {
     const video = videoRef.current;
     if (!video || !(video.duration > 0)) return;
     const box = event.currentTarget.getBoundingClientRect();
-    seek(((event.clientX - box.left) / box.width) * video.duration);
+    seek(((event.clientX - box.left) / box.width) * length(video));
   };
   const seekKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const video = videoRef.current;
     if (!video) return;
-    const to = { ArrowLeft: video.currentTime - 1, ArrowRight: video.currentTime + 1, Home: 0, End: video.duration }[event.key];
+    const at = position(video);
+    const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: length(video) }[event.key];
     if (to === undefined) return;
     event.preventDefault();
     seek(to);
@@ -238,22 +336,32 @@ export function ClipPlayer({
               src={url}
               poster={poster ?? undefined}
               muted={!talking || !soundOn}
-              loop
+              // With a sound longer than the picture the loop is the timeline's, not the element's.
+              loop={!hold}
               preload="auto"
               playsInline
               disablePictureInPicture
               controlsList="nodownload noplaybackrate noremoteplayback"
               onContextMenu={(event) => event.preventDefault()}
               onClick={togglePlay}
+              onLoadedMetadata={measure}
               onPlay={(event) => {
+                setTail(event.currentTarget, null);
                 setPlaying(true);
                 follow(event.currentTarget);
                 // Never two clips at once: the one that starts stops the others.
                 pauseOthers(event.currentTarget);
               }}
-              onPause={() => {
+              onPause={(event) => {
+                // The picture reached its end and the sound has more to say: that is not a pause.
+                if (event.currentTarget.ended && holdsLastFrame(event.currentTarget.duration, total.current)) return;
+                if (tail.current) return;
                 setPlaying(false);
                 for (const track of tracks()) track.pause();
+              }}
+              onEnded={(event) => {
+                // Only without the element's own loop: the picture rests on its last frame until the sound ends.
+                if (!tail.current) setTail(event.currentTarget, { since: performance.now(), elapsed: 0, running: true });
               }}
               aria-label={label}
               className="h-full w-full cursor-pointer object-cover"
@@ -264,7 +372,7 @@ export function ClipPlayer({
               <Play />
             </span>
           ) : null}
-          {captioned ? <PlayerCaptions media={videoRef} cues={cues} style={captionStyle} /> : null}
+          {captioned ? <PlayerCaptions media={clockRef} cues={cues} style={captionStyle} /> : null}
           {/* With captions on, the on-screen texts stay on the card and leave the frame. */}
           {!captioned && onScreenText.length > 0 ? (
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[6%] flex flex-col items-center gap-1 px-3">
@@ -311,8 +419,8 @@ export function ClipPlayer({
         </PhoneFrame>
 
         {/* The sound of a faceless clip is on separate tracks that follow the clip; the clip itself stays muted. */}
-        {!talking && audioUrl ? <audio ref={audioRef} src={audioUrl} preload="metadata" /> : null}
-        {!talking && bedUrl ? <audio ref={bedRef} src={bedUrl} preload="metadata" /> : null}
+        {!talking && audioUrl ? <audio ref={audioRef} src={audioUrl} preload="metadata" onLoadedMetadata={measure} /> : null}
+        {!talking && bedUrl ? <audio ref={bedRef} src={bedUrl} preload="metadata" onLoadedMetadata={measure} /> : null}
 
         <div className="clip-bar w-full">
           <div className="lift-1 flex h-10 items-center gap-0.5 rounded-md px-1">

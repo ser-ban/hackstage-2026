@@ -211,6 +211,8 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     // A lighter clip and the camera drift, only where the runtime has ffmpeg; without it, as before.
     transcode: options.preview ? (options.preview.transcode ?? null) : clipTranscoder(),
     clipSeconds: clipSeconds(options.env?.FAL_VIDEO_SECONDS),
+    // The longest clip the video model is asked for when the voice needs it (FAL_VIDEO_MAX_SECONDS, default 10).
+    maxClipSeconds: options.env?.FAL_VIDEO_MAX_SECONDS ? clipSeconds(options.env.FAL_VIDEO_MAX_SECONDS) : undefined,
     musicDir,
     // The talking-video model, and the public address a model fetches a file from.
     talk: options.preview?.talk !== undefined ? options.preview.talk : fromEnv.talk,
