@@ -21,6 +21,7 @@ export const copy = {
   approveError: 'The concept could not be approved.',
   refetchError: 'The content plan could not be refreshed.',
   hook: 'Hook',
+  voiceover: 'What you say',
   onScreen: 'On screen',
   caption: 'Caption',
   sound: 'Sound',
@@ -54,6 +55,7 @@ export const studioCopy = {
   language: 'Concept language',
   output: 'Output',
   strategyOnly: 'Strategy only',
+  strategyAndPreview: 'Strategy and an AI-generated preview',
   submit: 'Write the strategy',
   findCreators: 'Find creators for this song',
   loading: 'Writing three concepts for this song.',
@@ -61,4 +63,16 @@ export const studioCopy = {
   error: 'The strategy could not be written.',
   resultTitle: (song: string) => `Concepts for ${song}`,
   resultNote: 'Creators film these with the song. No concept shows the artist.',
+} as const;
+
+// Layer 2: the generated preview. Strings come verbatim from docs/15-content-addon.md (rule 4, section 5).
+export const previewCopy = {
+  generate: 'Generate preview',
+  rendering: 'Rendering preview.',
+  takes: 'This takes about two minutes.',
+  label: 'AI-generated preview. Fictional example. Not published.',
+  saved: 'Saved run.',
+  failed: 'Preview failed.',
+  retry: 'Try again',
+  startError: 'The preview could not be started.',
 } as const;

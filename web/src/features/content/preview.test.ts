@@ -1,19 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { previewOffered, PREVIEW_AVAILABLE } from './preview';
+import type { ContentPreview } from '@shared/contracts';
+import { previewOffered, previewShown } from './preview';
+
+const preview = (over: Partial<ContentPreview> = {}): ContentPreview => ({ status: 'none', kind: null, url: null, posterUrl: null, saved: false, available: true, ...over });
+const plan = (over: Partial<ContentPreview> = {}) => ({ mediaPolicy: 'preview_allowed', approvedConceptId: 'k2', preview: preview(over) }) as const;
 
 describe('previewOffered', () => {
-  const allowed = { mediaPolicy: 'preview_allowed', approvedConceptId: 'k2' } as const;
-
-  it('needs the manager switch, the approved concept and a faceless format, all three', () => {
-    expect(previewOffered(allowed, { id: 'k2', previewable: true }, true)).toBe(true);
-    expect(previewOffered(allowed, { id: 'k2', previewable: false }, true)).toBe(false);
-    expect(previewOffered(allowed, { id: 'k1', previewable: true }, true)).toBe(false);
-    expect(previewOffered({ ...allowed, mediaPolicy: 'strategy_only' }, { id: 'k2', previewable: true }, true)).toBe(false);
-    expect(previewOffered({ ...allowed, approvedConceptId: null }, { id: 'k2', previewable: true }, true)).toBe(false);
+  it('needs the manager switch, the approved concept, a faceless format and a server that can do it', () => {
+    expect(previewOffered(plan(), { id: 'k2', previewable: true })).toBe(true);
+    expect(previewOffered(plan(), { id: 'k2', previewable: false })).toBe(false);
+    expect(previewOffered(plan(), { id: 'k1', previewable: true })).toBe(false);
+    expect(previewOffered(plan({ available: false }), { id: 'k2', previewable: true })).toBe(false);
+    expect(previewOffered({ ...plan(), mediaPolicy: 'strategy_only' }, { id: 'k2', previewable: true })).toBe(false);
+    expect(previewOffered({ ...plan(), approvedConceptId: null }, { id: 'k2', previewable: true })).toBe(false);
   });
+});
 
-  it('is never offered while layer 2 is not built', () => {
-    expect(PREVIEW_AVAILABLE).toBe(false);
-    expect(previewOffered(allowed, { id: 'k2', previewable: true })).toBe(false);
+describe('previewShown', () => {
+  it('shows a running or finished preview even when a new one cannot be started', () => {
+    expect(previewShown(plan({ available: false }), { id: 'k2', previewable: true })).toBe(false);
+    expect(previewShown(plan({ available: false, status: 'rendering', kind: 'video' }), { id: 'k2', previewable: true })).toBe(true);
+    expect(previewShown(plan({ available: false, status: 'ready', kind: 'video', url: '/x.mp4' }), { id: 'k2', previewable: true })).toBe(true);
+    expect(previewShown(plan(), { id: 'k2', previewable: true })).toBe(true);
+    expect(previewShown(plan({ status: 'ready' }), { id: 'k1', previewable: true })).toBe(false);
+    expect(previewShown({ ...plan({ status: 'ready' }), mediaPolicy: 'strategy_only' }, { id: 'k2', previewable: true })).toBe(false);
   });
 });

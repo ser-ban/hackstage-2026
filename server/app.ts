@@ -17,7 +17,7 @@ import { Matcher } from "./match/matcher";
 import { registerAdminRoutes } from "./routes/admin";
 import { registerBriefRoutes } from "./routes/briefs";
 import { registerCampaignRoutes } from "./routes/campaigns";
-import { registerContentRoutes } from "./routes/content";
+import { registerContentRoutes, type ContentRouteOptions } from "./routes/content";
 import { registerCreatorRoutes } from "./routes/creators";
 import { registerOfferRoutes } from "./routes/offers";
 import { registerSystemRoutes } from "./routes/system";
@@ -45,6 +45,8 @@ export interface AppOptions {
   committedCache?: boolean;
   /** Timeouts of the two model calls. Tests shorten them. */
   timeouts?: CallTimeouts;
+  /** Layer 2 of the content add-on: scripted preview adapters and short timings, for tests. */
+  preview?: ContentRouteOptions["preview"];
 }
 
 const DEFAULT_WEB_DIST = fileURLToPath(new URL("../web/dist", import.meta.url));
@@ -123,7 +125,7 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   registerBriefRoutes(app, ctx);
   registerCreatorRoutes(app, ctx);
   registerOfferRoutes(app, ctx);
-  registerContentRoutes(app, ctx, { dataDir, savedRuns: options.committedCache });
+  registerContentRoutes(app, ctx, { dataDir, savedRuns: options.committedCache, env, persistDir: options.persistDir, preview: options.preview });
   registerCampaignRoutes(app, ctx);
   registerAdminRoutes(app, ctx);
 

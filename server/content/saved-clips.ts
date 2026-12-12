@@ -1,0 +1,84 @@
+// Saved preview clips: the stage shows the same clip every time. The mp4s and their stills are
+// committed under data/media/ with a manifest that ties each one to a plan, a concept and the
+// prompt versions it was made with. A clip answers only for exactly that concept: when the
+// concept's text or a prompt version has changed, the clip is ignored.
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { z } from "zod";
+import type { Concept } from "../../shared/contracts";
+import { CONTENT_PROMPT_VERSION } from "./prompt";
+import { SCENE_PROMPT_VERSION } from "./preview-scene";
+
+export const MEDIA_FOLDER = "media";
+export const MEDIA_MANIFEST = "manifest.json";
+const FILE_NAME = /^[A-Za-z0-9_-]{1,80}\.(mp4|jpg)$/;
+
+export const SavedClipSchema = z.object({
+  /** The plan: an offer id, or the studio key (`studio_en_morenito`). */
+  key: z.string().min(1),
+  conceptId: z.enum(["k1", "k2", "k3"]),
+  /** Hash of the concept's format, hook and beats. */
+  conceptHash: z.string(),
+  contentPromptVersion: z.string(),
+  scenePromptVersion: z.string(),
+  file: z.string().regex(FILE_NAME),
+  poster: z.string().regex(FILE_NAME).nullable(),
+  savedAt: z.string(),
+  madeWith: z.string(),
+});
+export type SavedClip = z.infer<typeof SavedClipSchema>;
+export const MediaManifestSchema = z.object({ clips: z.array(SavedClipSchema) });
+
+/** Changes when the part of a concept the footage was made from changes. */
+export function conceptHash(concept: Pick<Concept, "format" | "hook" | "beats">): string {
+  return createHash("sha256").update(JSON.stringify([concept.format, concept.hook, concept.beats])).digest("hex").slice(0, 32);
+}
+
+export function isMediaFileName(name: string): boolean {
+  return FILE_NAME.test(name);
+}
+
+export class SavedClips {
+  private readonly clips: SavedClip[] = [];
+  readonly dir: string;
+
+  constructor(dataDir: string | null) {
+    this.dir = dataDir ? path.join(dataDir, MEDIA_FOLDER) : "";
+    const file = dataDir ? path.join(this.dir, MEDIA_MANIFEST) : "";
+    if (!file || !existsSync(file)) return;
+    try {
+      for (const clip of MediaManifestSchema.parse(JSON.parse(readFileSync(file, "utf8"))).clips) {
+        if (clip.contentPromptVersion !== CONTENT_PROMPT_VERSION || clip.scenePromptVersion !== SCENE_PROMPT_VERSION) {
+          console.warn(`[content] saved clip ${clip.file} was made with other prompts: ignored.`);
+          continue;
+        }
+        if (!existsSync(path.join(this.dir, clip.file))) {
+          console.warn(`[content] saved clip ${clip.file} is in the manifest but not on disk: ignored.`);
+          continue;
+        }
+        this.clips.push(clip);
+      }
+    } catch (error) {
+      console.warn("[content] data/media/manifest.json could not be read: no saved clips.", error instanceof Error ? error.message.slice(0, 200) : error);
+    }
+  }
+
+  get size(): number {
+    return this.clips.length;
+  }
+
+  /** The saved clip of exactly this concept of this plan, or null. */
+  find(key: string, concept: Concept): SavedClip | null {
+    return this.clips.find((clip) => clip.key === key && clip.conceptId === concept.id && clip.conceptHash === conceptHash(concept)) ?? null;
+  }
+
+  /** True when any clip is saved for this plan key. */
+  hasKey(key: string): boolean {
+    return this.clips.some((clip) => clip.key === key);
+  }
+
+  has(file: string): boolean {
+    return this.clips.some((clip) => clip.file === file || clip.poster === file);
+  }
+}

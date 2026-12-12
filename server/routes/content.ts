@@ -1,39 +1,126 @@
 // The content plan of an accepted offer (docs/15-content-addon.md section 3): read (created on
-// the first call), the manager's actions (approve once, the media policy), preview (layer 2, not
-// built: refused or unavailable). And the song studio of section 10: POST /api/studio/plan.
-import type { FastifyInstance } from "fastify";
+// the first call), the manager's actions (approve once, the media policy), and the generated
+// preview of layer 2. The song studio of section 10: its plan, and the preview of one of its
+// concepts. And the route that serves the preview clips and their stills.
+import { createReadStream, existsSync, statSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import type { FastifyInstance, FastifyReply } from "fastify";
+import { nanoid } from "nanoid";
 import {
   ContentPlanActionRequestSchema,
   ContentPlanSchema,
   ContentPreviewRequestSchema,
   StudioPlanRequestSchema,
   StudioPlanSchema,
+  StudioPreviewAvailabilitySchema,
+  StudioPreviewRequestSchema,
+  STUDIO_PRESET,
+  type Concept,
+  type ContentPlan,
   type Offer,
+  type StudioPlan,
 } from "../../shared/contracts";
 import { conceptGenerator } from "../content/generate";
-import { contentInputFor } from "../content/input";
+import { contentInputFor, type ContentInput, type SongInput } from "../content/input";
 import { ContentPlanStore } from "../content/plans";
-import { SavedRuns } from "../content/saved-runs";
-import { studioPlan } from "../content/studio";
+import { previewAdaptersFromEnv, type ImageAdapter, type VideoAdapter } from "../content/preview-adapters";
+import { MEDIA_ROUTE, NO_PREVIEW, PreviewRunner, type StartResult } from "../content/preview-runner";
+import type { SceneContext } from "../content/preview-scene";
+import { isMediaFileName, SavedClips } from "../content/saved-clips";
+import { savedRunKey, SavedRuns } from "../content/saved-runs";
+import { songInputFor, studioPlan, StudioPlanStore } from "../content/studio";
 import { checked, HttpError, parseBody, type AppContext } from "../context";
 
 const RESET_PATH = "/api/admin/reset";
 
 export interface ContentRouteOptions {
-  /** Folder that holds cache/content/ with the saved runs. Absent: no saved runs. */
+  /** Folder that holds cache/content/ with the saved runs and media/ with the saved clips. Absent: none. */
   dataDir?: string;
-  /** Read the saved runs at boot. Default true; tests of the model call turn it off. */
+  /** Read the saved runs and clips at boot. Default true; tests of the model call turn it off. */
   savedRuns?: boolean;
+  /** Where OPENAI_API_KEY, AI_IMAGE_MODEL, FAL_KEY and FAL_VIDEO_ENDPOINT are read from. */
+  env?: Record<string, string | undefined>;
+  /** Live clips are written to <persistDir>/preview-media, else to the OS temp folder. */
+  persistDir?: string;
+  /** Layer 2 overrides, for tests: scripted adapters and short timings. */
+  preview?: {
+    image?: ImageAdapter | null;
+    video?: VideoAdapter | null;
+    pollMs?: number;
+    capMs?: number;
+    ceiling?: number;
+    runtimeDir?: string;
+  };
 }
 
 // The model-backed routes share the limit of the brief endpoints.
 const MODEL_ROUTE = { config: { rateLimit: { max: 20, timeWindow: 60_000 } } };
 
+const UNAVAILABLE: Record<Extract<StartResult, { ok: false }>["reason"], string> = {
+  unavailable: "No preview is available for this content plan.",
+  switched_off: "Generated previews are switched off right now. Saved clips still play.",
+  ceiling: "The limit of generated previews for this session is reached.",
+};
+
+/** What the footage is for, and the names that must not reach the image and video models. */
+function dealScene(input: ContentInput): SceneContext {
+  return {
+    subject: `a short creator clip for a product. The brief: "${input.brief.title}". Show the product as a plain unlabelled item of that kind.`,
+    never: [input.brandName, input.profile.name],
+  };
+}
+
+function songScene(input: SongInput): SceneContext {
+  return {
+    subject: `a short clip a creator films while a song plays. The mood of the song: ${input.mood}.`,
+    never: [input.artist, input.label, input.song],
+  };
+}
+
+function sendMedia(reply: FastifyReply, file: string, range: string | undefined): FastifyReply {
+  const size = statSync(file).size;
+  const type = file.endsWith(".mp4") ? "video/mp4" : "image/jpeg";
+  reply.header("content-type", type).header("accept-ranges", "bytes").header("cache-control", "public, max-age=3600");
+  const match = range ? /^bytes=(\d*)-(\d*)$/.exec(range.trim()) : null;
+  if (match && (match[1] !== "" || match[2] !== "")) {
+    // "bytes=a-b", "bytes=a-" or the last n bytes with "bytes=-n".
+    const start = match[1] === "" ? Math.max(0, size - Number(match[2])) : Number(match[1]);
+    const end = match[1] === "" || match[2] === "" ? size - 1 : Math.min(Number(match[2]), size - 1);
+    if (start > end || start >= size) {
+      return reply.code(416).header("content-range", `bytes */${size}`).send();
+    }
+    return reply
+      .code(206)
+      .header("content-range", `bytes ${start}-${end}/${size}`)
+      .header("content-length", end - start + 1)
+      .send(createReadStream(file, { start, end }));
+  }
+  return reply.header("content-length", size).send(createReadStream(file));
+}
+
 export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, options: ContentRouteOptions = {}): void {
-  const saved = options.dataDir && (options.savedRuns ?? true) ? SavedRuns.load(options.dataDir) : null;
+  const useSaved = Boolean(options.dataDir) && (options.savedRuns ?? true);
+  const saved = useSaved ? SavedRuns.load(options.dataDir as string) : null;
   // Model call 3: a saved run, else the model when it is live, else the templates.
   const generate = conceptGenerator({ ai: ctx.ai, saved });
   const plans = new ContentPlanStore(Date.now, generate);
+  const studioPlans = new StudioPlanStore();
+
+  // Layer 2: saved clips, and live jobs when the keys and the two model variables exist.
+  const savedClips = new SavedClips(useSaved ? (options.dataDir as string) : null);
+  const fromEnv = previewAdaptersFromEnv(options.env ?? {});
+  const runtimeDir = options.preview?.runtimeDir ?? path.join(options.persistDir ?? os.tmpdir(), "preview-media");
+  const runner = new PreviewRunner({
+    ai: ctx.ai,
+    image: options.preview?.image !== undefined ? options.preview.image : fromEnv.image,
+    video: options.preview?.video !== undefined ? options.preview.video : fromEnv.video,
+    saved: savedClips,
+    runtimeDir,
+    pollMs: options.preview?.pollMs,
+    capMs: options.preview?.capMs,
+    ceiling: options.preview?.ceiling,
+  });
 
   /** 404 for an unknown offer, 409 `not_accepted` unless it is accepted. */
   const acceptedOffer = (id: string): Offer => {
@@ -45,17 +132,36 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     return offer;
   };
 
-  // Reset clears the plans with the offers. The plans live in this file's store, so the reset
+  /** The plan as it is sent: `preview.available` says whether the control may exist right now. */
+  const shown = (plan: ContentPlan): ContentPlan => {
+    const approved = plan.concepts.find((concept) => concept.id === plan.approvedConceptId);
+    const idle = plan.preview.status === "none" || plan.preview.status === "failed";
+    const available = plan.mediaPolicy === "preview_allowed" && idle && approved !== undefined && runner.available(plan.offerId, approved);
+    return { ...plan, preview: { ...plan.preview, available } };
+  };
+
+  const shownStudio = (plan: StudioPlan, input: SongInput): StudioPlan => {
+    const idle = !plan.preview || plan.preview.status === "none" || plan.preview.status === "failed";
+    const key = savedRunKey(input);
+    const previewAvailableFor =
+      plan.mediaPolicy === "preview_allowed" && idle ? plan.concepts.filter((concept) => runner.available(key, concept)).map((concept) => concept.id) : [];
+    return { ...plan, previewAvailableFor };
+  };
+
+  // Reset clears the plans with the offers. The plans live in this file's stores, so the reset
   // is observed here rather than in the admin route.
   app.addHook("onResponse", async (request, reply) => {
-    if (request.method === "POST" && request.url.split("?")[0] === RESET_PATH && reply.statusCode === 200) plans.clear();
+    if (request.method === "POST" && request.url.split("?")[0] === RESET_PATH && reply.statusCode === 200) {
+      plans.clear();
+      studioPlans.clear();
+    }
   });
 
   app.get("/api/offers/:id/content-plan", async (request) => {
     const { id } = request.params as { id: string };
     const offer = acceptedOffer(id);
     const plan = await plans.getOrCreate(contentInputFor(offer, ctx.dataset));
-    return checked(ctx, ContentPlanSchema, plan, "GET /api/offers/:id/content-plan", true);
+    return checked(ctx, ContentPlanSchema, shown(plan), "GET /api/offers/:id/content-plan", true);
   });
 
   app.post("/api/offers/:id/content-plan/actions", async (request) => {
@@ -66,44 +172,126 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     // The brand never acts on the plan, before or after the manager has.
     if (body.actor !== "manager") {
       const message = body.type === "approve" ? "Only the manager approves a concept." : "Only the manager allows a generated preview.";
-      throw new HttpError(409, "not_your_turn", message, { plan: current });
+      throw new HttpError(409, "not_your_turn", message, { plan: shown(current) });
     }
     if (body.type === "set_media_policy") {
       const plan = plans.setMediaPolicy(id, body.mediaPolicy);
       if (plan === null) throw new HttpError(409, "invalid_transition", "The content plan was reset. Open it again.");
-      return checked(ctx, ContentPlanSchema, plan, "POST /api/offers/:id/content-plan/actions", true);
+      return checked(ctx, ContentPlanSchema, shown(plan), "POST /api/offers/:id/content-plan/actions", true);
     }
     const result = plans.approve(id, body.conceptId);
     if (result === null) throw new HttpError(409, "invalid_transition", "The content plan was reset. Open it again.");
-    if (!result.ok) throw new HttpError(409, result.code, result.message, { plan: result.plan });
-    return checked(ctx, ContentPlanSchema, result.plan, "POST /api/offers/:id/content-plan/actions", true);
+    if (!result.ok) throw new HttpError(409, result.code, result.message, { plan: shown(result.plan) });
+    return checked(ctx, ContentPlanSchema, shown(result.plan), "POST /api/offers/:id/content-plan/actions", true);
   });
 
   // Layer 2. Generation is opt-in: the endpoint refuses until the manager has allowed a preview.
-  // After that it needs an approved concept, and then a provider or a saved clip, which do not
-  // exist yet, so the last answer is always "unavailable" and the web renders no button.
-  app.post("/api/offers/:id/content-plan/preview", async (request) => {
+  // Then it needs an approved concept, and that concept must be faceless (`previewable`). A saved
+  // clip answers `ready` at once; otherwise a live job starts and the plan moves through `queued`
+  // and `rendering` to `ready` or `failed`. Either side may ask; the other sees it through the poll.
+  app.post("/api/offers/:id/content-plan/preview", MODEL_ROUTE, async (request) => {
     const { id } = request.params as { id: string };
     parseBody(ContentPreviewRequestSchema, request.body);
     const offer = acceptedOffer(id);
-    const plan = await plans.getOrCreate(contentInputFor(offer, ctx.dataset));
+    const input = contentInputFor(offer, ctx.dataset);
+    const plan = await plans.getOrCreate(input);
     if (plan.mediaPolicy !== "preview_allowed") {
-      throw new HttpError(409, "preview_not_allowed", "The manager has not allowed generated media for this deal.", { plan });
+      throw new HttpError(409, "preview_not_allowed", "The manager has not allowed generated media for this deal.", { plan: shown(plan) });
     }
     if (plan.approvedConceptId === null) {
-      throw new HttpError(409, "not_approved", "A preview needs an approved concept.", { plan });
+      throw new HttpError(409, "not_approved", "A preview needs an approved concept.", { plan: shown(plan) });
     }
-    // A generated preview is always faceless: only a concept whose format is faceless has one.
-    const approved = plan.concepts.find((concept) => concept.id === plan.approvedConceptId);
-    if (!approved?.previewable) {
-      throw new HttpError(409, "not_previewable", "The approved concept puts the creator on camera; a generated preview is faceless.", { plan });
+    const approved = plan.concepts.find((concept) => concept.id === plan.approvedConceptId) as Concept;
+    if (!approved.previewable) {
+      throw new HttpError(409, "not_previewable", "The approved concept puts the creator on camera; a generated preview is faceless.", { plan: shown(plan) });
     }
-    throw new HttpError(409, "preview_unavailable", "No preview is available for this content plan.", { plan });
+    // One job per plan at a time; a finished preview is not made twice.
+    const busy = plan.preview.status === "queued" || plan.preview.status === "rendering" || runner.isRunning(id);
+    if (!busy && plan.preview.status !== "ready") {
+      const started = runner.start({
+        planKey: id,
+        savedKey: id,
+        concept: approved,
+        context: dealScene(input),
+        update: (preview) => plans.setPreview(id, plan.createdAt, preview),
+      });
+      if (!started.ok) throw new HttpError(409, "preview_unavailable", UNAVAILABLE[started.reason], { plan: shown(plan) });
+    }
+    return checked(ctx, ContentPlanSchema, shown(plans.get(id) ?? plan), "POST /api/offers/:id/content-plan/preview", true);
   });
 
   // The song studio (section 10): a song in, three concepts for creators out. No offer involved.
+  // The answer is kept under `planId` so a preview can be asked for one of its concepts.
   app.post("/api/studio/plan", MODEL_ROUTE, async (request) => {
     const body = parseBody(StudioPlanRequestSchema, request.body);
-    return checked(ctx, StudioPlanSchema, await studioPlan(body, generate), "POST /api/studio/plan", true);
+    const input = songInputFor(body);
+    const planId = `sp_${nanoid(10)}`;
+    const plan: StudioPlan = {
+      ...(await studioPlan(body, generate)),
+      planId,
+      mediaPolicy: body.output ?? "strategy_only",
+      preview: NO_PREVIEW,
+      previewConceptId: null,
+    };
+    studioPlans.add(planId, plan, input);
+    return checked(ctx, StudioPlanSchema, shownStudio(plan, input), "POST /api/studio/plan", true);
+  });
+
+  const studioEntry = (planId: string) => {
+    const entry = studioPlans.get(planId);
+    if (!entry) throw new HttpError(404, "not_found", "This studio plan is no longer kept. Write the strategy again.");
+    return entry;
+  };
+
+  // Whether the output choice with a preview is offered at all: a live provider, or a saved clip
+  // for the preset song.
+  app.get("/api/studio/preview", async () => {
+    const live = runner.liveBlock() === null;
+    const preset = (["en", "ro"] as const).some((lang) => savedClips.hasKey(savedRunKey(songInputFor({ song: STUDIO_PRESET.song, mood: STUDIO_PRESET.mood, lang }))));
+    return checked(ctx, StudioPreviewAvailabilitySchema, { available: live || preset }, "GET /api/studio/preview", true);
+  });
+
+  app.get("/api/studio/plans/:planId", async (request) => {
+    const { planId } = request.params as { planId: string };
+    const { plan, input } = studioEntry(planId);
+    return checked(ctx, StudioPlanSchema, shownStudio(plan, input), "GET /api/studio/plans/:planId", true);
+  });
+
+  app.post("/api/studio/plans/:planId/preview", MODEL_ROUTE, async (request) => {
+    const { planId } = request.params as { planId: string };
+    const body = parseBody(StudioPreviewRequestSchema, request.body);
+    const { plan, input } = studioEntry(planId);
+    if (plan.mediaPolicy !== "preview_allowed") {
+      throw new HttpError(409, "preview_not_allowed", "This strategy was written as strategy only.", { plan: shownStudio(plan, input) });
+    }
+    const concept = plan.concepts.find((item) => item.id === body.conceptId) as Concept;
+    if (!concept.previewable) {
+      throw new HttpError(409, "not_previewable", "This concept puts the creator on camera; a generated preview is faceless.", { plan: shownStudio(plan, input) });
+    }
+    const status = plan.preview?.status ?? "none";
+    const busy = status === "queued" || status === "rendering" || runner.isRunning(planId);
+    if (!busy && !(status === "ready" && plan.previewConceptId === concept.id)) {
+      studioPlans.update(planId, { previewConceptId: concept.id });
+      const started = runner.start({
+        planKey: planId,
+        savedKey: savedRunKey(input),
+        concept,
+        context: songScene(input),
+        update: (preview) => studioPlans.update(planId, { preview, previewConceptId: concept.id }),
+      });
+      if (!started.ok) throw new HttpError(409, "preview_unavailable", UNAVAILABLE[started.reason], { plan: shownStudio(plan, input) });
+    }
+    const now = studioEntry(planId);
+    return checked(ctx, StudioPlanSchema, shownStudio(now.plan, now.input), "POST /api/studio/plans/:planId/preview", true);
+  });
+
+  // The clips and their stills: saved ones from data/media/, live ones from the runtime folder.
+  app.get(`${MEDIA_ROUTE}/:file`, async (request, reply) => {
+    const { file } = request.params as { file: string };
+    if (!isMediaFileName(file)) throw new HttpError(404, "not_found", "No such clip.");
+    const candidates = [savedClips.has(file) ? path.join(savedClips.dir, file) : null, path.join(runtimeDir, file)];
+    const found = candidates.find((candidate): candidate is string => candidate !== null && existsSync(candidate));
+    if (!found) throw new HttpError(404, "not_found", "No such clip.");
+    return sendMedia(reply, found, request.headers.range);
   });
 }

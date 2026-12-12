@@ -13,3 +13,7 @@ Human changes: none yet
 Sat 11:14 | Claude Code | generated
 On-camera formats and previewable: shared/contracts.ts (four formats, Concept.previewable), server/content/prompt.ts (prompt rewritten), guards.ts (format mix, song moment, name guard), templates.ts and song-templates.ts (new on-camera templates in Romanian and English), server/routes/content.ts (not_previewable), web/src/features/content/preview.ts, tests; docs/15-content-addon.md section 9 item 14. The four saved runs under data/cache/content/ were generated again (model output, not edited) and read against docs/16-copy-rules.md and the no-ai-slop SKILL.md
 Human changes: none yet
+
+Sat 11:40 | Claude Code | generated
+Layer 2 (server/content/preview-*.ts, saved-clips.ts, save-clip.ts, the preview and studio routes in server/routes/content.ts, web/src/features/content/PreviewPanel.tsx, preview.ts, the hooks, tests) and Concept.voiceover (contract, prompt, guards, templates, card). Model output committed, not edited: the four saved runs under data/cache/content/ (made again), and under data/media/ two five-second clips with their stills (still: OpenAI image API; motion: fal image-to-video; re-encoded with ffmpeg). docs/15-content-addon.md section 7 and section 9 items 15 and 16
+Human changes: none yet
