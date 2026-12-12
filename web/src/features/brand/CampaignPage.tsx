@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { EXAMPLE_BRAND } from '@/app/example-brand';
 import { useCampaignStore, useOffers, useShortlist } from '@/lib';
@@ -14,7 +14,14 @@ import { ShortlistBanners } from './ShortlistBanners';
 import { OfferDrawer } from './OfferDrawer';
 import { OfferTray } from './OfferTray';
 import { newBlock, type OfferBlockState } from './offer-blocks';
-import { Tracker } from './Tracker';
+import { Tracker, TRACKER_HEADING_ID } from './Tracker';
+
+/** Moves focus to an element once it is in the page (it may wait for a refetch). Keyboard users keep their place. */
+function focusWhenReady(id: string, tries = 20) {
+  const el = document.getElementById(id);
+  if (el) el.focus({ preventScroll: true });
+  else if (tries > 0) window.setTimeout(() => focusWhenReady(id, tries - 1), 100);
+}
 
 type Origin = { x: number; y: number; size: number };
 
@@ -65,6 +72,11 @@ export function CampaignPage() {
   const [tab, setTab] = useState<'roster' | 'index'>('roster');
 
   const own = campaignId === store.campaignId && store.shortlist !== null && store.brief !== null;
+  const listHeading = useRef<HTMLHeadingElement>(null);
+  // Arriving from the wait, focus starts at the list, not on the page body.
+  useEffect(() => {
+    if (own) listHeading.current?.focus({ preventScroll: true });
+  }, [own]);
   const identity = { name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact };
 
   if (!own || store.shortlist === null || store.brief === null) {
@@ -100,6 +112,8 @@ export function CampaignPage() {
     setDrawerOpen(false);
     setSelected(new Set());
     setBlocks({});
+    // The tray that opened the sheet is gone; focus goes to the tracker instead of the page body.
+    window.setTimeout(() => focusWhenReady(TRACKER_HEADING_ID), 0);
   };
 
   const doRetry = () =>
@@ -160,7 +174,9 @@ export function CampaignPage() {
           </div>
         ) : (
           <section className="flex flex-col gap-4">
-            <h2 className="m-0 text-h2 text-fg-1">{copy.listHeading}</h2>
+            <h2 ref={listHeading} tabIndex={-1} className="m-0 text-h2 text-fg-1 outline-none">
+              {copy.listHeading}
+            </h2>
             {retrying ? (
               <CardSkeletons />
             ) : (

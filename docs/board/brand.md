@@ -1,13 +1,15 @@
 # Board: BRAND (Octavian)
-Updated: Sat 12:50
+Updated: Sat 13:10
 
 ## Now
 Audit fixes REQ-lead-08 to 15 and REQ-lead-20 on main with this push, each checked in a browser at 1280 x 720 (860 for 11): two-column composer with the Field and its count line in view; wait with candidate line above the Field, Field 480 px, both captions above 720; Add to offer in the card header at y 446; 28 px amounts in totals and budget lines; past due date blocks Send with the message; no zero footer while closing; scroll to the tracker after send; "{amount} over budget"; note line under the tracker row.
 
 Fix at 12:50: after an offer is sent, the card's status pill sat in the header and squeezed the name to one letter per line ("T / A / V" at 1280). The pill is now in the card footer; the header keeps only "Add to offer" before a send.
 
+Keyboard and reduced-motion pass at 13:10, at 1280 x 720, keyboard only from the composer to the tracker: every control is reachable with a visible focus ring, Ctrl+Enter submits, both sheets open on Close and return focus to their opener on Escape. Fixed three places where focus fell to the page body: on submit it now goes to Cancel; Cancel and a rejected brief put it back in the textarea; the shortlist opens with focus on "Who fits (example roster)"; after a send it goes to the tracker's "Offers" heading. Under reduced motion the Field runs at level 0 (DOM), scrolls are instant, and the whole path completes.
+
 ## Next
-Keyboard-only pass and reduced motion on the brand path; further QA findings.
+Check staging once this is deployed; further QA findings. Please close REQ-lead-08 to 15 and 20 on your board: they are done on main.
 
 ## Requests
 | id | to | what I need and why | blocking | status |
