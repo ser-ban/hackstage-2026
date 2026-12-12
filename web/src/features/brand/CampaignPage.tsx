@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { offerTotals } from '@shared/money';
 import { EXAMPLE_BRAND } from '@/app/example-brand';
-import { useCampaignStore, useOffers, useShortlist } from '@/lib';
+import { navHeight, useCampaignStore, useOffers, useShortlist } from '@/lib';
 import { newId } from '@/lib/ids';
 import { cn } from '@/lib/cn';
 import { AnchorLabel, Button, ErrorState, PageShell, Skeleton, Stagger, Surface, Tabs } from '@/ui';
@@ -29,7 +29,7 @@ function focusWhenReady(id: string, tries = 20) {
     const panel = el.closest('section') ?? el;
     const top = panel.getBoundingClientRect().top;
     // Already in the upper part of the window: nothing moves.
-    if (top < 56 || top > window.innerHeight * 0.3) panel.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+    if (top < navHeight() || top > window.innerHeight * 0.3) panel.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
   } else if (tries > 0) window.setTimeout(() => focusWhenReady(id, tries - 1), 100);
 }
 

@@ -5,6 +5,7 @@ export * from './new-offer-ids';
 export * from './campaign-store';
 export * from './ids';
 export * from './cn';
+export * from './nav-height';
 export * from './content-hooks';
 export * from './studio-roster';
 export * from './likeness-hooks';

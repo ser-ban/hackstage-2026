@@ -438,14 +438,14 @@ export function StudioPage() {
           ) : plan.isError ? (
             <ErrorState title={copy.error} onRetry={submit} />
           ) : result ? (
-            <div ref={resultRef} className="flex scroll-mt-16 flex-col gap-3">
+            <div ref={resultRef} className="flex scroll-mt-[calc(var(--nav-h)_+_12px)] flex-col gap-3">
               <div className="flex flex-col gap-0.5">
                 <h2 className="m-0 text-h2 text-fg-1">{copy.resultTitle(result.song)}</h2>
                 <p className="m-0 text-label text-fg-3">{copy.resultNote}</p>
               </div>
               {result.source === 'fallback' ? <Banner tone="info">{copy.fallbackBanner}</Banner> : null}
               {staged ? (
-                <div ref={stageRef} className="rise scroll-mt-16">
+                <div ref={stageRef} className="rise scroll-mt-[calc(var(--nav-h)_+_12px)]">
                   {card(staged)}
                 </div>
               ) : null}

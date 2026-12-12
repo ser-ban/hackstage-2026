@@ -3,6 +3,7 @@ import type { Offer } from '@shared/contracts';
 import { allowedActions } from '@shared/offer-machine';
 import { deliverableLabel, formatDate, relativeTime } from '@shared/format';
 import { ContentEntry } from '@/app';
+import { navHeight } from '@/lib';
 import { Avatar, Button, Money, SignTick, StatusPill } from '@/ui';
 import { copy } from './copy';
 
@@ -47,13 +48,13 @@ export function TrackerRow({ offer, pending, onAction, arrived = false }: Tracke
     const el = row.current;
     if (changes === 0 || !el) return;
     const rect = el.getBoundingClientRect();
-    if (rect.top >= 56 && rect.bottom <= window.innerHeight - 8) return;
+    if (rect.top >= navHeight() && rect.bottom <= window.innerHeight - 8) return;
     const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
   }, [changes]);
 
   return (
-    <li ref={row} className="relative scroll-mb-4 scroll-mt-[72px] px-4 py-3">
+    <li ref={row} className="relative scroll-mb-4 scroll-mt-[calc(var(--nav-h)_+_16px)] px-4 py-3">
       {changes > 0 ? <span key={changes} aria-hidden="true" className="row-in pointer-events-none inset-0" style={{ position: 'absolute' }} /> : null}
       {signed ? <span aria-hidden="true" className="sign" /> : null}
       <div className={`relative ${TRACKER_COLS}`}>
