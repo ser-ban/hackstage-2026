@@ -318,8 +318,13 @@ describe("guards on a call 2 result", () => {
       sizes,
     });
     const n = independents.length;
-    expect(n).toBeGreaterThanOrEqual(6);
-    expect(out.roster).toHaveLength(n);
+    expect(n).toBeGreaterThanOrEqual(2);
+    // Fewer than six picks: the fill adds managed candidates itself. Six or more: the last one is replaced.
+    expect(out.roster).toHaveLength(Math.max(n, Math.min(6, own.length)));
+    if (n < 6) {
+      expect(out.roster.some((p) => p.v.entry.profile.card.manager !== null)).toBe(true);
+      return;
+    }
     expect(out.roster.slice(0, n - 1).every((p) => p.v.entry.profile.card.manager === null && p.ai !== undefined)).toBe(true);
     expect(out.roster[n - 1].v).toBe(managed[0]);
     expect(out.roster[n - 1].ai).toBeUndefined();

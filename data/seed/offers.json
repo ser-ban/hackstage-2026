@@ -96,10 +96,10 @@
     ]
   },
   {
-    "id": "off_seed_veda",
+    "id": "off_seed_diana",
     "campaignId": "cmp_seed_brumela",
     "demoCampaign": false,
-    "creatorId": "instagram:veda.lorin",
+    "creatorId": "instagram:kosmetika.diana.blu",
     "brand": {
       "name": "Brumela",
       "contact": "Brand team"
@@ -119,7 +119,7 @@
     "message": null,
     "fit": {
       "level": "strong",
-      "reason": "Cantautoare pop din Cluj, pe Instagram, cu colaborări în zona de modă.",
+      "reason": "Editor de beauty din București, pe Instagram, cu lansări și colecții de machiaj.",
       "reasonSource": "template",
       "evidence": [],
       "caveat": null
@@ -127,7 +127,7 @@
     "script": [
       {
         "type": "sent",
-        "priceCents": 70000,
+        "priceCents": 280000,
         "ageMinutes": 12
       }
     ]

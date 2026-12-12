@@ -87,6 +87,8 @@ export const ManagerSchema = z.object({
   type: z.enum(["label", "agency"]),
   contact: z.string(),
   rosterCount: count,
+  /** How many of the roster profiles are artists and how many are creators; counted by the loader. */
+  rosterByKind: z.object({ artist: count, creator: count }),
 });
 export type Manager = z.infer<typeof ManagerSchema>;
 
@@ -721,3 +723,26 @@ export type StudioPreviewRequest = z.infer<typeof StudioPreviewRequestSchema>;
 /** `GET /api/studio/preview`: whether the output choice with a preview is offered at all. */
 export const StudioPreviewAvailabilitySchema = z.object({ available: z.boolean() });
 export type StudioPreviewAvailability = z.infer<typeof StudioPreviewAvailabilitySchema>;
+
+// ---------------------------------------------------------------------------
+// Song studio: the label's own creators that fit a song's mood
+// ---------------------------------------------------------------------------
+
+// Strict: a card and a reason, nothing else. No money field can be added to this shape.
+export const StudioRosterFitSchema = z
+  .object({
+    creator: CreatorCardSchema.extend({ lane: z.literal("roster") }),
+    reason: z.string().min(1).max(180),
+  })
+  .strict();
+export type StudioRosterFit = z.infer<typeof StudioRosterFitSchema>;
+
+/** Response of GET /api/studio/roster-fits: up to 6 of one manager's creators, best fit first. */
+export const StudioRosterFitsSchema = z
+  .object({
+    managerId: managerId,
+    mood: z.string(),
+    fits: z.array(StudioRosterFitSchema).max(6),
+  })
+  .strict();
+export type StudioRosterFits = z.infer<typeof StudioRosterFitsSchema>;

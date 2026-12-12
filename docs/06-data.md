@@ -88,10 +88,12 @@ These statements were checked against the prepared file (`version` "roster-2026-
 |---|---|
 | Size | 302 profiles: 12 per primary niche across the 25 niches, plus the two hero profiles (so `music` and `fitness` have 13) |
 | Kinds | 289 creators, 13 artists |
-| Label artists | 13 with `managerId: "mgr_label"`, all `kind: "artist"`, primary niche `music` (every music profile, TAVO included) |
+| Label roster | 23 with `managerId: "mgr_label"`: 13 artists and 10 creators. The label signs influencers of all sizes as well as artists |
+| Label artists | 13, all `kind: "artist"`, primary niche `music` (every music profile, TAVO included) |
+| Label creators | 10, all `kind: "creator"`: 2 nano, 3 micro, 3 mid, 2 macro; primary niches lifestyle 2, beauty 2, fitness 2, comedy 1, fashion 1, gaming 1, food 1; 7 on TikTok, 3 on Instagram. Diana Albu, Dan Cârjă, Ștefan Zilnic, Ema Cojocaru, Vlad Gherasim, Andreea Lăcătuș, Alin Tăbăcaru, Miruna Dascălu, Teodor Marinescu, Ioana Brătescu |
 | Agency talent | 8 with `managerId: "mgr_agency"`, all `kind: "creator"`, over 5 primary niches (beauty 2, lifestyle 2, comedy 2, gaming 1, food 1) |
-| Independents | the other 281, `managerId: null` |
-| Rate cards | 22: the 21 managed profiles and Ada Solc. The other 280 independents have `rateFromCents: null` and are anchored on their estimate |
+| Independents | the other 271, `managerId: null` |
+| Rate cards | 32: the 31 managed profiles and Ada Solc. A managed rate card is about 1.1 times the mid estimate, rounded to 100 EUR. The other 270 independents have `rateFromCents: null` and are anchored on their estimate |
 | Platforms | 135 instagram, 108 tiktok, 59 youtube; every niche has at least 3 instagram, 3 tiktok and 2 youtube |
 | Tiers | every niche has at least 2 nano, 3 micro, 2 mid and 1 macro, except `music`, which has no nano (5 micro, 4 mid, 4 macro: label artists start at micro) |
 | Followers, engagement | 6 100 to 2 401 179 followers; 1.3% to 10.4% engagement |
@@ -131,7 +133,7 @@ recorded in `13-submission.md`):
 | `mgr_agency` | Vireo Talent | `agency` | Talent desk |
 
 Both are fictional. The loader joins them onto `CreatorCard.manager` as `{ id, name, type }` and
-adds `rosterCount` to each `Manager` it serves in `/api/meta` (13 and 8 for this roster). The third
+adds `rosterCount` and `rosterByKind` (`{ artist, creator }`) to each `Manager` it serves in `/api/meta` (23 for the label: 13 artists and 10 creators; 8 for the agency, all creators). The third
 inbox view, `independent`, has no manager row: it lists offers whose `managerId` is null and is
 labelled in the UI as a demo convenience.
 
@@ -177,7 +179,7 @@ The 9 seed offers (prices in EUR; the file stores cents; every deliverable has `
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | `off_demo_tavo` | `cmp_demo` | `mgr_label` | `tiktok:tavo` | ZMEU Energy | `tiktok_video` | 4 000 rate card | sent (3 500), viewed, countered (4 000), accepted | `accepted` |
 | 2 | `off_demo_ada` | `cmp_demo` | `independent` | `tiktok:ada.solc` | ZMEU Energy | `tiktok_video` | 1 500 rate card | sent (1 500), viewed, accepted | `accepted` |
-| 3 | `off_seed_veda` | `cmp_seed_brumela` | `mgr_label` | `instagram:veda.lorin` | Brumela | `ig_reel` | 900 rate card | sent (700) | `sent` (manager); verdict `below` |
+| 3 | `off_seed_diana` | `cmp_seed_brumela` | `mgr_label` | `instagram:kosmetika.diana.blu` (a creator signed to the label) | Brumela | `ig_reel` | 3 100 rate card | sent (2 800) | `sent` (manager); verdict `below` |
 | 4 | `off_seed_blocul7` | `cmp_seed_corvitta` | `mgr_label` | `youtube:blocul.7` | Corvitta | `yt_integration` | 1 700 rate card | sent (1 700), viewed | `viewed` (manager); verdict `meets` |
 | 5 | `off_seed_irina` | `cmp_seed_brumela` | `mgr_label` | `instagram:irina.vertej` | Brumela | `ig_reel` | 1 800 rate card | sent (1 500), viewed, declined | `declined` |
 | 6 | `off_seed_dani` | `cmp_seed_corvitta` | `mgr_agency` | `tiktok:dulcele.lui.dani` | Corvitta | `tiktok_video` | 1 000 rate card | sent (1 000) | `sent` (manager); verdict `meets` |
@@ -201,7 +203,8 @@ the example row. `summary` is one neutral sentence per campaign, written by L2; 
 except on #1.
 
 What the table guarantees: each status appears in at least one view; the label view shows one
-offer below the rate card and one that meets it; `GET /api/campaigns/cmp_demo/deal` returns exactly
+offer below the rate card and one that meets it, and offers for artists next to an offer for a
+creator the label has signed (#3); `GET /api/campaigns/cmp_demo/deal` returns exactly
 5 500 / 550 / 6 050 / 90 withheld / 1 copyright contract + 1 services agreement / 5 950 left of
 12 000. No seed offer other than #1 and #2 uses TAVO or Ada Solc. The brand names Brumela, Corvitta
 and Zalmo are invented and have not yet been searched; DATA-QA checks them like handles and the
@@ -243,7 +246,7 @@ Run before every commit that touches `data/`. It exits non-zero on any error.
 | 1 | every row parses against the row schema; ids are unique across both files; `id` equals `<platform>:<handle lowercased>` |
 | 2 | every niche slug is in the taxonomy; no duplicates within a row |
 | 3 | roster: `synthetic` true on every row. index: `synthetic` false, `managerId` null, `rateFromCents` null on every row |
-| 4 | roster: at least 12 profiles per primary niche; exactly 13 `mgr_label` rows, all artists with primary niche `music`; exactly 8 `mgr_agency` rows; every managed row has `rateFromCents` |
+| 4 | roster: at least 12 profiles per primary niche; exactly 23 `mgr_label` rows: 13 artists, all with primary niche `music`, and 10 creators; every artist is a `mgr_label` row; exactly 8 `mgr_agency` rows, all creators; every managed row has `rateFromCents` |
 | 5 | the two hero rows exist with exactly the values in section 3, and the formula gives mid 400 000 and 150 000 cents |
 | 6 | `rateFromCents`, where present, is a valid price step and lies between 0.5x and 2.5x the row's mid estimate |
 | 7 | text limits (bio 220, caption 140, name 60); no `http`, no `@`, no e-mail address or phone number in any text field |
@@ -272,7 +275,7 @@ When: a profile must be replaced, or the lead asks for more depth in a niche.
 New rows may be written with or without diacritics; comparisons normalise both. For label artists
 or agency talent the lead sets `kind`, `managerId` and `rateFromCents` by hand after generation. A
 rate card is set near the mid estimate, as a multiple of 50 EUR. Rule 4 of `data:check` fixes the
-managed counts at 13 and 8, so adding a managed profile means changing that rule and section 3 in
+managed counts at 23 (13 artists, 10 creators) and 8, so adding a managed profile means changing that rule and section 3 in
 the same commit.
 
 ## 8. Preparing the optional index file (Serban only)
