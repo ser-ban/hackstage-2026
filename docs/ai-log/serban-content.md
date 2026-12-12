@@ -21,3 +21,7 @@ Human changes: none yet
 Sat 12:00 | Claude Code | generated
 Real scenarios and voice: server/content/world.ts, product-refs.ts, voice.ts, changes to preview-scene.ts, preview-adapters.ts, preview-runner.ts, save-clip.ts, the routes, web/src/features/content/ (inputs row, sound control, labels), tests, docs/15-content-addon.md (review rule, items 17 and 18). Model output committed, not edited: data/media/products/zmeu-energy.jpg (OpenAI image API), the four saved runs made again, three clips with stills under data/media/ (still from the product photo with the OpenAI image API, motion from fal image-to-video, re-encoded with ffmpeg), and off_demo_tavo-k1.mp3 (ElevenLabs speech API, sped up 6% with ffmpeg). data/pronunciation.json is written by hand from the lead's listening notes
 Human changes: none yet
+
+Sat 12:08 | Claude Code | generated
+Studio roster section (web/src/features/content/StudioPage.tsx), spoken-line guard and prompt change, the 300 s cap, copy changes, server/content/speak.ts, 16 px pass on the content pages. Model output committed, not edited: the four saved runs made again; off_demo_tavo-k1.mp3 made again from the new lines (ElevenLabs speech API, sped up 6% with ffmpeg). The three clips are the accepted ones, filed again against the new concepts
+Human changes: none yet
