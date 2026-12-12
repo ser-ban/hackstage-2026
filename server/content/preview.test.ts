@@ -388,6 +388,44 @@ describe("saved clips", () => {
   });
 });
 
+describe("the committed clips of the stage examples", () => {
+  it("with no key at all: off_demo_tavo and the studio preset answer ready from data/media, under 5 MB each", async () => {
+    const app = await buildApp({ webDist: "/nonexistent" });
+    const get = (url: string) => app.inject({ method: "GET", url });
+    const post = (url: string, payload?: unknown) => app.inject({ method: "POST", url, payload: payload as object | undefined });
+    try {
+      const url = "/api/offers/off_demo_tavo/content-plan";
+      await post(`${url}/actions`, { actor: "manager", type: "set_media_policy", mediaPolicy: "preview_allowed" });
+      const plan = ContentPlanSchema.parse((await get(url)).json());
+      const pov = plan.concepts.find((concept) => concept.format === "pov")!;
+      await post(`${url}/actions`, { actor: "manager", type: "approve", conceptId: pov.id });
+      expect(ContentPlanSchema.parse((await get(url)).json()).preview.available).toBe(true);
+      const ready = ContentPlanSchema.parse((await post(`${url}/preview`, { actor: "brand" })).json());
+      expect(ready.preview).toMatchObject({ status: "ready", kind: "video", saved: true, url: `/api/media/preview/off_demo_tavo-${pov.id}.mp4` });
+      const clip = await get(ready.preview.url!);
+      expect(clip.statusCode).toBe(200);
+      expect(clip.headers["content-type"]).toBe("video/mp4");
+      expect(clip.rawPayload.length).toBeLessThan(5 * 1024 * 1024);
+      expect((await get(ready.preview.posterUrl!)).headers["content-type"]).toBe("image/jpeg");
+      // Another concept of the same plan has no saved clip and, with no provider, no preview.
+      await post("/api/admin/reset");
+      await post(`${url}/actions`, { actor: "manager", type: "set_media_policy", mediaPolicy: "preview_allowed" });
+      const other = plan.concepts.find((concept) => concept.id !== pov.id)!;
+      await post(`${url}/actions`, { actor: "manager", type: "approve", conceptId: other.id });
+      expect(ContentPlanSchema.parse((await get(url)).json()).preview.available).toBe(false);
+
+      expect((await get("/api/studio/preview")).json()).toEqual({ available: true });
+      const studio = StudioPlanSchema.parse((await post("/api/studio/plan", { song: "Morenito", mood: "Latin pop, summer", lang: "en", output: "preview_allowed" })).json());
+      expect(studio.previewAvailableFor).toHaveLength(1);
+      const shown = StudioPlanSchema.parse((await post(`/api/studio/plans/${studio.planId}/preview`, { conceptId: studio.previewAvailableFor![0] })).json());
+      expect(shown.preview).toMatchObject({ status: "ready", saved: true });
+      expect((await get(shown.preview!.url!)).rawPayload.length).toBeLessThan(5 * 1024 * 1024);
+    } finally {
+      await app.close();
+    }
+  });
+});
+
 describe("previewAdaptersFromEnv", () => {
   it("builds an adapter only when its key and its model variable are both set", () => {
     expect(previewAdaptersFromEnv({})).toEqual({ image: null, video: null });
