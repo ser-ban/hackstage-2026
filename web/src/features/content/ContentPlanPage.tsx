@@ -1,13 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { ArrowLeft, CalendarDays, Info } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import type { ConceptId, Offer } from '@shared/contracts';
+import type { ConceptId, MediaPolicy, Offer } from '@shared/contracts';
 import { deliverableLabel } from '@shared/format';
 import { useContentPlan, useContentPlanAction, useContentPreview, useMeta, useOffer } from '@/lib';
-import { Banner, Button, EmptyState, ErrorState, PageShell, Quote, Skeleton, Surface, toast } from '@/ui';
+import { Avatar, Banner, Button, EmptyState, ErrorState, Overline, PageShell, PlatformIcon, Quote, Segmented, Sheen, Skeleton, Stagger, Surface, toast } from '@/ui';
 import { briefWithoutMoney } from './brief';
-import { Switch } from './_local/Switch';
 import { ConceptCard } from './ConceptCard';
-import { copy, previewCopy } from './copy';
+import { ConsentedClip } from './ConsentedClip';
+import { copy, previewCopy, studioCopy } from './copy';
 import { inputItems, previewOffered, previewShown } from './preview';
 import { PreviewPanel } from './PreviewPanel';
 import { dealCaptions } from './captions/captions';
@@ -20,18 +21,29 @@ const dueDate = (iso: string) =>
 /** The manager's side of a deal: the label or agency, or the creator when independent. */
 const managerSide = (offer: Offer) => offer.creator.manager?.name ?? offer.creator.name;
 
+// The two sides of the media policy, in the words the studio uses for the same choice.
+const POLICY_ITEMS: { value: MediaPolicy; label: string }[] = [
+  { value: 'strategy_only', label: studioCopy.strategyOnly },
+  { value: 'preview_allowed', label: studioCopy.strategyAndPreview },
+];
+
+/** The plan while it is being written: three columns that shimmer under the words that say so. */
 function LoadingCards() {
   return (
-    <div aria-busy="true">
-      <p className="m-0 text-body text-fg-2">{copy.loading}</p>
-      <div className="mt-4 grid gap-5 lg:grid-cols-3">
+    <div aria-busy="true" className="flex flex-col gap-3">
+      <p className="m-0 flex">
+        <Sheen className="text-label">{copy.loading}</Sheen>
+      </p>
+      <div className="grid gap-3 lg:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <Surface key={i} level={1} className="flex flex-col gap-4">
-            <Skeleton width={120} height={28} />
-            <Skeleton width="70%" height={26} />
+          <Surface key={i} level={1} className="flex min-h-[calc(100vh-290px)] flex-col gap-4">
+            <Skeleton width={96} height={24} />
+            <Skeleton width="62%" height={20} />
             <Skeleton lines={2} />
+            <Skeleton shape="block" height={72} />
             <Skeleton lines={4} />
-            <Skeleton shape="block" height={64} />
+            <Skeleton lines={2} />
+            <Skeleton shape="block" height={28} className="mt-auto" />
           </Surface>
         ))}
       </div>
@@ -75,16 +87,14 @@ export function ContentPlanPage() {
     );
   };
 
-  const setMediaPolicy = (allowed: boolean) => {
-    action.mutate(
-      { offerId, actor: 'manager', type: 'set_media_policy', mediaPolicy: allowed ? 'preview_allowed' : 'strategy_only' },
-      { onError: () => toast({ title: copy.mediaError, tone: 'error' }) },
-    );
+  const setMediaPolicy = (mediaPolicy: MediaPolicy) => {
+    if (action.isPending || mediaPolicy === plan?.mediaPolicy) return;
+    action.mutate({ offerId, actor: 'manager', type: 'set_media_policy', mediaPolicy }, { onError: () => toast({ title: copy.mediaError, tone: 'error' }) });
   };
   const approvingId = action.isPending && action.variables?.type === 'approve' ? action.variables.conceptId : null;
 
   // While a preview renders or plays it is the main thing on the page: the approved concept moves
-  // to the top, the player on the left at 300 x 534, and the details of the deal go under it.
+  // to the top, the player in its phone frame on the left, and the details of the deal go under it.
   const approved = plan?.concepts.find((concept) => concept.id === plan.approvedConceptId);
   const onStage =
     plan !== undefined && approved !== undefined && previewShown(plan, approved) && ['queued', 'rendering', 'ready'].includes(plan.preview.status) ? approved : undefined;
@@ -95,30 +105,8 @@ export function ContentPlanPage() {
     if (staged) window.scrollTo({ top: 0 });
   }, [staged]);
 
-  const details = offer ? (
-    <>
-      <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-body-lg text-fg-2">
-        <span>{deliverableLabel(offer.deliverable.type, offer.deliverable.qty)}</span>
-        <span aria-hidden="true" className="text-fg-4">
-          ·
-        </span>
-        <span>{copy.due(dueDate(offer.dueDate))}</span>
-      </p>
-      <Quote attribution={offer.brand.name} className="max-w-narrow [&>blockquote]:![-webkit-line-clamp:2]">
-        {briefWithoutMoney(offer.brief.text) || offer.brief.title}
-      </Quote>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="m-0 text-body text-fg-3">{copy.addOnNote}</p>
-        <Button asChild variant="quiet">
-          <Link to={viewer === 'manager' ? `/inbox/o/${encodeURIComponent(offer.id)}?view=${offer.managerId ?? 'independent'}` : `/brand/c/${encodeURIComponent(offer.campaignId)}`}>
-            {viewer === 'manager' ? copy.backManager : copy.backBrand}
-          </Link>
-        </Button>
-      </div>
-    </>
-  ) : null;
-
-  let body;
+  let body: ReactNode;
+  let strip: ReactNode = null;
   if (offer === undefined) {
     body = offerQuery.isError ? (
       offerQuery.error.status === 404 ? (
@@ -141,7 +129,7 @@ export function ContentPlanPage() {
       // The brand sees a preview that exists or renders, never the control that starts one.
       const canStart = viewer === 'manager' && previewOffered(plan, concept);
       const shown = previewShown(plan, concept) && (viewer === 'manager' || plan.preview.status !== 'none');
-      const panel = (extra: { size?: 'stage'; header?: React.ReactNode; children?: React.ReactNode } = {}) => (
+      const panel = (extra: { size?: 'stage'; header?: ReactNode; children?: ReactNode } = {}) => (
         <PreviewPanel
           preview={plan.preview}
           onScreenText={concept.onScreenText}
@@ -168,48 +156,103 @@ export function ContentPlanPage() {
         />
       );
     };
+
+    // The deal in one panel: the brief as written and what the brand attached, and under them the choice about generated media.
+    strip = (
+      <Surface level={1} padding="none" className="flex flex-col">
+        <div className="flex flex-wrap items-start gap-x-8 gap-y-4 p-4">
+          <Quote attribution={offer.brand.name} clamp={2} className="min-w-0 flex-1 basis-[420px]">
+            {briefWithoutMoney(offer.brief.text) || offer.brief.title}
+          </Quote>
+          {inputs.length > 0 ? (
+            <div className="flex shrink-0 flex-col gap-2" data-inputs="">
+              <Overline as="span">{copy.inputs}</Overline>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                {inputs.map((item) => (
+                  <div key={item.kind} className="flex items-center gap-2.5" data-input={item.kind}>
+                    {item.image ? <img src={item.image} alt="" className="h-11 w-8 rounded-sm object-cover shadow-[0_0_0_1px_var(--rule-2)]" /> : null}
+                    <span className="max-w-[220px] text-label text-fg-2">{item.line}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-rule-1 px-4 py-2.5" data-media-policy={plan.mediaPolicy}>
+          {viewer === 'manager' ? (
+            <>
+              <div className="flex min-w-0 flex-1 basis-[320px] flex-col">
+                <span className="text-label text-fg-1">{copy.mediaSwitch}</span>
+                {/* The reason for the default is said while the choice is strategy only. */}
+                {allowed ? null : <span className="text-[12px] font-[420] leading-4 text-fg-3">{copy.mediaSwitchNote}</span>}
+              </div>
+              <Segmented label={copy.mediaSwitch} size="md" value={plan.mediaPolicy} onChange={setMediaPolicy} items={POLICY_ITEMS} className={action.isPending ? 'opacity-60' : undefined} />
+            </>
+          ) : (
+            <p className="m-0 text-label text-fg-2">{allowed ? copy.mediaPreviewAllowed : copy.mediaStrategyOnly}</p>
+          )}
+        </div>
+      </Surface>
+    );
+
+    const rest = plan.concepts.filter((concept) => concept.id !== onStage?.id);
     body = (
-      <div className="flex flex-col gap-4">
+      <>
         {planQuery.isError ? <ErrorState compact title={copy.refetchError} onRetry={() => void planQuery.refetch()} /> : null}
         {plan.source === 'fallback' ? <Banner tone="info">{copy.fallbackBanner}</Banner> : null}
         {onStage ? card(onStage) : null}
-        {onStage ? <div className="flex flex-col gap-3">{details}</div> : null}
-        {inputs.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3" data-inputs="">
-            <span className="text-body text-fg-3">{copy.inputs}</span>
-            {inputs.map((item) => (
-              <div key={item.kind} className="flex items-center gap-3" data-input={item.kind}>
-                {item.image ? <img src={item.image} alt="" className="h-16 w-11 rounded-sm object-cover" /> : null}
-                <span className="text-body text-fg-2">{item.line}</span>
-              </div>
-            ))}
-          </div>
-        ) : null}
-        {viewer === 'manager' ? (
-          <div className="flex flex-col gap-1" data-media-policy={plan.mediaPolicy}>
-            <Switch checked={allowed} onChange={setMediaPolicy} label={copy.mediaSwitch} disabled={action.isPending} />
-            {/* The reason for the default is said while the switch is off. */}
-            {allowed ? null : <p className="m-0 text-body text-fg-3">{copy.mediaSwitchNote}</p>}
-          </div>
-        ) : (
-          <p className="m-0 text-body-lg text-fg-2" data-media-policy={plan.mediaPolicy}>
-            {allowed ? copy.mediaPreviewAllowed : copy.mediaStrategyOnly}
+        {strip}
+        <div className="flex flex-col gap-3">
+          <p className="m-0 flex items-center gap-2 text-label text-fg-3">
+            <Info aria-hidden="true" size={13} className="shrink-0" />
+            {copy.addOnNote}
           </p>
-        )}
-        <div className={onStage ? 'grid items-start gap-5 lg:grid-cols-2' : 'grid items-start gap-5 lg:grid-cols-3'}>
-          {plan.concepts.filter((concept) => concept.id !== onStage?.id).map(card)}
+          <Stagger solid className={onStage ? 'grid items-stretch gap-3 lg:grid-cols-2' : 'grid items-stretch gap-3 lg:grid-cols-3'}>
+            {rest.map(card)}
+          </Stagger>
         </div>
-      </div>
+        <ConsentedClip className="mt-3" />
+      </>
     );
   }
 
   return (
     <PageShell area={viewer === 'manager' ? 'inbox' : 'brand'} identity={identity}>
-      <header className="flex flex-col gap-3">
-        <h1 className="m-0 text-h1 text-fg-1">{offer ? copy.title(offer.creator.name, offer.brand.name) : copy.fallbackTitle}</h1>
-        {onStage ? null : details}
-      </header>
-      <section className={onStage ? 'mt-3' : 'mt-6'}>{body}</section>
+      <Stagger className="flex flex-col gap-5">
+        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {offer ? <Avatar id={offer.creator.id} name={offer.creator.name} /> : null}
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h1 className="m-0 text-h1 text-fg-1">{offer ? copy.title(offer.creator.name, offer.brand.name) : copy.fallbackTitle}</h1>
+              {offer ? (
+                <p className="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-label text-fg-2">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span aria-hidden="true" className="inline-flex text-fg-3">
+                      <PlatformIcon platform={offer.creator.platform} size={16} />
+                    </span>
+                    {deliverableLabel(offer.deliverable.type, offer.deliverable.qty)}
+                  </span>
+                  <span aria-hidden="true" className="text-fg-4">
+                    ·
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarDays aria-hidden="true" size={14} className="text-fg-3" />
+                    {copy.due(dueDate(offer.dueDate))}
+                  </span>
+                </p>
+              ) : null}
+            </div>
+          </div>
+          {offer ? (
+            <Button asChild variant="ghost" size="sm" iconLeft={<ArrowLeft aria-hidden="true" />}>
+              <Link to={viewer === 'manager' ? `/inbox/o/${encodeURIComponent(offer.id)}?view=${offer.managerId ?? 'independent'}` : `/brand/c/${encodeURIComponent(offer.campaignId)}`}>
+                {viewer === 'manager' ? copy.backManager : copy.backBrand}
+              </Link>
+            </Button>
+          ) : null}
+        </header>
+        {body}
+      </Stagger>
     </PageShell>
   );
 }

@@ -1,3 +1,4 @@
+import { Clapperboard } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useOffers } from '@/lib';
 import { Button } from '@/ui';
@@ -24,7 +25,7 @@ export function ContentEntry({ offerId, viewer, className }: ContentEntryProps) 
   const offer = offers.data?.offers.find((item) => item.id === offerId);
   if (offer?.status !== 'accepted') return null;
   return (
-    <Button asChild variant="ghost" size="sm" className={className}>
+    <Button asChild variant="ghost" size="sm" iconLeft={<Clapperboard aria-hidden="true" />} className={className}>
       <Link to={contentPlanPath(offerId, viewer)}>Content plan</Link>
     </Button>
   );

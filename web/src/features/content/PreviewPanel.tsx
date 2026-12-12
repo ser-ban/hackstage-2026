@@ -1,12 +1,15 @@
-import { useRef, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { AudioLines, Captions, CircleAlert, Clapperboard, History, Mic, Music2, ScanFace, type LucideIcon } from 'lucide-react';
 import type { ContentPreview } from '@shared/contracts';
 import { cn } from '@/lib';
-import { Button, Skeleton } from '@/ui';
+import { Button, Meter, PhoneFrame, Sheen, Skeleton } from '@/ui';
+import { ClipPlayer } from './ClipPlayer';
 import { previewCopy as copy } from './copy';
 import { faceLabel, soundLabels, voiceLabel } from './preview';
 // Captions drawn over the clip (docs/15-content-addon.md, "Captions on preview clips").
 import { STUDIO_CAPTIONS, type PlayerCaptionStyle } from './captions/captions';
-import { CaptionStyleLine, CaptionToggle, PlayerCaptions } from './captions/PlayerCaptions';
+import { CaptionStyleLine } from './captions/PlayerCaptions';
+import './content.css';
 
 export interface PreviewPanelProps {
   preview: ContentPreview;
@@ -17,119 +20,100 @@ export interface PreviewPanelProps {
   onStart: () => void;
   starting?: boolean;
   /**
-   * `stage`: the preview is the main thing on the page. The player is 300 x 534 on the left and
-   * everything else is the right column: `header` first, then the labels and controls, then
-   * `children` (the concept's text). Used while a preview renders or plays. Default `card`.
+   * `stage`: the preview is the main thing on the page. The player stands in the phone frame on
+   * the left and everything else is the right column: `header` first, then `children` (the
+   * concept's text), then what the clip was made from. Used while a preview renders or plays.
+   * Default `card`: the control that starts a preview, inside the concept's card.
    */
   size?: 'card' | 'stage';
-  header?: React.ReactNode;
-  children?: React.ReactNode;
+  header?: ReactNode;
+  children?: ReactNode;
   /** The caption style of this player. Default: the plain preset of the studio, which has no creator. */
   captionStyle?: PlayerCaptionStyle;
+  /** Called when the clip's sound starts or stops. */
+  onSoundChange?: (on: boolean) => void;
 }
 
-/** The bed of a live preview plays about 18 dB under the voice. */
-const BED_VOLUME = 0.13;
+// The fixed label of rule 4, one tag per sentence, on the frame of the player.
+const sentences = (line: string) =>
+  line
+    .split('.')
+    .map((part) => part.trim())
+    .filter(Boolean);
+const LABEL_TAGS = sentences(copy.label);
 
-/** A 9:16 frame at a fixed width, so the card does not jump between states. */
-function Frame({ stage, children }: { stage: boolean; children: React.ReactNode }) {
+/** A slot inside a concept's card: the place of the control that starts or restarts a preview. */
+function Slot({ children, ...rest }: { children: ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div data-preview-frame="" className={cn('relative shrink-0 overflow-hidden rounded-md bg-surface-3', stage ? 'h-[534px] w-[300px]' : 'aspect-[9/16] w-[200px]')}>
+    <div className="flex flex-wrap items-center gap-3 rounded-md bg-tint-1 p-2.5 shadow-[inset_0_0_0_1px_var(--rule-1)]" {...rest}>
       {children}
     </div>
   );
 }
 
 /**
+ * How far a preview is, as a share: there is no progress from the provider, so the bar follows the
+ * time it usually takes ("two to four minutes") and never reaches the end on its own.
+ */
+function useWaitShare(active: boolean): number {
+  const [share, setShare] = useState(0.04);
+  useEffect(() => {
+    if (!active) return undefined;
+    const started = Date.now();
+    const timer = window.setInterval(() => setShare(0.04 + 0.9 * (1 - Math.exp(-(Date.now() - started) / 75_000))), 1_000);
+    return () => window.clearInterval(timer);
+  }, [active]);
+  return share;
+}
+
+function Fact({ icon: Icon, children, ...rest }: { icon: LucideIcon; children: ReactNode } & React.HTMLAttributes<HTMLLIElement>) {
+  return (
+    <li className="flex min-w-0 items-start gap-2 text-label text-fg-2" {...rest}>
+      <Icon aria-hidden="true" size={14} strokeWidth={1.8} className="mt-0.5 shrink-0 text-fg-3" />
+      <span className="min-w-0">{children}</span>
+    </li>
+  );
+}
+
+/**
  * Layer 2: the generated preview of one concept. The button exists only when a preview is
  * available; then the rendering state, then the player. The clip is muted, loops, and has no
- * controls, so there is no download control. The fixed label sits beside the player. A talking
- * clip carries its own voice: "Sound on" plays it once with sound, and under the fixed label a
- * line says what the person on camera was made from.
+ * native controls, so there is no download control. The fixed label is on the frame. A talking
+ * clip carries its own voice: "Sound on" plays it once with sound, and a line says what the
+ * person on camera was made from.
  */
-export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false, size = 'card', header, children, captionStyle = STUDIO_CAPTIONS }: PreviewPanelProps) {
+export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false, size = 'card', header, children, captionStyle = STUDIO_CAPTIONS, onSoundChange }: PreviewPanelProps) {
   const stage = size === 'stage';
-  // Captions are on until the viewer switches them off; the choice is not stored.
-  const [captionsOn, setCaptionsOn] = useState(true);
   const cues = preview.captions ?? [];
   // One retry after a failure; a second failure leaves the message without a button.
   const [retried, setRetried] = useState(false);
-  // The spoken lines play only after a click on "Sound on": never on their own.
-  const [soundOn, setSoundOn] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const audioRef = useRef<HTMLAudioElement>(null);
-  // A live preview's sound bed is its own track, played quietly under the voice.
-  const bedRef = useRef<HTMLAudioElement>(null);
-  // A talking clip has the voice in it: the sound control unmutes the clip itself.
-  const talking = preview.clipKind === 'talking';
-  const quiet = (video: HTMLVideoElement) => {
-    video.muted = true;
-    video.loop = true;
-    setSoundOn(false);
-    void video.play().catch(() => undefined);
-  };
-  const toggleTalk = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (soundOn) return quiet(video);
-    // The lines once from the start, with sound; afterwards the clip loops muted again.
-    video.currentTime = 0;
-    video.muted = false;
-    video.loop = false;
-    void video.play().then(
-      () => setSoundOn(true),
-      () => quiet(video),
-    );
-  };
-  const toggleSound = () => {
-    const audio = audioRef.current;
-    const bed = bedRef.current;
-    // The lines lead; with no voice the bed plays alone.
-    const lead = audio ?? bed;
-    if (!lead) return;
-    if (soundOn) {
-      audio?.pause();
-      bed?.pause();
-      setSoundOn(false);
-      return;
-    }
-    // Start the sound and the clip together.
-    lead.currentTime = 0;
-    if (videoRef.current) videoRef.current.currentTime = 0;
-    if (bed) {
-      bed.volume = BED_VOLUME;
-      bed.currentTime = 0;
-      if (bed !== lead) void bed.play().catch(() => undefined);
-    }
-    void lead.play().then(
-      () => setSoundOn(true),
-      () => setSoundOn(false),
-    );
-  };
-  const soundEnded = () => {
-    bedRef.current?.pause();
-    setSoundOn(false);
-  };
+  const waiting = preview.status === 'queued' || preview.status === 'rendering';
+  const share = useWaitShare(waiting);
 
   if (preview.status === 'none') {
     if (!canStart) return null;
     return (
-      <div data-preview="none">
+      <Slot data-preview="none">
+        <span aria-hidden="true" className="h-9 w-[21px] shrink-0 rounded-[5px] border border-dashed border-rule-3" />
         {/* The one primary action of this state: a concept is approved and generated media is allowed. */}
-        <Button onClick={onStart} loading={starting}>
+        <Button onClick={onStart} loading={starting} iconLeft={<Clapperboard aria-hidden="true" />}>
           {copy.generate}
         </Button>
-      </div>
+      </Slot>
     );
   }
 
   if (preview.status === 'failed') {
     return (
-      <div data-preview="failed" className="flex flex-wrap items-center gap-3" role="status">
-        <p className="m-0 text-body text-fg-1">{copy.failed}</p>
+      <Slot data-preview="failed" role="status">
+        <p className="m-0 flex flex-1 items-center gap-2 text-label text-fg-1">
+          <CircleAlert aria-hidden="true" size={14} className="shrink-0 text-state-no" />
+          {copy.failed}
+        </p>
         {canStart && !retried ? (
           <Button
             variant="ghost"
+            size="sm"
             loading={starting}
             onClick={() => {
               setRetried(true);
@@ -139,110 +123,100 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
             {copy.retry}
           </Button>
         ) : null}
-      </div>
+      </Slot>
     );
   }
 
-  // The right column: in a card, the labels beside the small player; on the stage, the concept's
-  // header first, then the labels and controls, then the concept's text.
-  const side = (info: React.ReactNode) =>
-    stage ? (
-      <div className="flex min-w-0 flex-col gap-4 py-1">
-        {header}
-        <div className="flex min-w-0 flex-col gap-1">{info}</div>
-        {children}
-      </div>
-    ) : (
-      <div className="flex min-w-0 flex-col gap-1">{info}</div>
-    );
-  const layout = stage ? 'grid grid-cols-[300px_minmax(0,1fr)] items-start gap-6' : 'grid grid-cols-[200px_minmax(0,1fr)] gap-4';
+  const talking = preview.clipKind === 'talking';
+  const face = talking ? faceLabel(preview) : null;
+  // The lines about the sound: a talking clip names its voice; a faceless clip its voice, bed or song, when it has sound.
+  const voice = voiceLabel(preview);
+  const sound = talking ? (voice ? [voice] : []) : preview.audioUrl || preview.bedUrl ? soundLabels(preview) : [];
 
-  if (preview.status === 'queued' || preview.status === 'rendering') {
-    return (
-      <div data-preview={preview.status} className={layout} role="status" aria-busy="true">
-        <Frame stage={stage}>
-          <Skeleton shape="block" width="100%" height="100%" className="rounded-none" />
-        </Frame>
-        {side(
+  const player = waiting ? (
+    <div className={cn('flex min-w-0 flex-col items-center gap-3', stage ? 'stage-frame' : 'w-[200px]')} role="status" aria-busy="true">
+      <PhoneFrame width="100%">
+        {/* The still the clip is made from, as soon as there is one. */}
+        {preview.posterUrl ? (
           <>
-            <p className="m-0 text-body-lg text-fg-1">{copy.rendering}</p>
-            <p className="m-0 text-body text-fg-3">{copy.takes}</p>
-          </>,
+            <img src={preview.posterUrl} alt="" className="h-full w-full object-cover opacity-80" />
+            <span aria-hidden="true" className="clip-wait absolute inset-0" />
+          </>
+        ) : (
+          <Skeleton shape="block" width="100%" height="100%" className="rounded-none" />
         )}
-      </div>
-    );
-  }
-
-  const hasSound = Boolean(preview.audioUrl || preview.bedUrl);
-  return (
-    <div data-preview="ready" className={layout}>
-      <Frame stage={stage}>
-        {preview.url ? (
-          <video
-            ref={videoRef}
-            src={preview.url}
-            poster={preview.posterUrl ?? undefined}
-            muted={!talking || !soundOn}
-            loop={!talking || !soundOn}
-            onEnded={talking ? (event) => quiet(event.currentTarget) : undefined}
-            autoPlay
-            playsInline
-            disablePictureInPicture
-            controlsList="nodownload noplaybackrate noremoteplayback"
-            onContextMenu={(event) => event.preventDefault()}
-            aria-label={copy.label}
-            className="h-full w-full object-cover"
-          />
-        ) : null}
-        {captionsOn && cues.length > 0 ? <PlayerCaptions media={videoRef} cues={cues} style={captionStyle} /> : null}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[5%] flex flex-col items-center gap-1 px-2">
-          {/* With captions on, the on-screen texts stay on the card and leave the frame. */}
-          {(captionsOn && cues.length > 0 ? [] : onScreenText).map((text, i) => (
-            <span key={i} className="max-w-full rounded-sm bg-black/70 px-2 py-0.5 text-center text-body text-white">
-              {text}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap gap-1 bg-gradient-to-b from-black/55 to-transparent p-2.5 pb-7">
+          {LABEL_TAGS.map((tag) => (
+            <span key={tag} className="clip-tag">
+              {tag}
             </span>
           ))}
         </div>
-      </Frame>
-      {side(
-        <>
-          <p className="m-0 text-body text-fg-1">{copy.label}</p>
-          {talking && faceLabel(preview) ? (
-            <p className="m-0 text-body text-fg-1" data-face={preview.face ?? undefined}>
-              {faceLabel(preview)}
-            </p>
-          ) : null}
-          {preview.saved ? <p className="m-0 text-body text-fg-3">{copy.saved}</p> : null}
-          {cues.length > 0 ? <CaptionToggle on={captionsOn} onChange={setCaptionsOn} /> : null}
-          {talking ? (
-            <div className="mt-2 flex flex-col items-start gap-2" data-voice={preview.voice ?? undefined}>
-              {/* No separate audio element: the voice is the clip's own sound, off until asked for. */}
-              <Button variant="ghost" onClick={toggleTalk} aria-pressed={soundOn}>
-                {soundOn ? copy.soundOff : copy.soundOn}
-              </Button>
-              {voiceLabel(preview) ? <p className="m-0 text-body text-fg-3">{voiceLabel(preview)}</p> : null}
-            </div>
-          ) : hasSound ? (
-            <div className="mt-2 flex flex-col items-start gap-2" data-voice={preview.voice ?? undefined} data-bed={preview.bed ? '' : undefined}>
-              {/* The video stays muted; the sound is a separate track that the viewer switches on. */}
-              {preview.audioUrl ? <audio ref={audioRef} src={preview.audioUrl} preload="none" onEnded={soundEnded} /> : null}
-              {/* A live preview's bed: its own track, quiet under the voice. In a saved clip it is inside the file above. */}
-              {preview.bedUrl ? <audio ref={bedRef} src={preview.bedUrl} preload="none" onEnded={preview.audioUrl ? undefined : soundEnded} /> : null}
-              <Button variant="ghost" onClick={toggleSound} aria-pressed={soundOn}>
-                {soundOn ? copy.soundOff : copy.soundOn}
-              </Button>
-              {soundLabels(preview).map((line) => (
-                <p key={line} className="m-0 text-body text-fg-3">
-                  {line}
-                </p>
-              ))}
-            </div>
-          ) : null}
-          {/* On the stage the line belongs to the right column; in a card it runs under the player. */}
-          {stage && cues.length > 0 ? <CaptionStyleLine style={captionStyle} className="m-0 mt-2 text-body text-fg-3" /> : null}
-        </>,
-      )}
-      {!stage && cues.length > 0 ? <CaptionStyleLine style={captionStyle} className="col-span-2 m-0 text-body text-fg-3" /> : null}
+      </PhoneFrame>
+      <div className="lift-1 flex w-full flex-col gap-2 rounded-md px-3 py-2.5">
+        <Sheen className="text-label">{copy.rendering}</Sheen>
+        <Meter label={copy.rendering} valueText={copy.takes} value={share} tone="match" />
+        <p className="m-0 text-[12px] font-[420] leading-4 text-fg-3">{copy.takes}</p>
+      </div>
+    </div>
+  ) : (
+    <ClipPlayer
+      url={preview.url}
+      poster={preview.posterUrl}
+      label={copy.label}
+      tags={LABEL_TAGS}
+      tagsHidden
+      talking={talking}
+      audioUrl={preview.audioUrl}
+      bedUrl={preview.bedUrl}
+      cues={cues}
+      captionStyle={captionStyle}
+      onScreenText={onScreenText}
+      onSoundChange={onSoundChange}
+      className={stage ? 'stage-frame' : 'w-[200px]'}
+    />
+  );
+
+  // What the clip is and what it was made from, said in words beside the player.
+  const facts =
+    waiting ? null : (
+      <ul className="m-0 grid list-none gap-x-6 gap-y-2 p-0 sm:grid-cols-2" data-voice={preview.voice ?? undefined} data-bed={preview.bed ? '' : undefined}>
+        {preview.saved ? <Fact icon={History}>{copy.saved}</Fact> : null}
+        {face ? (
+          <Fact icon={ScanFace} data-face={preview.face ?? undefined}>
+            {face}
+          </Fact>
+        ) : null}
+        {sound.map((line) => (
+          <Fact key={line} icon={line === copy.bed ? AudioLines : line === copy.music ? Music2 : Mic}>
+            {line}
+          </Fact>
+        ))}
+        {cues.length > 0 ? (
+          <Fact icon={Captions}>
+            <CaptionStyleLine style={captionStyle} className="m-0" />
+          </Fact>
+        ) : null}
+      </ul>
+    );
+
+  if (!stage) {
+    return (
+      <div data-preview={waiting ? preview.status : 'ready'} className="flex flex-col items-center gap-3">
+        {player}
+        {facts}
+      </div>
+    );
+  }
+
+  return (
+    <div data-preview={waiting ? preview.status : 'ready'} className="grid lg:grid-cols-[auto_minmax(0,1fr)]">
+      <div className="stage-well flex justify-center rounded-t-lg border-b border-rule-1 p-5 lg:rounded-l-lg lg:rounded-tr-none lg:border-b-0 lg:border-r lg:p-6">{player}</div>
+      <div className="flex min-w-0 flex-col gap-4 p-5">
+        {header}
+        {children}
+        {facts ? <div className="mt-auto border-t border-rule-1 pt-4">{facts}</div> : null}
+      </div>
     </div>
   );
 }
