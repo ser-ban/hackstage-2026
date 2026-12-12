@@ -1,11 +1,11 @@
-// The template fallback of the content plan: five faceless format templates, in Romanian and
-// English, filled from the offer's brand, deliverable, creator name, niches and captions.
+// The template fallback of the content plan: seven format templates (four faceless, three with
+// the creator on camera), in Romanian and English, filled from the offer's brand, deliverable, creator name, niches and captions.
 // Plain code, no model. Nothing here names a real person, brand, song or sound, and nothing
 // claims a trend: every `sound` is a direction, every `whyItFits` rests on the profile.
 import {
-  CONCEPT_FORMATS,
   CONCEPT_IDS,
   CONCEPT_LIMITS,
+  isPreviewableFormat,
   type Concept,
   type ConceptFormat,
   type ConceptId,
@@ -35,15 +35,26 @@ function hash(text: string): number {
   return h;
 }
 
+/** The deal templates that exist: four faceless formats and three with the creator on camera. */
+const FACELESS_FORMATS = ["pov", "product_in_hand", "before_after", "text_overlay"] as const;
+const ON_CAMERA_FORMATS = ["day_in_life", "get_ready", "talk_to_camera"] as const;
+export const DEAL_TEMPLATE_FORMATS = [...FACELESS_FORMATS, ...ON_CAMERA_FORMATS] as const;
+type DealTemplateFormat = (typeof DEAL_TEMPLATE_FORMATS)[number];
+
 /**
  * The formats of one offer, chosen from the offer id alone: the same id always gives the same
- * formats in the same order. Five is prime, so any step walks all five without a repeat.
+ * formats in the same order. The first three are the fallback plan and always mix the two kinds:
+ * one faceless, one with the creator on camera, then one more of either. The rest follow, for
+ * the guards to pick a replacement from.
  */
 export function formatsFor(offerId: string, count = 3): ConceptFormat[] {
   const h = hash(offerId);
-  const start = h % CONCEPT_FORMATS.length;
-  const step = 1 + ((h >>> 8) % (CONCEPT_FORMATS.length - 1));
-  return Array.from({ length: Math.min(count, CONCEPT_FORMATS.length) }, (_, i) => CONCEPT_FORMATS[(start + i * step) % CONCEPT_FORMATS.length]);
+  const faceless = FACELESS_FORMATS[h % FACELESS_FORMATS.length];
+  const onCamera = ON_CAMERA_FORMATS[(h >>> 4) % ON_CAMERA_FORMATS.length];
+  const rest = DEAL_TEMPLATE_FORMATS.filter((format) => format !== faceless && format !== onCamera);
+  const turn = (h >>> 8) % rest.length;
+  const ordered: ConceptFormat[] = [faceless, onCamera, ...rest.slice(turn), ...rest.slice(0, turn)];
+  return ordered.slice(0, Math.min(count, ordered.length));
 }
 
 const NICHE_RO: Record<string, string> = {
@@ -103,7 +114,7 @@ interface Template {
   fit: (v: Vars) => string;
 }
 
-const TEMPLATES: Record<Lang, Record<ConceptFormat, Template>> = {
+const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
   ro: {
     pov: {
       title: "Din perspectiva ta",
@@ -135,17 +146,42 @@ const TEMPLATES: Record<Lang, Record<ConceptFormat, Template>> = {
     },
     day_in_life: {
       title: "O zi obișnuită",
-      hook: (v) => `O zi cu ${v.name}, văzută doar prin mâini și obiecte.`,
+      hook: (v) => `${v.name} pornește filmarea în timp ce iese pe ușă.`,
       beats: (v) => [
-        "Dimineață: mâna oprește alarma, lumină naturală",
-        `Cadre scurte din zona de ${v.niche}: obiecte, mâini, detalii`,
-        `Pauză: produsul ${v.brand} apare firesc pe masă`,
-        "Seară: text pe ecran cu concluzia zilei",
+        `Dimineață, ${v.name} își pregătește lucrurile pentru ziua de lucru`,
+        `La jumătatea zilei deschide produsul ${v.brand} în fața camerei`,
+        "Seara, un cadru scurt cu ce a rămas de făcut",
       ],
       onScreenText: (v) => ["o zi obișnuită", `pauza cu ${clamp(v.brand, 30)}`],
       caption: (v) => `O zi obișnuită și pauza mea cu ${v.brand}.`,
       sound: "instrumental lo-fi, cald, tempo lent",
       fit: (v) => `Un ${v.deliverable} despre o zi obișnuită continuă aceeași poveste.`,
+    },
+    get_ready: {
+      title: "Pregătirea",
+      hook: (v) => `${v.name} sprijină telefonul și începe să se pregătească.`,
+      beats: (v) => [
+        `${v.name} își alege lucrurile pentru ziua respectivă, în fața camerei`,
+        `Produsul ${v.brand} ajunge în geantă, cu eticheta spre cameră`,
+        `Ultimul cadru, ${v.name} ia geanta și iese din cadru`,
+      ],
+      onScreenText: (v) => ["mă pregătesc", `iau ${clamp(v.brand, 28)} cu mine`],
+      caption: (v) => `Mă pregătesc de plecare și iau ${v.brand} cu mine.`,
+      sound: "beat lejer, tempo mediu, fără voce",
+      fit: (v) => `Un ${v.deliverable} filmat la pregătire arată produsul în rutina de zi cu zi.`,
+    },
+    talk_to_camera: {
+      title: "Pe scurt, la cameră",
+      hook: (v) => `${v.name} ține telefonul în mână și începe să vorbească.`,
+      beats: (v) => [
+        `${v.name} spune în două propoziții ce este produsul ${v.brand}`,
+        "Îl arată spre cameră și spune când îl folosește",
+        "Încheie cu o întrebare pentru cei care se uită",
+      ],
+      onScreenText: (v) => [v.brand, "pe scurt"],
+      caption: (v) => `V-am spus pe scurt ce cred despre ${v.brand}.`,
+      sound: "fără muzică, doar vocea și sunetul camerei",
+      fit: (v) => `Un ${v.deliverable} vorbit la cameră sună ca restul postărilor de pe pagină.`,
     },
     before_after: {
       title: "Înainte și după",
@@ -207,17 +243,42 @@ const TEMPLATES: Record<Lang, Record<ConceptFormat, Template>> = {
     },
     day_in_life: {
       title: "An ordinary day",
-      hook: (v) => `A day with ${v.name}, seen only through hands and objects.`,
+      hook: (v) => `${v.name} starts filming on the way out of the door.`,
       beats: (v) => [
-        "Morning: a hand stops the alarm, natural light",
-        `Short shots around ${v.niche}: objects, hands, details`,
-        `Break: the ${v.brand} product sits on the table as part of the day`,
-        "Evening: text on screen with the day's one-line verdict",
+        `Morning, ${v.name} packs for the working day`,
+        `Midday, ${v.name} opens the ${v.brand} product on camera`,
+        "Evening, one short shot of what is left to do",
       ],
       onScreenText: (v) => ["an ordinary day", `a break with ${clamp(v.brand, 27)}`],
       caption: (v) => `An ordinary day and my break with ${v.brand}.`,
       sound: "lo-fi instrumental, warm, slow tempo",
       fit: (v) => `As an ordinary day, this ${v.deliverable} continues the same story.`,
+    },
+    get_ready: {
+      title: "Getting ready",
+      hook: (v) => `${v.name} props up the phone and starts getting ready.`,
+      beats: (v) => [
+        `${v.name} picks out things for the day, facing the camera`,
+        `The ${v.brand} product goes into the bag, label to the camera`,
+        `Last shot, ${v.name} takes the bag and leaves the frame`,
+      ],
+      onScreenText: (v) => ["getting ready", `${clamp(v.brand, 26)} comes along`],
+      caption: (v) => `I am getting ready to leave and ${v.brand} comes with me.`,
+      sound: "easy beat, medium tempo, no vocals",
+      fit: (v) => `Filmed while getting ready, this ${v.deliverable} shows the product in a daily routine.`,
+    },
+    talk_to_camera: {
+      title: "Straight to camera",
+      hook: (v) => `${v.name} holds the phone and starts talking.`,
+      beats: (v) => [
+        `${v.name} says in two sentences what the ${v.brand} product is`,
+        `${v.name} holds it up to the camera and says when it gets used`,
+        `${v.name} ends with a question for the viewers`,
+      ],
+      onScreenText: (v) => [v.brand, "in short"],
+      caption: (v) => `I told you in short what I think about ${v.brand}.`,
+      sound: "no music, only the voice and the room",
+      fit: (v) => `Spoken to camera, this ${v.deliverable} sounds like the other posts on the page.`,
     },
     before_after: {
       title: "Before and after",
@@ -285,11 +346,14 @@ function whyItFits(input: ContentInput, v: Vars, fit: string, index: number): st
 
 /** One concept from the template of `format`. `index` picks which caption is quoted. */
 export function templateConcept(format: ConceptFormat, id: ConceptId, input: ContentInput, index = 0): Concept {
-  const template = TEMPLATES[input.lang][format];
+  // A format without a deal template (dance, transition) is answered with the point-of-view one.
+  const known = (DEAL_TEMPLATE_FORMATS as readonly string[]).includes(format) ? (format as DealTemplateFormat) : "pov";
+  const template = TEMPLATES[input.lang][known];
   const v = varsFor(input);
   return {
     id,
-    format,
+    format: known,
+    previewable: isPreviewableFormat(known),
     title: clamp(template.title, CONCEPT_LIMITS.title),
     hook: clamp(template.hook(v), CONCEPT_LIMITS.hook),
     beats: template.beats(v).map((beat) => clamp(beat, CONCEPT_LIMITS.beat)),

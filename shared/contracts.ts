@@ -532,8 +532,23 @@ export type ApiError = z.infer<typeof ApiErrorSchema>;
 // Content plan (docs/15-content-addon.md section 3). Additions only.
 // ---------------------------------------------------------------------------
 
-/** All five formats are faceless: hands, product, point of view, text on screen. */
-export const CONCEPT_FORMATS = ["pov", "product_in_hand", "day_in_life", "before_after", "text_overlay"] as const;
+/**
+ * What a creator films. The first four are faceless (hands, product, point of view, text on
+ * screen); `day_in_life` and the last four put the creator on camera, in their own content.
+ */
+export const CONCEPT_FORMATS = [
+  "pov",
+  "product_in_hand",
+  "day_in_life",
+  "before_after",
+  "text_overlay",
+  "dance",
+  "transition",
+  "get_ready",
+  "talk_to_camera",
+] as const;
+/** A generated preview is always faceless: it is offered only for these formats. */
+export const PREVIEWABLE_FORMATS = ["pov", "product_in_hand", "before_after", "text_overlay"] as const;
 export const ConceptFormatSchema = z.enum(CONCEPT_FORMATS);
 export type ConceptFormat = z.infer<typeof ConceptFormatSchema>;
 
@@ -556,7 +571,12 @@ export const CONCEPT_LIMITS = {
   whyItFits: 180,
 } as const;
 
-export const ConceptSchema = z.object({
+export function isPreviewableFormat(format: string): boolean {
+  return (PREVIEWABLE_FORMATS as readonly string[]).includes(format);
+}
+
+export const ConceptSchema = z
+  .object({
   id: ConceptIdSchema,
   format: ConceptFormatSchema,
   title: z.string().min(1).max(CONCEPT_LIMITS.title),
@@ -572,7 +592,10 @@ export const ConceptSchema = z.object({
     .refine((text) => text.endsWith("#ad"), 'the caption ends with "#ad"'),
   sound: z.string().min(1).max(CONCEPT_LIMITS.sound),
   whyItFits: z.string().min(1).max(CONCEPT_LIMITS.whyItFits),
-});
+    // Accepted on the way in, never trusted: the value is always worked out from the format.
+    previewable: z.boolean().optional(),
+  })
+  .transform((concept) => ({ ...concept, previewable: isPreviewableFormat(concept.format) }));
 export type Concept = z.infer<typeof ConceptSchema>;
 
 export const ContentPreviewSchema = z.object({
