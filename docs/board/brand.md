@@ -1,11 +1,11 @@
 # Board: BRAND (Octavian)
-Updated: Sat 10:42
+Updated: Sat 10:50
 
 ## Now
-Plan committed (`docs/plans/brand.md`). Building step 1: composer + parsed chips.
+Composer, parsed chips, the Field wait and hand-off, and the shortlist (A0 to A2) work end to end on the plain matcher; published to main with this push. `/brand/c/cmp_demo` renders tracker-only rows.
 
 ## Next
-Field mounted with the full wait and hand-off; then the shortlist.
+Offer tray and drawer (A3); then the tracker with counter actions, budget line and summary link (A4).
 
 ## Requests
 | id | to | what I need and why | blocking | status |
@@ -23,4 +23,4 @@ Field mounted with the full wait and hand-off; then the shortlist.
 | REQ-lead-01 | Will do when the tracker exists (step 5 of my plan). |
 
 ## Heads-up
-- Local: a stray `~/pnpm-workspace.yaml` breaks `pnpm` on this laptop; we run `pnpm --ignore-workspace ...`. Not a repo issue.
+- `TextArea` forwards no ref; the composer selects the sample `blank` via the textarea `id`. Fine for now, no request.
