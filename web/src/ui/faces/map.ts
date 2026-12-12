@@ -1,5 +1,5 @@
 // Generated when the atlas was built (see README.md in this folder); not edited by hand.
-// Which cell of faces.jpg a profile of the example roster shows. An id that is not here has no
+// Which cell of faces.jpeg a profile of the example roster shows. An id that is not here has no
 // face: it shows its monogram.
 export const FACE_CELL = 96;
 export const FACE_COLS = 8;

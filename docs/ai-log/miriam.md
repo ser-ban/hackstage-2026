@@ -98,5 +98,9 @@ Branch preview/field-globe only, at Miriam's request: web/src/viz/field-renderer
 Human changes: none yet
 
 Sat 18:20 | Claude Code (Fable 5.2) | generated
-Branch preview/field-globe only, a trial Miriam asked for: web/src/viz/faces.ts, faces.test.ts, faces/faces.jpg, faces/README.md, field-renderer.ts, FieldCanvas.tsx, globe-layout.ts (candidates of the example roster drawn with faces in the match visual); CLAUDE.md rule 9 (the trial is named there, at her request); docs/19-frontend-reference.md section 6. faces.jpg is not AI-written code: 62 faces were fetched from thispersondoesnotexist.com (a third-party face generator, no licence stated) and two are the portraits already in data/media/people; they were chosen by looking at them and redrawn at 96 px
+Branch preview/field-globe only, a trial Miriam asked for: web/src/viz/faces.ts, faces.test.ts, faces/faces.jpeg, faces/README.md, field-renderer.ts, FieldCanvas.tsx, globe-layout.ts (candidates of the example roster drawn with faces in the match visual); CLAUDE.md rule 9 (the trial is named there, at her request); docs/19-frontend-reference.md section 6. faces.jpeg is not AI-written code: 62 faces were fetched from thispersondoesnotexist.com (a third-party face generator, no licence stated) and two are the portraits already in data/media/people; they were chosen by looking at them and redrawn at 96 px
+Human changes: none yet
+
+Sat 18:44 | Claude Code (Fable 5.2) | generated
+Branch preview/field-globe only, from a specification Miriam pasted: web/src/features/inbox/InboxIndex.tsx, inbox-list.css, InboxIndex.test.tsx (new), InboxLayout.tsx, view.ts, view.test.ts, copy.ts, EmptySelection.tsx (removed); web/src/styles/tokens.css (nine tokens); web/src/ui/Avatar.tsx (a size in px); docs/07-design.md section 9: the inbox while no offer is open, as one full-width list with a roster switcher and a status filter
 Human changes: none yet

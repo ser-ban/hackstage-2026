@@ -110,7 +110,7 @@ monograms and `08` section 10 says no photos in the Field. She then asked for a 
 for `CLAUDE.md` to say so; rule 9 on this branch now names the trial. What is there:
 
 - On level 3, a candidate of the example roster is drawn with a face: on the ring, under the lens
-  and as a winner. `web/src/viz/faces.ts` gives the faces, `web/src/viz/faces/faces.jpg` holds
+  and as a winner. `web/src/viz/faces.ts` gives the faces, `web/src/viz/faces/faces.jpeg` holds
   them, and `web/src/viz/faces/README.md` says where each came from and how the file was made.
 - TAVO and Ada Solc show the portraits they already have in `data/media/people/`. The other 62
   faces are of people who do not exist, fetched from that page; pictures of children and of people

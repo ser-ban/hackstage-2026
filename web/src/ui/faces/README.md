@@ -1,6 +1,6 @@
 # Faces for the match visual (a trial)
 
-`faces.jpg` is one picture of 64 faces, 96 px each, 8 to a row. On level 3 of the Field a candidate
+`faces.jpeg` is one picture of 64 faces, 96 px each, 8 to a row. On level 3 of the Field a candidate
 of the example roster is drawn with one of them instead of its monogram (`../faces.ts`).
 
 Asked by Miriam on Sat 12 Dec. It departs from decision A5 and from `08-match-field.md` section 10
