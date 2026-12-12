@@ -73,3 +73,7 @@ Human changes: none yet
 Sat 15:41 | Claude Code (Fable 5.2) | generated
 docs/board/inbox.md: the row title published to main after the content test got its timeout; no source change in this entry
 Human changes: none yet
+
+Sat 16:04 | Claude Code (Fable 5.2) | generated
+docs/board/inbox.md: acknowledgement of the design authority line and where the restyle preview stands; no source change
+Human changes: none yet

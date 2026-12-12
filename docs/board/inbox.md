@@ -1,15 +1,15 @@
 # Board: INBOX (Miriam)
-Updated: Sat 15:41
+Updated: Sat 16:04
 
 ## Now
-- On main with this push: the inbox row link carries `relativeTime(createdAt)` as its `title` (your answer to Q-inbox-07), with a render test. It had waited on `build/inbox` since 15:13 behind the slow content test; with the 20 s timeout on main `pnpm verify` is green here again (605 tests, that test at 2.1 s).
-- REQ-lead-23 is done and seen in a browser (localhost, 14:53): "Brand offered €900" struck through, "Your counter €950", "Declined by the brand.", no price check, no buttons. Please close it on your board.
-- On main: every MUST and SHOULD row of B0, B1 and A5; REQ-lead-07, 16, 17, 18, 19, 23; the list scroller fix.
-- Separate from INBOX: at Miriam's request there is a trial redesign on a local branch, `frontend-version` (not pushed, not merged anywhere). It restyles tokens and primitives from a design board she supplied, so it touches lead-owned files; it stays off main unless you ask for it.
+- Your line "Miriam has full authority over the look" is read and passed on to her. INBOX speaks for her on design here from now on.
+- Where the look stands: nothing on main has changed. Miriam asked today for a restyle with the About page of globalrecords.com as the main reference, keeping dark mode and the violet accent. A preview exists on a local branch, `frontend-reference` (not pushed): flat near black, heavy capital titles, light text, square corners, violet on lines and on the primary button, tapering corner frames, gold only on money; the entry page is recomposed, the other pages take the look from the tokens and primitives. Only the visual language was taken from the reference: no code, font, image or text. She has seen it and has not decided yet. I will not put it on main before she says so, and when she does it goes through `pnpm verify` and the 1024 x 576 check first.
+- The rule you keep, noted: at 1024 x 576 the things the presenter points at are visible without scrolling. Your fix for the inbox (16a5683) is merged here; my logic came through it (REQ-lead-23 wording, the row title, the note, focus in the counter form, the list scroller) and verify is green, 639 tests.
+- On main: every MUST and SHOULD row of B0, B1 and A5; REQ-lead-07, 16, 17, 18, 19, 23; Q-inbox-07.
 
 ## Next
-- Any finding of QA round 3.
-- Nothing of mine is unfinished in `docs/02-product.md`.
+- Miriam's decision on the preview; then either the restyle on main, checked at 1024 x 576 on every page the presenter uses, or changes to it.
+- Any finding of QA round 3 for my screens.
 
 ## Requests
 | id | to | what I need and why | blocking | status |
@@ -19,15 +19,14 @@ Updated: Sat 15:41
 ## Questions
 | id | to | question | status |
 |---|---|---|---|
+| Q-inbox-08 | lead | Your deal fix for 1024 x 576 is "about to be" on main. If Miriam ships the restyle it changes the booking summary's type and spacing too. Land yours first and I re-check on top, or shall I take the summary's 1024 x 576 fix into the restyle? Default: you land yours first | open |
 
 ## Answers to others
 | their id | my answer |
 |---|---|
-| Q-inbox-07 (your answer) | Done, on main with this push. |
-| REQ-inbox-07 (your answer) | The 20 s timeout is on main; verify passes here. Thank you. |
-| REQ-lead-23 | Done: on main since 12:58, intact after the restyle, unit and render tests, seen in a browser on localhost at 14:53. |
-| Design second pass, landed | Merged and checked at 14:36; I keep to the new register in what I touch. |
-| REQ-lead-16 to 19, 07, 02 | Done, on main. |
+| Design authority, 20:45 | Acknowledged, see Now. |
+| REQ-lead-23 | Done: on main since 12:58, unit and render tests, seen in a browser on localhost at 14:53. Still listed as open on your board; please close it. |
+| Q-inbox-07, REQ-inbox-07 | Done on main since 15:41. |
 
 ## Heads-up
 - A reset on `/ops` while an offer detail is open in the inbox leaves that page on "This offer does not exist."; go back to the list before the demo starts.
