@@ -1,0 +1,82 @@
+{
+  "key": "off_seed_larma_vlad",
+  "promptVersion": "2026-12-12.c6",
+  "inputHash": "2107d838cdbaf5dde959c381533e4b09",
+  "savedAt": "2026-12-12T17:42:20.251Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "pov",
+      "title": "Festival snack challenge",
+      "hook": "Vlad Gherasim unwraps a festival snack at a food stall table.",
+      "beats": [
+        "His hands unwrap a snack on a paper tray at a food stall",
+        "He dips it into the hot sauce",
+        "He lifts it up and out of the frame"
+      ],
+      "onScreenText": [
+        "pov: one more spicy bite",
+        "what should I try next?"
+      ],
+      "caption": "I came for the food challenge and left with a new spicy-food story. #LarmaFest #ad",
+      "sound": "upbeat percussion, medium tempo, playful crowd ambience",
+      "whyItFits": "Vlad Gherasim posts food challenges and honest reactions, including a test of the spiciest sauce.",
+      "voiceover": [
+        "I thought I could handle spicy food.",
+        "Larma Fest gives me three days to test that.",
+        "Tell me what I should try next."
+      ],
+      "previewable": true
+    },
+    {
+      "id": "k2",
+      "format": "day_in_life",
+      "title": "Three days of festival bites",
+      "hook": "Vlad Gherasim grins at the phone after a bite.",
+      "beats": [
+        "He walks through the crowd holding a food tray",
+        "He tastes a bite and gives the phone a wide-eyed look",
+        "He wipes his mouth and nods at the camera"
+      ],
+      "onScreenText": [
+        "I said I could handle it",
+        "my face says otherwise"
+      ],
+      "caption": "I came ready to rate every bite, and my face did the reviewing. #LarmaFest #ad",
+      "sound": "bouncy pop, medium tempo, lively festival ambience",
+      "whyItFits": "Vlad Gherasim’s bio promises food challenges, jokes and sincere reactions, which suit a weekend tasting bites.",
+      "voiceover": [
+        "I always say I can handle the heat.",
+        "At Larma Fest, I’m making every bite count.",
+        "My face gives me away every time."
+      ],
+      "previewable": false
+    },
+    {
+      "id": "k3",
+      "format": "get_ready",
+      "title": "Packing for a food weekend",
+      "hook": "Vlad Gherasim drops a water bottle into his bag.",
+      "beats": [
+        "He folds a shirt beside his open bag",
+        "He tucks a water bottle into the bag",
+        "He zips the bag and gives the phone a grin"
+      ],
+      "onScreenText": [
+        "water first, snacks next",
+        "three days, many bites"
+      ],
+      "caption": "I’m packing for three days of food and keeping water close, as usual. #LarmaFest #ad",
+      "sound": "light indie pop, relaxed tempo, soft room ambience",
+      "whyItFits": "Vlad Gherasim’s bio says he always keeps water nearby, and his food posts include spicy tests.",
+      "voiceover": [
+        "I pack water before I pick a snack.",
+        "Larma Fest means three days of food to try.",
+        "I’m ready to meet my next spicy regret."
+      ],
+      "previewable": false
+    }
+  ],
+  "note": "The hook, beats of k1 were edited by hand to describe what the saved clip shows. Its spoken lines, on-screen texts and caption are the model's."
+}

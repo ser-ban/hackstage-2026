@@ -13,6 +13,8 @@ beforeAll(async () => {
   mkdirSync(path.join(dist, "assets"));
   writeFileSync(path.join(dist, "index.html"), "<!doctype html><title>app</title>");
   writeFileSync(path.join(dist, "assets", "app.js"), "console.log('app');");
+  mkdirSync(path.join(dist, "hero"));
+  writeFileSync(path.join(dist, "hero", "film.mp4"), Buffer.alloc(1000, 7));
   app = await buildApp({ holdResults: false, webDist: dist });
 });
 afterAll(async () => {
@@ -29,6 +31,21 @@ describe("static serving of the built web app", () => {
     const asset = await app.inject({ method: "GET", url: "/assets/app.js" });
     expect(asset.statusCode).toBe(200);
     expect(asset.body).toContain("console.log");
+  });
+
+  it("serves the film of the first page with a week of cache and answers range requests", async () => {
+    const whole = await app.inject({ method: "GET", url: "/hero/film.mp4" });
+    expect(whole.statusCode).toBe(200);
+    expect(whole.headers["content-type"]).toBe("video/mp4");
+    expect(whole.headers["cache-control"]).toBe("public, max-age=604800");
+    expect(whole.headers["accept-ranges"]).toBe("bytes");
+    const part = await app.inject({ method: "GET", url: "/hero/film.mp4", headers: { range: "bytes=100-199" } });
+    expect(part.statusCode).toBe(206);
+    expect(part.headers["content-range"]).toBe("bytes 100-199/1000");
+    expect(part.rawPayload.length).toBe(100);
+    // Other built files keep the default: a browser asks again each time.
+    const asset = await app.inject({ method: "GET", url: "/assets/app.js" });
+    expect(asset.headers["cache-control"]).not.toContain("604800");
   });
 
   it("answers every other non-/api GET with index.html (single-page fallback)", async () => {
@@ -56,11 +73,11 @@ describe("write-through persistence (DATA_DIR)", () => {
       writeFileSync(path.join(dir, "offers.json"), "{not json");
       const app = await buildApp({ holdResults: false, webDist: "/nonexistent", persistDir: dir, committedCache: false });
       const before = (await app.inject({ method: "GET", url: "/api/offers" })).json();
-      expect(before.offers).toHaveLength(9);
+      expect(before.offers).toHaveLength(23);
       await app.inject({ method: "POST", url: "/api/offers/off_seed_diana/actions", payload: { actor: "manager", type: "view" } });
       await app.close();
       const written = JSON.parse(readFileSync(path.join(dir, "offers.json"), "utf8"));
-      expect(written).toHaveLength(9);
+      expect(written).toHaveLength(23);
       expect(written.find((offer: { id: string }) => offer.id === "off_seed_diana").status).toBe("viewed");
       expect(existsSync(path.join(dir, "offers.json.tmp"))).toBe(false);
     } finally {
@@ -102,7 +119,7 @@ describe("write-through persistence (DATA_DIR)", () => {
       const after = (await second.inject({ method: "GET", url: "/api/offers" })).json();
       await second.close();
       expect(after.offers).toEqual(before.offers);
-      expect(after.offers).toHaveLength(7);
+      expect(after.offers).toHaveLength(21);
       expect(after.bootId).not.toBe(before.bootId);
     } finally {
       rmSync(dir, { recursive: true, force: true });

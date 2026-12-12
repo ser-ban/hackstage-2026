@@ -72,12 +72,25 @@ function OnFile({ icon: Icon, label, present, line }: { icon: LucideIcon; label:
  * out, the end date. Every change is saved at once; the list shows it before the server answers
  * and goes back if the server refuses.
  */
-export function LikenessPanel({ item }: { item: LikenessRosterItem }) {
+export interface LikenessPanelProps {
+  item: LikenessRosterItem;
+  /**
+   * Saves a change of this record. Default: through the label's roster (`useLikenessSave`). The
+   * creator's own page passes its own, for a creator with no manager.
+   */
+  save?: (edit: LikenessEdit) => void;
+  /** The record as it stands, with nothing to change: a creator whose manager sets it. */
+  readOnly?: boolean;
+  /** Without the line that says who the record belongs to: the page around it already does. */
+  bare?: boolean;
+}
+
+export function LikenessPanel({ item, save: saveOwn, readOnly = false, bare = false }: LikenessPanelProps) {
   const change = useLikenessSave();
   const untilId = useId();
   const notForId = useId();
   const dateRef = useRef<HTMLInputElement>(null);
-  const save = (edit: LikenessEdit) => change(item.creatorId, edit, { onError: () => toast({ title: copy.saveError, tone: 'error' }) });
+  const save = saveOwn ?? ((edit: LikenessEdit) => change(item.creatorId, edit, { onError: () => toast({ title: copy.saveError, tone: 'error' }) }));
 
   // The date field holds what is typed; the record gets a day only once it is one (see dateToSave).
   const [draft, setDraft] = useState(item.until ?? '');
@@ -97,25 +110,32 @@ export function LikenessPanel({ item }: { item: LikenessRosterItem }) {
   const passed = item.until !== null && item.until < today;
 
   return (
-    <div className="flex flex-col gap-6" data-likeness={item.creatorId}>
-      <div className="flex items-center gap-3">
-        <Avatar id={item.creatorId} name={item.name} ring="example" />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-h3 text-fg-1">{item.name}</span>
-          <span className="truncate text-label text-fg-3">@{item.handle}</span>
+    <div className={cn('flex flex-col', bare ? 'gap-5' : 'gap-6')} data-likeness={item.creatorId} data-read-only={readOnly || undefined}>
+      {bare ? null : (
+        <div className="flex items-center gap-3">
+          <Avatar id={item.creatorId} name={item.name} ring="example" />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-h3 text-fg-1">{item.name}</span>
+            <span className="truncate text-label text-fg-3">@{item.handle}</span>
+          </div>
+          <span className="flex shrink-0 items-center gap-2.5 text-label text-fg-2">
+            <PlatformIcon platform={item.platform} size={16} withLabel />
+            <Chip>{TIER_LABEL[item.tier]}</Chip>
+          </span>
         </div>
-        <span className="flex shrink-0 items-center gap-2.5 text-label text-fg-2">
-          <PlatformIcon platform={item.platform} size={16} withLabel />
-          <Chip>{TIER_LABEL[item.tier]}</Chip>
-        </span>
-      </div>
+      )}
 
       <section className="flex flex-col gap-2">
         <Overline as="h3">{copy.levelLabel}</Overline>
-        <Segmented label={copy.levelLabel} size="md" value={item.consent} onChange={(consent) => (consent === item.consent ? undefined : save({ consent }))} items={LEVEL_ITEMS} className="self-start" />
+        {readOnly ? (
+          // Nothing to choose: the level that holds today, in words.
+          <ConsentTag item={item} className="text-body" />
+        ) : (
+          <Segmented label={copy.levelLabel} size="md" value={item.consent} onChange={(consent) => (consent === item.consent ? undefined : save({ consent }))} items={LEVEL_ITEMS} className="self-start" />
+        )}
         {/* What the chosen level allows. The well keeps the height of two lines, so the sections under it stay put. */}
-        <p className="m-0 flex min-h-[56px] items-center rounded-md bg-tint-1 px-3 py-2 text-label text-fg-2 shadow-[inset_0_0_0_1px_var(--rule-1)]" aria-live="polite" data-allows={item.consent}>
-          {copy.allows[item.consent]}
+        <p className="m-0 flex min-h-[56px] items-center rounded-md bg-tint-1 px-3 py-2 text-label text-fg-2 shadow-[inset_0_0_0_1px_var(--rule-1)]" aria-live="polite" data-allows={readOnly ? levelInForce(item) : item.consent}>
+          {copy.allows[readOnly ? levelInForce(item) : item.consent]}
         </p>
       </section>
 
@@ -127,53 +147,81 @@ export function LikenessPanel({ item }: { item: LikenessRosterItem }) {
         </dl>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h3 id={notForId} className="m-0 text-micro text-fg-3">
-          {copy.notFor}
-        </h3>
-        <div role="group" aria-labelledby={notForId} className="flex flex-wrap gap-1.5">
-          {LIKENESS_EXCLUSIONS.map((category) => (
-            <Chip key={category} size="lg" selected={item.excluded.includes(category)} onClick={() => save((record) => ({ excluded: withToggled(record.excluded, category) }))}>
-              {copy.category[category]}
-            </Chip>
-          ))}
-        </div>
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <label htmlFor={untilId} className="m-0 text-micro text-fg-3">
-          {copy.until}
-        </label>
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            id={untilId}
-            ref={dateRef}
-            type="date"
-            className="field w-[168px]"
-            value={draft}
-            min={today}
-            onChange={(e) => onDate(e.target.value)}
-            onBlur={onDateBlur}
-            aria-describedby={`${untilId}-note`}
-          />
-          {item.until !== null ? (
-            <Button
-              variant="quiet"
-              size="sm"
-              onClick={() => {
-                save({ until: null });
-                // The button leaves with the date: the focus goes to the field it belonged to.
-                dateRef.current?.focus();
-              }}
-            >
-              {copy.clearDate}
-            </Button>
+      {readOnly ? (
+        <>
+          {/* What is ruled out and until when, as facts. A record with neither shows neither. */}
+          {item.excluded.length > 0 ? (
+            <section className="flex flex-col gap-2">
+              <h3 className="m-0 text-micro text-fg-3">{copy.notFor}</h3>
+              <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+                {item.excluded.map((category) => (
+                  <li key={category} className="flex">
+                    <Chip size="lg">{copy.category[category]}</Chip>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ) : null}
-        </div>
-        <p id={`${untilId}-note`} className="m-0 text-label text-fg-3" data-until={passed ? 'passed' : item.until === null ? 'open' : 'set'}>
-          {passed ? copy.untilPassed : copy.untilNote}
-        </p>
-      </section>
+          {item.until !== null ? (
+            <section className="flex flex-col gap-1.5">
+              <h3 className="m-0 text-micro text-fg-3">{copy.until}</h3>
+              <p className="m-0 text-body text-fg-1">{changedOn(`${item.until}T00:00:00.000Z`)}</p>
+              {passed ? <p className="m-0 text-label text-fg-3">{copy.untilPassed}</p> : null}
+            </section>
+          ) : null}
+        </>
+      ) : (
+        <>
+        <section className="flex flex-col gap-2">
+          <h3 id={notForId} className="m-0 text-micro text-fg-3">
+            {copy.notFor}
+          </h3>
+          <div role="group" aria-labelledby={notForId} className="flex flex-wrap gap-1.5">
+            {LIKENESS_EXCLUSIONS.map((category) => (
+              <Chip key={category} size="lg" selected={item.excluded.includes(category)} onClick={() => save((record) => ({ excluded: withToggled(record.excluded, category) }))}>
+                {copy.category[category]}
+              </Chip>
+            ))}
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-2">
+          <label htmlFor={untilId} className="m-0 text-micro text-fg-3">
+            {copy.until}
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              id={untilId}
+              ref={dateRef}
+              type="date"
+              className="field w-[168px]"
+              value={draft}
+              min={today}
+              onChange={(e) => onDate(e.target.value)}
+              onBlur={onDateBlur}
+              aria-describedby={`${untilId}-note`}
+            />
+            {item.until !== null ? (
+              <Button
+                variant="quiet"
+                size="sm"
+                onClick={() => {
+                  save({ until: null });
+                  // The button leaves with the date: the focus goes to the field it belonged to.
+                  dateRef.current?.focus();
+                }}
+              >
+                {copy.clearDate}
+              </Button>
+            ) : null}
+          </div>
+          <p id={`${untilId}-note`} className="m-0 text-label text-fg-3" data-until={passed ? 'passed' : item.until === null ? 'open' : 'set'}>
+            {passed ? copy.untilPassed : copy.untilNote}
+          </p>
+        </section>
+
+        </>
+      )}
 
       <p className="m-0 flex flex-wrap gap-x-2 border-t border-rule-1 pt-4 text-label text-fg-3">
         <span>{copy.example}</span>

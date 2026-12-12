@@ -736,8 +736,11 @@ export const ContentPlanSchema = z
     // The inputs row of the page: the product photo the brand attached, when there is one.
     productPhotoUrl: z.string().nullable().default(null),
     // Talking preview, additive: the creator's face reference, when there is one. With it a
-    // concept that puts the creator on camera can have a talking preview.
-    faceReference: z.object({ url: z.string(), kind: FaceReferenceKindSchema }).nullable().default(null),
+    // concept that puts the creator on camera can have a talking preview. `onDemand: true` means
+    // no portrait exists yet: the creator is a fictional profile of the example roster, and the
+    // portrait is made when the first talking preview is started (section 19). `url` is where it
+    // will be; until then it answers with the profile's avatar when the server has one, else 404.
+    faceReference: z.object({ url: z.string(), kind: FaceReferenceKindSchema, onDemand: z.boolean().optional() }).nullable().default(null),
     // Likeness and consent, additive: the level that holds for this creator today. Worked out at
     // read time. A talking preview is not started while it is `none`.
     likenessConsent: LikenessConsentSchema.optional(),
@@ -879,6 +882,48 @@ export const ConsentedClipSchema = z.object({
   cues: z.array(CaptionCueSchema),
 });
 export type ConsentedClip = z.infer<typeof ConsentedClipSchema>;
+
+/**
+ * `GET /api/content/gallery?viewer=brand|manager`: every saved preview clip that may be shown,
+ * newest first (docs/15-content-addon.md, "The gallery"). A clip of a deal carries the creator,
+ * the brand and the offer; the studio clip and the consented clip have no deal. The brand is given
+ * a deal's clip only after the manager has shared that preview. `labels` are the lines a page
+ * must show with the clip: what it is, whose face and voice, that it is not published.
+ */
+export const GalleryItemSchema = z.object({
+  /** `<plan key>-<concept id>`, or `consented`. */
+  id: z.string().min(1),
+  url: z.string(),
+  /** A small poster (about 360 px wide) for a grid. */
+  posterUrl: z.string().nullable(),
+  /** The separate sound of a faceless clip, when it has one. A talking clip has its voice inside. */
+  audioUrl: z.string().nullable(),
+  bedUrl: z.string().nullable(),
+  clipKind: PreviewClipKindSchema,
+  voice: z.enum(["cloned", "placeholder"]).nullable(),
+  bed: z.boolean(),
+  music: z.boolean(),
+  creator: z
+    .object({ id: z.string(), name: z.string(), handle: z.string(), platform: z.string(), tier: z.string(), authority: z.number() })
+    .nullable(),
+  /** The person of the consented clip, who is on no roster. Null for every other clip. */
+  displayName: z.string().nullable(),
+  brand: z.string().nullable(),
+  format: ConceptFormatSchema.nullable(),
+  /** The concept's title; for the consented clip, the person's name. */
+  title: z.string().min(1),
+  caption: z.string().nullable(),
+  labels: z.array(z.string().min(1)).min(1),
+  /** The deal whose content plan shows this clip, when that offer exists and is accepted. */
+  offerId: z.string().nullable(),
+  durationS: z.number().positive(),
+  savedAt: z.string(),
+  /** The caption chunks the player draws over the clip; empty means none. */
+  cues: z.array(CaptionCueSchema),
+});
+export type GalleryItem = z.infer<typeof GalleryItemSchema>;
+export const GalleryResponseSchema = z.object({ viewer: z.enum(["brand", "manager"]), items: z.array(GalleryItemSchema) });
+export type GalleryResponse = z.infer<typeof GalleryResponseSchema>;
 
 /** Response of PUT /api/admin/media/songs/:name: where the uploaded excerpt is served from. */
 export const SongUploadResponseSchema = z.object({

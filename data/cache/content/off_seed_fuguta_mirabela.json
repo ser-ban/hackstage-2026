@@ -1,0 +1,82 @@
+{
+  "key": "off_seed_fuguta_mirabela",
+  "promptVersion": "2026-12-12.c6",
+  "inputHash": "a039d6c73890247b06f4bd6fb7188e00",
+  "savedAt": "2026-12-12T17:42:15.684Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "pov",
+      "title": "Pauză pe pătura de picnic",
+      "hook": "Mirabela Chirilă își lasă caietul pe pătură și ia o pauză de masă.",
+      "beats": [
+        "Mirabela Chirilă își așază pixul lângă caiet, pe pătura de picnic",
+        "Mâinile ei deschid punga primită",
+        "Ea revine la caiet după ce mănâncă"
+      ],
+      "onScreenText": [
+        "pauza care-mi prinde bine",
+        "revin la ideea mea"
+      ],
+      "caption": "Când mă blochez, iau o pauză și mă întorc la ce scriam. #Fuguta #ad",
+      "sound": "pian lent, cald, cu sunet ambiental discret",
+      "whyItFits": "Mirabela Chirilă își organizează colțul de scris, iar pauza de masă intră firesc în ritualul ei.",
+      "voiceover": [
+        "Mi-am pierdut firul și mi-e foame.",
+        "Am comandat prin Fuguța, acum revin la pagina asta.",
+        "Uneori, pauza îmi salvează ideea."
+      ],
+      "previewable": true
+    },
+    {
+      "id": "k2",
+      "format": "get_ready",
+      "title": "Prânz între pagini",
+      "hook": "Mirabela Chirilă își prinde părul înainte să-și deschidă prânzul.",
+      "beats": [
+        "Mirabela Chirilă își prinde părul lângă masa de scris",
+        "Ea deschide pachetul și își așază mâncarea",
+        "Mirabela răsfoiește caietul cu furculița în mână"
+      ],
+      "onScreenText": [
+        "planuri multe, pauză inclusă",
+        "azi o iau mai încet"
+      ],
+      "caption": "Mi-am lăsat loc în zi pentru un prânz fără grabă. #Fuguta #ad",
+      "sound": "chitară acustică lentă, luminoasă, cu foșnet de hârtie",
+      "whyItFits": "Bio-ul Mirabelei Chirilă vorbește despre ritualuri mici și zile fără grabă, iar prânzul se potrivește firesc.",
+      "voiceover": [
+        "Azi mi-am făcut planuri prea ambițioase.",
+        "Fuguța mi-a adus prânzul cât am răsfoit caietul.",
+        "Îmi place să las loc și pentru o pauză."
+      ],
+      "previewable": false
+    },
+    {
+      "id": "k3",
+      "format": "day_in_life",
+      "title": "Prânz după atelier",
+      "hook": "Mirabela Chirilă își spală mâinile după ce lucrează la ceramică.",
+      "beats": [
+        "Mirabela Chirilă își șterge mâinile după lucrul cu lutul",
+        "Ea deschide mâncarea lângă caietul de notițe",
+        "Mirabela mănâncă și răsfoiește paginile"
+      ],
+      "onScreenText": [
+        "după lut, pauză",
+        "azi fără grabă"
+      ],
+      "caption": "După atelier, îmi place să-mi las ziua să curgă încet. #Fuguta #ad",
+      "sound": "ambient acustic lent, blând, cu sunet de atelier",
+      "whyItFits": "Mirabela Chirilă a postat despre primul ei atelier de ceramică din Iași și descrie ritualuri mici în bio.",
+      "voiceover": [
+        "Am nevoie de o pauză după lut.",
+        "Cu Fuguța, prânzul ajunge între două pagini de caiet.",
+        "Azi aleg să nu mă grăbesc."
+      ],
+      "previewable": false
+    }
+  ],
+  "note": "The title, hook and beats of k1 were edited by hand to describe what the saved clip shows. Its spoken lines, on-screen texts and caption are the model's."
+}

@@ -384,5 +384,781 @@
         "ageMinutes": 350
       }
     ]
+  },
+  {
+    "id": "off_seed_zmeu_stefan",
+    "campaignId": "cmp_seed_zmeu",
+    "demoCampaign": false,
+    "creatorId": "tiktok:stefan.zilnic.sala",
+    "brand": {
+      "name": "ZMEU Energy",
+      "contact": "Ilinca Pop, Brand Manager"
+    },
+    "brief": {
+      "title": "Lansare băutură energizantă fără zahăr",
+      "summary": "Lansare înainte de sezonul de festivaluri; public 18-24, TikTok întâi; București, Cluj și Constanța.",
+      "text": "Lansăm o băutură energizantă fără zahăr înainte de sezonul de festivaluri. Public 18-24, TikTok întâi, București, Cluj și Constanța. Vrem creatori care chiar ar folosi produsul și un artist care urcă pe scenă vara asta. 12.000 EUR.",
+      "lang": "ro"
+    },
+    "budgetCents": 1200000,
+    "deliverable": {
+      "type": "tiktok_video",
+      "qty": 1
+    },
+    "dueDate": "2027-01-20",
+    "message": null,
+    "fit": {
+      "level": "strong",
+      "reason": "Conținutul zilnic de bodybuilding și antrenamentele din Constanța se potrivesc nișei de fitness.",
+      "reasonSource": "ai",
+      "evidence": [
+        {
+          "kind": "bio",
+          "label": "\"Natural bodybuilding din Constanța. Vlog zilnic din sală…\""
+        },
+        {
+          "kind": "caption",
+          "label": "\"Antrenament de piept care m-a lăsat fără aer\""
+        }
+      ],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 170000,
+        "ageMinutes": 4390
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 4340
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 4300
+      }
+    ]
+  },
+  {
+    "id": "off_seed_zmeu_kaiser",
+    "campaignId": "cmp_seed_zmeu",
+    "demoCampaign": false,
+    "creatorId": "tiktok:kaiser.nord",
+    "brand": {
+      "name": "ZMEU Energy",
+      "contact": "Ilinca Pop, Brand Manager"
+    },
+    "brief": {
+      "title": "Lansare băutură energizantă fără zahăr",
+      "summary": "Lansare înainte de sezonul de festivaluri; public 18-24, TikTok întâi; București, Cluj și Constanța.",
+      "text": "Lansăm o băutură energizantă fără zahăr înainte de sezonul de festivaluri. Public 18-24, TikTok întâi, București, Cluj și Constanța. Vrem creatori care chiar ar folosi produsul și un artist care urcă pe scenă vara asta. 12.000 EUR.",
+      "lang": "ro"
+    },
+    "budgetCents": 1200000,
+    "deliverable": {
+      "type": "tiktok_video",
+      "qty": 1
+    },
+    "dueDate": "2027-01-20",
+    "message": null,
+    "fit": {
+      "level": "strong",
+      "reason": "Artistul de trap din București publică freestyle-uri și conținut din concerte.",
+      "reasonSource": "ai",
+      "evidence": [
+        {
+          "kind": "bio",
+          "label": "\"Trap din București. EP-ul 'Beton și lumină' pe roster-ul…\""
+        },
+        {
+          "kind": "caption",
+          "label": "\"Freestyle de 30 de secunde pe un bit nou\""
+        },
+        {
+          "kind": "caption",
+          "label": "\"Concertul din club, backstage\""
+        }
+      ],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 90000,
+        "ageMinutes": 4290
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 4240
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 4200
+      }
+    ]
+  },
+  {
+    "id": "off_seed_zmeu_matei",
+    "campaignId": "cmp_seed_zmeu",
+    "demoCampaign": false,
+    "creatorId": "tiktok:gen.z.in.romania",
+    "brand": {
+      "name": "ZMEU Energy",
+      "contact": "Ilinca Pop, Brand Manager"
+    },
+    "brief": {
+      "title": "Lansare băutură energizantă fără zahăr",
+      "summary": "Lansare înainte de sezonul de festivaluri; public 18-24, TikTok întâi; București, Cluj și Constanța.",
+      "text": "Lansăm o băutură energizantă fără zahăr înainte de sezonul de festivaluri. Public 18-24, TikTok întâi, București, Cluj și Constanța. Vrem creatori care chiar ar folosi produsul și un artist care urcă pe scenă vara asta. 12.000 EUR.",
+      "lang": "ro"
+    },
+    "budgetCents": 1200000,
+    "deliverable": {
+      "type": "tiktok_video",
+      "qty": 1
+    },
+    "dueDate": "2027-01-20",
+    "message": null,
+    "fit": {
+      "level": "partial",
+      "reason": "Sketch-urile despre generația Z includ joburi de vară și situații familiare publicului tânăr.",
+      "reasonSource": "ai",
+      "evidence": [
+        {
+          "kind": "bio",
+          "label": "\"Viața generației Z în România: examene, joburi de vară…\""
+        },
+        {
+          "kind": "caption",
+          "label": "\"Prima zi la primul job de vară\""
+        }
+      ],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 180000,
+        "ageMinutes": 4190
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 4140
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 4100
+      }
+    ]
+  },
+  {
+    "id": "off_seed_zmeu_radu",
+    "campaignId": "cmp_seed_zmeu",
+    "demoCampaign": false,
+    "creatorId": "tiktok:radu.pe.bara",
+    "brand": {
+      "name": "ZMEU Energy",
+      "contact": "Ilinca Pop, Brand Manager"
+    },
+    "brief": {
+      "title": "Lansare băutură energizantă fără zahăr",
+      "summary": "Lansare înainte de sezonul de festivaluri; public 18-24, TikTok întâi; București, Cluj și Constanța.",
+      "text": "Lansăm o băutură energizantă fără zahăr înainte de sezonul de festivaluri. Public 18-24, TikTok întâi, București, Cluj și Constanța. Vrem creatori care chiar ar folosi produsul și un artist care urcă pe scenă vara asta. 12.000 EUR.",
+      "lang": "ro"
+    },
+    "budgetCents": 1200000,
+    "deliverable": {
+      "type": "tiktok_video",
+      "qty": 1
+    },
+    "dueDate": "2027-01-20",
+    "message": null,
+    "fit": {
+      "level": "partial",
+      "reason": "Antrenamentele de calisthenics în parcuri vizează studenți și începători.",
+      "reasonSource": "ai",
+      "evidence": [
+        {
+          "kind": "bio",
+          "label": "\"Calisthenics în parcurile din Timișoara. De la zero la…\""
+        },
+        {
+          "kind": "caption",
+          "label": "\"Bara din parc vs. bara de acasă: ce alegi dacă ești student\""
+        }
+      ],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 75000,
+        "ageMinutes": 4090
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 4040
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 4000
+      }
+    ]
+  },
+  {
+    "id": "off_seed_brumela_maria",
+    "campaignId": "cmp_seed_brumela_c",
+    "demoCampaign": false,
+    "creatorId": "instagram:glow.cu.maria.v",
+    "brand": {
+      "name": "Brumela",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Vitamin C serum launch",
+      "summary": "A vitamin C serum launching in September; Instagram, women 22-35 in Bucharest and Cluj; creators who already post skincare routines.",
+      "text": "We're launching a vitamin C serum from Brumela in September. Instagram, women 22-35 in Bucharest and Cluj. We want creators who already post skincare routines, not one-off ads. 5,000 EUR total, 4 or 5 creators.",
+      "lang": "en"
+    },
+    "budgetCents": 500000,
+    "deliverable": {
+      "type": "ig_reel",
+      "qty": 1
+    },
+    "dueDate": "2027-02-28",
+    "message": null,
+    "fit": {
+      "level": "strong",
+      "reason": "Bucharest beauty content includes skincare routines and product-launch events on Instagram.",
+      "reasonSource": "ai",
+      "evidence": [
+        {
+          "kind": "bio",
+          "label": "\"Beauty și lifestyle din București. Rutine de weekend…\""
+        },
+        {
+          "kind": "caption",
+          "label": "\"GRWM pentru un eveniment de lansare de produse\""
+        },
+        {
+          "kind": "caption",
+          "label": "\"Rutina mea de duminică seara: mască, ceai, planner\""
+        }
+      ],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 130000,
+        "ageMinutes": 5890
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 5840
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 5800
+      }
+    ]
+  },
+  {
+    "id": "off_seed_brumela_stefania",
+    "campaignId": "cmp_seed_brumela_c",
+    "demoCampaign": false,
+    "creatorId": "instagram:stefania.runa.style",
+    "brand": {
+      "name": "Brumela",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Vitamin C serum launch",
+      "summary": "A vitamin C serum launching in September; Instagram, women 22-35 in Bucharest and Cluj; creators who already post skincare routines.",
+      "text": "We're launching a vitamin C serum from Brumela in September. Instagram, women 22-35 in Bucharest and Cluj. We want creators who already post skincare routines, not one-off ads. 5,000 EUR total, 4 or 5 creators.",
+      "lang": "en"
+    },
+    "budgetCents": 500000,
+    "deliverable": {
+      "type": "ig_reel",
+      "qty": 1
+    },
+    "dueDate": "2027-02-28",
+    "message": null,
+    "fit": {
+      "level": "strong",
+      "reason": "Bucharest Instagram creator posts beauty alongside fashion and lifestyle content.",
+      "reasonSource": "ai",
+      "evidence": [
+        {
+          "kind": "bio",
+          "label": "\"Influencer de modă din București. Colaborări cu branduri…\""
+        },
+        {
+          "kind": "niche",
+          "label": "beauty"
+        }
+      ],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 350000,
+        "ageMinutes": 5790
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 5740
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 5700
+      }
+    ]
+  },
+  {
+    "id": "off_seed_brumela_lucian",
+    "campaignId": "cmp_seed_brumela_c",
+    "demoCampaign": false,
+    "creatorId": "instagram:parfum.cu.poveste",
+    "brand": {
+      "name": "Brumela",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Vitamin C serum launch",
+      "summary": "A vitamin C serum launching in September; Instagram, women 22-35 in Bucharest and Cluj; creators who already post skincare routines.",
+      "text": "We're launching a vitamin C serum from Brumela in September. Instagram, women 22-35 in Bucharest and Cluj. We want creators who already post skincare routines, not one-off ads. 5,000 EUR total, 4 or 5 creators.",
+      "lang": "en"
+    },
+    "budgetCents": 500000,
+    "deliverable": {
+      "type": "ig_reel",
+      "qty": 1
+    },
+    "dueDate": "2027-02-28",
+    "message": null,
+    "fit": {
+      "level": "partial",
+      "reason": "Beauty reviews cover how products wear on skin, with an audience interested in personal care.",
+      "reasonSource": "ai",
+      "evidence": [
+        {
+          "kind": "bio",
+          "label": "\"Recenzii de parfumuri pentru bărbați și femei. Brașov…\""
+        },
+        {
+          "kind": "caption",
+          "label": "\"Cum faci un parfum să țină mai mult pe haine\""
+        }
+      ],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 60000,
+        "ageMinutes": 5690
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 5640
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 5600
+      }
+    ]
+  },
+  {
+    "id": "off_seed_fuguta_radu",
+    "campaignId": "cmp_seed_fuguta",
+    "demoCampaign": false,
+    "creatorId": "tiktok:street.food.iasi",
+    "brand": {
+      "name": "Fuguța",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Livrare de mâncare pentru studenți",
+      "summary": "Aplicație de livrat mâncare în Iași și Timișoara; studenți care comandă pe bune, creatori nano și micro, TikTok și Instagram.",
+      "text": "Fuguța e o aplicație de livrat mâncare, deocamdată în Iași și Timișoara. Vrem studenți care comandă pe bune și filmează ce le vine: creatori nano și micro, pe TikTok și Instagram. 2.000 EUR cu totul.",
+      "lang": "ro"
+    },
+    "budgetCents": 200000,
+    "deliverable": {
+      "type": "tiktok_video",
+      "qty": 1
+    },
+    "dueDate": "2027-02-10",
+    "message": null,
+    "fit": {
+      "level": "strong",
+      "reason": "Testează street food în Iași și vorbește despre langoși la prețuri de student și shaorma comandată noaptea.",
+      "reasonSource": "ai",
+      "evidence": [
+        {
+          "kind": "bio",
+          "label": "\"Street food din Iași și Moldova. Covrigi, mici, langoși…\""
+        },
+        {
+          "kind": "caption",
+          "label": "\"Cei mai buni langoși din Iași, la prețuri de student\""
+        },
+        {
+          "kind": "caption",
+          "label": "\"Shaorma de la 11 noaptea: cine câștigă\""
+        }
+      ],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 40000,
+        "ageMinutes": 3040
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 2990
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 2950
+      }
+    ]
+  },
+  {
+    "id": "off_seed_fuguta_maria",
+    "campaignId": "cmp_seed_fuguta",
+    "demoCampaign": false,
+    "creatorId": "instagram:mancare.de.camin",
+    "brand": {
+      "name": "Fuguța",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Livrare de mâncare pentru studenți",
+      "summary": "Aplicație de livrat mâncare în Iași și Timișoara; studenți care comandă pe bune, creatori nano și micro, TikTok și Instagram.",
+      "text": "Fuguța e o aplicație de livrat mâncare, deocamdată în Iași și Timișoara. Vrem studenți care comandă pe bune și filmează ce le vine: creatori nano și micro, pe TikTok și Instagram. 2.000 EUR cu totul.",
+      "lang": "ro"
+    },
+    "budgetCents": 200000,
+    "deliverable": {
+      "type": "ig_reel",
+      "qty": 1
+    },
+    "dueDate": "2027-02-10",
+    "message": null,
+    "fit": {
+      "level": "strong",
+      "reason": "Prezintă mese accesibile pentru studenți din Iași, inclusiv prânzuri pentru cămin și cumpărături comparate.",
+      "reasonSource": "ai",
+      "evidence": [
+        {
+          "kind": "bio",
+          "label": "\"Mese pentru studenți din Iași: meal prep sub 15 lei pe…\""
+        },
+        {
+          "kind": "caption",
+          "label": "\"Prânz pentru cămin făcut la un singur ochi de aragaz\""
+        },
+        {
+          "kind": "caption",
+          "label": "\"Ce cumperi de la Piață vs. din supermarket, comparat la gram\""
+        }
+      ],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 30000,
+        "ageMinutes": 2990
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 2940
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 2900
+      }
+    ]
+  },
+  {
+    "id": "off_seed_fuguta_cristina",
+    "campaignId": "cmp_seed_fuguta",
+    "demoCampaign": false,
+    "creatorId": "tiktok:par.ondulat.timis",
+    "brand": {
+      "name": "Fuguța",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Livrare de mâncare pentru studenți",
+      "summary": "Aplicație de livrat mâncare în Iași și Timișoara; studenți care comandă pe bune, creatori nano și micro, TikTok și Instagram.",
+      "text": "Fuguța e o aplicație de livrat mâncare, deocamdată în Iași și Timișoara. Vrem studenți care comandă pe bune și filmează ce le vine: creatori nano și micro, pe TikTok și Instagram. 2.000 EUR cu totul.",
+      "lang": "ro"
+    },
+    "budgetCents": 200000,
+    "deliverable": {
+      "type": "tiktok_video",
+      "qty": 1
+    },
+    "dueDate": "2027-02-10",
+    "message": null,
+    "fit": {
+      "level": "strong",
+      "reason": "Creează conținut de lifestyle pe TikTok în Timișoara, potrivit pentru a include o comandă în vloguri.",
+      "reasonSource": "ai",
+      "evidence": [
+        {
+          "kind": "bio",
+          "label": "\"Păr ondulat și creț, Timișoara. Rutina curly pentru fete…\""
+        },
+        {
+          "kind": "city",
+          "label": "Timișoara"
+        }
+      ],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 35000,
+        "ageMinutes": 2940
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 2890
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 2850
+      }
+    ]
+  },
+  {
+    "id": "off_seed_fuguta_mirabela",
+    "campaignId": "cmp_seed_fuguta",
+    "demoCampaign": false,
+    "creatorId": "instagram:slow.living.iasi",
+    "brand": {
+      "name": "Fuguța",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Livrare de mâncare pentru studenți",
+      "summary": "Aplicație de livrat mâncare în Iași și Timișoara; studenți care comandă pe bune, creatori nano și micro, TikTok și Instagram.",
+      "text": "Fuguța e o aplicație de livrat mâncare, deocamdată în Iași și Timișoara. Vrem studenți care comandă pe bune și filmează ce le vine: creatori nano și micro, pe TikTok și Instagram. 2.000 EUR cu totul.",
+      "lang": "ro"
+    },
+    "budgetCents": 200000,
+    "deliverable": {
+      "type": "ig_reel",
+      "qty": 1
+    },
+    "dueDate": "2027-02-10",
+    "message": null,
+    "fit": {
+      "level": "strong",
+      "reason": "Publică pe Instagram conținut de lifestyle din Iași, potrivit pentru a integra o comandă în rutina zilnică.",
+      "reasonSource": "ai",
+      "evidence": [
+        {
+          "kind": "bio",
+          "label": "\"Slow living din Iași. Ceai, caiete, ceramică. Ritualuri…\""
+        },
+        {
+          "kind": "city",
+          "label": "Iași"
+        }
+      ],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 20000,
+        "ageMinutes": 2890
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 2840
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 2800
+      }
+    ]
+  },
+  {
+    "id": "off_seed_larma_vlad",
+    "campaignId": "cmp_seed_larma",
+    "demoCampaign": false,
+    "creatorId": "tiktok:mananc.tot.cu.vlad",
+    "brand": {
+      "name": "Larma Fest",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Larma Fest, three days in Constanța",
+      "summary": "Three days in Constanța in August; one headline artist and five local creators covering the weekend from the crowd; TikTok and Instagram.",
+      "text": "Larma Fest, three days in Constanța in August. We need one artist to headline and post about it, plus five local creators (lifestyle, food, travel) to cover the weekend from the crowd. TikTok and Instagram. Budget 15,000 EUR.",
+      "lang": "en"
+    },
+    "budgetCents": 1500000,
+    "deliverable": {
+      "type": "tiktok_video",
+      "qty": 1
+    },
+    "dueDate": "2027-03-15",
+    "message": null,
+    "fit": {
+      "level": "partial",
+      "reason": "Food challenges and airport meal reviews give this TikTok creator a clear food angle for festival coverage.",
+      "reasonSource": "ai",
+      "evidence": [
+        {
+          "kind": "bio",
+          "label": "\"Provocări de mâncare, glume și reacții sincere. București…\""
+        },
+        {
+          "kind": "caption",
+          "label": "\"Ce mănânci în aeroport cu 50 de lei\""
+        }
+      ],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 240000,
+        "ageMinutes": 7390
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 7340
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 7300
+      }
+    ]
+  },
+  {
+    "id": "off_seed_larma_rares",
+    "campaignId": "cmp_seed_larma",
+    "demoCampaign": false,
+    "creatorId": "instagram:unde.mancam.in.bucuresti",
+    "brand": {
+      "name": "Larma Fest",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Larma Fest, three days in Constanța",
+      "summary": "Three days in Constanța in August; one headline artist and five local creators covering the weekend from the crowd; TikTok and Instagram.",
+      "text": "Larma Fest, three days in Constanța in August. We need one artist to headline and post about it, plus five local creators (lifestyle, food, travel) to cover the weekend from the crowd. TikTok and Instagram. Budget 15,000 EUR.",
+      "lang": "en"
+    },
+    "budgetCents": 1500000,
+    "deliverable": {
+      "type": "ig_reel",
+      "qty": 1
+    },
+    "dueDate": "2027-03-15",
+    "message": null,
+    "fit": {
+      "level": "partial",
+      "reason": "Restaurant reviews and new openings give this Instagram creator a food focus for festival weekend posts.",
+      "reasonSource": "ai",
+      "evidence": [
+        {
+          "kind": "bio",
+          "label": "\"Restaurante și bistro din București. Recenzii cinstite…\""
+        },
+        {
+          "kind": "caption",
+          "label": "\"Bistroul nou din Dorobanți: merită prețul?\""
+        }
+      ],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 65000,
+        "ageMinutes": 7290
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 7240
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 7200
+      }
+    ]
+  },
+  {
+    "id": "off_seed_miau_gabriel",
+    "campaignId": "cmp_seed_miau",
+    "demoCampaign": false,
+    "creatorId": "youtube:hrana.pt.caini.review",
+    "brand": {
+      "name": "Miau Bun",
+      "contact": "Brand team"
+    },
+    "brief": {
+      "title": "Lansare hrană uscată pentru pisici",
+      "summary": "Lansarea unei hrane uscate pentru pisici; doar YouTube, clipuri lungi cu pisica de acasă.",
+      "text": "Lansăm Miau Bun, o hrană uscată pentru pisici. Vrem doar YouTube, clipuri lungi cu pisica de acasă, nu reclame de 15 secunde. Buget 3.000 EUR.",
+      "lang": "ro"
+    },
+    "budgetCents": 300000,
+    "deliverable": {
+      "type": "yt_integration",
+      "qty": 1
+    },
+    "dueDate": "2027-02-20",
+    "message": null,
+    "fit": {
+      "level": "partial",
+      "reason": "Compară hrană uscată pentru animale și explică etichetele hranei pentru pisici în clipuri YouTube.",
+      "reasonSource": "ai",
+      "evidence": [
+        {
+          "kind": "bio",
+          "label": "\"Recenzii de mâncare pentru câini și pisici, citind…\""
+        },
+        {
+          "kind": "caption",
+          "label": "\"Am comparat 6 mărci de hrană uscată pentru câini\""
+        },
+        {
+          "kind": "caption",
+          "label": "\"Cum citești eticheta unei hrane pentru pisici\""
+        }
+      ],
+      "caveat": null
+    },
+    "script": [
+      {
+        "type": "sent",
+        "priceCents": 110000,
+        "ageMinutes": 8790
+      },
+      {
+        "type": "viewed",
+        "ageMinutes": 8740
+      },
+      {
+        "type": "accepted",
+        "ageMinutes": 8700
+      }
+    ]
   }
 ]

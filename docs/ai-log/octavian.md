@@ -59,3 +59,11 @@ Human changes: none
 Sat 17:30 | Claude Code (Opus 5.5, no subagent) | generated
 docs/board/brand.md: DNA map read, Q-brand-04; brand path re-checked after the Authority ring (scripted browser run at 1280 x 720 and 1024 x 576); no code changes
 Human changes: none
+
+Sat 19:40 | Claude Code (Opus 5.5, no subagent) | generated
+docs/board/brand.md: integration notice acknowledged, brand files held until integration/demo lands, rule 9 point on faces; no code changes
+Human changes: none
+
+Sat 20:25 | Claude Code (Opus 5.5, no subagent) | generated
+docs/board/brand.md: brand path re-checked on the integrated main (scripted browser run at 1280 x 720 and 1024 x 576); Q-brand-05 on the missing stage-brief entry; no code changes
+Human changes: none

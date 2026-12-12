@@ -1,0 +1,82 @@
+{
+  "key": "off_seed_brumela_stefania",
+  "promptVersion": "2026-12-12.c6",
+  "inputHash": "a733330576c83163f5076cff4c2597d6",
+  "savedAt": "2026-12-12T17:41:30.207Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "get_ready",
+      "title": "Serum before the outfit",
+      "hook": "Ștefania Runa smooths serum onto her cheek beside her event outfit.",
+      "beats": [
+        "She lays out two outfit options on the bed",
+        "She applies the serum before choosing her makeup",
+        "She checks the finished look in the mirror"
+      ],
+      "onScreenText": [
+        "getting ready, minus the panic",
+        "the earrings stay"
+      ],
+      "caption": "I overthink the earrings every time, so I keep the rest of my routine simple. #Brumela #ad",
+      "sound": "soft pop, mid-tempo, polished",
+      "whyItFits": "Ștefania Runa posts event outfits and getting-ready looks, so the serum fits before she chooses her final accessories.",
+      "voiceover": [
+        "I nearly changed the whole look.",
+        "Brumela fits into my getting-ready routine.",
+        "Now I can stop second-guessing the earrings."
+      ],
+      "previewable": false
+    },
+    {
+      "id": "k2",
+      "format": "pov",
+      "title": "A quick skincare pause",
+      "hook": "Ștefania Runa opens a small box at her dressing table.",
+      "beats": [
+        "Her hands lift the lid of a small plain box",
+        "She takes the serum out and stands it beside her brushes",
+        "She presses a drop onto her fingertips"
+      ],
+      "onScreenText": [
+        "pov: five minutes to get ready",
+        "one less decision"
+      ],
+      "caption": "I like a routine I can stick with, even on a rushed morning. What’s your one-step essential? #Brumela #ad",
+      "sound": "light r&b, slow tempo, calm",
+      "whyItFits": "Ștefania Runa shares beauty and lifestyle content, and her Paris Fashion Week prep post makes a quick routine feel at home.",
+      "voiceover": [
+        "My skin routine needs to fit real mornings.",
+        "I reach for Brumela when I want one less decision.",
+        "What’s your no-fuss step?"
+      ],
+      "previewable": true
+    },
+    {
+      "id": "k3",
+      "format": "day_in_life",
+      "title": "From skincare to styling",
+      "hook": "Ștefania Runa applies serum before pulling a fall outfit from her wardrobe.",
+      "beats": [
+        "She opens her wardrobe and pulls out a knit top",
+        "She applies serum at the mirror before getting dressed",
+        "She steps back to check the outfit in the mirror"
+      ],
+      "onScreenText": [
+        "fall outfit, first draft",
+        "keeping my routine easy"
+      ],
+      "caption": "I plan the clothes, then keep my skincare low-key. That balance feels like me. #Brumela #ad",
+      "sound": "indie pop, mid-tempo, warm",
+      "whyItFits": "Ștefania Runa’s fall wardrobe post and beauty niche make a skincare-to-outfit morning a natural fit.",
+      "voiceover": [
+        "I always think fall outfits need more planning.",
+        "Brumela gets a spot in my morning routine.",
+        "Then I let the clothes do the talking."
+      ],
+      "previewable": false
+    }
+  ],
+  "note": "The hook, beats of k2 were edited by hand to describe what the saved clip shows. Its spoken lines, on-screen texts and caption are the model's."
+}

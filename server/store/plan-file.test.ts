@@ -18,13 +18,13 @@ describe("DATA_DIR after a redeploy", () => {
       writeFileSync(path.join(dir, "offers.json"), JSON.stringify([{ id: "off_old_1", status: "withdrawn", price: 1200 }, { id: "off_old_2" }]));
       const app = await buildApp({ ...options, persistDir: dir });
       const offers = OffersResponseSchema.parse((await app.inject({ method: "GET", url: "/api/offers" })).json()).offers;
-      expect(offers).toHaveLength(9);
+      expect(offers).toHaveLength(23);
       expect(offers.some((offer) => offer.id === "off_old_1")).toBe(false);
       expect((await app.inject({ method: "GET", url: "/api/health" })).statusCode).toBe(200);
       // The next change replaces the old file with one this build can read.
       await app.inject({ method: "POST", url: "/api/offers/off_seed_diana/actions", payload: { actor: "manager", type: "view" } });
       await app.close();
-      expect(JSON.parse(readFileSync(path.join(dir, "offers.json"), "utf8"))).toHaveLength(9);
+      expect(JSON.parse(readFileSync(path.join(dir, "offers.json"), "utf8"))).toHaveLength(23);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -68,17 +68,17 @@ describe("DATA_DIR after a redeploy", () => {
       await app.inject({ method: "POST", url: `${PLAN}/actions`, payload: { actor: "manager", type: "approve", conceptId: created.concepts[0].id } });
       await app.inject({ method: "POST", url: "/api/offers/off_seed_diana/actions", payload: { actor: "manager", type: "decline" } });
       const reset = await app.inject({ method: "POST", url: "/api/admin/reset", payload: { includeDemoCampaign: false } });
-      expect(reset.json()).toEqual({ ok: true, offers: 7 });
+      expect(reset.json()).toEqual({ ok: true, offers: 21 });
       await app.close();
 
       const offersOnDisk = JSON.parse(readFileSync(path.join(dir, "offers.json"), "utf8")) as Array<{ id: string; status: string }>;
-      expect(offersOnDisk).toHaveLength(7);
+      expect(offersOnDisk).toHaveLength(21);
       expect(offersOnDisk.find((offer) => offer.id === "off_seed_diana")?.status).toBe("sent");
       expect(JSON.parse(readFileSync(path.join(dir, "content-plans.json"), "utf8"))).toEqual([]);
 
       // After the restart the reset state is what comes back: no demo campaign, no plan.
       const next = await buildApp({ ...options, persistDir: dir });
-      expect(OffersResponseSchema.parse((await next.inject({ method: "GET", url: "/api/offers" })).json()).offers).toHaveLength(7);
+      expect(OffersResponseSchema.parse((await next.inject({ method: "GET", url: "/api/offers" })).json()).offers).toHaveLength(21);
       expect((await next.inject({ method: "GET", url: PLAN })).statusCode).toBe(404);
       await next.close();
     } finally {

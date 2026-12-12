@@ -1,0 +1,81 @@
+{
+  "key": "off_seed_fuguta_cristina",
+  "promptVersion": "2026-12-12.c6",
+  "inputHash": "956cc39bdc323a8e3b9bbb87d47f9f73",
+  "savedAt": "2026-12-12T18:19:57.622Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "pov",
+      "title": "Pauză între pașii rutinei",
+      "hook": "Cristina Mocanu își prinde părul și deschide Fuguța.",
+      "beats": [
+        "Cristina Mocanu își prinde părul cu mâinile în cadru",
+        "Degetul ei derulează meniul și alege mâncarea",
+        "Mâinile deschid comanda lângă produsele de styling"
+      ],
+      "onScreenText": [
+        "pov: rutina ia o pauză",
+        "bucle, apoi prânz"
+      ],
+      "caption": "Când mă ia foamea între pașii rutinei, îmi iau o pauză cu ceva bun. #Fuguta #ad",
+      "sound": "lo-fi lent, cald, cu sunet ambiental discret",
+      "whyItFits": "Cristina Mocanu vorbește despre rutina pentru păr creț, iar pauza dintre pași se leagă de bio.",
+      "voiceover": [
+        "Mi-am pierdut șirul pașilor, iar foamea n-a așteptat.",
+        "Am comandat ceva și revin la bucle.",
+        "Uneori, rutina are și pauză de masă."
+      ],
+      "previewable": true
+    },
+    {
+      "id": "k2",
+      "format": "day_in_life",
+      "title": "Prânz între filmări",
+      "hook": "Cristina Mocanu își verifică buclele în oglindă.",
+      "beats": [
+        "Cristina Mocanu își aranjează buclele în oglindă",
+        "Ea pune telefonul jos și deschide pachetul de mâncare",
+        "Cristina ia o îmbucătură și revine la styling"
+      ],
+      "onScreenText": [
+        "azi, fără pauză de filmat",
+        "prânzul meu a intrat în program"
+      ],
+      "caption": "Mi-am făcut rutina și am prins și o pauză de prânz între filmări. #Fuguta #ad",
+      "sound": "indie pop lent, lejer, cu ritm domol",
+      "whyItFits": "Cristina Mocanu are nișa lifestyle și postează despre rutina completă pentru păr creț.",
+      "voiceover": [
+        "Azi am filmat mai mult decât am planificat.",
+        "Fuguța mi-a adus prânzul cât îmi făceam rutina.",
+        "Măcar buclele și-au ținut programul."
+      ],
+      "previewable": false
+    },
+    {
+      "id": "k3",
+      "format": "talk_to_camera",
+      "title": "Testul pauzei de prânz",
+      "hook": "Cristina Mocanu vorbește direct cu telefonul.",
+      "beats": [
+        "Cristina Mocanu își prinde părul și se așază în fața telefonului",
+        "Ea deschide aplicația și alege prânzul",
+        "Cristina gustă din mâncare și zâmbește spre cameră"
+      ],
+      "onScreenText": [
+        "pov: prânzul intră în rutină",
+        "o pauză care-mi prinde bine"
+      ],
+      "caption": "Mi-am dat seama că o pauză bună îmi schimbă toată după-amiaza. #Fuguta #ad",
+      "sound": "pop acustic, tempo mediu, relaxat",
+      "whyItFits": "Bio-ul Cristinei Mocanu spune că ajută fetele să înceapă rutina curly, iar formatul ei lifestyle permite o confesiune.",
+      "voiceover": [
+        "Recunosc, uneori uit să-mi iau pauză.",
+        "Cu Fuguța, prânzul ajunge cât îmi las buclele să se usuce.",
+        "Tu ce mănânci într-o zi plină?"
+      ],
+      "previewable": false
+    }
+  ]
+}

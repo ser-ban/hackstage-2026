@@ -4,6 +4,8 @@
 //   tsx server/content/warm.ts            write the files that do not exist yet
 //   tsx server/content/warm.ts --dry      print the answers, write nothing
 //   tsx server/content/warm.ts <key> ...  only these keys (off_demo_tavo, studio_en_morenito, ...)
+//                                         An accepted seed offer that is named is warmed as well
+//                                         (off_seed_...): the deals of the gallery clips.
 //   tsx server/content/warm.ts --force    also replace saved runs that already exist
 //   tsx server/content/warm.ts <key> --words k1,k3
 //                                         only the creator's own words of these concepts of one
@@ -87,7 +89,9 @@ async function main(): Promise<void> {
   }
 
   const inputs: ConceptInput[] = [];
-  for (const id of STAGE_OFFERS) {
+  // An accepted seed offer named on the command line is warmed too: the deals of the gallery clips.
+  const named = process.argv.slice(2).filter((arg) => arg.startsWith("off_"));
+  for (const id of [...new Set([...STAGE_OFFERS, ...named])]) {
     const offer = store.get(id);
     if (!offer || offer.status !== "accepted") {
       console.log(`warm: ${id} is not an accepted offer of the seed. Skipped.`);

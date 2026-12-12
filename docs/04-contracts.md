@@ -467,6 +467,7 @@ Rules:
 
 | Method and path | Request | Response type | Notes |
 |---|---|---|---|
+| `GET /api/content/gallery?viewer=brand\|manager` | | `GalleryResponse` | `{ viewer, items }`: every saved preview clip that may be shown, newest first. Each item: `id`, `url`, `posterUrl` (a JPEG 360 px wide), `audioUrl`, `bedUrl`, `clipKind`, `voice`, `bed`, `music`, `creator` (`{ id, name, handle, platform, tier, authority }` or null), `displayName`, `brand`, `format`, `title`, `caption`, `labels`, `offerId`, `durationS`, `savedAt`, `cues`. `viewer` defaults to `brand`, who is given a deal's clip only after the manager has shared that preview; an unknown viewer answers 400. No money field. `15-content-addon.md` section 18 |
 | `GET /api/health` | | `Health` | `{ ok: true, appName, sha, bootId, uptimeS, aiMode: "live" \| "cache_only", provider: "openai" \| "anthropic" \| null, rosterSize, indexSize }`. `sha` = `RAILWAY_GIT_COMMIT_SHA` or `dev`. `indexSize` is 0 with no index file |
 | `GET /api/meta` | | `Meta` | `{ appName, niches: string[], deliverableTypes: { tiktok, instagram, youtube }, rates: { platformFeeBps, withholdingBps, managerCommissionBps }, managers: Manager[], sampleBriefs: SampleBrief[], rosterSize, indexSize }` |
 | `GET /api/field` | | `FieldResponse` | `{ nodes: FieldTuple[] }`, `FieldTuple` = `[id, nicheIndex, platformCode, followers, laneCode]`, every profile in both lanes. `platformCode`: 0 instagram, 1 tiktok, 2 youtube. `laneCode`: 0 roster, 1 index. `nicheIndex` indexes `meta.niches` (primary niche) |

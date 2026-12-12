@@ -26,14 +26,14 @@ If Ioan cannot present, the lead names the voice by Sat 14:00. The script does n
 
 1. `/ops`: press **Stage reset** (the seed without the demo campaign, `06-data.md` section 5.1). The Velar Music inbox then holds no offer for TAVO.
 2. `/ops`: mode check. AI mode is live, the visual mode is the one rehearsed, health is green. Note whether the index lane is on; tell Ioan "roster" or "with index".
-3. On laptop A click the first sample chip and submit it untouched, through to the shortlist. This warms the service and proves the path. Do not send an offer.
+3. On laptop A click the first template tile, "Lansare produs" (it fills the saved stage brief, `s01`), and submit it untouched, through to the shortlist. This warms the service and proves the path. Do not send an offer.
 4. Stage reset again.
-5. Laptop A: `/brand`, click the first sample chip; the product phrase is selected, ready to be typed over. Laptop B: `/inbox`, the Velar Music view.
+5. Laptop A: `/brand`, click the first template tile, "Lansare produs"; the stage brief is in the box and its product phrase is selected, ready to be typed over. Laptop B: `/inbox`, the Velar Music view.
 6. Zoom 125%, notifications off, chargers in, hotspot connected on both, timer ready.
 
 ## 4. The brief
 
-The first sample brief (`s01`) is the stage brief. Its text is exactly this frame with the default product phrase in place of the blank:
+The first sample brief (`s01`) is the stage brief; the first template tile, "Lansare produs", fills it (the other tiles fill `s02` to `s06`: `web/src/features/brand/template-samples.ts`). Its text is exactly this frame with the default product phrase in place of the blank:
 
 > "Lansăm ____ înainte de sezonul de festivaluri. Public 18-24, TikTok întâi, București, Cluj și Constanța. Vrem creatori care chiar ar folosi produsul și un artist care urcă pe scenă vara asta. 12.000 EUR."
 
@@ -93,7 +93,7 @@ Numbers in the wait line follow the screen: say the counts the Field shows, not 
 |---|---|---|
 | The wait passes 10 seconds (the Field shows its long-wait caption) | Nothing; wait | The filler: the quote collected at the venue, "Yesterday we asked managers in this hall how long a deal takes today. The answer was ..." Only if such a quote exists |
 | The fallback banner appears (plain matcher) | Continue; the path to offers works | Reads the banner once: "The model is slow right now, so this is the plain matcher, and the screen says so." Never apologises twice |
-| "Not a brief" comes back | Octav clicks the first sample chip and submits it untouched | "Then ours." |
+| "Not a brief" comes back | Octav clicks the first template tile, "Lansare produs", and submits it untouched | "Then ours." |
 | The offer does not appear on B within 3 seconds | Alejandro waits two more seconds, then reloads B once | Keeps the silence, then "This is the label's inbox." |
 | Wrong profile ticked or wrong amount sent | Do not undo. Continue with what was sent; Ioan reads the screen | Nothing about it |
 | Wrong click that leaves the page | Browser Back; the campaign URL restores the shortlist and the tracker | Keeps talking |
