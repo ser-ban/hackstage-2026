@@ -199,21 +199,27 @@ function Offers({ offers, manager }: { offers: Offer[]; manager: string | null }
           const answered = answerTimeMs(offer);
           return (
             <li key={offer.id} className="creator-offer-row flex items-stretch" data-offer={offer.id} data-selected={selected || undefined}>
-              <button type="button" className="creator-offer" aria-pressed={selected} onClick={() => setChosen(offer.id)}>
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <button type="button" className="creator-offer max-sm:flex-wrap" aria-pressed={selected} onClick={() => setChosen(offer.id)}>
+                {/* Under 560 px the words take the row's full width and the status and the amount go under them. */}
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5 max-sm:basis-full">
                   <span className="sr-only">{copy.showMoney(offer.brand.name)}. </span>
                   <span className="truncate text-h3 text-fg-1">{offer.brand.name}</span>
-                  <span className="truncate text-label text-fg-3">
-                    {deliverableLabel(offer.deliverable.type, offer.deliverable.qty)}
-                    <span aria-hidden="true" className="px-1.5 text-fg-4">
-                      ·
-                    </span>
+                  {/* Never cut: where the line is too short, the answer time goes whole to a line of its own. */}
+                  <span className="text-label text-fg-3">
+                    <span className="whitespace-nowrap">
+                      {deliverableLabel(offer.deliverable.type, offer.deliverable.qty)}
+                      <span aria-hidden="true" className="px-1.5 text-fg-4">
+                        ·
+                      </span>
+                    </span>{' '}
                     {/* Speed: how long this offer waited for its answer, from its own events. */}
-                    <span data-answered={answered === null ? 'no' : 'yes'}>{answered === null ? copy.notAnswered : copy.answeredIn(durationText(answered))}</span>
+                    <span className="inline-block whitespace-nowrap" data-answered={answered === null ? 'no' : 'yes'}>
+                      {answered === null ? copy.notAnswered : copy.answeredIn(durationText(answered))}
+                    </span>
                   </span>
                 </span>
                 <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="manager" size="sm" />
-                <span className="flex w-[104px] shrink-0 flex-col items-end">
+                <span className="flex w-[104px] shrink-0 flex-col items-end max-sm:ml-auto">
                   <span className="text-[11px] font-[600] uppercase leading-[14px] tracking-[0.08em] text-fg-3">{copy.youReceive}</span>
                   <Money cents={net} size="md" tone={offer.status === 'declined' ? 'muted' : 'plain'} />
                 </span>
