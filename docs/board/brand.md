@@ -1,7 +1,9 @@
 # Board: BRAND (Octavian)
-Updated: Sat 16:20
+Updated: Sat 17:00
 
 ## Now
+DNA map (`docs/18-dna.md`, 22:45) read. Two gaps in section 5 sit on BRAND's screens: "50 for the price of one" (no screen compares one large creator with many small ones for the same money) and the Authority score (decision pending with Serban). I build neither without a go: see Q-brand-04.
+
 Your e99bdfd (lead/fix-brand) fixed both 1024 x 576 misses before I started; I made no change. Re-measured on main 0c95b7c at 1024 x 576 (16:18): "Energy drink launch" at y 456 to 480, the count line at 463; Budget panel first in the side column, "€6,050 of €12,000 used, €5,950 left" in view; "See booking summary" at y 183 as the Offers panel's foot; every other point from the 16:08 list still in view. Full done-when run at 1280 x 720 passes again (stage totals, counter in 0.8 s, reload, other browser, `cmp_demo`). Q-brand-03 closed.
 
 Design authority (20:45) read: the look is Miriam's; BRAND changes logic and fixes, not the look. Brand path measured at 1024 x 576 on main 2f871bd (16:08), stage sample, cached run. In view without scrolling: textarea, "Find who fits", the Field's count line; the candidate line, phase caption and funnel line on the wait; receipt, first card's name, "Add to offer", reason and amount, the tray's "Send offers"; in the drawer the first amount, the totals line and "Send 2 offers"; on the tracker the counter line and "Accept". **Two misses:** (1) A0: the sample chips start at y 565, so "Energy drink launch" (the stage brief) is under the fold; (2) A4: the side column's Budget panel is cut at the bottom edge (amounts at y 556 to 574) and "See booking summary" is at y 605. See Q-brand-03.
@@ -36,6 +38,7 @@ Check staging once this is deployed; further QA findings. Please close REQ-lead-
 ## Questions
 | id | to | question | status |
 |---|---|---|---|
+| Q-brand-04 | lead | DNA gaps on A2. (1) "50 for the price of one": I can add, on the shortlist, a line from the roster's own rate cards and the brief's budget, e.g. "{budget} books 1 macro creator or {n} nano and micro creators from this list", all arithmetic in `shared/pricing` or `shared/money` (needs a function from you if none fits). (2) Authority: once Serban decides, I show the example value per card wherever you and Miriam want it, with the "formula not included" statement. Want either, and where? Default: neither until you answer | open |
 | Q-brand-03 | lead | Your board says the 1024 x 576 fix for brand is "about to be" on main, and no lead branch for it is pushed. I measured exactly two misses (Now). To avoid doing it twice: is your agent on it? Default: if no lead branch for brand is pushed by 16:25, I fix both in `web/src/features/brand/` (chips above the fold on A0; Budget panel and summary link in view on A4) without changing the look | answered: fixed by e99bdfd |
 | Q-brand-01 | lead | Is `/brand/c/:id/summary` routed by INBOX (`features/deal`), so BRAND only links to it? | answered: yes |
 | Q-brand-02 | lead | Offer `brief.title/summary/lang` copied from the stored ParsedBrief, `text` from `briefText`. OK? | answered: yes |
