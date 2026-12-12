@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import type { Concept, ContentPlan } from '@shared/contracts';
 import { cn } from '@/lib';
 import { AiMark, Button, Chip, Quote, Surface } from '@/ui';
@@ -22,7 +22,7 @@ export interface ConceptCardProps {
 function Part({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-label text-fg-3">{label}</span>
+      <span className="text-body text-fg-3">{label}</span>
       {children}
     </div>
   );
@@ -42,7 +42,7 @@ export function ConceptCard({ concept, source, state, approvedBy, onApprove, app
       className={cn('flex flex-col gap-4 transition-opacity duration-move ease-stage', state === 'dimmed' && 'opacity-50')}
     >
       <header className="flex flex-col items-start gap-2">
-        <Chip>{formatLabel[concept.format]}</Chip>
+        <Chip size="lg">{formatLabel[concept.format]}</Chip>
         <h2 className="m-0 text-h3 text-fg-1">{concept.title}</h2>
         {state === 'approved' ? <p className="m-0 text-body text-match-fg">{copy.approvedBy(approvedBy)}</p> : null}
         {onApprove ? (
@@ -61,12 +61,14 @@ export function ConceptCard({ concept, source, state, approvedBy, onApprove, app
       </Part>
 
       <Part label={copy.voiceover}>
-        <Quote>
+        {/* Up to three spoken lines, each of which may wrap: the quote shows all of them. */}
+        <Quote className="[&>blockquote]:![-webkit-line-clamp:9]">
           <AiMark source={mark}>
             {concept.voiceover.map((line, i) => (
-              <span key={i} className="block">
+              <Fragment key={i}>
+                {i > 0 ? <br /> : null}
                 {line}
-              </span>
+              </Fragment>
             ))}
           </AiMark>
         </Quote>
@@ -86,7 +88,7 @@ export function ConceptCard({ concept, source, state, approvedBy, onApprove, app
       <Part label={copy.onScreen}>
         <div className="flex flex-wrap gap-2">
           {concept.onScreenText.map((text, i) => (
-            <Chip key={i} tone="evidence" title={text}>
+            <Chip key={i} tone="evidence" size="lg" title={text}>
               {text}
             </Chip>
           ))}

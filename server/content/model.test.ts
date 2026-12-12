@@ -55,7 +55,7 @@ const good: Raw[] = [
     format: "get_ready",
     title: "Pregătire pentru concert",
     hook: "TAVO își leagă șireturile înainte să plece la concert",
-    voiceover: ["Am ZMEU Energy la mine înainte de repetiții."],
+    voiceover: ["Deschid ZMEU Energy înainte să plec la concert."],
     beats: ["TAVO își pune hanoracul în fața camerei", "Deschide doza ZMEU Energy și bea înainte să iasă", "Își ia geaca de pe spătarul scaunului"],
     onScreenText: ["ZMEU Energy", "înainte de set"],
     caption: "Țin ZMEU Energy aproape înainte să urc pe scenă. #ad",
@@ -66,7 +66,7 @@ const good: Raw[] = [
     format: "text_overlay",
     title: "Pauză între probe",
     hook: "O doză ZMEU Energy pe podeaua studioului",
-    voiceover: ["Am ZMEU Energy la mine înainte de repetiții."],
+    voiceover: ["ZMEU Energy stă lângă mine în studio."],
     beats: ["Mâna pune doza lângă cablul microfonului", "Textul apare peste doza nemișcată", "Mâna ridică doza de lângă cablu"],
     onScreenText: ["pauză între probe", "fără zahăr"],
     caption: "Fac o pauză între probe cu ZMEU Energy. #ad",
@@ -194,6 +194,21 @@ describe("generateConcepts with a model", () => {
     expect(result.concepts[1].title).toBe(good[1].title);
   });
 
+  it("a spoken line shared by two concepts: the later concept is replaced", async () => {
+    const shared = good.map((concept, i) => ({ ...concept, voiceover: [`Momentul ${i + 1} din ziua mea.`, "ZMEU Energy, fără zahăr."] }));
+    const result = await generateConcepts(tavo, { ai: liveAi([answer(shared)]).ai });
+    // The second repeats a line of the first and is replaced; the third repeats it too: two failures, the template plan.
+    expect(result.source).toBe("fallback");
+    const once = good.map((concept, i) => ({ ...concept, voiceover: [`Momentul ${i + 1} din ziua mea.`, i === 2 ? "zmeu energy,  fără zahăr" : `ZMEU Energy, varianta ${i + 1}.`] }));
+    once[2].voiceover[1] = "ZMEU Energy, varianta 1.";
+    const second = await generateConcepts(tavo, { ai: liveAi([answer(once)]).ai });
+    expect(second.source).toBe("ai");
+    expect(second.concepts[0].title).toBe(good[0].title);
+    expect(second.concepts[2].title).not.toBe(good[2].title);
+    const lines = second.concepts.flatMap((concept) => concept.voiceover);
+    expect(new Set(lines).size).toBe(lines.length);
+  });
+
   it("two failed concepts give the whole template plan", async () => {
     const { ai } = liveAi([answer(withSlot(0, { sound: "Blinding Lights" }).map((c, i) => (i === 2 ? { ...c, title: "x".repeat(70) } : c)))]);
     expect(await generateConcepts(tavo, { ai })).toEqual({ source: "fallback", concepts: fallbackFor(tavo) });
@@ -247,7 +262,7 @@ describe("the studio through the same call", () => {
       format: "pov",
       title: "Window on the chorus",
       hook: "Your hands pull the curtains open",
-      voiceover: ["I am about to do this to the song."],
+      voiceover: ["I am filming my window while the song plays."],
       beats: ["Your hands open the curtains on the first beat of the chorus", "You set a cup on the sill as the chorus goes on", "Your hands rest on the sill when the chorus ends"],
       onScreenText: ["Morenito", "sun through the window"],
       caption: "I let the summer light in with Morenito playing. #ad",
@@ -258,7 +273,7 @@ describe("the studio through the same call", () => {
       format: "dance",
       title: "Two steps on the patio",
       hook: "You step into frame and start a two-step",
-      voiceover: ["I am about to do this to the song."],
+      voiceover: ["I am about to try two steps on the patio."],
       beats: ["You tap right, then left, on the first beat of the chorus", "You roll both shoulders as the chorus goes on", "You clap once when the chorus ends"],
       onScreenText: ["Morenito", "summer steps"],
       caption: "I am dancing to Morenito in the summer sun. #ad",
@@ -269,7 +284,7 @@ describe("the studio through the same call", () => {
       format: "get_ready",
       title: "Getting ready to go out",
       hook: "You lift a shirt toward the phone",
-      voiceover: ["I am about to do this to the song."],
+      voiceover: ["I am getting ready to go out."],
       beats: ["You button the shirt when the verse ends", "You fix your hair on the first beat of the chorus", "You turn to the mirror as the chorus goes on"],
       onScreenText: ["Morenito", "ready for the evening"],
       caption: "I am getting ready with Morenito playing. #ad",

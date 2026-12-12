@@ -322,8 +322,8 @@ section 4 with a different input.
   artists and "Morenito" as a 2026 single in press read on 12 Dec; the lead confirms both on the
   official channels before the pitch. The song title and the mood line are editable fields, so
   another song of the same artist can be typed. The artist is not editable.
-- **Fixed notice, always visible:** "Demo with a Global Records artist, as the event rules allow
-  during the event. INNA has not taken part. Nothing is published."
+- **Fixed notice, always visible:** "Demo with a Global Records artist, within the event's rules.
+  INNA has not taken part. Nothing is published."
 - **No deal, no offer, no price, no fictional brand** on this screen. No roster profile is shown
   as booked. A link "Find creators for this song" opens `/brand` with the song-release brief
   template filled in (the roster there is fictional and priced as always; the artist's name is
@@ -379,8 +379,8 @@ shows no euro amount, and with the model off three template concepts still rende
       provider, the kill switch, or the ceiling of 12 live jobs per process). A second request
       while a job runs, or after it is `ready`, returns the plan as it is.
     - The endpoint answers `queued` at once; the scene description, the still and the submission
-      happen in the background. `rendering` is the provider's "in progress". The cap of 180 s
-      counts from the submission (the still before it has 60 s of its own): one of three real jobs
+      happen in the background. `rendering` is the provider's "in progress". The cap of 300 s
+      (180 s until two of six jobs ran past it) counts from the submission (the still before it has 60 s of its own): one of three real jobs
       needed 55 s before it could submit, and a cap from the start would have failed it.
     - `preview.available` tells the page whether the control may exist right now. Switching the
       media policy off sets the preview back to `none`.
@@ -464,8 +464,8 @@ line were compared by ear.
       renders and stored beside it as mp3. A failed voice costs the audio, never the clip. It
       follows the deal's media switch and is never made in the studio.
     - Labels: "Voice cloned from a sample given with consent." only when
-      `ELEVENLABS_VOICE_CLONED` says so, and then the Inputs row adds "Voice sample from
-      {creator name}, given with consent." Otherwise "AI voice placeholder. The creator records
+      `ELEVENLABS_VOICE_CLONED` says so, and then the Inputs row adds "Voice sample, given with consent."
+      (it does not say whose: the creators of the example roster are fictional) Otherwise "AI voice placeholder. The creator records
       the real one." The page never claims consent for a stock voice.
     - The page: the video stays muted and loops; "Sound on" starts the lines and the clip
       together after a click; nothing with sound plays on its own.
@@ -477,3 +477,20 @@ line were compared by ear.
       exclamation mark is allowed in a spoken line and nowhere else.
     - A saved clip's mp3 is sped up by 6% with ffmpeg when it is filed (`save-clip.ts`); a live
       preview plays the audio as returned, because the deployed server has no ffmpeg.
+19. **After the clips were accepted (12 Dec, 12:05).**
+    - The voice id in use is a clone of a consenting team member's voice, so the saved TAVO mp3
+      is filed as `cloned`.
+    - No two concepts of a plan share a spoken line (guarded like any other failure); the prompt
+      asks for three differently worded brand lines. The saved runs were made again with prompt
+      `2026-12-12.c5`. The three clips were kept and filed against the new concepts, whose scenes
+      they still fit; the TAVO mp3 was made again from the new lines. `tsx server/content/speak.ts
+      <key> <conceptId> <out.mp3>` makes the audio of one concept.
+    - The waiting line reads "This takes two to four minutes."
+    - `/studio` shows, under the concepts, "Creators on your roster who fit this song" from
+      `useStudioRosterFits(mood)` with the mood of the written strategy: one row per creator
+      with avatar, name, handle, platform, followers, tier and the reason, and the line "From
+      {label}'s example roster. No prices on this screen." The link "Find creators for this
+      song" sits under it once a strategy is written.
+    - Stage legibility: card labels, chips, the tier and the controls of the preview are 16 px.
+      The field labels and counters of `TextArea` and the attribution of `Quote` stay 14 px;
+      they belong to `@/ui`.

@@ -17,9 +17,9 @@ export const copy = {
   mediaError: 'The setting could not be saved.',
   inputs: 'Inputs',
   productPhoto: (brand: string) => `Product photo from ${brand}.`,
-  voiceSample: (creator: string) => `Voice sample from ${creator}, given with consent.`,
+  voiceSample: 'Voice sample, given with consent.',
   notAccepted: 'The content plan opens when the offer is accepted.',
-  notFound: 'This offer could not be found.',
+  notFound: 'This offer does not exist.',
   loadError: 'The content plan could not be loaded.',
   approveError: 'The concept could not be approved.',
   refetchError: 'The content plan could not be refreshed.',
@@ -50,7 +50,7 @@ export const studioCopy = {
   title: 'Song studio',
   lead: 'Three clip concepts creators can film with one song.',
   notice:
-    'Demo with a Global Records artist, as the event rules allow during the event. INNA has not taken part. Nothing is published.',
+    "Demo with a Global Records artist, within the event's rules. INNA has not taken part. Nothing is published.",
   artist: 'Artist',
   label: 'Label',
   song: 'Song',
@@ -66,13 +66,18 @@ export const studioCopy = {
   error: 'The strategy could not be written.',
   resultTitle: (song: string) => `Concepts for ${song}`,
   resultNote: 'Creators film these with the song. No concept shows the artist.',
+  rosterTitle: 'Creators on your roster who fit this song',
+  rosterNote: (manager: string) => `From ${manager}'s example roster. No prices on this screen.`,
+  rosterEmpty: 'No creator on the roster fits this mood yet.',
+  rosterError: 'The roster could not be loaded.',
+  followers: (count: string) => `${count} followers`,
 } as const;
 
 // Layer 2: the generated preview. Strings come verbatim from docs/15-content-addon.md (rule 4, section 5).
 export const previewCopy = {
   generate: 'Generate preview',
   rendering: 'Rendering preview.',
-  takes: 'This takes about two minutes.',
+  takes: 'This takes two to four minutes.',
   label: 'AI-generated preview. Fictional example. Not published.',
   saved: 'Saved run.',
   failed: 'Preview failed.',

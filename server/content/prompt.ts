@@ -8,7 +8,7 @@ import { deliverableLabel } from "../../shared/format";
 import type { ModelRequest } from "../ai/types";
 import { isSongInput, type ConceptInput, type ContentInput, type SongInput } from "./input";
 
-export const CONTENT_PROMPT_VERSION = "2026-12-12.c4";
+export const CONTENT_PROMPT_VERSION = "2026-12-12.c5";
 export const CONTENT_TIMEOUT_MS = 8_000;
 const MAX_OUTPUT_TOKENS = 1_500;
 
@@ -113,7 +113,7 @@ Mix: at least one faceless format and at least one format with the creator on ca
 Write the hook and the beats in the third person and name the profile as written in the input ("TAVO opens the can"), in all three concepts. Only the caption is in the first person.
 
 Field notes for this task:
-- voiceover: three beats in this order. First the moment the creator is in, in their own world, said with some energy. Then a fragment of a few words: the brand name, said once, and one fact about the product that the brief states. Then how the product is part of what they do. The shape, as an English example for an unnamed brand: "Ten minutes until I go on stage! [Brand], no sugar. It comes with me to every rehearsal." Never a dictionary sentence such as "[Brand] is a drink without sugar". No line is shared between two concepts: each concept words the brand line differently. No claim about the product that the brief does not make.
+- voiceover: three beats in this order. First the moment the creator is in, in their own world, said with some energy. Then a fragment of a few words: the brand name, said once, and one fact about the product that the brief states. Then how the product is part of what they do. The shape, as an English example for an unnamed brand: "Ten minutes until I go on stage! [Brand], no sugar. It comes with me to every rehearsal." Never a dictionary sentence such as "[Brand] is a drink without sugar". No spoken line appears in two concepts, and the three brand lines are three different sentences: one may state the fact as a fragment, one may say what it is for the creator, one may say when they reach for it. For a drink without sugar the three could run "[Brand], no sugar.", "No sugar in this one, it's [Brand].", "I keep a [Brand] here, the one without sugar." No claim about the product that the brief does not make.
 - sound: a direction for the music or the ambient sound, such as a genre, a tempo and a feel. Lower case. Never a title, never an artist.
 - caption: one full sentence that names the brand; ends with a full stop and then " #ad". No other hashtag.
 - whyItFits: say what in the input makes this concept suit this profile, and quote or paraphrase it: a post, the bio, a niche or a line of the brief. Name the profile as written. In Romanian a caption is "o postare" or "o descriere", never "caption".
@@ -136,7 +136,7 @@ Write the hook and the beats in the second person, as directions to the creator:
 The faceless concept is about the song too, seen through the creator's own eyes while they move to it: feet stepping on the beat filmed from above, hands tapping the rhythm on a table or a steering wheel, a walk cut to the beat. Not a still object.
 
 Field notes for this task:
-- voiceover: what the creator says to the phone before the music takes over, such as what they are about to do and where they are. It fits the place of the concept. Never a lyric, never a quoted line of the song, never the artist.
+- voiceover (no line is shared between two concepts): what the creator says to the phone before the music takes over, such as what they are about to do and where they are. It fits the place of the concept. Never a lyric, never a quoted line of the song, never the artist.
 - sound: which part of the song is used and for how long, such as "the chorus, first 15 seconds". Lower case. Do not write the song title or the artist in this field.
 - onScreenText: the song title or a few plain words about the moment. Never lyrics.
 - caption: one full sentence that names the song title; ends with a full stop and then " #ad". No other hashtag.
