@@ -170,13 +170,14 @@ export function UgcPicture() {
 /** AI influencers: a person who does not exist (the dashed ring of an example profile), marked as generated. */
 export function InfluencerPicture() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 112 80" className="ld-pic ld-pic-tile">
+    <svg aria-hidden="true" viewBox="0 0 96 80" className="ld-pic ld-pic-tile">
       <circle cx="40" cy="40" r="36" fill="none" stroke="var(--fg-3)" strokeWidth="1.5" strokeDasharray="4 5" />
       <circle cx="40" cy="40" r="29" fill="var(--tint-2)" />
       <circle cx="40" cy="32" r="9.5" fill="var(--fg-2)" />
       <path d="M21.5 61.5a18.5 15.5 0 0 1 37 0a29 29 0 0 1-37 0z" fill="var(--fg-2)" />
-      <rect x="72" y="33" width="26" height="15" rx="4.5" fill="var(--surface-3)" />
-      <text x="85" y="44.4" textAnchor="middle" className="ld-pic-ai">
+      {/* The mark of generated work, as a badge on the picture. */}
+      <rect x="58" y="57" width="30" height="18" rx="5.5" fill="var(--surface-3)" stroke="var(--surface-1)" strokeWidth="2.5" />
+      <text x="73" y="69.6" textAnchor="middle" className="ld-pic-ai">
         AI
       </text>
     </svg>
