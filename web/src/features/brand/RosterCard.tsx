@@ -17,6 +17,10 @@ export interface RosterCardProps {
   offer?: Offer;
   /** An offer was just sent and the poll has not returned it yet. */
   justSent?: boolean;
+  /** The price, with the platform fee, is within what is left of the budget. Decided by the page. */
+  inBudget?: boolean;
+  /** The offer tray is floating over the foot of the window: a focused checkbox scrolls clear of it. */
+  underTray?: boolean;
 }
 
 /** Evidence chips wrap inside a card instead of cutting their quotation. */
@@ -57,9 +61,13 @@ export function openFromCard(open: () => void) {
 }
 
 /** One shortlist item from the roster lane. The whole card opens the profile; the checkbox adds it to the offer. */
-export function RosterCard({ item, origin, index, selected, onToggle, onOpen, offer, justSent = false }: RosterCardProps) {
+export function RosterCard({ item, origin, index, selected, onToggle, onOpen, offer, justSent = false, inBudget = false, underTray = false }: RosterCardProps) {
   const c = item.creator;
   const sent = offer !== undefined || justSent;
+  // An independent answers for themselves: the pill says "the creator", not "the manager".
+  const counterpart = c.manager ? 'manager' : 'creator';
+  // With the tray open, a control that takes focus near the foot of the window scrolls clear of it.
+  const clear = underTray ? 'scroll-mb-28' : undefined;
   return (
     <LightCard padding="none" selected={selected} onClick={openFromCard(() => onOpen(c.id))} className="group flex h-full flex-col">
       <div className="flex items-start gap-3 px-4 pt-4">
@@ -67,32 +75,35 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
           <Avatar id={c.id} name={c.name} size="md" ring="example" />
         </FlyIn>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <button
-            type="button"
-            onClick={() => onOpen(c.id)}
-            className="cursor-pointer self-start break-words rounded-[4px] border-0 bg-transparent p-0 text-left text-h3 text-fg-1 decoration-rule-3 underline-offset-[3px] hover:underline"
-          >
-            {c.name}
-          </button>
+          {/* The checkbox shares the name's line only: the handle and the niche below it have the full width. */}
+          <div className="flex items-start justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => onOpen(c.id)}
+              className={cn(clear, 'min-w-0 cursor-pointer break-words rounded-[4px] border-0 bg-transparent p-0 text-left text-h3 text-fg-1 decoration-rule-3 underline-offset-[3px] hover:underline')}
+            >
+              {c.name}
+            </button>
+            {/* Once sent, the status pill takes the place of the checkbox in the card's foot. */}
+            {sent ? null : (
+              <label className="hit-44 relative z-[1] -my-1 -mr-1.5 flex h-7 shrink-0 cursor-pointer items-center gap-2 rounded-[8px] px-1.5 text-label text-fg-2 transition-colors duration-press ease-stage hover:text-fg-1 has-[:checked]:text-match-fg has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus">
+                <span className="relative inline-flex">
+                  <input type="checkbox" checked={selected} onChange={() => onToggle(c.id)} className={cn(CHECKBOX, clear, 'outline-none')} />
+                  <Tick />
+                </span>
+                {copy.addToOffer}
+              </label>
+            )}
+          </div>
           <span className="flex min-w-0 items-start gap-1.5 text-label text-fg-2">
             <PlatformIcon platform={c.platform} size={16} className="mt-px shrink-0" />
-            {/* A long handle wraps to a second line instead of being cut (REQ-lead-22e). */}
-            <span className="min-w-0 break-all">@{c.handle}</span>
+            {/* A long handle wraps to a second line instead of being cut (REQ-lead-22e); a short one is never broken. */}
+            <span className="min-w-0 [overflow-wrap:anywhere]">@{c.handle}</span>
           </span>
           <span className="text-label text-fg-3">
             {c.niches[0]} · {compactFollowers(c.followers)}
           </span>
         </div>
-        {/* Once sent, the status pill takes the place of the checkbox in the card's foot. */}
-        {sent ? null : (
-          <label className="hit-44 relative z-[1] -mr-1 -mt-1 flex h-7 shrink-0 cursor-pointer items-center gap-2 rounded-[8px] px-1.5 text-label text-fg-2 transition-colors duration-press ease-stage hover:text-fg-1 has-[:checked]:text-match-fg has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus">
-            <span className="relative inline-flex">
-              <input type="checkbox" checked={selected} onChange={() => onToggle(c.id)} className={cn(CHECKBOX, 'outline-none')} />
-              <Tick />
-            </span>
-            {copy.addToOffer}
-          </label>
-        )}
       </div>
 
       <div className={cn('flex flex-1 flex-col gap-2.5 px-4 pb-4 pt-3.5', origin ? 'settle-item' : null)} style={origin ? bodyStep(index) : undefined}>
@@ -114,7 +125,7 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
               <AnchorLabel kind="rate_card" short className="text-[12px] leading-4" />
               <span className="flex flex-wrap items-baseline gap-x-2">
                 <Money cents={item.anchorCents} size="md" />
-                {item.inBudgetPick ? <span className="text-[12px] font-[480] leading-4 text-fg-3">{copy.inBudget}</span> : null}
+                {inBudget && !sent ? <span className="text-[12px] font-[480] leading-4 text-fg-3">{copy.inBudget}</span> : null}
               </span>
             </>
           ) : (
@@ -124,16 +135,16 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
                 <Money cents={item.estimate.lowCents} size="md" />
                 <span className="text-label text-fg-3">{copy.rangeTo}</span>
                 <Money cents={item.estimate.highCents} size="md" />
-                {item.inBudgetPick ? <span className="pl-0.5 text-[12px] font-[480] leading-4 text-fg-3">{copy.inBudget}</span> : null}
+                {inBudget && !sent ? <span className="pl-0.5 text-[12px] font-[480] leading-4 text-fg-3">{copy.inBudget}</span> : null}
               </span>
             </>
           )}
         </div>
         <div className="flex min-w-0 flex-col items-end gap-0.5 text-right">
           {offer ? (
-            <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" size="sm" className="mb-0.5" />
+            <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" size="sm" counterpart={counterpart} className="mb-0.5" />
           ) : justSent ? (
-            <StatusPill status="sent" awaiting="manager" viewer="brand" size="sm" className="mb-0.5" />
+            <StatusPill status="sent" awaiting="manager" viewer="brand" size="sm" counterpart={counterpart} className="mb-0.5" />
           ) : null}
           <span className="text-[12px] font-[480] leading-4 text-fg-2">{c.manager ? copy.managedBy(c.manager.name) : copy.independent}</span>
           <span className="text-[12px] font-[420] leading-4 text-fg-3">{copy.example}</span>

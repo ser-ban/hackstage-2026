@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { ParseResponse } from '@shared/contracts';
 import { readBriefPrefill } from '@/app';
@@ -18,6 +18,17 @@ import { TemplateChips, type TemplateLang } from './TemplateChips';
 const MAX_LEN = 2000;
 const MIN_LEN = 5;
 const CANCEL_ID = 'brief-cancel';
+
+// A short window: the stage at 125% zoom is 1024 x 576. The composer gives up one line of the field there,
+// so the button, the chips and the Field all stay above the fold.
+const SHORT = '(max-height: 640px)';
+const subscribeShort = (listener: () => void) => {
+  if (typeof window.matchMedia !== 'function') return () => undefined;
+  const mq = window.matchMedia(SHORT);
+  mq.addEventListener('change', listener);
+  return () => mq.removeEventListener('change', listener);
+};
+const readShort = () => typeof window.matchMedia === 'function' && window.matchMedia(SHORT).matches;
 
 type Failure = 'not_a_brief' | 'no_candidates' | 'network';
 
@@ -40,6 +51,7 @@ export function ComposerPage() {
   const [focusId, setFocusId] = useState<string | null>(null);
   // Which templates the chips show. The switch sits in the composer's footer bar.
   const [lang, setLang] = useState<TemplateLang>('ro');
+  const short = useSyncExternalStore(subscribeShort, readShort, () => false);
 
   // Each submit gets a number; a cancelled or superseded run is ignored when it answers.
   const run = useRef(0);
@@ -132,9 +144,10 @@ export function ComposerPage() {
     selectIn(findBracket(value));
   };
 
-  // A brief from the URL is treated like a clicked template.
+  // On arrival the caret is in the brief. A brief from the URL is treated like a clicked template.
   useEffect(() => {
     if (prefill.current) selectIn(findBracket(prefill.current));
+    else textRef.current?.focus({ preventScroll: true });
   }, []);
 
   // The composer unmounts on submit; keep keyboard focus on the wait's one control instead of the page body.
@@ -164,14 +177,19 @@ export function ComposerPage() {
 
   const hint = unfilled ? copy.fillBrackets : text.trim().length < MIN_LEN ? copy.submitHint : null;
   return (
-    <PageShell area="brand" register={busy ? 'tool' : 'stage'} identity={{ name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact }}>
+    <PageShell
+      area="brand"
+      register={busy ? 'tool' : 'stage'}
+      identity={{ name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact }}
+      className="[@media(max-height:640px)]:pt-4"
+    >
       {/* Resting: the composer column and the framed Field beside it from 1150 px (one column below, Field last).
           Waiting: the Field takes the main column and the brief becomes the side column. */}
       <div
         className={
           busy
-            ? 'flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6'
-            : 'flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,430px)] lg:items-start lg:gap-x-10'
+            ? 'flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_clamp(300px,28vw,360px)] lg:items-start lg:gap-6'
+            : 'flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_clamp(320px,34%,420px)] lg:items-start lg:gap-x-8 xl:gap-x-10'
         }
       >
         {busy ? (
@@ -181,8 +199,8 @@ export function ComposerPage() {
         ) : (
           // The column starts a fixed step below the Field's top edge on a tall window, so a message that
           // appears in the composer never moves the headline.
-          <Stagger className="flex min-w-0 flex-col gap-5 lg:pt-[clamp(0px,calc((100vh-740px)*0.5),88px)]">
-            <h1 className="m-0 text-display text-fg-1 lg:mb-2">{copy.heading}</h1>
+          <Stagger className="flex min-w-0 flex-col gap-5 lg:pt-[clamp(0px,calc((100vh-740px)*0.5),88px)] [@media(max-height:640px)]:gap-4">
+            <h1 className="m-0 text-display text-fg-1 lg:mb-2 [@media(max-height:640px)]:mb-0">{copy.heading}</h1>
 
             {/* The composer: the field on top, a footer bar with the count, the template language and the one primary button. */}
             <div
@@ -211,7 +229,7 @@ export function ComposerPage() {
                   size="lg"
                   bare
                   hideCounter
-                  rows={4}
+                  rows={short ? 3 : 4}
                   className="gap-2 [&>label]:text-micro [&>label]:text-fg-3"
                 />
               </div>
@@ -228,22 +246,22 @@ export function ComposerPage() {
                 </div>
               ) : null}
 
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-b-lg border-t border-rule-1 bg-tint-1 py-2.5 pl-5 pr-2.5">
+              <div className="flex items-center gap-x-3 gap-y-2 rounded-b-lg border-t border-rule-1 bg-tint-1 py-2.5 pl-5 pr-2.5 max-sm:flex-wrap">
                 <span
                   className={cn(
-                    'figure text-[12px] font-[480] leading-4 transition-colors duration-press ease-stage',
+                    'figure shrink-0 text-[12px] font-[480] leading-4 transition-colors duration-press ease-stage',
                     text.length >= MAX_LEN ? 'text-fg-1' : 'text-fg-3',
                   )}
                 >
                   {text.length} / {MAX_LEN}
                 </span>
                 {hint ? (
-                  <span key={hint} className="rise flex items-center gap-3 text-label text-fg-3">
-                    <span aria-hidden="true" className="h-3 w-px bg-rule-2" />
-                    {hint}
+                  <span key={hint} className="rise flex min-w-0 items-center gap-3 text-label text-fg-3">
+                    <span aria-hidden="true" className="h-3 w-px shrink-0 bg-rule-2" />
+                    <span className="truncate">{hint}</span>
                   </span>
                 ) : null}
-                <span className="ml-auto flex items-center gap-2.5">
+                <span className="ml-auto flex shrink-0 items-center gap-2.5">
                   <Segmented
                     label={copy.templateLang}
                     value={lang}
@@ -289,8 +307,9 @@ export function ComposerPage() {
             className={cn(
               'mf-frame m-0 flex min-w-0 flex-col',
               busy
-                ? 'h-[clamp(320px,calc(100vh-356px),640px)] lg:col-start-1 lg:row-start-1 lg:h-[calc(100vh-165px)] lg:max-h-[760px] lg:min-h-[480px]'
-                : 'settle-item h-[340px] lg:h-[calc(100vh-165px)] lg:max-h-[700px] lg:min-h-[460px]',
+                ? // Sized from the window, so the whole Field with both captions is above the fold at any height.
+                  'h-[clamp(300px,calc(100dvh-356px),640px)] lg:col-start-1 lg:row-start-1 lg:h-[min(760px,calc(100dvh-116px))] lg:min-h-[300px]'
+                : 'settle-item h-[340px] lg:h-[min(700px,calc(100dvh-165px))] lg:min-h-[320px]',
             )}
             style={busy ? undefined : ({ '--i': 2 } as CSSProperties)}
           >

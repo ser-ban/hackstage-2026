@@ -12,7 +12,7 @@ export function OfferTray({ count, items = [], onSend }: { count: number; items?
           <span aria-hidden="true" className="flex shrink-0 items-center">
             {items.slice(0, 4).map((item, i) => (
               <span key={item.creator.id} className="pop rounded-full ring-2 ring-surface-2" style={{ marginLeft: i === 0 ? 0 : -8 }}>
-                <Avatar id={item.creator.id} name={item.creator.name} size="xs" />
+                <Avatar id={item.creator.id} name={item.creator.name} size="xs" className="!text-[11px]" />
               </span>
             ))}
           </span>

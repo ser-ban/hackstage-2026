@@ -27,13 +27,13 @@ function Body({ item }: BodyProps) {
   const roster = 'anchorKind' in item;
 
   return (
-    <Stagger className="flex flex-col gap-5">
+    <Stagger className="flex flex-col gap-5 [&_[data-ai]>span:first-child]:text-[11px]">
       <div className="flex items-center gap-3.5 pb-1 pl-0.5 pt-0.5">
         <Avatar id={c.id} name={c.name} size="lg" ring={roster ? 'example' : 'none'} />
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="flex min-w-0 items-start gap-1.5 text-h3 text-fg-1">
             <PlatformIcon platform={c.platform} size={16} className="mt-0.5 shrink-0" />
-            <span className="min-w-0 break-all">@{c.handle}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">@{c.handle}</span>
           </span>
           <span className="text-label text-fg-3">
             {c.niches.join(', ')} · {compactFollowers(c.followers)}
@@ -113,9 +113,9 @@ function Foot({ item, selected, onToggle, offer, justSent }: Omit<BodyProps, 'it
         )}
       </div>
       {offer ? (
-        <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" />
+        <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" counterpart={c.manager ? 'manager' : 'creator'} />
       ) : justSent ? (
-        <StatusPill status="sent" awaiting="manager" viewer="brand" />
+        <StatusPill status="sent" awaiting="manager" viewer="brand" counterpart={c.manager ? 'manager' : 'creator'} />
       ) : (
         <label className="btn-ghost press hit-44 flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-md px-3 text-[13px] font-[560] leading-[18px] text-fg-1 has-[:checked]:text-match-fg has-[:checked]:shadow-[inset_0_0_0_1px_var(--match-rule)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus">
           <span className="relative inline-flex">

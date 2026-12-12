@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Offer } from '@shared/contracts';
 import { allowedActions } from '@shared/offer-machine';
 import { deliverableLabel, formatDate, relativeTime } from '@shared/format';
@@ -40,8 +40,20 @@ export function TrackerRow({ offer, pending, onAction, arrived = false }: Tracke
     setSigned(offer.status === 'accepted');
   }
 
+  // A row that changes outside the window is brought into view once per change, its counter line and
+  // buttons included: under the top bar or above the foot, whichever is nearer. A jump under reduced motion.
+  const row = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    const el = row.current;
+    if (changes === 0 || !el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top >= 56 && rect.bottom <= window.innerHeight - 8) return;
+    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+  }, [changes]);
+
   return (
-    <li className="relative px-4 py-3">
+    <li ref={row} className="relative scroll-mb-4 scroll-mt-[72px] px-4 py-3">
       {changes > 0 ? <span key={changes} aria-hidden="true" className="row-in pointer-events-none inset-0" style={{ position: 'absolute' }} /> : null}
       {signed ? <span aria-hidden="true" className="sign" /> : null}
       <div className={`relative ${TRACKER_COLS}`}>
@@ -53,16 +65,20 @@ export function TrackerRow({ offer, pending, onAction, arrived = false }: Tracke
               {signed ? <SignTick className="text-state-ok" /> : null}
             </span>
             <span className="truncate text-label text-fg-3">
-              {deliverableLabel(offer.deliverable.type, offer.deliverable.qty)} · {copy.due} {formatDate(offer.dueDate)} · {relativeTime(offer.updatedAt)}
+              {deliverableLabel(offer.deliverable.type, offer.deliverable.qty)} · {copy.due} {formatDate(offer.dueDate)}
             </span>
           </div>
         </div>
         <span className="flex flex-wrap items-center gap-2 max-sm:pl-11">
-          <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" />
+          <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" counterpart={offer.creator.manager ? 'manager' : 'creator'} />
           {/* Renders nothing until the offer is accepted. */}
           <ContentEntry offerId={offer.id} viewer="brand" />
         </span>
-        <Money cents={offer.currentPriceCents} size="md" countUp className="text-right" />
+        {/* The amount, and under it when the offer last changed: the first column keeps room for what and when due. */}
+        <span className="flex flex-col items-end">
+          <Money cents={offer.currentPriceCents} size="md" countUp className="text-right" />
+          <span className="whitespace-nowrap text-[12px] font-[420] leading-4 text-fg-3">{relativeTime(offer.updatedAt)}</span>
+        </span>
       </div>
       {offer.status === 'countered' ? (
         <div className="rise relative mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-2 pl-11 text-label text-fg-2">

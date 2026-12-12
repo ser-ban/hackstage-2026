@@ -11,8 +11,9 @@ import { CountersRow } from './CountersRow';
 import { InvoiceBlock } from './InvoiceBlock';
 import { InvoicePreview } from './InvoicePreview';
 
-// Main column and a 360 px side column from 1150 px, as on the tracker.
-const PAGE = 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start';
+// Main column and a side column of 300 to 360 px from 980 px, as on the tracker. In a short window (the
+// stage at 125% zoom is 1024 x 576) the page tightens so the invoice and both contracting rows are above the fold.
+const PAGE = 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_clamp(300px,28vw,360px)] lg:items-start [@media(max-height:640px)]:gap-4';
 // The panel an empty or failed page shows instead of its content: centred, with the dot grid, down to the fold.
 const STATE_PANEL = 'relative flex min-h-[min(520px,calc(100vh-260px))] items-center justify-center overflow-hidden rounded-lg';
 
@@ -68,7 +69,7 @@ export function DealPage() {
         {deal.state === 'partial' ? <Banner tone="info">{copy.partial(deal.openOffers)}</Banner> : null}
         {/* The documents in the main column; the counted numbers and the budget beside them. */}
         <div className={PAGE}>
-          <Stagger className="flex min-w-0 flex-col gap-6">
+          <Stagger className="flex min-w-0 flex-col gap-6 [@media(max-height:640px)]:gap-4">
             <InvoiceBlock deal={deal} onPreview={() => setInvoiceOpen(true)} />
             <ContractingRows deal={deal} onPreview={setPreviewId} />
           </Stagger>
@@ -87,11 +88,12 @@ export function DealPage() {
   }
 
   return (
-    <PageShell area="brand" identity={{ name: brand.name, detail: brand.contact }}>
-      <div className="flex flex-col gap-5">
-        <header className="flex flex-col gap-2">
+    <PageShell area="brand" identity={{ name: brand.name, detail: brand.contact }} className="[@media(max-height:640px)]:pt-4">
+      <div className="flex flex-col gap-5 [@media(max-height:640px)]:gap-4">
+        {/* In a short window the way back sits at the right end of the title's line instead of above it. */}
+        <header className="flex flex-col gap-2 [@media(max-height:640px)]:flex-row-reverse [@media(max-height:640px)]:flex-wrap [@media(max-height:640px)]:items-center [@media(max-height:640px)]:justify-between">
           {deal !== undefined && deal.state !== 'empty' ? (
-            <Button asChild variant="quiet" size="sm" iconLeft={<ArrowLeft aria-hidden="true" />} className="-ml-2.5 self-start">
+            <Button asChild variant="quiet" size="sm" iconLeft={<ArrowLeft aria-hidden="true" />} className="-ml-2.5 self-start [@media(max-height:640px)]:-mr-2.5 [@media(max-height:640px)]:ml-0 [@media(max-height:640px)]:self-auto">
               <Link to={trackerPath}>{copy.backToTracker}</Link>
             </Button>
           ) : null}

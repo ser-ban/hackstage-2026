@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Send } from 'lucide-react';
 import { useDeal, useOfferAction, useOffers } from '@/lib';
+import { cn } from '@/lib/cn';
 import { Button, Dialog, EmptyState, ErrorState, Meter, Money, Overline, Skeleton, Stagger, Surface, toast } from '@/ui';
 import { formatEur } from '@shared/format';
 import { copy as dealCopy } from '../deal/copy';
@@ -19,7 +20,7 @@ export interface TrackerProps {
   standalone?: boolean;
 }
 
-/** The link to the booking summary, as the foot bar of a side panel. */
+/** The link to the booking summary, as the foot bar of a panel. */
 function SummaryLink({ campaignId }: { campaignId: string }) {
   return (
     <Link
@@ -96,7 +97,7 @@ export function Tracker({ campaignId, standalone = false }: TrackerProps) {
   }
 
   return (
-    <section className="rise flex flex-col gap-3">
+    <section className={cn('rise flex scroll-mt-[72px] flex-col gap-3', standalone && 'lg:h-full')}>
       {standalone ? null : (
         <h2 id={TRACKER_HEADING_ID} tabIndex={-1} className="m-0 flex items-center gap-2.5 text-h1 text-fg-1 outline-none">
           {copy.offersHeading}
@@ -106,7 +107,8 @@ export function Tracker({ campaignId, standalone = false }: TrackerProps) {
         </h2>
       )}
       {offers.isError ? <ErrorState compact title={copy.offersError} onRetry={() => void offers.refetch()} /> : null}
-      <Surface level={1} padding="none" className="overflow-hidden">
+      {/* In the tracker-only view the panel reaches the fold; the rows stay at its top. */}
+      <Surface level={1} padding="none" className={cn('overflow-hidden', standalone && 'lg:flex-1')}>
         <div aria-hidden="true" className={`${TRACKER_COLS} border-b border-rule-1 px-4 py-2 max-sm:hidden`}>
           <Overline as="span">{copy.colOffer}</Overline>
           <Overline as="span">{copy.colStatus}</Overline>
@@ -125,6 +127,9 @@ export function Tracker({ campaignId, standalone = false }: TrackerProps) {
             />
           ))}
         </Stagger>
+        {/* From the first acceptance the way to the booking summary is the panel's foot: next to the rows on
+            screen and right after them for the keyboard. The tracker-only view has it in its booking panel. */}
+        {!standalone && rows.some((o) => o.status === 'accepted') ? <SummaryLink campaignId={campaignId} /> : null}
       </Surface>
       <Dialog
         open={confirmDecline !== null}
@@ -167,28 +172,26 @@ export interface BudgetPanelProps {
   campaignId: string;
   /** The brief's budget, shown until the first acceptance gives the deal its totals. */
   briefBudgetCents?: number | null;
-  /** The link to the booking summary as the panel's foot, from the first acceptance. */
-  summaryLink?: boolean;
 }
 
 /** The budget as a gold meter: used of budget, and what is left. Numbers from useDeal's totals only. */
-export function BudgetPanel({ campaignId, briefBudgetCents = null, summaryLink = false }: BudgetPanelProps) {
-  const { totals, anyAccepted } = useTrackerSide(campaignId);
+export function BudgetPanel({ campaignId, briefBudgetCents = null }: BudgetPanelProps) {
+  const { totals } = useTrackerSide(campaignId);
   const used = totals && totals.budgetCents !== null && totals.budgetLeftCents !== null ? totals : null;
-  const link = summaryLink && anyAccepted ? <SummaryLink campaignId={campaignId} /> : null;
 
   let body: ReactNode = null;
   if (used && used.budgetCents !== null && used.budgetLeftCents !== null) {
     body = (
       <>
         <p className="m-0 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-label text-fg-3">
-          <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
+          <span className="inline-flex items-baseline gap-x-1.5 whitespace-nowrap">
             <Money cents={used.budgetUsedCents} size="lg" tone="gold" countUp countFrom={0} />
             <span>{copy.budgetOf}</span>
             <Money cents={used.budgetCents} size="md" />
-            <span>{copy.budgetUsed}</span>
+            {/* The two halves can sit on two lines in a narrow column, so the comma between them is not drawn. */}
+            <span>{copy.budgetUsed.replace(/,$/, '')}</span>
           </span>
-          <span className="inline-flex items-baseline gap-x-1.5">
+          <span className="inline-flex items-baseline gap-x-1.5 whitespace-nowrap">
             <Money cents={used.budgetLeftCents} size="md" countUp countFrom={used.budgetCents} />
             <span>{copy.budgetLeft}</span>
           </span>
@@ -211,16 +214,11 @@ export function BudgetPanel({ campaignId, briefBudgetCents = null, summaryLink =
       </>
     );
   }
-  if (body === null && link === null) return null;
+  if (body === null) return null;
   return (
-    <Surface level={1} padding="none" className="flex flex-col">
-      {body ? (
-        <div className="flex flex-col gap-2.5 px-4 pb-4 pt-3.5">
-          <Overline as="div">{copy.budgetPrefix}</Overline>
-          {body}
-        </div>
-      ) : null}
-      {link ? <div className={body ? undefined : '[&>a]:rounded-t-md [&>a]:border-t-0'}>{link}</div> : null}
+    <Surface level={1} padding="none" className="flex flex-col gap-2.5 px-4 pb-4 pt-3.5">
+      <Overline as="div">{copy.budgetPrefix}</Overline>
+      {body}
     </Surface>
   );
 }
