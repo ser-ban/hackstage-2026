@@ -13,7 +13,7 @@ beforeAll(async () => {
   mkdirSync(path.join(dist, "assets"));
   writeFileSync(path.join(dist, "index.html"), "<!doctype html><title>app</title>");
   writeFileSync(path.join(dist, "assets", "app.js"), "console.log('app');");
-  app = await buildApp({ fixtureDelays: false, webDist: dist });
+  app = await buildApp({ holdResults: false, webDist: dist });
 });
 afterAll(async () => {
   await app.close();
@@ -53,7 +53,7 @@ describe("write-through persistence (DATA_DIR)", () => {
   it("reloads the offers of the previous process instead of the seed", async () => {
     const dir = mkdtempSync(path.join(tmpdir(), "offers-"));
     try {
-      const first = await buildApp({ fixtureDelays: false, webDist: "/nonexistent", persistDir: dir });
+      const first = await buildApp({ holdResults: false, webDist: "/nonexistent", persistDir: dir });
       await first.inject({ method: "POST", url: "/api/admin/reset", payload: { includeDemoCampaign: false } });
       const acted = await first.inject({
         method: "POST",
@@ -64,7 +64,7 @@ describe("write-through persistence (DATA_DIR)", () => {
       const before = (await first.inject({ method: "GET", url: "/api/offers" })).json();
       await first.close();
 
-      const second = await buildApp({ fixtureDelays: false, webDist: "/nonexistent", persistDir: dir });
+      const second = await buildApp({ holdResults: false, webDist: "/nonexistent", persistDir: dir });
       const after = (await second.inject({ method: "GET", url: "/api/offers" })).json();
       await second.close();
       expect(after.offers).toEqual(before.offers);
