@@ -132,7 +132,8 @@ export function ContentPlanPage() {
   const viewer: Viewer = search.get('as') === 'manager' ? 'manager' : 'brand';
 
   const offerQuery = useOffer(offerId);
-  const offer = offerQuery.data;
+  // An offer the server no longer has (a reset on stage) is gone, whatever this window still holds of it.
+  const offer = offerQuery.error?.status === 404 ? undefined : offerQuery.data;
   const accepted = offer?.status === 'accepted';
   // Each side reads its own plan: the brand's holds nothing of a preview the manager has not shared.
   const planQuery = useContentPlan(offerId, { enabled: accepted, viewer });
@@ -193,7 +194,15 @@ export function ContentPlanPage() {
   if (offer === undefined) {
     body = offerQuery.isError ? (
       offerQuery.error.status === 404 ? (
-        <EmptyState title={copy.notFound} />
+        // An offer that is gone (a reset on stage, or an address that never was): one sentence and a way out, by viewer.
+        <EmptyState
+          title={copy.notFound}
+          action={
+            <Button asChild variant="ghost" iconLeft={<ArrowLeft aria-hidden="true" />}>
+              {viewer === 'manager' ? <Link to="/inbox">{copy.toInbox}</Link> : <Link to="/brand">{copy.toBrief}</Link>}
+            </Button>
+          }
+        />
       ) : (
         <ErrorState title={copy.loadError} onRetry={() => void offerQuery.refetch()} />
       )
@@ -326,8 +335,9 @@ export function ContentPlanPage() {
     <PageShell
       area={viewer === 'manager' ? 'inbox' : 'brand'}
       identity={identity}
+      // No rail until the offer is known: a deal that does not exist has no step behind it.
       rail={
-        viewer === 'manager' ? (
+        offer === undefined ? undefined : viewer === 'manager' ? (
           <ManagerRail page="content" offer={offer} preview={plan ? { ready: plan.preview.status === 'ready', released: plan.preview.released === true } : null} />
         ) : (
           <BrandRail page="preview" campaignId={offer?.campaignId} offers={offer ? [offer] : undefined} />

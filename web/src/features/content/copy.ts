@@ -22,6 +22,9 @@ export const copy = {
   voiceSample: 'Voice sample, given with consent.',
   notAccepted: 'The content plan opens when the offer is accepted.',
   notFound: 'This offer does not exist.',
+  // The way out of that page, by viewer.
+  toInbox: 'Open the inbox',
+  toBrief: 'Write a brief',
   loadError: 'The content plan could not be loaded.',
   approveError: 'The concept could not be approved.',
   refetchError: 'The content plan could not be refreshed.',
