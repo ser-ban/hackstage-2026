@@ -49,6 +49,8 @@ export function makeFixture(size: number, withIndex: boolean): LabFixture {
         niches: [NICHES[nicheIndex % NICHES.length]],
         city: null,
         engagementPct: 3.5,
+        // The lab draws no score; a fixed value satisfies the card shape.
+        authority: 50,
         manager: null,
       });
     }

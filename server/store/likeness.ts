@@ -155,8 +155,8 @@ export class LikenessStore {
   }
 
   private item(profile: LoadedProfile): LikenessRosterItem {
-    const { id, name, handle, tier, platform } = profile.card;
-    return { creatorId: id, name, handle, tier, platform, ...this.get(id) };
+    const { id, name, handle, tier, platform, authority } = profile.card;
+    return { creatorId: id, name, handle, tier, platform, authority, ...this.get(id) };
   }
 
   /** Every creator of one manager's roster, in roster order. */

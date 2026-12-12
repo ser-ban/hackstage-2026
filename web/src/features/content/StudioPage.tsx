@@ -6,7 +6,7 @@ import { STUDIO_LIMITS, STUDIO_PRESET, type BriefTemplate, type ConceptId, type 
 import { compactFollowers } from '@shared/format';
 import { briefPrefillPath } from '@/app/brief-prefill';
 import { cn, useLikenessRoster, useMeta, useStudioPlan, useStudioPlanById, useStudioPreview, useStudioPreviewAvailable, useStudioRosterFits } from '@/lib';
-import { Avatar, Banner, Button, Chip, CountUp, EmptyState, ErrorState, LightCard, Overline, PageShell, PlatformIcon, Segmented, Sheen, Skeleton, Stagger, Surface, TextArea, toast } from '@/ui';
+import { AuthorityRing, Avatar, Banner, Button, Chip, CountUp, EmptyState, ErrorState, LightCard, Overline, PageShell, PlatformIcon, Segmented, Sheen, Skeleton, Stagger, Surface, TextArea, toast } from '@/ui';
 import { ConceptCard } from './ConceptCard';
 import { ConsentedClip } from './ConsentedClip';
 import { likenessCopy, previewCopy, studioCopy as copy } from './copy';
@@ -58,7 +58,7 @@ const EQ_BARS = [0.22, 0.4, 0.3, 0.55, 0.36, 0.7, 0.46, 0.28, 0.6, 0.38, 0.5, 0.
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 px-5 py-3">
+    <div className="flex min-w-0 flex-col gap-1 px-5 py-3 [@media(max-height:640px)]:gap-0.5 [@media(max-height:640px)]:px-4 [@media(max-height:640px)]:py-2">
       <Overline as="dt">{label}</Overline>
       <dd className="m-0 min-h-5 truncate text-h3 text-fg-1" title={value}>
         {value}
@@ -75,11 +75,11 @@ function NowPlaying({ song, mood, playing }: { song: string; mood: string; playi
   return (
     <Surface level={2} padding="none" className="relative overflow-hidden rounded-lg" data-now-playing={playing ? 'playing' : 'rest'}>
       <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 h-48 w-48 rounded-full bg-match opacity-20 blur-3xl" />
-      <div className="relative flex items-center gap-4 p-5">
-        <span aria-hidden="true" className="disc h-[68px] w-[68px]" data-playing={playing} />
+      <div className="relative flex items-center gap-4 p-5 [@media(max-height:640px)]:px-4 [@media(max-height:640px)]:py-2.5">
+        <span aria-hidden="true" className="disc h-[68px] w-[68px] [@media(max-height:640px)]:h-11 [@media(max-height:640px)]:w-11" data-playing={playing} />
         <dl className="m-0 flex min-w-0 flex-1 flex-col gap-0.5">
           <Overline as="dt">{copy.artist}</Overline>
-          <dd className="m-0 truncate text-[30px] font-[640] leading-9 tracking-[-0.03em] text-fg-1">{STUDIO_PRESET.artist}</dd>
+          <dd className="m-0 truncate text-[30px] font-[640] leading-9 tracking-[-0.03em] text-fg-1 [@media(max-height:640px)]:text-[24px] [@media(max-height:640px)]:leading-7">{STUDIO_PRESET.artist}</dd>
         </dl>
         <span aria-hidden="true" className="eq" data-playing={playing}>
           {EQ_BARS.map((style, i) => (
@@ -123,7 +123,7 @@ const TIER_LABEL = { nano: 'Nano', micro: 'Micro', mid: 'Mid', macro: 'Macro' } 
 const COUNT_ORDER = ['preview', 'licensed', 'none'] as const;
 
 /** The head of a roster card: who it is and how large. */
-function CardHead({ id, name, handle, tier, platform }: { id: string; name: string; handle: string; tier: keyof typeof TIER_LABEL; platform?: Platform }) {
+function CardHead({ id, name, handle, tier, platform, authority }: { id: string; name: string; handle: string; tier: keyof typeof TIER_LABEL; platform?: Platform; authority: number }) {
   return (
     <div className="flex items-center gap-3">
       <Avatar id={id} name={name} ring="example" />
@@ -137,6 +137,7 @@ function CardHead({ id, name, handle, tier, platform }: { id: string; name: stri
         </span>
       ) : null}
       <Chip>{TIER_LABEL[tier]}</Chip>
+      <AuthorityRing value={authority} />
     </div>
   );
 }
@@ -221,7 +222,7 @@ function RosterFits({ mood, action }: { mood: string; action?: ReactNode }) {
           {records.map((item) => (
             <LightCard as="li" key={item.creatorId} padding="none" className="group relative flex flex-col">
               <div className="flex-1 p-4">
-                <CardHead id={item.creatorId} name={item.name} handle={item.handle} tier={item.tier} platform={item.platform} />
+                <CardHead id={item.creatorId} name={item.name} handle={item.handle} tier={item.tier} platform={item.platform} authority={item.authority} />
               </div>
               <ConsentFoot item={item} onOpen={() => setOpenId(item.creatorId)} />
             </LightCard>
@@ -245,7 +246,7 @@ function RosterFits({ mood, action }: { mood: string; action?: ReactNode }) {
             // With its record loaded the card opens it: the button at its foot takes the whole card.
             <LightCard as="li" key={creator.id} interactive={byId.has(creator.id)} padding="none" className="group relative flex flex-col">
               <div className="flex flex-1 flex-col gap-3 p-4">
-                <CardHead id={creator.id} name={creator.name} handle={creator.handle} tier={creator.tier} />
+                <CardHead id={creator.id} name={creator.name} handle={creator.handle} tier={creator.tier} authority={creator.authority} />
                 <div className="flex items-center gap-3">
                   <Overline as="span">{copy.fit}</Overline>
                   {/* The endpoint returns an order, not a score, so the card shows the place and draws no bar. */}
@@ -329,6 +330,13 @@ export function StudioPage() {
       return next;
     });
 
+  // The strategy arrives under the form: its concepts come to the top of the window, under the bar
+  // (a jump under reduced motion), so the page visibly changes at any window height.
+  const resultRef = useRef<HTMLDivElement>(null);
+  const arrived = plan.data;
+  useEffect(() => {
+    if (arrived) resultRef.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+  }, [arrived, reduced]);
   // The equaliser moves only for the song itself, never for the sound bed.
   const musicPlaying = soundOn && staged !== undefined && preview?.music === true;
 
@@ -381,12 +389,14 @@ export function StudioPage() {
   const field = 'relative gap-2 [&>label]:text-micro [&>label]:text-fg-3 [&>span]:absolute [&>span]:right-0 [&>span]:top-0 [&>span]:!leading-[14px] [&>textarea]:!py-2.5';
 
   return (
-    <PageShell area="neutral" register="stage">
-      <Stagger className="flex flex-col gap-6">
-        <header className="grid items-end gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)]">
-          <div className="flex min-w-0 flex-col gap-4">
-            <h1 className="m-0 text-display text-fg-1">{copy.title}</h1>
-            <p className="m-0 text-body-lg text-fg-2">{copy.lead}</p>
+    // In a short window (the stage at 125 % zoom is 1024 x 576) the header is compact, so the form and
+    // the first row of concepts share the first screen.
+    <PageShell area="neutral" register="stage" className="[@media(max-height:640px)]:pt-3">
+      <Stagger className="flex flex-col gap-6 [@media(max-height:640px)]:gap-3">
+        <header className="grid items-end gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] [@media(max-height:640px)]:items-center [@media(max-height:640px)]:gap-y-3">
+          <div className="flex min-w-0 flex-col gap-4 [@media(max-height:640px)]:gap-1.5">
+            <h1 className="m-0 text-display text-fg-1 [@media(max-height:640px)]:text-[length:clamp(30px,6.4vh,40px)]">{copy.title}</h1>
+            <p className="m-0 text-body-lg text-fg-2 [@media(max-height:640px)]:text-body">{copy.lead}</p>
             <p role="status" className="m-0 flex max-w-[64ch] items-start gap-2 text-label text-fg-2">
               <TriangleAlert aria-hidden="true" size={14} className="mt-0.5 shrink-0 text-fg-3" />
               {copy.notice}
@@ -428,7 +438,7 @@ export function StudioPage() {
           ) : plan.isError ? (
             <ErrorState title={copy.error} onRetry={submit} />
           ) : result ? (
-            <div className="flex flex-col gap-3">
+            <div ref={resultRef} className="flex scroll-mt-16 flex-col gap-3">
               <div className="flex flex-col gap-0.5">
                 <h2 className="m-0 text-h2 text-fg-1">{copy.resultTitle(result.song)}</h2>
                 <p className="m-0 text-label text-fg-3">{copy.resultNote}</p>

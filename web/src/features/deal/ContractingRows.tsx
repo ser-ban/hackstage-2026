@@ -19,14 +19,14 @@ export interface ContractingRowsProps {
 /** How each accepted offer is contracted: through the manager's company, or as an individual with the tax withheld. */
 export function ContractingRows({ deal, onPreview }: ContractingRowsProps) {
   return (
-    <section aria-labelledby="deal-contracting" className="flex flex-col gap-3">
+    <section aria-labelledby="deal-contracting" className="flex flex-col gap-3 [@media(max-height:640px)]:gap-2">
       <h2 id="deal-contracting" className="m-0 text-h2 text-fg-1">
         {copy.contractingHeading}
       </h2>
       <Surface level={1} padding="none" className="overflow-hidden">
         <Stagger as="ul" className="m-0 list-none divide-y divide-rule-1 p-0">
           {deal.lines.map((line) => (
-            <li key={line.offerId} className="flex flex-col gap-2 px-4 py-3">
+            <li key={line.offerId} className="flex flex-col gap-2 px-4 py-3 [@media(max-height:640px)]:gap-1 [@media(max-height:640px)]:py-2">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <Avatar id={line.creator.id} name={line.creator.name} size="sm" ring="example" />
                 <span className="min-w-0 flex-1 truncate text-h3 text-fg-1">{line.creator.name}</span>
@@ -35,7 +35,7 @@ export function ContractingRows({ deal, onPreview }: ContractingRowsProps) {
                   {copy.previewContract}
                 </Button>
               </div>
-              <p className="m-0 pl-11 text-body text-fg-2">{sentence(line)}</p>
+              <p className="m-0 pl-11 text-body text-fg-2 [@media(max-height:640px)]:text-label">{sentence(line)}</p>
             </li>
           ))}
         </Stagger>

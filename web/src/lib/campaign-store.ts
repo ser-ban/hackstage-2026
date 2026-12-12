@@ -45,6 +45,7 @@ export const useCampaignStore = create<CampaignState>()(
         set((state) => (state.sentOfferIds.includes(id) ? state : { sentOfferIds: [...state.sentOfferIds, id] })),
       reset: () => set({ ...empty }),
     }),
-    { name: 'campaign.v1', version: 1 },
+    // Version 2: creator cards carry `authority`. A campaign stored by an earlier build is dropped, not shown without it.
+    { name: 'campaign.v1', version: 2 },
   ),
 );

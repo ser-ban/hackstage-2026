@@ -12,6 +12,11 @@ export interface StatusPillProps {
   live?: boolean;
   /** 20 px or 24 px high, 12 px text. */
   size?: 'sm' | 'md';
+  /**
+   * Who answers on the talent side, for the brand's wording of the turn: an independent has no
+   * manager, so the pill reads "Waiting for the creator". Default `manager`.
+   */
+  counterpart?: 'manager' | 'creator';
   className?: string;
 }
 
@@ -35,11 +40,11 @@ const looks: Record<Status, string> = {
 
 const glyphs = { sent: ArrowUpRight, viewed: Eye, countered: ArrowLeftRight, accepted: Check, declined: X } as const;
 
-export function StatusPill({ status, awaiting, viewer, live = false, size = 'md', className }: StatusPillProps) {
+export function StatusPill({ status, awaiting, viewer, live = false, size = 'md', counterpart = 'manager', className }: StatusPillProps) {
   const Glyph = glyphs[status];
   const word = words[status][viewer];
   const turn =
-    awaiting === null ? null : awaiting === viewer ? 'Waiting for you' : awaiting === 'manager' ? 'Waiting for the manager' : 'Waiting for the brand';
+    awaiting === null ? null : awaiting === viewer ? 'Waiting for you' : awaiting === 'manager' ? (counterpart === 'creator' ? 'Waiting for the creator' : 'Waiting for the manager') : 'Waiting for the brand';
   const full = turn ? `${word} · ${turn}` : word;
   // A status that changes while the pill is on screen pops in; the first one is simply there.
   // Decided against the status seen at mount, so a re-render with the same status never replays the pop.

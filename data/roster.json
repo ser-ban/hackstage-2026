@@ -1,5 +1,5 @@
 {
-  "version": "roster-2026-12-12.2",
+  "version": "roster-2026-12-12.3",
   "rows": [
     {
       "id": "tiktok:tavo",
@@ -12,6 +12,7 @@
       ],
       "followers": 1187400,
       "engagementPct": 3.5,
+      "authority": 88,
       "city": "București",
       "bio": "Artist trap din București. Piese noi în fiecare lună, concerte în cluburi și pe scenele mari de festival. Public 18-24, cel mai activ în București, Cluj-Napoca și Constanța.",
       "recentCaptions": [
@@ -35,6 +36,7 @@
       ],
       "followers": 205300,
       "engagementPct": 4.1,
+      "authority": 84,
       "city": "Cluj",
       "bio": "Antrenamente scurte înainte de cursuri. Studentă la Cluj, cafea și sală la 6 dimineața. Vara mă găsiți pe la festivaluri. Public 18-24.",
       "recentCaptions": [
@@ -59,6 +61,7 @@
       ],
       "followers": 18400,
       "engagementPct": 7.2,
+      "authority": 62,
       "city": "Cluj",
       "bio": "Antrenor personal în Cluj-Napoca. Antrenamente acasă pentru mame ocupate, 20 min, fără echipament. Programul 'Luni de la zero' îl găsești în story.",
       "recentCaptions": [
@@ -81,6 +84,7 @@
       ],
       "followers": 9700,
       "engagementPct": 8.9,
+      "authority": 70,
       "city": "Sibiu",
       "bio": "Yoga blândă pentru oameni de birou, Sibiu. Sesiuni de 15 minute înainte de muncă. Calm, fără ambiții de contorsionist. Online și în studio.",
       "recentCaptions": [
@@ -103,6 +107,7 @@
       ],
       "followers": 6800,
       "engagementPct": 10.4,
+      "authority": 80,
       "city": "Oradea",
       "bio": "Coach de mobilitate din Oradea. Exerciții scurte pentru șoferi, programatori și oricine stă prea mult jos. Fiecare vineri: provocarea de 5 minute.",
       "recentCaptions": [
@@ -126,6 +131,7 @@
       ],
       "followers": 24800,
       "engagementPct": 9.2,
+      "authority": 73,
       "city": "Craiova",
       "bio": "Două prietene din Craiova, o sală de cartier și foarte multă glumă. Antrenamente pentru fete fără presiune și fără oglinzi de rușine.",
       "recentCaptions": [
@@ -148,6 +154,7 @@
       ],
       "followers": 21648,
       "engagementPct": 4.6,
+      "authority": 51,
       "city": "Oradea",
       "bio": "Canalul unui box de CrossFit din Oradea. Antrenamentul zilei explicat pas cu pas, tehnici de haltere pentru începători, povești de la comunitate.",
       "recentCaptions": [
@@ -171,6 +178,7 @@
       ],
       "followers": 14200,
       "engagementPct": 9.8,
+      "authority": 92,
       "city": "Timișoara",
       "bio": "Pauze active pentru angajați, Timișoara. Întinderi de 60 de secunde pe care le faci lângă birou, fără să te schimbi. Colaborez cu firme mici.",
       "recentCaptions": [
@@ -193,6 +201,7 @@
       ],
       "followers": 62300,
       "engagementPct": 5.8,
+      "authority": 64,
       "city": "Timișoara",
       "bio": "Calisthenics în parcurile din Timișoara. De la zero la prima tracțiune, pentru studenți și începători. Duminica: sesiune gratuită în Parcul Rozelor.",
       "recentCaptions": [
@@ -216,6 +225,7 @@
       ],
       "followers": 41200,
       "engagementPct": 5.1,
+      "authority": 52,
       "city": "București",
       "bio": "Pilates reformer într-un studio boutique din București. Femei 25-40, ritm calm, accent pe postură. Rezervări prin link, locuri puține.",
       "recentCaptions": [
@@ -238,6 +248,7 @@
       ],
       "followers": 33800,
       "engagementPct": 9.1,
+      "authority": 72,
       "city": "Brașov",
       "bio": "La 63 de ani alerg maratoane. Sfaturi pentru pensionari care vor să înceapă cu mersul alert. Brașov, trasee pe Tâmpa și în jurul orașului.",
       "recentCaptions": [
@@ -261,6 +272,7 @@
       ],
       "followers": 150872,
       "engagementPct": 2.9,
+      "authority": 57,
       "city": "Iași",
       "bio": "Canal de fitness pentru bărbați 30+ de la birou. Antrenamente full body în sală, review-uri de echipamente, fără suplimente magice. Iași.",
       "recentCaptions": [
@@ -283,6 +295,7 @@
       ],
       "followers": 287837,
       "engagementPct": 3.4,
+      "authority": 65,
       "city": "Constanța",
       "bio": "Natural bodybuilding din Constanța. Vlog zilnic din sală, ziua 1 până la ziua 100 de masă musculară. Pentru băieții de 18-25 de ani.",
       "recentCaptions": [
@@ -305,6 +318,7 @@
       ],
       "followers": 551392,
       "engagementPct": 1.9,
+      "authority": 60,
       "city": "București",
       "bio": "Coach online din București. Peste 4.000 de clienți în programe de 12 săptămâni. Transformări reale, poze fără filtre. Aplicații deschise lunar.",
       "recentCaptions": [
@@ -329,6 +343,7 @@
       ],
       "followers": 12300,
       "engagementPct": 8.4,
+      "authority": 67,
       "city": "Iași",
       "bio": "Mese pentru studenți din Iași: meal prep sub 15 lei pe porție, gătit într-o singură oală. Pentru cămin, chirie și buget strâns.",
       "recentCaptions": [
@@ -351,6 +366,7 @@
       ],
       "followers": 19600,
       "engagementPct": 9.3,
+      "authority": 77,
       "city": "Constanța",
       "bio": "30 g de proteină sub 10 lei. Rețete simple pentru cei care merg la sală cu buget mic. Constanța, gătesc cu ce găsesc în Piața Griviței.",
       "recentCaptions": [
@@ -374,6 +390,7 @@
       ],
       "followers": 27400,
       "engagementPct": 6.1,
+      "authority": 57,
       "city": "Cluj",
       "bio": "Nutriționist în Cluj-Napoca. Explic simplu mituri din alimentație. Nu promit cure miraculoase. Consultații online și la cabinet.",
       "recentCaptions": [
@@ -396,6 +413,7 @@
       ],
       "followers": 16800,
       "engagementPct": 4.2,
+      "authority": 44,
       "city": "București",
       "bio": "Meal prep de duminică pentru angajații din București. Cutii de prânz pentru 5 zile, liste de cumpărături și timpi reali de gătit.",
       "recentCaptions": [
@@ -419,6 +437,7 @@
       ],
       "followers": 11745,
       "engagementPct": 9.6,
+      "authority": 75,
       "city": "Baia Mare",
       "bio": "Mâncare de post și vegană, de la țară, din Baia Mare. Sarmale fără carne, zacuscă, plăcinte. Pentru familiile care vor mai multe legume.",
       "recentCaptions": [
@@ -441,6 +460,7 @@
       ],
       "followers": 7900,
       "engagementPct": 9.0,
+      "authority": 60,
       "city": "Sibiu",
       "bio": "Mic dejunuri rapide și sățioase din Sibiu. Pentru cei care sar peste masă dimineața. Rețete cu maximum 5 ingrediente.",
       "recentCaptions": [
@@ -463,6 +483,7 @@
       ],
       "followers": 74200,
       "engagementPct": 6.4,
+      "authority": 57,
       "city": "Brașov",
       "bio": "Gustări și cutii de școală pentru copii, de la o mamă din Brașov. Idei care chiar se mănâncă, nu rămân în ghiozdan.",
       "recentCaptions": [
@@ -486,6 +507,7 @@
       ],
       "followers": 48700,
       "engagementPct": 4.9,
+      "authority": 59,
       "city": "Timișoara",
       "bio": "Coach de nutriție sportivă din Timișoara. Lucrez cu amatori de alergare și ciclism. Planuri simple, nu liste de interdicții.",
       "recentCaptions": [
@@ -508,6 +530,7 @@
       ],
       "followers": 91664,
       "engagementPct": 3.1,
+      "authority": 39,
       "city": "București",
       "bio": "Citesc etichetele de suplimente și spun ce conține fiecare. Fără reclame ascunse, fără promisiuni. Analize pe ingrediente, din București.",
       "recentCaptions": [
@@ -532,6 +555,7 @@
       ],
       "followers": 246629,
       "engagementPct": 2.8,
+      "authority": 51,
       "city": "Pitești",
       "bio": "Clasicele românești făcute mai ușoare: ciorbe, sarmale, cozonac cu mai puțin zahăr. Mămăliga rămâne sfântă. Mamă de doi, Pitești.",
       "recentCaptions": [
@@ -555,6 +579,7 @@
       ],
       "followers": 318505,
       "engagementPct": 3.7,
+      "authority": 61,
       "city": "Cluj",
       "bio": "Număr caloriile mâncării de stradă din Cluj și pun și o glumă. Covrigi, shaorma, papanași. Fără rușine, doar cifre.",
       "recentCaptions": [
@@ -579,6 +604,7 @@
       ],
       "followers": 753923,
       "engagementPct": 1.9,
+      "authority": 50,
       "city": "Ploiești",
       "bio": "Gătit cu proteină multă pentru familii active. Rețete de 20 de minute, filmate în bucătăria noastră din Ploiești. Tată de trei băieți.",
       "recentCaptions": [
@@ -602,6 +628,7 @@
       ],
       "followers": 14600,
       "engagementPct": 8.1,
+      "authority": 60,
       "city": "Iași",
       "bio": "Haine second-hand și upcycling din Iași. Descopăr piese vintage la ținute de sub 100 de lei. Colaborez cu magazine de sh locale.",
       "recentCaptions": [
@@ -624,6 +651,7 @@
       ],
       "followers": 22900,
       "engagementPct": 9.4,
+      "authority": 93,
       "city": "Cluj",
       "bio": "Ținute pentru facultate din Cluj-Napoca. Stil pe buget de student, sub 200 lei. Din ce în ce mai multe colaborări cu branduri românești mici.",
       "recentCaptions": [
@@ -646,6 +674,7 @@
       ],
       "followers": 11800,
       "engagementPct": 7.7,
+      "authority": 68,
       "city": "Sibiu",
       "bio": "Ia românească amestecată cu blugi și sneakers. Sibiu. Aduc motivele tradiționale în ținute de zi cu zi, cu ajutorul unor meșteri din zonă.",
       "recentCaptions": [
@@ -668,6 +697,7 @@
       ],
       "followers": 8300,
       "engagementPct": 10.2,
+      "authority": 70,
       "city": "Brașov",
       "bio": "Stil smart-casual pentru tineri profesioniști din Brașov. Sacouri, pantofi, pardesie. Cum te îmbraci la interviu fără să arăți ca la nuntă.",
       "recentCaptions": [
@@ -691,6 +721,7 @@
       ],
       "followers": 19100,
       "engagementPct": 3.9,
+      "authority": 53,
       "city": "Craiova",
       "bio": "Schimb garderoba vecinilor din Craiova. Transformări de stil pentru oameni obișnuiți, filmate în cartier. Un episod pe săptămână.",
       "recentCaptions": [
@@ -713,6 +744,7 @@
       ],
       "followers": 27300,
       "engagementPct": 6.6,
+      "authority": 57,
       "city": "Oradea",
       "bio": "Modă plus-size, Oradea. Ținute colorate și atitudine relaxată. Recenzii sincere de mărimi, în special la magazinele online de la noi.",
       "recentCaptions": [
@@ -736,6 +768,7 @@
       ],
       "followers": 52800,
       "engagementPct": 4.3,
+      "authority": 55,
       "city": "Timișoara",
       "bio": "Consultant de modă pentru mirese, Timișoara. Rochii, accesorii, ținute pentru nași și invitați. Prezint colecții de la ateliere locale.",
       "recentCaptions": [
@@ -758,6 +791,7 @@
       ],
       "followers": 38400,
       "engagementPct": 8.0,
+      "authority": 75,
       "city": "Cluj",
       "bio": "Pasionat de sneakers din Cluj-Napoca. Lansări, curățare, recenzii de pantofi sub 500 de lei. Pentru adolescenți și tineri din cultura streetwear.",
       "recentCaptions": [
@@ -780,6 +814,7 @@
       ],
       "followers": 67332,
       "engagementPct": 2.8,
+      "authority": 31,
       "city": "Constanța",
       "bio": "Stil pentru femei de peste 50 de ani, din Constanța. Haine confortabile și elegante, fără reguli stupide despre vârstă. Vlog săptămânal.",
       "recentCaptions": [
@@ -804,6 +839,7 @@
       ],
       "followers": 201054,
       "engagementPct": 2.4,
+      "authority": 37,
       "city": "București",
       "bio": "Modă și călătorii de lux, București. Hoteluri 5 stele, genți de designer, weekenduri în Dubai și Veneția. Public: femei 28-45, venit mare.",
       "recentCaptions": [
@@ -828,6 +864,7 @@
       ],
       "followers": 344189,
       "engagementPct": 3.3,
+      "authority": 58,
       "city": "București",
       "bio": "Ținute de birou și de interviu pentru femei care vor să arate profesionist fără să cheltuiască o avere. Corporate, București.",
       "recentCaptions": [
@@ -852,6 +889,7 @@
       ],
       "followers": 1152273,
       "engagementPct": 1.3,
+      "authority": 35,
       "city": "București",
       "bio": "Influencer de modă din București. Colaborări cu branduri, ținute de eveniment și prezentări de colecții. Mă găsești și la fashion weeks.",
       "recentCaptions": [
@@ -874,6 +912,7 @@
       ],
       "followers": 15700,
       "engagementPct": 8.3,
+      "authority": 68,
       "city": "Iași",
       "bio": "Machiaj de zi pentru începătoare, în 10 minute. Produse accesibile din drogherii. Iași, pentru studente și angajate care nu au timp.",
       "recentCaptions": [
@@ -897,6 +936,7 @@
       ],
       "followers": 26400,
       "engagementPct": 8.8,
+      "authority": 67,
       "city": "Cluj",
       "bio": "Îngrijire de ten pentru piele sensibilă, Cluj-Napoca. Rutine simple, fără 12 pași. Citesc ingredientele și le explic pe înțeles.",
       "recentCaptions": [
@@ -919,6 +959,7 @@
       ],
       "followers": 9300,
       "engagementPct": 9.4,
+      "authority": 65,
       "city": "Râmnicu Vâlcea",
       "bio": "Nail artist din Râmnicu Vâlcea. Modele de unghii pentru nunți și ocazii speciale. Fiecare set e desenat de mână, pe comandă.",
       "recentCaptions": [
@@ -942,6 +983,7 @@
       ],
       "followers": 21100,
       "engagementPct": 9.7,
+      "authority": 88,
       "city": "Timișoara",
       "bio": "Păr ondulat și creț, Timișoara. Rutina curly pentru fete care nu știu de unde să înceapă. Produse românești testate lună de lună.",
       "recentCaptions": [
@@ -964,6 +1006,7 @@
       ],
       "followers": 12900,
       "engagementPct": 4.7,
+      "authority": 43,
       "city": "Craiova",
       "bio": "Frumusețe fără machiaj greu, la 40 de ani. Rutină calmă, produse puține. Vlog de la Craiova, în fiecare marți.",
       "recentCaptions": [
@@ -987,6 +1030,7 @@
       ],
       "followers": 18900,
       "engagementPct": 7.0,
+      "authority": 54,
       "city": "Sibiu",
       "bio": "Barber în Sibiu, tunsori și îngrijirea bărbii. Tutoriale pentru bărbați care vor să arate bine fără să petreacă o oră în baie.",
       "recentCaptions": [
@@ -1009,6 +1053,7 @@
       ],
       "followers": 54300,
       "engagementPct": 6.2,
+      "authority": 52,
       "city": "București",
       "bio": "Machiaj și coafuri pentru evenimente. Make-up artist din București, nunți, absolviri, ocazii speciale. Rezervări pe link.",
       "recentCaptions": [
@@ -1032,6 +1077,7 @@
       ],
       "followers": 38900,
       "engagementPct": 5.4,
+      "authority": 56,
       "city": "Brașov",
       "bio": "Recenzii de parfumuri pentru bărbați și femei. Brașov. Notele de bază, cât ține pe piele, raportul calitate-preț.",
       "recentCaptions": [
@@ -1054,6 +1100,7 @@
       ],
       "followers": 85674,
       "engagementPct": 3.2,
+      "authority": 46,
       "city": "București",
       "bio": "Skincare explicat de o chimistă din București. Ce face fiecare ingredient, ce funcționează și ce e marketing. Fără sponsorizări ascunse.",
       "recentCaptions": [
@@ -1078,6 +1125,7 @@
       ],
       "followers": 213897,
       "engagementPct": 2.9,
+      "authority": 39,
       "city": "București",
       "bio": "Beauty și lifestyle din București. Rutine de weekend, evenimente de lansare, producție video atentă. Agenția mă reprezintă pentru campanii.",
       "recentCaptions": [
@@ -1100,6 +1148,7 @@
       ],
       "followers": 402417,
       "engagementPct": 3.6,
+      "authority": 76,
       "city": "Constanța",
       "bio": "Machiaj amuzant cu transformări rapide, pentru fete 16-25. Constanța. Fără filtre, cu voce și atitudine.",
       "recentCaptions": [
@@ -1124,6 +1173,7 @@
       ],
       "followers": 820696,
       "engagementPct": 1.5,
+      "authority": 33,
       "city": "București",
       "bio": "Beauty editor și creator din București. Lansări, interviuri cu make-up artiști, colecții exclusive. Campanii internaționale.",
       "recentCaptions": [
@@ -1148,6 +1198,7 @@
       ],
       "followers": 17800,
       "engagementPct": 7.5,
+      "authority": 71,
       "city": "Brașov",
       "bio": "Drumeții și foto de pe munte. Bucegi, Piatra Craiului, Retezat. Brașov. Trasee explicate pe înțeles pentru turiști începători.",
       "recentCaptions": [
@@ -1170,6 +1221,7 @@
       ],
       "followers": 27800,
       "engagementPct": 9.5,
+      "authority": 75,
       "city": "Cluj",
       "bio": "Vacanțe în România sub 1.000 de lei. Cazare, mâncare, transport, totul calculat. Pentru studenți și cupluri tinere. Cluj-Napoca.",
       "recentCaptions": [
@@ -1193,6 +1245,7 @@
       ],
       "followers": 24652,
       "engagementPct": 3.8,
+      "authority": 42,
       "city": "Pitești",
       "bio": "O familie cu trei copii, o rulotă și multe drumuri prin țară. Vlog de călătorie, locuri prietenoase pentru copii. Pitești.",
       "recentCaptions": [
@@ -1215,6 +1268,7 @@
       ],
       "followers": 11200,
       "engagementPct": 8.2,
+      "authority": 79,
       "city": "Constanța",
       "bio": "Plaje liniștite din Dobrogea și litoralul sălbatic. Vama Veche în septembrie, Sfântu Gheorghe în august. Constanța.",
       "recentCaptions": [
@@ -1238,6 +1292,7 @@
       ],
       "followers": 9100,
       "engagementPct": 9.9,
+      "authority": 59,
       "city": "Alba Iulia",
       "bio": "Recenzii de pensiuni și cabane din Apuseni, Alba Iulia și Țara Moților. Prețuri reale, poze reale, fără contracte secrete.",
       "recentCaptions": [
@@ -1260,6 +1315,7 @@
       ],
       "followers": 31600,
       "engagementPct": 6.0,
+      "authority": 59,
       "city": "Timișoara",
       "bio": "Călătorii solo, Timișoara. Itinerarii de o săptămână prin Europa cu zboruri ieftine, hosteluri sigure. Pentru fete care vor să plece singure.",
       "recentCaptions": [
@@ -1283,6 +1339,7 @@
       ],
       "followers": 58400,
       "engagementPct": 3.0,
+      "authority": 45,
       "city": "Tulcea",
       "bio": "Cicloturism prin Delta Dunării și Dobrogea. Vlog de aventură, echipament, trasee. Tulcea. Pentru pasionați de bicicletă de drum lung.",
       "recentCaptions": [
@@ -1305,6 +1362,7 @@
       ],
       "followers": 146424,
       "engagementPct": 3.9,
+      "authority": 57,
       "city": "Cluj",
       "bio": "Weekenduri în Europa cu zboruri de 100 de lei. Poveștile din aeroport, bagajele de mână și tot ce merge prost. Cluj-Napoca.",
       "recentCaptions": [
@@ -1329,6 +1387,7 @@
       ],
       "followers": 286265,
       "engagementPct": 2.3,
+      "authority": 47,
       "city": "București",
       "bio": "Cuplu care testează hoteluri boutique din România și Europa. Fotografie de interior, prețuri reale, spa. București.",
       "recentCaptions": [
@@ -1353,6 +1412,7 @@
       ],
       "followers": 1494123,
       "engagementPct": 1.6,
+      "authority": 50,
       "city": "București",
       "bio": "Vlog de călătorie de pe 5 continente, filmat în 4K. Documentare scurte, aventuri extreme. Canal în română și engleză, București.",
       "recentCaptions": [
@@ -1375,6 +1435,7 @@
       ],
       "followers": 16300,
       "engagementPct": 9.0,
+      "authority": 87,
       "city": "Timișoara",
       "bio": "Recenzii de telefoane și gadgeturi sub 1.500 de lei. Pentru studenți și părinți. Timișoara, filmez cu lumina de la fereastră.",
       "recentCaptions": [
@@ -1398,6 +1459,7 @@
       ],
       "followers": 34800,
       "engagementPct": 3.6,
+      "authority": 49,
       "city": "Craiova",
       "bio": "Explic tehnologia pe limba tuturor, pentru părinți și bunici. Cum configurezi un telefon, cum eviți înșelăciunile online. Craiova.",
       "recentCaptions": [
@@ -1420,6 +1482,7 @@
       ],
       "followers": 8700,
       "engagementPct": 8.6,
+      "authority": 68,
       "city": "București",
       "bio": "Accesorii pentru un birou frumos și productiv. Setup-uri de lucru de acasă, lumini, suporturi, taste. București.",
       "recentCaptions": [
@@ -1443,6 +1506,7 @@
       ],
       "followers": 22600,
       "engagementPct": 8.4,
+      "authority": 72,
       "city": "Iași",
       "bio": "Casă inteligentă pe buget. Prize inteligente, becuri, senzori. Pentru chiriași care nu pot face găuri. Iași.",
       "recentCaptions": [
@@ -1465,6 +1529,7 @@
       ],
       "followers": 41300,
       "engagementPct": 3.4,
+      "authority": 51,
       "city": "Cluj",
       "bio": "Ce laptop îți cumperi pentru facultate: teste pe cele mai bune oferte din România. Cluj-Napoca. Recenzii cu bateria, ecran, preț.",
       "recentCaptions": [
@@ -1489,6 +1554,7 @@
       ],
       "followers": 48164,
       "engagementPct": 4.8,
+      "authority": 36,
       "city": "Brașov",
       "bio": "Fotografie pe telefon: comparații de camere, trucuri de lumină, editare mobilă. Brașov. Public: pasionați începători.",
       "recentCaptions": [
@@ -1511,6 +1577,7 @@
       ],
       "followers": 123320,
       "engagementPct": 5.1,
+      "authority": 72,
       "city": "București",
       "bio": "Folosesc inteligența artificială la muncă și la facultate. Prompturi, unelte, exemple concrete. Pentru freelanceri și antreprenori. București.",
       "recentCaptions": [
@@ -1533,6 +1600,7 @@
       ],
       "followers": 286505,
       "engagementPct": 2.4,
+      "authority": 48,
       "city": "București",
       "bio": "Recenzii și teste de telefoane, televizoare și mașini de spălat. Canal de tehnologie de 9 ani, București. Comparații de preț, fără blabla.",
       "recentCaptions": [
@@ -1556,6 +1624,7 @@
       ],
       "followers": 397967,
       "engagementPct": 2.0,
+      "authority": 49,
       "city": "București",
       "bio": "Tehnologie pentru fete: telefoane, ceasuri smart, accesorii. Prezint gadgeturi în stil lifestyle. București.",
       "recentCaptions": [
@@ -1580,6 +1649,7 @@
       ],
       "followers": 1928221,
       "engagementPct": 1.4,
+      "authority": 33,
       "city": "București",
       "bio": "Unboxing și teste de tehnologie de top, de la telefoane la console. Canal de 12 ani, București. Invitat la lansări internaționale.",
       "recentCaptions": [
@@ -1602,6 +1672,7 @@
       ],
       "followers": 41900,
       "engagementPct": 6.3,
+      "authority": 68,
       "city": "Suceava",
       "bio": "Bucovina în patru anotimpuri, Suceava. Mănăstiri, pensiuni, mâncare tradițională. Un ghid pentru cei care vor un weekend liniștit.",
       "recentCaptions": [
@@ -1625,6 +1696,7 @@
       ],
       "followers": 12400,
       "engagementPct": 9.1,
+      "authority": 75,
       "city": "Cluj",
       "bio": "Inter-rail pe buget de student. Orașe europene cu 25 de euro pe zi, hosteluri, bilete de tren. Cluj-Napoca, rucsac mereu făcut.",
       "recentCaptions": [
@@ -1647,6 +1719,7 @@
       ],
       "followers": 13900,
       "engagementPct": 8.7,
+      "authority": 76,
       "city": "Oradea",
       "bio": "Sfaturi când ți se strică telefonul: reparații, baterii, ecrane. Service-ist din Oradea. Evită servicii care te păcălesc.",
       "recentCaptions": [
@@ -1670,6 +1743,7 @@
       ],
       "followers": 9800,
       "engagementPct": 8.8,
+      "authority": 58,
       "city": "Sibiu",
       "bio": "Aplicații care îți ușurează ziua: planificare, bani, învățat limbi. Sibiu. Recomand doar ce folosesc de cel puțin 3 luni.",
       "recentCaptions": [
@@ -1693,6 +1767,7 @@
       ],
       "followers": 17300,
       "engagementPct": 9.2,
+      "authority": 85,
       "city": "Ploiești",
       "bio": "Minecraft pentru copii de 8-12 ani și pentru părinții lor. Ploiești. Construcții, aventuri și moduri sigure, fără limbaj urât.",
       "recentCaptions": [
@@ -1715,6 +1790,7 @@
       ],
       "followers": 12400,
       "engagementPct": 8.1,
+      "authority": 70,
       "city": "Galați",
       "bio": "Console retro, cartușe și amintiri din anii '90. Galați. Repar, curăț și redau la viață console vechi de acum 30 de ani.",
       "recentCaptions": [
@@ -1739,6 +1815,7 @@
       ],
       "followers": 23700,
       "engagementPct": 8.9,
+      "authority": 75,
       "city": "Iași",
       "bio": "Jocuri liniștite pentru seri liniștite. Cozy games, farming sims, planuri de decor virtual. Iași. Ceai, pătură, controller.",
       "recentCaptions": [
@@ -1761,6 +1838,7 @@
       ],
       "followers": 6900,
       "engagementPct": 9.3,
+      "authority": 54,
       "city": "Cluj",
       "bio": "Recenzii de jocuri indie, în special de la echipe mici din România. Cluj-Napoca. Interviuri cu dezvoltatori și dezvoltatoare.",
       "recentCaptions": [
@@ -1784,6 +1862,7 @@
       ],
       "followers": 28100,
       "engagementPct": 8.5,
+      "authority": 66,
       "city": "Brașov",
       "bio": "Jocuri de mobil pentru studenți, fără să cheltui bani pe micro-tranzacții. Brașov. Teste de telefoane pentru gaming.",
       "recentCaptions": [
@@ -1806,6 +1885,7 @@
       ],
       "followers": 19600,
       "engagementPct": 4.4,
+      "authority": 46,
       "city": "Timișoara",
       "bio": "Live-uri de seară din Timișoara. Jocuri cooperative, glume proaste și chat-ul care se ține de capul meu. De luni până joi, ora 21:00.",
       "recentCaptions": [
@@ -1829,6 +1909,7 @@
       ],
       "followers": 59300,
       "engagementPct": 6.3,
+      "authority": 60,
       "city": "București",
       "bio": "Sfaturi de țintire și poziționare pentru shooter-e competitive. București. Fost jucător semi-profesionist, acum antrenor.",
       "recentCaptions": [
@@ -1851,6 +1932,7 @@
       ],
       "followers": 44700,
       "engagementPct": 3.9,
+      "authority": 40,
       "city": "Sibiu",
       "bio": "Football Manager în română. Sibiu. Tactici, recrutări, conferințe de presă imaginare. Transmit sezoane întregi ca pe un serial.",
       "recentCaptions": [
@@ -1874,6 +1956,7 @@
       ],
       "followers": 82688,
       "engagementPct": 4.4,
+      "authority": 36,
       "city": "Oradea",
       "bio": "Gaming și lifestyle din Oradea. Cafea, setup frumos, jocuri de aventură. Reprezentată de agenție pentru campanii.",
       "recentCaptions": [
@@ -1896,6 +1979,7 @@
       ],
       "followers": 177600,
       "engagementPct": 2.6,
+      "authority": 67,
       "city": "Constanța",
       "bio": "Simulatoare de curse, volane și cockpit-uri, de la buget mic la profesionist. Constanța. Teste de echipament și cursele cu prietenii.",
       "recentCaptions": [
@@ -1919,6 +2003,7 @@
       ],
       "followers": 437142,
       "engagementPct": 3.8,
+      "authority": 61,
       "city": "Cluj",
       "bio": "Ranked și momente nebune, cu reacții exagerate. Gaming comedic pentru 15-25 de ani. Cluj-Napoca. Seria 'Pierdem împreună'.",
       "recentCaptions": [
@@ -1943,6 +2028,7 @@
       ],
       "followers": 1400838,
       "engagementPct": 1.7,
+      "authority": 51,
       "city": "București",
       "bio": "Cel mai mare canal românesc de live-uri de gaming, spus fără modestie. București. Evenimente cu comunitatea și turnee în direct.",
       "recentCaptions": [
@@ -1966,6 +2052,7 @@
       ],
       "followers": 21800,
       "engagementPct": 9.1,
+      "authority": 80,
       "city": "București",
       "bio": "Finanțe personale pe înțelesul tuturor. București. Cum faci un buget, ce e dobânda compusă, cum ieși din datorii mici.",
       "recentCaptions": [
@@ -1988,6 +2075,7 @@
       ],
       "followers": 8400,
       "engagementPct": 9.6,
+      "authority": 67,
       "city": "Iași",
       "bio": "Buget de student din Iași. Cum trăiești cu bursa și un part-time. Tabele, aplicații, trucuri la cămin și la cumpărături.",
       "recentCaptions": [
@@ -2011,6 +2099,7 @@
       ],
       "followers": 15900,
       "engagementPct": 4.3,
+      "authority": 40,
       "city": "Timișoara",
       "bio": "PFA și impozite explicate pentru freelanceri, din Timișoara. Contabilă cu 8 ani de experiență. Fără jargon, cu exemple.",
       "recentCaptions": [
@@ -2033,6 +2122,7 @@
       ],
       "followers": 13200,
       "engagementPct": 9.5,
+      "authority": 90,
       "city": "Cluj",
       "bio": "Cuplu din Cluj-Napoca care strânge avans pentru prima casă. Transparent, cu cifre. Postăm fiecare lună cât am pus deoparte.",
       "recentCaptions": [
@@ -2055,6 +2145,7 @@
       ],
       "followers": 6100,
       "engagementPct": 8.7,
+      "authority": 62,
       "city": "Oradea",
       "bio": "Planificare de pensie pentru cei de 35-50 de ani. Oradea. Explic pilonii pensiilor în română, nu în juridică.",
       "recentCaptions": [
@@ -2079,6 +2170,7 @@
       ],
       "followers": 26900,
       "engagementPct": 8.0,
+      "authority": 63,
       "city": "Brașov",
       "bio": "Trai frugal și fericit în Brașov. Reparăm, refolosim, gătim acasă. Pentru familii care vor să economisească fără să se simtă privați.",
       "recentCaptions": [
@@ -2101,6 +2193,7 @@
       ],
       "followers": 52200,
       "engagementPct": 3.3,
+      "authority": 53,
       "city": "Sibiu",
       "bio": "Investiții pentru începători, Sibiu. ETF-uri, obligațiuni, rate. Nu dau sfaturi personalizate, ci explic cum funcționează.",
       "recentCaptions": [
@@ -2123,6 +2216,7 @@
       ],
       "followers": 37600,
       "engagementPct": 4.6,
+      "authority": 49,
       "city": "Cluj",
       "bio": "Broker de credite din Cluj-Napoca. Explic ce înseamnă dobânda fixă, DAE, avansul. Pentru cei care vor să cumpere primul apartament.",
       "recentCaptions": [
@@ -2146,6 +2240,7 @@
       ],
       "followers": 71400,
       "engagementPct": 5.9,
+      "authority": 59,
       "city": "Constanța",
       "bio": "Investiții imobiliare în Constanța. Apartamente de închiriat, regim hotelier, calcule de randament, greșelile pe care le-am făcut.",
       "recentCaptions": [
@@ -2168,6 +2263,7 @@
       ],
       "followers": 192954,
       "engagementPct": 2.1,
+      "authority": 51,
       "city": "București",
       "bio": "Podcast săptămânal de economie și bani, cu invitați din bănci, firme și start-up-uri. București. Episoade de o oră, joia.",
       "recentCaptions": [
@@ -2191,6 +2287,7 @@
       ],
       "followers": 251417,
       "engagementPct": 2.7,
+      "authority": 50,
       "city": "București",
       "bio": "Finanțe personale pentru femei, București. Independență financiară, investiții, negocierea salariului. Ateliere lunare.",
       "recentCaptions": [
@@ -2213,6 +2310,7 @@
       ],
       "followers": 680559,
       "engagementPct": 2.0,
+      "authority": 64,
       "city": null,
       "bio": "Inflația, dobânzile și economia, explicate în 60 de secunde. Pentru oamenii care nu citesc ziarele de economie. Nu sunt consultant.",
       "recentCaptions": [
@@ -2235,6 +2333,7 @@
       ],
       "followers": 13200,
       "engagementPct": 8.6,
+      "authority": 71,
       "city": "Cluj",
       "bio": "Pâine cu maia și patiserie, din Cluj-Napoca. Lecții pentru începători, rețete cu timpi reali. Duminica: bake-along live.",
       "recentCaptions": [
@@ -2258,6 +2357,7 @@
       ],
       "followers": 29700,
       "engagementPct": 9.0,
+      "authority": 79,
       "city": null,
       "bio": "Bunica Zoița, 72 de ani, gătește pe sobă în Maramureș. Rețete de la țară: plăcinte, mămăligă, sarmale. Nepoata filmează.",
       "recentCaptions": [
@@ -2280,6 +2380,7 @@
       ],
       "followers": 18700,
       "engagementPct": 4.5,
+      "authority": 45,
       "city": "Craiova",
       "bio": "Grătar și afumătoare, Craiova. Mici, cârnați, coaste afumate. Tehnici pentru grătarul de weekend și pentru sărbători.",
       "recentCaptions": [
@@ -2302,6 +2403,7 @@
       ],
       "followers": 7400,
       "engagementPct": 9.2,
+      "authority": 64,
       "city": "Sibiu",
       "bio": "Cafea de specialitate din Sibiu. Prăjitorii mici, metode de preparare, cafenele cu atmosferă. Pentru pasionații care vor să învețe.",
       "recentCaptions": [
@@ -2326,6 +2428,7 @@
       ],
       "followers": 24600,
       "engagementPct": 9.3,
+      "authority": 64,
       "city": "Iași",
       "bio": "Street food din Iași și Moldova. Covrigi, mici, langoși, shaorma la fiecare colț. Testez, notez, spun cât costă.",
       "recentCaptions": [
@@ -2348,6 +2451,7 @@
       ],
       "followers": 11188,
       "engagementPct": 8.5,
+      "authority": 85,
       "city": "Oradea",
       "bio": "Desert fără zahăr rafinat, din Oradea. Prăjituri cu fructe, nuci și miere. Pentru mame care vor un desert mai curat pentru copii.",
       "recentCaptions": [
@@ -2371,6 +2475,7 @@
       ],
       "followers": 67900,
       "engagementPct": 3.4,
+      "authority": 40,
       "city": "Bacău",
       "bio": "Gătit de familie pentru zile aglomerate. Rețete de seară în 30 de minute, mese pentru copii pretențioși. Bacău, mamă de gemeni.",
       "recentCaptions": [
@@ -2393,6 +2498,7 @@
       ],
       "followers": 45300,
       "engagementPct": 5.2,
+      "authority": 62,
       "city": "București",
       "bio": "Restaurante și bistro din București. Recenzii cinstite, prețuri reale, ce comanzi și ce lași. Noi deschideri în fiecare lună.",
       "recentCaptions": [
@@ -2415,6 +2521,7 @@
       ],
       "followers": 82100,
       "engagementPct": 6.1,
+      "authority": 61,
       "city": "Timișoara",
       "bio": "Cofetar din Timișoara. Torturi spectaculoase, deserturi de sezon, tehnici de decorare. Reprezentat de agenție pentru colaborări.",
       "recentCaptions": [
@@ -2438,6 +2545,7 @@
       ],
       "followers": 210837,
       "engagementPct": 2.2,
+      "authority": 51,
       "city": null,
       "bio": "Rețete românești de casă și conserve, filmate în bucătăria mea din Târgu Jiu. Zacuscă, murături, dulcețuri. Pentru gospodine de toate vârstele.",
       "recentCaptions": [
@@ -2460,6 +2568,7 @@
       ],
       "followers": 373265,
       "engagementPct": 4.0,
+      "authority": 71,
       "city": "București",
       "bio": "Provocări de mâncare, glume și reacții sincere. București. Încerc cel mai picant, cel mai mare, cel mai ieftin. Mereu cu apă lângă mine.",
       "recentCaptions": [
@@ -2483,6 +2592,7 @@
       ],
       "followers": 968831,
       "engagementPct": 1.4,
+      "authority": 35,
       "city": "București",
       "bio": "Gătit tradițional românesc, mâncare de casă și zile cu familia. București. Colaborări doar cu produse pe care le folosesc la mine în bucătărie.",
       "recentCaptions": [
@@ -2506,6 +2616,7 @@
       ],
       "followers": 14600,
       "engagementPct": 8.0,
+      "authority": 61,
       "city": "Cluj",
       "bio": "Mamă de bebeluș în Cluj-Napoca. Produse pentru primul an, rutine de somn și povești reale din concediul de creștere. Fără perfecțiune.",
       "recentCaptions": [
@@ -2528,6 +2639,7 @@
       ],
       "followers": 22100,
       "engagementPct": 9.4,
+      "authority": 78,
       "city": "Iași",
       "bio": "Tată de doi băieți, Iași. Umor din viața de părinte: dimineți cu pantofi pierduți, cumpărături cu copii. Duminica: sesiune de gătit cu ei.",
       "recentCaptions": [
@@ -2551,6 +2663,7 @@
       ],
       "followers": 9200,
       "engagementPct": 8.8,
+      "authority": 51,
       "city": "Sibiu",
       "bio": "Montessori acasă, Sibiu. Cum amenajezi o cameră pentru copil, jocuri din lucruri de bucătărie, activități pentru 1-4 ani.",
       "recentCaptions": [
@@ -2573,6 +2686,7 @@
       ],
       "followers": 17800,
       "engagementPct": 9.1,
+      "authority": 88,
       "city": "Constanța",
       "bio": "Mamă de gemeni din Constanța. Cafea rece, rutine imposibile și umor negru despre treburile casei. Adun povești de la mame de multipli.",
       "recentCaptions": [
@@ -2596,6 +2710,7 @@
       ],
       "followers": 11300,
       "engagementPct": 4.9,
+      "authority": 50,
       "city": "Craiova",
       "bio": "Mamă singură din Craiova. Cum jonglez serviciul, grădinița și bugetul. Idei de economie și de timp petrecut împreună.",
       "recentCaptions": [
@@ -2618,6 +2733,7 @@
       ],
       "followers": 25700,
       "engagementPct": 7.1,
+      "authority": 72,
       "city": "Oradea",
       "bio": "Bebe pe buget, din Oradea. Comparații de produse, schimburi de haine, cumpărături second-hand. Public: viitoare și proaspete mame.",
       "recentCaptions": [
@@ -2641,6 +2757,7 @@
       ],
       "followers": 48900,
       "engagementPct": 6.0,
+      "authority": 55,
       "city": "Brașov",
       "bio": "Părinte și psiholog școlar din Brașov. Sfaturi pentru comunicarea cu adolescenții, fără ton moralizator. Răspund la întrebările voastre în live.",
       "recentCaptions": [
@@ -2663,6 +2780,7 @@
       ],
       "followers": 63400,
       "engagementPct": 4.7,
+      "authority": 54,
       "city": "Timișoara",
       "bio": "Călătorim cu doi copii, din Timișoara. Locuri prietenoase pentru familii, hoteluri cu cameră de joacă, itinerarii de un weekend.",
       "recentCaptions": [
@@ -2687,6 +2805,7 @@
       ],
       "followers": 35600,
       "engagementPct": 3.8,
+      "authority": 36,
       "city": "București",
       "bio": "Tată de trei fete, București. Vlog de familie, coafuri, ședințe cu părinții, cumpărături. Umor și sinceritate de tată modern.",
       "recentCaptions": [
@@ -2709,6 +2828,7 @@
       ],
       "followers": 248317,
       "engagementPct": 4.2,
+      "authority": 62,
       "city": "Piatra Neamț",
       "bio": "Mamă de trei din Piatra Neamț. Glume despre zilele nebune, rutina de seară și cumpărăturile cu trei căruțuri. Public: mame 25-40.",
       "recentCaptions": [
@@ -2732,6 +2852,7 @@
       ],
       "followers": 183320,
       "engagementPct": 2.5,
+      "authority": 44,
       "city": "București",
       "bio": "Diversificare cu BLW, rețete și produse pentru bebeluși. Mamă din București. Colaborez cu mărci de alimente pentru copii.",
       "recentCaptions": [
@@ -2756,6 +2877,7 @@
       ],
       "followers": 881246,
       "engagementPct": 1.6,
+      "authority": 33,
       "city": null,
       "bio": "Vlog zilnic al unei familii cu patru copii din Ilfov. Casa nouă, școala de acasă, cumpărături, vacanțe. Peste 2.000 de episoade.",
       "recentCaptions": [
@@ -2779,6 +2901,7 @@
       ],
       "followers": 12800,
       "engagementPct": 8.4,
+      "authority": 68,
       "city": "Sibiu",
       "bio": "Viață la țară lângă Sibiu. Grădină, găini, pâine la cuptor. Mutată din oraș acum 3 ani. Pentru cei care visează un sat liniștit.",
       "recentCaptions": [
@@ -2801,6 +2924,7 @@
       ],
       "followers": 19400,
       "engagementPct": 9.0,
+      "authority": 78,
       "city": "Cluj",
       "bio": "Viața de student în Cluj-Napoca: cămin, examene, cafenele cu priză. Pentru liceeni care se gândesc la facultate. Vlog zilnic.",
       "recentCaptions": [
@@ -2824,6 +2948,7 @@
       ],
       "followers": 14700,
       "engagementPct": 4.5,
+      "authority": 48,
       "city": null,
       "bio": "Româncă în Londra de 6 ani. Vlog despre mutatul în străinătate, chirii, locuri de muncă, dor de casă. Pentru cei care vor să plece.",
       "recentCaptions": [
@@ -2846,6 +2971,7 @@
       ],
       "followers": 8100,
       "engagementPct": 9.0,
+      "authority": 61,
       "city": "Iași",
       "bio": "Slow living din Iași. Ceai, caiete, ceramică. Ritualuri mici pentru zile mari. Poze cu lumină naturală, fără grabă.",
       "recentCaptions": [
@@ -2869,6 +2995,7 @@
       ],
       "followers": 27934,
       "engagementPct": 8.2,
+      "authority": 70,
       "city": "București",
       "bio": "Rutine de dimineață și productivitate pentru angajați. București. Ce fac de la 5:30 până la 8:00. Fără hustle culture toxică.",
       "recentCaptions": [
@@ -2891,6 +3018,7 @@
       ],
       "followers": 16300,
       "engagementPct": 7.9,
+      "authority": 64,
       "city": "Târgoviște",
       "bio": "Pensionar de 67 de ani din Târgoviște. Excursii, grădinărit, nepoți. Arăt cum poți să-ți faci pensia frumoasă cu bani puțini.",
       "recentCaptions": [
@@ -2913,6 +3041,7 @@
       ],
       "followers": 58300,
       "engagementPct": 5.5,
+      "authority": 63,
       "city": "București",
       "bio": "O zi în viața unei fete de 26 de ani din București: serviciu, sală, prieteni, pisică. Vlogging scurt și autentic.",
       "recentCaptions": [
@@ -2937,6 +3066,7 @@
       ],
       "followers": 41700,
       "engagementPct": 3.9,
+      "authority": 44,
       "city": "Oradea",
       "bio": "Cuplu din Oradea, vlog de viață împreună. Mutări, renovări, călătorii mici, provocări de cuplu. În fiecare duminică, un episod nou.",
       "recentCaptions": [
@@ -2961,6 +3091,7 @@
       ],
       "followers": 36200,
       "engagementPct": 5.3,
+      "authority": 36,
       "city": "Brașov",
       "bio": "Minimalism pe românește, în Brașov. Dulap mic, casă respirabilă, cumpărături atente. Fără obsesii cu alb și bej.",
       "recentCaptions": [
@@ -2985,6 +3116,7 @@
       ],
       "followers": 313653,
       "engagementPct": 2.3,
+      "authority": 36,
       "city": "București",
       "bio": "Lifestyle, modă și frumusețe, București. Colaborări curatoriate de agenție. Rutine, evenimente, apartament și weekenduri în oraș.",
       "recentCaptions": [
@@ -3007,6 +3139,7 @@
       ],
       "followers": 229097,
       "engagementPct": 4.1,
+      "authority": 58,
       "city": null,
       "bio": "Viața generației Z în România: examene, joburi de vară, mamă care sună în timpul cursului. Sketch-uri scurte. Reprezentat de agenție.",
       "recentCaptions": [
@@ -3030,6 +3163,7 @@
       ],
       "followers": 1211134,
       "engagementPct": 2.2,
+      "authority": 53,
       "city": "Ploiești",
       "bio": "Rutină, produse și zile din viața mea, filmate în Ploiești și București. Colaborări cu branduri românești și internaționale.",
       "recentCaptions": [
@@ -3053,6 +3187,7 @@
       ],
       "followers": 13700,
       "engagementPct": 8.2,
+      "authority": 63,
       "city": "Cluj",
       "bio": "Lumânări parfumate făcute în apartament, Cluj-Napoca. Cum am pornit cu 600 de lei. Pentru antreprenoare mici care vor să vândă handmade.",
       "recentCaptions": [
@@ -3075,6 +3210,7 @@
       ],
       "followers": 18600,
       "engagementPct": 8.9,
+      "authority": 80,
       "city": "Iași",
       "bio": "Cum pornești un magazin online, de la ideea de produs la primul colet. Iași. Pentru tineri care vor să vândă pe internet.",
       "recentCaptions": [
@@ -3098,6 +3234,7 @@
       ],
       "followers": 11200,
       "engagementPct": 4.7,
+      "authority": 52,
       "city": "Timișoara",
       "bio": "Freelancer de 7 ani, Timișoara. Cum găsești clienți, ce tarife ceri, cum faci facturile. Pentru designeri, redactori, programatori.",
       "recentCaptions": [
@@ -3120,6 +3257,7 @@
       ],
       "followers": 9677,
       "engagementPct": 7.8,
+      "authority": 61,
       "city": null,
       "bio": "Fermier din Dolj, 40 de hectare. Agricultură modernă, subvenții, pământ și tineri care se întorc în sat. Mai puține chimicale, mai multe date.",
       "recentCaptions": [
@@ -3143,6 +3281,7 @@
       ],
       "followers": 24900,
       "engagementPct": 8.1,
+      "authority": 72,
       "city": "Craiova",
       "bio": "Cariere fără diplomă universitară: meserii, cursuri scurte, joburi bine plătite. Craiova. Pentru liceeni și adulți care se reprofilează.",
       "recentCaptions": [
@@ -3165,6 +3304,7 @@
       ],
       "followers": 6700,
       "engagementPct": 9.4,
+      "authority": 66,
       "city": "Suceava",
       "bio": "Antreprenoare din Suceava. Atelier de croitorie și magazin online. Povești cu și despre femei care își fac afaceri în orașe mici.",
       "recentCaptions": [
@@ -3189,6 +3329,7 @@
       ],
       "followers": 45200,
       "engagementPct": 3.0,
+      "authority": 23,
       "city": "București",
       "bio": "Fondator de două start-up-uri, București. Interviuri, lecții de produs, cum strângi bani. Pentru echipe mici cu idei mari.",
       "recentCaptions": [
@@ -3211,6 +3352,7 @@
       ],
       "followers": 77884,
       "engagementPct": 6.0,
+      "authority": 60,
       "city": "Brașov",
       "bio": "Idei de venit în plus, testate de mine: rezolvări online, vânzări de produse, meditații. Brașov. Cât am câștigat și cât timp am pierdut.",
       "recentCaptions": [
@@ -3233,6 +3375,7 @@
       ],
       "followers": 31754,
       "engagementPct": 4.4,
+      "authority": 42,
       "city": "Cluj",
       "bio": "Recrutor din Cluj-Napoca. Cum scrii un CV, cum treci de interviu, cum negociezi salariul. Răspund la întrebări în fiecare joi.",
       "recentCaptions": [
@@ -3256,6 +3399,7 @@
       ],
       "followers": 136214,
       "engagementPct": 2.2,
+      "authority": 48,
       "city": "București",
       "bio": "Podcast cu antreprenori români din toate domeniile. Interviuri lungi, povești de eșec și de succes. Episod nou în fiecare miercuri, București.",
       "recentCaptions": [
@@ -3278,6 +3422,7 @@
       ],
       "followers": 266285,
       "engagementPct": 2.2,
+      "authority": 59,
       "city": "Timișoara",
       "bio": "Marketing pentru firme mici, fără buget mare. Sfaturi de social media, e-mail, reclame. Consultant din Timișoara.",
       "recentCaptions": [
@@ -3301,6 +3446,7 @@
       ],
       "followers": 548594,
       "engagementPct": 3.0,
+      "authority": 54,
       "city": null,
       "bio": "Antrenor de vânzări. Tehnici de negociere, mesaje către clienți, cum închizi un contract. Public: agenți de vânzări, freelanceri.",
       "recentCaptions": [
@@ -3323,6 +3469,7 @@
       ],
       "followers": 24300,
       "engagementPct": 9.0,
+      "authority": 80,
       "city": "Craiova",
       "bio": "Profesor de matematică din Craiova. Pregătire de bacalaureat și evaluare națională, lecții de 60 de secunde. Pentru liceeni și părinții lor.",
       "recentCaptions": [
@@ -3345,6 +3492,7 @@
       ],
       "followers": 11900,
       "engagementPct": 8.2,
+      "authority": 83,
       "city": "Iași",
       "bio": "Engleză pentru adulți, 5 minute pe zi. Iași. Expresii folosite la birou, la aeroport, în interviu. Fără gramatică plictisitoare.",
       "recentCaptions": [
@@ -3367,6 +3515,7 @@
       ],
       "followers": 15700,
       "engagementPct": 4.2,
+      "authority": 53,
       "city": "Cluj",
       "bio": "Pregătire pentru bacalaureat la română și istorie, pentru liceeni din Cluj-Napoca. Rezumate, structuri de eseu, sfaturi de examen.",
       "recentCaptions": [
@@ -3390,6 +3539,7 @@
       ],
       "followers": 8800,
       "engagementPct": 8.6,
+      "authority": 51,
       "city": "Timișoara",
       "bio": "Profesoară de germană din Timișoara. Vocabular de zi cu zi, pregătire de examen, mutarea în Germania. Cursuri online pentru adulți.",
       "recentCaptions": [
@@ -3412,6 +3562,7 @@
       ],
       "followers": 27100,
       "engagementPct": 9.3,
+      "authority": 94,
       "city": "Alba Iulia",
       "bio": "Istorie povestită ca un serial, din Alba Iulia. Evenimente, personaje, mituri românești în 60 de secunde. Pentru liceeni și curioși.",
       "recentCaptions": [
@@ -3435,6 +3586,7 @@
       ],
       "followers": 14602,
       "engagementPct": 9.7,
+      "authority": 72,
       "city": "Cluj",
       "bio": "Studentă la psihologie în Cluj-Napoca. Tehnici de învățare, planuri de sesiune, cum scapi de procrastinare. Pentru studenți și liceeni.",
       "recentCaptions": [
@@ -3457,6 +3609,7 @@
       ],
       "followers": 56200,
       "engagementPct": 3.2,
+      "authority": 46,
       "city": "București",
       "bio": "Programare de la zero în română. Python, HTML, algoritmi. București. Pentru adulți care vor să-și schimbe meseria.",
       "recentCaptions": [
@@ -3481,6 +3634,7 @@
       ],
       "followers": 38700,
       "engagementPct": 5.1,
+      "authority": 47,
       "city": "Cluj",
       "bio": "Consilier de studii în străinătate, Cluj-Napoca. Admitere în Olanda, Germania, Marea Britanie. Burse, scrisori de motivație, vize.",
       "recentCaptions": [
@@ -3503,6 +3657,7 @@
       ],
       "followers": 92506,
       "engagementPct": 6.8,
+      "authority": 70,
       "city": "Brașov",
       "bio": "Profesoară de limba română. Greșeli frecvente de scriere și pronunție, cu umor. Brașov. 'Am văzut' vs. 'am vazut', în 30 de secunde.",
       "recentCaptions": [
@@ -3526,6 +3681,7 @@
       ],
       "followers": 144775,
       "engagementPct": 2.5,
+      "authority": 51,
       "city": "Galați",
       "bio": "Experimente de fizică și chimie făcute în bucătărie, cu materiale de acasă. Pentru elevi de gimnaziu și părinți. Galați.",
       "recentCaptions": [
@@ -3548,6 +3704,7 @@
       ],
       "followers": 225317,
       "engagementPct": 2.6,
+      "authority": 68,
       "city": "Cluj",
       "bio": "Școală acasă pentru copii de 6-10 ani. Materiale printabile, planuri săptămânale, activități educative. Mamă din Cluj-Napoca.",
       "recentCaptions": [
@@ -3571,6 +3728,7 @@
       ],
       "followers": 731247,
       "engagementPct": 2.7,
+      "authority": 59,
       "city": "București",
       "bio": "Un lucru nou în fiecare zi: curiozități, științe, istorie, cultură generală. 45 de secunde, fără pauze. București.",
       "recentCaptions": [
@@ -3594,6 +3752,7 @@
       ],
       "followers": 14900,
       "engagementPct": 8.0,
+      "authority": 65,
       "city": "Cluj",
       "bio": "Psiholog clinician din Cluj-Napoca. Educație despre anxietate, comunicare în cuplu, limite. Nu înlocuiește terapia. Ședințe online.",
       "recentCaptions": [
@@ -3616,6 +3775,7 @@
       ],
       "followers": 21400,
       "engagementPct": 8.7,
+      "authority": 83,
       "city": "Iași",
       "bio": "Obiceiuri de somn și seară liniștită, Iași. Ritualuri, mediu de dormit, ecrane. Nu dau sfaturi medicale, ci experiența mea documentată.",
       "recentCaptions": [
@@ -3639,6 +3799,7 @@
       ],
       "followers": 7300,
       "engagementPct": 9.1,
+      "authority": 57,
       "city": "Brașov",
       "bio": "Meditație ghidată de 5 minute pentru oamenii ocupați. Brașov. Audio-uri, ceai, respirație. Fără misticism, fără dogmă.",
       "recentCaptions": [
@@ -3661,6 +3822,7 @@
       ],
       "followers": 18400,
       "engagementPct": 4.0,
+      "authority": 53,
       "city": "Oradea",
       "bio": "Stomatolog din Oradea. Explic igiena orală, mituri despre albire, ce se întâmplă la cabinet. Nu fac diagnostice online.",
       "recentCaptions": [
@@ -3684,6 +3846,7 @@
       ],
       "followers": 12800,
       "engagementPct": 9.0,
+      "authority": 87,
       "city": "București",
       "bio": "Epuizare profesională și limite la birou, din București. Experiența mea, resurse, unelte practice. Vorbesc cu firme despre bunăstarea angajaților.",
       "recentCaptions": [
@@ -3706,6 +3869,7 @@
       ],
       "followers": 24100,
       "engagementPct": 7.3,
+      "authority": 63,
       "city": "Constanța",
       "bio": "10.000 de pași pe zi în Constanța. Trasee pe faleză, în Parcul Tăbăcărie, în Delta. Pentru cei care nu vor sală, doar mișcare.",
       "recentCaptions": [
@@ -3729,6 +3893,7 @@
       ],
       "followers": 42600,
       "engagementPct": 3.3,
+      "authority": 39,
       "city": "Craiova",
       "bio": "Bunăstare pentru seniori, de la o fostă asistentă din Craiova. Mișcare ușoară, hidratare, ritualuri de seară. Fără sfaturi medicale personalizate.",
       "recentCaptions": [
@@ -3751,6 +3916,7 @@
       ],
       "followers": 68200,
       "engagementPct": 6.5,
+      "authority": 55,
       "city": "Timișoara",
       "bio": "Instructor de prim ajutor din Timișoara. Manevre de bază, trusa de acasă, cum reacționezi când e nevoie. Ateliere pentru firme și școli.",
       "recentCaptions": [
@@ -3774,6 +3940,7 @@
       ],
       "followers": 33700,
       "engagementPct": 5.6,
+      "authority": 53,
       "city": "Zalău",
       "bio": "Rutina de seară pentru oameni stresați. Ceaiuri, jurnal, respirație, carte. Zalău. Un spațiu liniștit între serviciu și somn.",
       "recentCaptions": [
@@ -3796,6 +3963,7 @@
       ],
       "followers": 189258,
       "engagementPct": 4.4,
+      "authority": 61,
       "city": "București",
       "bio": "Psihoterapeut din București. Concepte din psihologie în 60 de secunde. Nu ofer sfaturi personalizate, ci educație. Cărți și resurse.",
       "recentCaptions": [
@@ -3820,6 +3988,7 @@
       ],
       "followers": 121489,
       "engagementPct": 2.6,
+      "authority": 43,
       "city": "Cluj",
       "bio": "Discuții despre sănătate cu invitați din medicină și nutriție, în limbaj simplu. Conținut educațional, nu înlocuiește consultul. Cluj-Napoca.",
       "recentCaptions": [
@@ -3844,6 +4013,7 @@
       ],
       "followers": 643295,
       "engagementPct": 1.7,
+      "authority": 49,
       "city": "București",
       "bio": "Bunăstare, mișcare și minte liniștită. Din București. Retreaturi, yoga, jurnale și cărți. Colaborez cu branduri de wellness.",
       "recentCaptions": [
@@ -3867,6 +4037,7 @@
       ],
       "followers": 12600,
       "engagementPct": 8.8,
+      "authority": 78,
       "city": "Iași",
       "bio": "Clubul de alergare din Iași: grupe pentru începători și avansați, curse populare, antrenamente de grup pe Copou. Marți și joi, ora 19.",
       "recentCaptions": [
@@ -3889,6 +4060,7 @@
       ],
       "followers": 14900,
       "engagementPct": 8.4,
+      "authority": 88,
       "city": "București",
       "bio": "Tenis de amatori în București. Tehnici de bază, rachete de buget, terenuri de închiriat. Pentru cei care încep după 30 de ani.",
       "recentCaptions": [
@@ -3911,6 +4083,7 @@
       ],
       "followers": 9800,
       "engagementPct": 4.5,
+      "authority": 27,
       "city": "Baia Mare",
       "bio": "Handbal românesc, de la liga locală până la Națională. Analize de meci, interviuri cu jucători, vlog din tribună. Baia Mare.",
       "recentCaptions": [
@@ -3935,6 +4108,7 @@
       ],
       "followers": 17200,
       "engagementPct": 7.5,
+      "authority": 51,
       "city": "Oradea",
       "bio": "Mountain bike în Apuseni. Trasee, biciclete, echipament. Oradea. Weekend cu prietenii pe Valea Iadului.",
       "recentCaptions": [
@@ -3957,6 +4131,7 @@
       ],
       "followers": 27600,
       "engagementPct": 9.2,
+      "authority": 81,
       "city": "Ploiești",
       "bio": "Fotbal de cartier din Ploiești, cu glume. Meciurile de duminică, reacții ale tribunei și echipamente ieftine. Fără pretenții de campioni.",
       "recentCaptions": [
@@ -3980,6 +4155,7 @@
       ],
       "followers": 8600,
       "engagementPct": 8.9,
+      "authority": 51,
       "city": "Sibiu",
       "bio": "Antrenor de înot pentru adulți, Sibiu. Începători fără frică de apă. Tehnici, exerciții, cum alegi echipamentul. Cursuri la bazin.",
       "recentCaptions": [
@@ -4002,6 +4178,7 @@
       ],
       "followers": 44300,
       "engagementPct": 6.0,
+      "authority": 67,
       "city": "Brașov",
       "bio": "Schi și snowboard în Poiana Brașov și în Carpați. Prețuri de pârtie, echipament, lecții pentru începători. Brașov.",
       "recentCaptions": [
@@ -4025,6 +4202,7 @@
       ],
       "followers": 31800,
       "engagementPct": 3.7,
+      "authority": 43,
       "city": "Cluj",
       "bio": "Arte marțiale din Cluj-Napoca: karate, kickboxing, jiu-jitsu. Antrenamente, tehnici, cum alegi clubul. Pentru adulți și părinți.",
       "recentCaptions": [
@@ -4047,6 +4225,7 @@
       ],
       "followers": 53900,
       "engagementPct": 5.0,
+      "authority": 44,
       "city": "Cluj",
       "bio": "Alpinism și escaladă în Cheile Turzii, Piatra Craiului și sala din Cluj. Pentru începători. Echipament, siguranță, trasee.",
       "recentCaptions": [
@@ -4070,6 +4249,7 @@
       ],
       "followers": 262097,
       "engagementPct": 2.4,
+      "authority": 58,
       "city": "București",
       "bio": "Analize tactice ale fotbalului din România și Europa. Rezumate, statistici, ce a mers și ce nu. București, un videoclip la două zile.",
       "recentCaptions": [
@@ -4092,6 +4272,7 @@
       ],
       "followers": 304189,
       "engagementPct": 3.9,
+      "authority": 61,
       "city": "București",
       "bio": "MMA explicat pe înțelesul tuturor, cu umor. Reguli, tehnici, glume despre cum te lovești în sală. București.",
       "recentCaptions": [
@@ -4115,6 +4296,7 @@
       ],
       "followers": 841896,
       "engagementPct": 1.8,
+      "authority": 47,
       "city": "București",
       "bio": "Cel mai mare cont de fani și știri sportive din România. Meciuri, interviuri cu fotbaliști, momente din tribune. București.",
       "recentCaptions": [
@@ -4138,6 +4320,7 @@
       ],
       "followers": 58400,
       "engagementPct": 5.2,
+      "authority": 46,
       "city": "Cluj",
       "bio": "Cantautoare pop din Cluj-Napoca. Primul album 'Ferestre deschise' pe un label independent. Concerte în cluburi, colaborări cu ateliere de modă locale.",
       "recentCaptions": [
@@ -4160,6 +4343,7 @@
       ],
       "followers": 71900,
       "engagementPct": 7.4,
+      "authority": 74,
       "city": "București",
       "bio": "Trap din București. EP-ul 'Beton și lumină' pe roster-ul unui label independent. Rap în română, cu bit-uri făcute în apartament.",
       "recentCaptions": [
@@ -4182,6 +4366,7 @@
       ],
       "followers": 93140,
       "engagementPct": 3.8,
+      "authority": 39,
       "city": "Craiova",
       "bio": "Manele-pop din Craiova, nunți, botezuri, petreceri. Single 'Mireasa mea' lansat la o casă de discuri din București. Public: toate vârstele.",
       "recentCaptions": [
@@ -4205,6 +4390,7 @@
       ],
       "followers": 44700,
       "engagementPct": 5.9,
+      "authority": 50,
       "city": "Iași",
       "bio": "Formație indie din Iași, patru prieteni cu chitare și sintetizatoare. Album nou 'Culori de toamnă', concerte în pub-uri și festivaluri mici.",
       "recentCaptions": [
@@ -4227,6 +4413,7 @@
       ],
       "followers": 84454,
       "engagementPct": 6.6,
+      "authority": 72,
       "city": "Timișoara",
       "bio": "DJ și producător din Timișoara. House și techno, seturi de club și festival. Reprezentat de un label independent. Rezidență vinerea.",
       "recentCaptions": [
@@ -4251,6 +4438,7 @@
       ],
       "followers": 316417,
       "engagementPct": 3.1,
+      "authority": 46,
       "city": "București",
       "bio": "Cântăreață pop din București. 3 albume, turneu național, voce de radio. Fanii mă știu din piesa 'Rămâi cu mine'. Sub contract cu o casă de discuri.",
       "recentCaptions": [
@@ -4273,6 +4461,7 @@
       ],
       "followers": 187148,
       "engagementPct": 2.8,
+      "authority": 62,
       "city": "Ploiești",
       "bio": "Trap din Ploiești: trei prieteni, un bloc și multe piese. Albumul 'Scara C' a ajuns în topuri. Label cu roster de rap românesc.",
       "recentCaptions": [
@@ -4296,6 +4485,7 @@
       ],
       "followers": 428594,
       "engagementPct": 4.6,
+      "authority": 73,
       "city": "Brăila",
       "bio": "Manele-pop din Brăila, hituri de nuntă și de club. Vocea de la petrecerile din Bărăgan. Piese noi în fiecare lună.",
       "recentCaptions": [
@@ -4318,6 +4508,7 @@
       ],
       "followers": 138424,
       "engagementPct": 2.9,
+      "authority": 59,
       "city": "Cluj",
       "bio": "Indie-folk din Cluj-Napoca. Chitară, voce, poezie. Albumul 'Ploaie de aprilie' a ieșit pe un label mic. Concerte acustice în librării și cafenele.",
       "recentCaptions": [
@@ -4342,6 +4533,7 @@
       ],
       "followers": 1204773,
       "engagementPct": 1.6,
+      "authority": 43,
       "city": "București",
       "bio": "Pop românesc, voce și dans. Turnee sold-out, videoclipuri cu milioane de vizualizări. Roster-ul unei case mari de discuri din București.",
       "recentCaptions": [
@@ -4365,6 +4557,7 @@
       ],
       "followers": 2401179,
       "engagementPct": 1.9,
+      "authority": 45,
       "city": "București",
       "bio": "Trap și hip-hop din București. Peste 40 de milioane de ascultări, turnee în diaspora. Colaborări cu branduri de streetwear. Label major.",
       "recentCaptions": [
@@ -4387,6 +4580,7 @@
       ],
       "followers": 963276,
       "engagementPct": 1.4,
+      "authority": 61,
       "city": "Constanța",
       "bio": "DJ și producătoare din Constanța. Electronic și melodic house, seturi live pe plajă și în cluburi. Label international cu roster românesc.",
       "recentCaptions": [
@@ -4409,6 +4603,7 @@
       ],
       "followers": 11900,
       "engagementPct": 8.2,
+      "authority": 78,
       "city": "Timișoara",
       "bio": "Acuarele și ilustrații cu peisaje românești, din Timișoara. Cursuri online pentru începători, seturi de culori, prints în ediție limitată.",
       "recentCaptions": [
@@ -4432,6 +4627,7 @@
       ],
       "followers": 20300,
       "engagementPct": 9.0,
+      "authority": 68,
       "city": null,
       "bio": "Ceramică lucrată manual în Sighișoara. Căni, boluri, farfurii. Atelier deschis sâmbăta, comenzi personalizate. Procesul, de la lut la cuptor.",
       "recentCaptions": [
@@ -4454,6 +4650,7 @@
       ],
       "followers": 7200,
       "engagementPct": 9.4,
+      "authority": 69,
       "city": "București",
       "bio": "Urban sketching în București. Desenez pe loc: metrou, piețe, cafenele, șantiere. Caiete cu schițe, expoziții mici, ateliere de weekend.",
       "recentCaptions": [
@@ -4477,6 +4674,7 @@
       ],
       "followers": 14800,
       "engagementPct": 4.7,
+      "authority": 50,
       "city": "Iași",
       "bio": "Pictură în acrilic pentru începători, din Iași. Tutoriale pas cu pas, materiale ieftine, proiecte pentru weekend.",
       "recentCaptions": [
@@ -4499,6 +4697,7 @@
       ],
       "followers": 26700,
       "engagementPct": 8.8,
+      "authority": 81,
       "city": "Botoșani",
       "bio": "Croșetat și amigurumi din Botoșani. Modele pentru începători, jucării, cuverturi, genți. Primesc comenzi, dar mai mult învăț oameni.",
       "recentCaptions": [
@@ -4522,6 +4721,7 @@
       ],
       "followers": 9545,
       "engagementPct": 8.5,
+      "authority": 45,
       "city": "Sibiu",
       "bio": "Caligrafie modernă și invitații de nuntă scrise de mână, din Sibiu. Ateliere pentru începători, seturi de pene și cerneală.",
       "recentCaptions": [
@@ -4544,6 +4744,7 @@
       ],
       "followers": 46758,
       "engagementPct": 6.3,
+      "authority": 63,
       "city": "Cluj",
       "bio": "Artist stradal din Cluj-Napoca. Murale pe fațade, workshop-uri cu elevi, proiecte cu primării. Vedeți procesul de la schiță la perete.",
       "recentCaptions": [
@@ -4567,6 +4768,7 @@
       ],
       "followers": 38900,
       "engagementPct": 3.6,
+      "authority": 51,
       "city": "București",
       "bio": "Ilustrație digitală pe tabletă, din București. Tutoriale pentru începători, comparații de tablete, proiecte pentru cărți de copii.",
       "recentCaptions": [
@@ -4589,6 +4791,7 @@
       ],
       "followers": 77200,
       "engagementPct": 4.0,
+      "authority": 39,
       "city": "Constanța",
       "bio": "Tatuator din Constanța. Linework, blackwork și tatuaje inspirate din folclor. Studio cu rezervări, portofoliu și povești ale clienților.",
       "recentCaptions": [
@@ -4612,6 +4815,7 @@
       ],
       "followers": 167489,
       "engagementPct": 4.2,
+      "authority": 66,
       "city": "București",
       "bio": "Pictez și râd de mine. Artă contemporană explicată simplu, cu umor, din București. Seria 'Ce vrea să spună artistul'.",
       "recentCaptions": [
@@ -4634,6 +4838,7 @@
       ],
       "followers": 195832,
       "engagementPct": 2.4,
+      "authority": 62,
       "city": "Pitești",
       "bio": "Restaurare de mobilă veche în atelierul din Pitești. Dulapuri, scaune, mese de la bunici. Lac, șlefuit, folii. Un proiect pe săptămână.",
       "recentCaptions": [
@@ -4658,6 +4863,7 @@
       ],
       "followers": 566140,
       "engagementPct": 1.8,
+      "authority": 46,
       "city": "București",
       "bio": "Colectiv de ilustratori din București. Postere, ilustrații pentru branduri, cărți, haine. Lansăm colecții și ateliere de desen.",
       "recentCaptions": [
@@ -4681,6 +4887,7 @@
       ],
       "followers": 12715,
       "engagementPct": 8.0,
+      "authority": 71,
       "city": "Timișoara",
       "bio": "Fotograf de nunți din Timișoara. Povești adevărate, fără poze posturate. Cupluri tinere, nunți mici, nunți la munte. Rezervări pentru sezonul viitor.",
       "recentCaptions": [
@@ -4703,6 +4910,7 @@
       ],
       "followers": 23400,
       "engagementPct": 8.9,
+      "authority": 86,
       "city": "Sibiu",
       "bio": "Fotografie și video cu drona, Sibiu. Peisaje din Transilvania, evenimente, imobiliare. Pilot autorizat. Răsărituri, apusuri, turnuri.",
       "recentCaptions": [
@@ -4726,6 +4934,7 @@
       ],
       "followers": 8300,
       "engagementPct": 9.2,
+      "authority": 52,
       "city": "Cluj",
       "bio": "Fotografie pe peliculă din Cluj-Napoca. Aparate vechi, filme color, developare acasă. Pentru cei care vor să încetinească.",
       "recentCaptions": [
@@ -4748,6 +4957,7 @@
       ],
       "followers": 13800,
       "engagementPct": 4.4,
+      "authority": 47,
       "city": "Iași",
       "bio": "Fotografie de produs pentru magazine mici, din Iași. Lumină, fundal, editare simplă. Pentru cei care își fac singuri pozele.",
       "recentCaptions": [
@@ -4770,6 +4980,7 @@
       ],
       "followers": 19700,
       "engagementPct": 9.1,
+      "authority": 77,
       "city": "Oradea",
       "bio": "Portrete la lumină naturală, Oradea. Ședințe foto în aer liber, ghiduri de poziționare, povești cu oamenii fotografiați.",
       "recentCaptions": [
@@ -4793,6 +5004,7 @@
       ],
       "followers": 15100,
       "engagementPct": 7.8,
+      "authority": 61,
       "city": "Brașov",
       "bio": "Astrofotografie din Brașov. Calea Lactee, constelații, eclipse. Echipament de începător, ieșiri nocturne la Piatra Mare.",
       "recentCaptions": [
@@ -4815,6 +5027,7 @@
       ],
       "followers": 63700,
       "engagementPct": 3.1,
+      "authority": 50,
       "city": null,
       "bio": "Curs de fotografie online, de la zero. Expunere, compoziție, lumină, editare. Bucureștean, 14 ani în presă. Lecții de 10 minute.",
       "recentCaptions": [
@@ -4838,6 +5051,7 @@
       ],
       "followers": 40300,
       "engagementPct": 5.2,
+      "authority": 46,
       "city": "București",
       "bio": "Fotografie stradală în alb-negru, București. Oameni, umbre, geometrii. Expoziție de grup în curând, cărți foto la comandă.",
       "recentCaptions": [
@@ -4860,6 +5074,7 @@
       ],
       "followers": 31200,
       "engagementPct": 6.5,
+      "authority": 75,
       "city": "Constanța",
       "bio": "Fotograf de familie, Constanța. Ședințe pe plajă, cu copii mici și bunici. Sfaturi pentru poze reușite acasă, cu telefonul.",
       "recentCaptions": [
@@ -4883,6 +5098,7 @@
       ],
       "followers": 218765,
       "engagementPct": 2.3,
+      "authority": 61,
       "city": "Brașov",
       "bio": "Peisaje din România: Carpați, Delta, Transfăgărășan, sate maramureșene. Postere, calendare, prints. Brașov. Public: iubitori de natură.",
       "recentCaptions": [
@@ -4905,6 +5121,7 @@
       ],
       "followers": 131272,
       "engagementPct": 2.5,
+      "authority": 51,
       "city": "București",
       "bio": "Foto și video de călătorie, București. Ghiduri de fotografie în orașe europene, echipament pentru avion, editare pentru Instagram.",
       "recentCaptions": [
@@ -4928,6 +5145,7 @@
       ],
       "followers": 592840,
       "engagementPct": 2.4,
+      "authority": 44,
       "city": "Cluj",
       "bio": "Fotograful care îți arată ce nu trebuie să faci. Poze amuzante, greșeli clasice, nunți care merg prost. Cluj-Napoca. Seria 'Înainte și după'.",
       "recentCaptions": [
@@ -4951,6 +5169,7 @@
       ],
       "followers": 18900,
       "engagementPct": 4.3,
+      "authority": 47,
       "city": "Craiova",
       "bio": "Verific mașini second-hand înainte să le cumperi. Craiova. Ce să cauți la un anunț, cum depistezi un kilometraj dat înapoi.",
       "recentCaptions": [
@@ -4973,6 +5192,7 @@
       ],
       "followers": 22100,
       "engagementPct": 8.6,
+      "authority": 71,
       "city": "Brașov",
       "bio": "Detailing auto din Brașov. Curățare interior, polish, ceramic. Cum îți aduci mașina la nivel de salon fără să cheltui o avere.",
       "recentCaptions": [
@@ -4995,6 +5215,7 @@
       ],
       "followers": 9400,
       "engagementPct": 8.7,
+      "authority": 66,
       "city": "Cluj",
       "bio": "Motociclist de weekend din Cluj-Napoca. Trasee în Transilvania, accesorii, echipament. Pentru începători cu permis nou.",
       "recentCaptions": [
@@ -5018,6 +5239,7 @@
       ],
       "followers": 27800,
       "engagementPct": 9.1,
+      "authority": 71,
       "city": "Pitești",
       "bio": "Mecanic din Pitești. Defecțiuni frecvente, sfaturi de întreținere, cum nu te păcălește un service. Comentarii pe înțeles.",
       "recentCaptions": [
@@ -5040,6 +5262,7 @@
       ],
       "followers": 12300,
       "engagementPct": 7.9,
+      "authority": 77,
       "city": "Oradea",
       "bio": "Mașini electrice în România, din Oradea. Stații de încărcare, costuri reale, teste de autonomie. Pentru cei care se gândesc la schimbare.",
       "recentCaptions": [
@@ -5063,6 +5286,7 @@
       ],
       "followers": 14100,
       "engagementPct": 4.0,
+      "authority": 33,
       "city": "Timișoara",
       "bio": "Instructor auto din Timișoara. Cum treci examenul de conducere, greșeli de începător, întrebări din chestionar. Pentru viitorii șoferi.",
       "recentCaptions": [
@@ -5085,6 +5309,7 @@
       ],
       "followers": 48200,
       "engagementPct": 6.8,
+      "authority": 76,
       "city": "Cluj",
       "bio": "Mașini clasice și retro din Cluj-Napoca. Restaurări, întâlniri, istorii de familie. De la mașini românești vechi la sedane americane.",
       "recentCaptions": [
@@ -5108,6 +5333,7 @@
       ],
       "followers": 67400,
       "engagementPct": 3.0,
+      "authority": 39,
       "city": "Brașov",
       "bio": "Offroad prin Carpați cu o jeep modificat. Trasee, recuperări, cabane ascunse. Brașov. Pentru pasionații de 4x4.",
       "recentCaptions": [
@@ -5130,6 +5356,7 @@
       ],
       "followers": 34226,
       "engagementPct": 5.4,
+      "authority": 49,
       "city": "Ploiești",
       "bio": "Tuning discret din Ploiești. Jante, suspensii, performanță legală. Proiecte de client și proiectul meu personal, un hatchback de 2008.",
       "recentCaptions": [
@@ -5152,6 +5379,7 @@
       ],
       "followers": 262285,
       "engagementPct": 2.1,
+      "authority": 61,
       "city": "București",
       "bio": "Teste auto de 8 ani. Mașini noi și second-hand, drive-test, consumuri reale. București. Fără sponsori ascunși, cu cifre.",
       "recentCaptions": [
@@ -5175,6 +5403,7 @@
       ],
       "followers": 180872,
       "engagementPct": 4.1,
+      "authority": 68,
       "city": "Sibiu",
       "bio": "Mașini pentru familii, din Sibiu. Spațiu, scaune auto, siguranță, cheltuieli. Tată de trei, testez ce merge pe drumuri reale.",
       "recentCaptions": [
@@ -5197,6 +5426,7 @@
       ],
       "followers": 781663,
       "engagementPct": 1.6,
+      "authority": 51,
       "city": "București",
       "bio": "Supermașini, ceasuri și evenimente din București. Prezint lansări, întâlniri de colecționari, drumuri pe circuit. Parteneriate doar pentru produse premium.",
       "recentCaptions": [
@@ -5220,6 +5450,7 @@
       ],
       "followers": 9600,
       "engagementPct": 8.9,
+      "authority": 48,
       "city": "Iași",
       "bio": "Cățel de talie mică și ieșiri în oraș, din Iași. Cafenele pet-friendly, haine, accesorii. Pentru stăpânii de rase mici.",
       "recentCaptions": [
@@ -5242,6 +5473,7 @@
       ],
       "followers": 24300,
       "engagementPct": 9.5,
+      "authority": 82,
       "city": "Cluj",
       "bio": "Pisica mea conduce casa, eu doar plătesc facturile. Cluj-Napoca. Glume, obiceiuri, jucării pe care nu le folosește niciodată.",
       "recentCaptions": [
@@ -5265,6 +5497,7 @@
       ],
       "followers": 16700,
       "engagementPct": 4.6,
+      "authority": 38,
       "city": "Timișoara",
       "bio": "Dresaj pozitiv pentru câini, Timișoara. Fără pedepse, cu recompense. Comenzi de bază, socializare, probleme de comportament.",
       "recentCaptions": [
@@ -5287,6 +5520,7 @@
       ],
       "followers": 13200,
       "engagementPct": 8.4,
+      "authority": 76,
       "city": "Brașov",
       "bio": "Voluntară la un adăpost din Brașov. Povești de adopție, nevoi, cum ajuți și fără să adopți. Mulțumesc oricui distribuie.",
       "recentCaptions": [
@@ -5309,6 +5543,7 @@
       ],
       "followers": 11400,
       "engagementPct": 9.0,
+      "authority": 84,
       "city": "Oradea",
       "bio": "Acvaristică pentru începători din Oradea. Cum pornești un acvariu, ce pești alegi, ce greșeli faci. Plante și apă limpede.",
       "recentCaptions": [
@@ -5332,6 +5567,7 @@
       ],
       "followers": 8100,
       "engagementPct": 8.8,
+      "authority": 58,
       "city": "Constanța",
       "bio": "Toaletare canină, Constanța. Tunsori, îngrijire pentru blană, baie. Cum îți obișnuiești câinele cu salonul. Programări prin mesaj.",
       "recentCaptions": [
@@ -5354,6 +5590,7 @@
       ],
       "followers": 45900,
       "engagementPct": 3.5,
+      "authority": 46,
       "city": "Sibiu",
       "bio": "Doi labradori, un lac și multe drumeții. Vlog din Sibiu cu ieșiri în natură, jocuri, hrană. Pentru iubitorii de rase mari.",
       "recentCaptions": [
@@ -5377,6 +5614,7 @@
       ],
       "followers": 58700,
       "engagementPct": 6.2,
+      "authority": 58,
       "city": "București",
       "bio": "Pisici de apartament în București. Mobilier, jucării, zgârietori făcute în casă. Cum îți faci casa prietenoasă cu pisica.",
       "recentCaptions": [
@@ -5399,6 +5637,7 @@
       ],
       "followers": 31700,
       "engagementPct": 5.0,
+      "authority": 51,
       "city": "Timișoara",
       "bio": "Călătorim cu doi câini prin România. Cazări pet-friendly, trasee, reguli de transport. Timișoara. Hărți și ghiduri la comandă.",
       "recentCaptions": [
@@ -5422,6 +5661,7 @@
       ],
       "followers": 390265,
       "engagementPct": 5.0,
+      "authority": 78,
       "city": "Craiova",
       "bio": "Povești amuzante cu câinii comunitari din cartierul meu, Craiova. Adoptări, mâncare, nume haioase. Un mic erou la fiecare episod.",
       "recentCaptions": [
@@ -5444,6 +5684,7 @@
       ],
       "followers": 119775,
       "engagementPct": 2.7,
+      "authority": 62,
       "city": "București",
       "bio": "Recenzii de mâncare pentru câini și pisici, citind etichetele. București. Ingrediente, procente, prețuri pe kilogram.",
       "recentCaptions": [
@@ -5468,6 +5709,7 @@
       ],
       "followers": 923276,
       "engagementPct": 1.9,
+      "authority": 35,
       "city": null,
       "bio": "Un câine, două pisici și o iguană. Conținut vesel din Ilfov. Colaborări cu mărci de produse pentru animale de companie.",
       "recentCaptions": [
@@ -5491,6 +5733,7 @@
       ],
       "followers": 14300,
       "engagementPct": 7.9,
+      "authority": 68,
       "city": "Cluj",
       "bio": "Garsonieră de 38 mp amenajată inteligent, Cluj-Napoca. Idei pentru spațiu mic: paturi cu depozitare, mobilă pliabilă, culori deschise.",
       "recentCaptions": [
@@ -5513,6 +5756,7 @@
       ],
       "followers": 22800,
       "engagementPct": 9.0,
+      "authority": 77,
       "city": "Iași",
       "bio": "Curățenie cu bicarbonat, oțet și lămâie, din Iași. Soluții economice și mai blânde pentru mediu. Fără reclame ascunse.",
       "recentCaptions": [
@@ -5536,6 +5780,7 @@
       ],
       "followers": 12600,
       "engagementPct": 4.6,
+      "authority": 49,
       "city": "Craiova",
       "bio": "Bricolaj pentru începători, Craiova. Cum găurești în beton, cum montezi un dulap, cum repari un robinet care picură.",
       "recentCaptions": [
@@ -5558,6 +5803,7 @@
       ],
       "followers": 9700,
       "engagementPct": 8.8,
+      "authority": 55,
       "city": "Timișoara",
       "bio": "Plante pe balcon și în apartament, Timișoara. Cum alegi plante rezistente, ghivece, udat. Pentru cei cu mână rea la verdeață.",
       "recentCaptions": [
@@ -5582,6 +5828,7 @@
       ],
       "followers": 26400,
       "engagementPct": 8.5,
+      "authority": 75,
       "city": "Galați",
       "bio": "Mobilă recuperată din containere și anunțuri, reparată la Galați. Transformări, vopsele, mânere noi. Din gunoi în piesă de design.",
       "recentCaptions": [
@@ -5604,6 +5851,7 @@
       ],
       "followers": 11300,
       "engagementPct": 8.2,
+      "authority": 78,
       "city": "Brașov",
       "bio": "Organizare și declutter în Brașov. Dulap, cămară, birou, o cameră pe săptămână. Ce păstrezi, ce dai și cum nu mai acumulezi.",
       "recentCaptions": [
@@ -5627,6 +5875,7 @@
       ],
       "followers": 61800,
       "engagementPct": 3.5,
+      "authority": 48,
       "city": null,
       "bio": "Un cuplu care renovează o casă veche din Argeș. Vlog de șantier, bani, meșteri, bunica din vecini. Un episod pe săptămână.",
       "recentCaptions": [
@@ -5649,6 +5898,7 @@
       ],
       "followers": 74855,
       "engagementPct": 6.4,
+      "authority": 60,
       "city": "București",
       "bio": "Design interior pe buget, din București. Schimbări de 500 de lei: vopsea, lumini, textile. Seria 'Cameră nouă în weekend'.",
       "recentCaptions": [
@@ -5672,6 +5922,7 @@
       ],
       "followers": 35100,
       "engagementPct": 5.1,
+      "authority": 49,
       "city": "Cluj",
       "bio": "Renovez o bucătărie de la zero, Cluj-Napoca. Alegeri de mobilier, electrocasnice, bugete. Cum poți economisi la fiecare etapă.",
       "recentCaptions": [
@@ -5694,6 +5945,7 @@
       ],
       "followers": 251505,
       "engagementPct": 2.2,
+      "authority": 66,
       "city": "București",
       "bio": "Amenajări cu suflet, de la apartamente la case. Proiecte reale, bugete reale. Arhitect de interior din București.",
       "recentCaptions": [
@@ -5717,6 +5969,7 @@
       ],
       "followers": 179489,
       "engagementPct": 2.9,
+      "authority": 58,
       "city": null,
       "bio": "Grădina bunicii Ioana, la 74 de ani, în Vâlcea. Legume, flori, conserve. Sfaturi de cultivat fără pesticide și rețete din recolta proprie.",
       "recentCaptions": [
@@ -5739,6 +5992,7 @@
       ],
       "followers": 683295,
       "engagementPct": 3.1,
+      "authority": 58,
       "city": "București",
       "bio": "Trucuri de casă, amuzante și utile. Ce merge și ce nu, testate în fața voastră. București, cu un microfon și un aspirator.",
       "recentCaptions": [
@@ -5762,6 +6016,7 @@
       ],
       "followers": 23800,
       "engagementPct": 9.6,
+      "authority": 76,
       "city": "Cluj",
       "bio": "Sketch-uri cu ardeleni la serviciu, în Cluj-Napoca. Accent, politețe și o reținere comică. Un episod nou în fiecare marți.",
       "recentCaptions": [
@@ -5784,6 +6039,7 @@
       ],
       "followers": 12900,
       "engagementPct": 7.8,
+      "authority": 79,
       "city": "Iași",
       "bio": "Meme-uri făcute în Iași, din viața de angajată și de proprietar de pisică. Dimineți, cafea, șefi. Reacții între 3 și 4 dimineața.",
       "recentCaptions": [
@@ -5806,6 +6062,7 @@
       ],
       "followers": 15300,
       "engagementPct": 4.6,
+      "authority": 55,
       "city": "Timișoara",
       "bio": "Stand-up din cluburi mici, Timișoara. Observații despre viața în Banat, trafic și relații. Caut public pentru show-urile de joi.",
       "recentCaptions": [
@@ -5828,6 +6085,7 @@
       ],
       "followers": 28100,
       "engagementPct": 9.0,
+      "authority": 73,
       "city": "Oradea",
       "bio": "Sketch-uri despre birocrație la ghișeu, în Oradea. Dosare, ștampile, funcționari și cozi. Actori amatori din familie.",
       "recentCaptions": [
@@ -5851,6 +6109,7 @@
       ],
       "followers": 9200,
       "engagementPct": 8.4,
+      "authority": 56,
       "city": "București",
       "bio": "Umor corporate din București. Ședințe care puteau fi mailuri, team building-uri, feedback. Pentru cei din HR și din tehnologie.",
       "recentCaptions": [
@@ -5873,6 +6132,7 @@
       ],
       "followers": 17600,
       "engagementPct": 8.0,
+      "authority": 71,
       "city": "Iași",
       "bio": "Umor moldovenesc din Iași. Accent, vorbe de la bunici, scene din piață. Pentru cei care dau 'ia mă' fără să-și dea seama.",
       "recentCaptions": [
@@ -5895,6 +6155,7 @@
       ],
       "followers": 55200,
       "engagementPct": 3.4,
+      "authority": 43,
       "city": "Galați",
       "bio": "Sketch-uri cu o familie din Galați: părinți, copii mari și bunici. Probleme cu telefonul, vacanțe, cumpărături. Joi, episod nou.",
       "recentCaptions": [
@@ -5918,6 +6179,7 @@
       ],
       "followers": 97400,
       "engagementPct": 6.5,
+      "authority": 57,
       "city": "Târgu Mureș",
       "bio": "Soacra și nora din Târgu Mureș, în sketch-uri vesele despre bucătărie, cumpărături și nepoți. Reprezentate de o agenție de talente.",
       "recentCaptions": [
@@ -5940,6 +6202,7 @@
       ],
       "followers": 38584,
       "engagementPct": 5.4,
+      "authority": 64,
       "city": "Brașov",
       "bio": "Glume de birou și de open space, din Brașov. Colegi, ședințe, cafeaua din bucătărie. Pentru cei care lucrează în IT și vânzări.",
       "recentCaptions": [
@@ -5963,6 +6226,7 @@
       ],
       "followers": 289189,
       "engagementPct": 4.4,
+      "authority": 68,
       "city": "București",
       "bio": "Umor cotidian din București. Cumpărături, trafic, relații. Scene scurte cu reacții exagerate, pentru 18-35 de ani. Reprezentat de o agenție.",
       "recentCaptions": [
@@ -5985,6 +6249,7 @@
       ],
       "followers": 154388,
       "engagementPct": 2.6,
+      "authority": 54,
       "city": "Cluj",
       "bio": "Trupă de improvizație din Cluj-Napoca. Spectacole live, jocuri cu publicul, scene fără scenariu. Joi seara, în sala de la subsol.",
       "recentCaptions": [
@@ -6008,6 +6273,7 @@
       ],
       "followers": 1705360,
       "engagementPct": 2.0,
+      "authority": 50,
       "city": "Ploiești",
       "bio": "Skecuri scurte din viața de zi cu zi, de 6 ani. Zeci de personaje, public de toate vârstele. Din Ploiești, spre toată țara.",
       "recentCaptions": [
@@ -6030,6 +6296,7 @@
       ],
       "followers": 17400,
       "engagementPct": 6.8,
+      "authority": 65,
       "city": "Cluj",
       "bio": "Știri locale din Cluj-Napoca, filmate în stradă. Lucrări, transport, evenimente, proiecte noi pentru oraș. Nu ne afiliem politic.",
       "recentCaptions": [
@@ -6053,6 +6320,7 @@
       ],
       "followers": 24900,
       "engagementPct": 8.0,
+      "authority": 79,
       "city": "București",
       "bio": "Știrile zilei explicate în 60 de secunde, pentru oamenii care nu au timp. București. Fără opinii de partid, doar context.",
       "recentCaptions": [
@@ -6075,6 +6343,7 @@
       ],
       "followers": 12300,
       "engagementPct": 4.1,
+      "authority": 39,
       "city": "Brașov",
       "bio": "Prognoza meteo explicată de la zero, din Brașov. Fronturi, ciclone, ghiduri de drum pe vreme rea. Update de luni, miercuri, vineri.",
       "recentCaptions": [
@@ -6098,6 +6367,7 @@
       ],
       "followers": 8900,
       "engagementPct": 8.7,
+      "authority": 54,
       "city": "Timișoara",
       "bio": "Ce faci în Timișoara: concerte, expoziții, târguri, evenimente pentru familii. Lista de weekend vinerea. Colaborez cu organizatori locali.",
       "recentCaptions": [
@@ -6120,6 +6390,7 @@
       ],
       "followers": 21977,
       "engagementPct": 8.4,
+      "authority": 82,
       "city": "Cluj",
       "bio": "Verific postări virale și mesaje de pe grupurile de familie. Ce e adevărat și ce e fals, cu surse. Cluj-Napoca. Fără orientare politică.",
       "recentCaptions": [
@@ -6143,6 +6414,7 @@
       ],
       "followers": 14700,
       "engagementPct": 4.2,
+      "authority": 45,
       "city": "Craiova",
       "bio": "Drepturile consumatorului explicate de un fost jurist, din Craiova. Garanții, retururi, reclamații. Cum recuperezi banii pentru un produs defect.",
       "recentCaptions": [
@@ -6165,6 +6437,7 @@
       ],
       "followers": 49700,
       "engagementPct": 5.0,
+      "authority": 48,
       "city": "Iași",
       "bio": "Știri din Iași pe scurt: trafic, evenimente, cultură, investiții locale. Un video dimineața, unul seara. Public: 25-50 de ani.",
       "recentCaptions": [
@@ -6187,6 +6460,7 @@
       ],
       "followers": 68900,
       "engagementPct": 6.0,
+      "authority": 52,
       "city": "București",
       "bio": "Evenimente internaționale explicate simplu, pentru tineri. Conflicte, economii, summituri. Fără ton partizan. București.",
       "recentCaptions": [
@@ -6210,6 +6484,7 @@
       ],
       "followers": 35400,
       "engagementPct": 3.5,
+      "authority": 51,
       "city": "Sibiu",
       "bio": "Fonduri europene pentru firme mici, ONG-uri și primării. Cum aplici, cum scrii proiectul, ce greșeli faci. Consultant din Sibiu.",
       "recentCaptions": [
@@ -6232,6 +6507,7 @@
       ],
       "followers": 376417,
       "engagementPct": 3.9,
+      "authority": 64,
       "city": "București",
       "bio": "Știrile zilei în 45 de secunde. Prezentări rapide, subiecte economice, sociale, locale. Echipă de trei oameni din București.",
       "recentCaptions": [
@@ -6254,6 +6530,7 @@
       ],
       "followers": 168148,
       "engagementPct": 2.5,
+      "authority": 58,
       "city": "Constanța",
       "bio": "Reporter de teren din Constanța. Port, litoral, antreprenori locali, probleme și soluții. Documentare scurte, de 10 minute.",
       "recentCaptions": [
@@ -6277,6 +6554,7 @@
       ],
       "followers": 741455,
       "engagementPct": 1.5,
+      "authority": 40,
       "city": "București",
       "bio": "Știri pe scurt, fără ton agitat. Rezumat de dimineață, context, explicații. Din București, pentru oamenii obosiți de titluri.",
       "recentCaptions": [
@@ -6300,6 +6578,7 @@
       ],
       "followers": 25700,
       "engagementPct": 9.1,
+      "authority": 79,
       "city": "București",
       "bio": "Astronomie și explorare spațială explicate în 60 de secunde. Planete, rachete, telescoape. București, cu pasiune pentru cer.",
       "recentCaptions": [
@@ -6322,6 +6601,7 @@
       ],
       "followers": 8900,
       "engagementPct": 8.3,
+      "authority": 52,
       "city": "Cluj",
       "bio": "Doctorandă în biologie moleculară, Cluj-Napoca. Viața din laborator, conferințe, burse. Pentru studenții care se gândesc la un doctorat.",
       "recentCaptions": [
@@ -6345,6 +6625,7 @@
       ],
       "followers": 11400,
       "engagementPct": 4.8,
+      "authority": 39,
       "city": "Oradea",
       "bio": "Speologie și geologie din Bihor, Oradea. Peșteri accesibile turiștilor, fosile, formațiuni. Ghid pentru ieșiri sigure.",
       "recentCaptions": [
@@ -6367,6 +6648,7 @@
       ],
       "followers": 19800,
       "engagementPct": 9.2,
+      "authority": 75,
       "city": "Pitești",
       "bio": "Chimie distractivă din Pitești, experimente sigure cu materiale de acasă. Pentru elevi și părinți care vor să înțeleagă lumea.",
       "recentCaptions": [
@@ -6390,6 +6672,7 @@
       ],
       "followers": 14300,
       "engagementPct": 7.6,
+      "authority": 62,
       "city": "Alba Iulia",
       "bio": "Arheolog din Alba Iulia. Șantiere, descoperiri, muzee, situri dacice și romane. Ghiduri pentru excursii la ruine și cetăți.",
       "recentCaptions": [
@@ -6412,6 +6695,7 @@
       ],
       "followers": 16900,
       "engagementPct": 7.0,
+      "authority": 62,
       "city": "Iași",
       "bio": "Biologie și natură explicate din Iași. Păsări, plante, insecte, ecosisteme. Plimbări la pădure cu lupa și caietul.",
       "recentCaptions": [
@@ -6435,6 +6719,7 @@
       ],
       "followers": 53600,
       "engagementPct": 6.6,
+      "authority": 52,
       "city": "Timișoara",
       "bio": "Fizica de zi cu zi, cu umor. De ce nu curge ketchup-ul, de ce un telefon pierde baterie la frig. Profesor din Timișoara.",
       "recentCaptions": [
@@ -6457,6 +6742,7 @@
       ],
       "followers": 40800,
       "engagementPct": 3.6,
+      "authority": 36,
       "city": "Cluj",
       "bio": "Cum funcționează lucrurile: poduri, avioane, motoare, baterii. Inginer din Cluj-Napoca. Explicații vizuale cu desene.",
       "recentCaptions": [
@@ -6480,6 +6766,7 @@
       ],
       "followers": 31200,
       "engagementPct": 6.1,
+      "authority": 52,
       "city": "Deva",
       "bio": "Dinozaurii din Țara Hațegului și paleontologia din România. Muzee, descoperiri, atelier pentru copii. Muzeograf din Deva.",
       "recentCaptions": [
@@ -6502,6 +6789,7 @@
       ],
       "followers": 147424,
       "engagementPct": 2.5,
+      "authority": 49,
       "city": "București",
       "bio": "Podcast de știință populară, București. Un invitat, o temă: creier, climă, genetică, spațiu. Episoade de 50 de minute, luni.",
       "recentCaptions": [
@@ -6525,6 +6813,7 @@
       ],
       "followers": 297265,
       "engagementPct": 3.7,
+      "authority": 62,
       "city": "Ploiești",
       "bio": "Experimente nebune de la un profesor care râde de el însuși. Fizică, chimie, explozii mici. Public: elevi și părinți. Ploiești.",
       "recentCaptions": [
@@ -6547,6 +6836,7 @@
       ],
       "followers": 1070595,
       "engagementPct": 1.5,
+      "authority": 59,
       "city": "București",
       "bio": "Cel mai urmărit canal de știință și spațiu în română. Documentare, interviuri cu cercetători, explicații vizuale. Producție din București.",
       "recentCaptions": [
@@ -6570,6 +6860,7 @@
       ],
       "followers": 11800,
       "engagementPct": 8.1,
+      "authority": 73,
       "city": "Iași",
       "bio": "Zero waste în Iași. Magazine cu produse la vrac, borcane, cumpărături fără ambalaj. Pentru cei care vor să înceapă cu pași mici.",
       "recentCaptions": [
@@ -6592,6 +6883,7 @@
       ],
       "followers": 26300,
       "engagementPct": 8.7,
+      "authority": 69,
       "city": "Brașov",
       "bio": "Acțiuni de curățat munții din Brașov. Adunăm gunoaie din Piatra Mare, Postăvarul, Bucegi. Oricine se poate alătura sâmbăta.",
       "recentCaptions": [
@@ -6615,6 +6907,7 @@
       ],
       "followers": 13600,
       "engagementPct": 4.4,
+      "authority": 42,
       "city": "Oradea",
       "bio": "Panouri solare pentru case și firme mici, din Oradea. Costuri, amortizare, programe de finanțare. Experiență reală a unui instalator.",
       "recentCaptions": [
@@ -6637,6 +6930,7 @@
       ],
       "followers": 7800,
       "engagementPct": 8.9,
+      "authority": 63,
       "city": "Timișoara",
       "bio": "Compost în apartament, din Timișoara. Lăzi de vermicompostare, resturi de bucătărie, plante fericite. Pentru cei fără grădină.",
       "recentCaptions": [
@@ -6660,6 +6954,7 @@
       ],
       "followers": 18900,
       "engagementPct": 8.6,
+      "authority": 72,
       "city": "Cluj",
       "bio": "Reciclare explicată corect, din Cluj-Napoca. Ce se aruncă unde, ce se poate refolosi, ce e mit. Vizite la centre de colectare.",
       "recentCaptions": [
@@ -6682,6 +6977,7 @@
       ],
       "followers": 15100,
       "engagementPct": 7.2,
+      "authority": 80,
       "city": "București",
       "bio": "Cu bicicleta prin București, la serviciu și la cumpărături. Piste, echipament, siguranță, comparații de timp față de mașină.",
       "recentCaptions": [
@@ -6705,6 +7001,7 @@
       ],
       "followers": 42800,
       "engagementPct": 3.3,
+      "authority": 49,
       "city": "Suceava",
       "bio": "Păduri și tăieri ilegale în Carpați, documentate din teren. Reporter de mediu din Suceava. Colaborări cu ONG-uri de profil.",
       "recentCaptions": [
@@ -6727,6 +7024,7 @@
       ],
       "followers": 61400,
       "engagementPct": 6.5,
+      "authority": 62,
       "city": "București",
       "bio": "Cumpărături fără plastic în supermarket, din București. Alternative, prețuri, trucuri. Fără perfecționism, cu realism.",
       "recentCaptions": [
@@ -6750,6 +7048,7 @@
       ],
       "followers": 34600,
       "engagementPct": 5.5,
+      "authority": 63,
       "city": "Tulcea",
       "bio": "Natură și păsări din Delta Dunării, Tulcea. Fotografii, ghiduri de observare, excursii eco. Respectul față de ecosistem înainte de orice.",
       "recentCaptions": [
@@ -6772,6 +7071,7 @@
       ],
       "followers": 128664,
       "engagementPct": 2.2,
+      "authority": 64,
       "city": "București",
       "bio": "Schimbările climatice explicate cu date și grafice. Climatolog din București. Fără panică, cu soluții practice și cifre verificate.",
       "recentCaptions": [
@@ -6795,6 +7095,7 @@
       ],
       "followers": 215629,
       "engagementPct": 2.6,
+      "authority": 56,
       "city": "Cluj",
       "bio": "Modă și produse sustenabile din Cluj-Napoca. Mărci locale, materiale reciclate, haine făcute să dureze. Ghiduri de cumpărături atente.",
       "recentCaptions": [
@@ -6817,6 +7118,7 @@
       ],
       "followers": 760999,
       "engagementPct": 2.5,
+      "authority": 63,
       "city": "București",
       "bio": "Obiceiuri mici pentru o planetă mai curată, filmate în București. Acasă, la serviciu, în cumpărături. Peste 600.000 de oameni le încearcă.",
       "recentCaptions": [

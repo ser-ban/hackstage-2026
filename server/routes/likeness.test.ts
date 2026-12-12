@@ -36,6 +36,7 @@ describe("GET /api/likeness and PATCH /api/likeness/:creatorId", () => {
       handle: "tavo",
       tier: "macro",
       platform: "tiktok",
+      authority: 88,
       consent: "preview",
       // From data/media/: the generated portrait, and the saved clips made with a cloned voice.
       faceOnFile: true,

@@ -88,6 +88,7 @@ until the lead board says it is done, then merge `main` and delete the local cop
 | The match visual, and every caption it renders | `docs/08-match-field.md` |
 | The content plan add-on and the song studio | `docs/15-content-addon.md` |
 | Copy rules for every string | `docs/16-copy-rules.md` |
+| What the product is for and must say (locked) | `docs/18-dna.md` |
 | Sequence, gates, merging, cut list | `docs/09-build-plan.md` |
 
 ## Commands (exist once the skeleton is on `main`)

@@ -13,7 +13,7 @@ const ada: Offer = OfferSchema.parse({
   creator: {
     id: "tiktok:ada.solc", lane: "roster", platform: "tiktok", handle: "ada.solc", name: "Ada Solc",
     kind: "creator", followers: 205300, tier: "mid", niches: ["fitness", "lifestyle"], city: "Cluj",
-    engagementPct: 4.1, manager: null,
+    engagementPct: 4.1, authority: 84, manager: null,
   },
   managerId: null,
   payee: "individual",

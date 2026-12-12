@@ -52,6 +52,9 @@ export const copy = {
   profileError: 'Could not load this profile.',
   inBudget: 'In budget',
   fit: 'Fit',
+  // The score is supplied with the profile data. The line says what it means, not how it is made.
+  authority: 'Authority',
+  authorityLine: "How much this creator's audience acts on what they post. Followers alone do not show it.",
   whyFits: 'Why this fits',
   addToOffer: 'Add to offer',
   disclosure: 'Reasons marked AI are generated from profile data and can be wrong.',

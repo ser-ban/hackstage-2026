@@ -175,6 +175,8 @@ describe("the committed song clip", () => {
 });
 
 describe("a live studio preview and the uploaded song", () => {
+  // What `music` answered before the clip was ready, per run of `liveStudio`.
+  const early: { atPlan: boolean | null; atStart: boolean | null; status: string | null }[] = [];
   const liveStudio = async (title: string, upload: { name: string; type: string } | null) => {
     const f = fakes();
     const app = await buildApp({
@@ -193,7 +195,8 @@ describe("a live studio preview and the uploaded song", () => {
     const studio = StudioPlanSchema.parse((await post("/api/studio/plan", { song: title, mood: "Latin pop, summer", lang: "en", output: "preview_allowed" })).json());
     const concept = studio.concepts.find((item) => item.previewable)!;
     await post("/api/admin/ai-mode", { mode: "live" });
-    await post(`/api/studio/plans/${studio.planId}/preview`, { conceptId: concept.id });
+    const started = StudioPlanSchema.parse((await post(`/api/studio/plans/${studio.planId}/preview`, { conceptId: concept.id })).json());
+    early.push({ atPlan: studio.preview?.music ?? null, atStart: started.preview?.music ?? null, status: started.preview?.status ?? null });
     let preview: ContentPreview | undefined;
     for (let i = 0; i < 400 && preview?.status !== "ready"; i += 1) {
       await new Promise((resolve) => setTimeout(resolve, 5));
@@ -206,6 +209,8 @@ describe("a live studio preview and the uploaded song", () => {
     const { app, preview } = await liveStudio("Morenito", { name: "morenito.mp3", type: "audio/mpeg" });
     try {
       expect(preview).toMatchObject({ status: "ready", saved: false, clipKind: "faceless", music: true, audioUrl: "/api/media/songs/morenito.mp3", voice: null, bed: false, bedUrl: null });
+      // The song is on disk, so the plan says so from the start; the address waits for the clip.
+      expect(early.at(-1)).toEqual({ atPlan: true, atStart: true, status: "queued" });
       expect((await app.inject({ method: "GET", url: preview.audioUrl! })).headers["content-type"]).toBe("audio/mpeg");
     } finally {
       await app.close();
@@ -217,6 +222,7 @@ describe("a live studio preview and the uploaded song", () => {
       const { app, preview } = await liveStudio("Morenito", upload);
       try {
         expect(preview).toMatchObject({ status: "ready", music: false, audioUrl: null, voice: null });
+        expect(early.at(-1)).toMatchObject({ atPlan: false, atStart: false });
       } finally {
         await app.close();
       }

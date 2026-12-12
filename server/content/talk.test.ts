@@ -210,6 +210,8 @@ describe("the talking scene", () => {
     expect(scene.still).toMatch(/^Place: backstage at a concert venue\./);
     expect(scene.still).toContain("exactly the one in the first reference image");
     expect(scene.still).toContain("chest up");
+    expect(scene.still).toContain("a slight smile");
+    expect(scene.still).toContain("the eyes open");
     expect(scene.still).toContain("five fingers");
     expect(scene.still).toContain("label facing the camera");
     expect(scene.still).toContain("second reference image");
@@ -250,6 +252,9 @@ describe("POST /api/offers/:id/content-plan/preview for a concept with the creat
       expect(t.calls.references[0].map((ref) => ref.name)).toEqual(["person.jpg", "product.jpg"]);
       expect(t.calls.references[0][0].image.equals(readFileSync(path.join(DEFAULT_DATA_DIR, "media", "people", "tavo.jpg")))).toBe(true);
       expect(t.calls.image[0]).toContain("first reference image");
+      // Every live job asks for a friendly resting face: a neutral still gave a flat clip.
+      expect(t.calls.image[0]).toContain("a relaxed, friendly resting expression: a slight smile with the lips together, the eyes open and bright");
+      expect(t.calls.image[0]).not.toMatch(/neutral expression/);
       // The size the talking-video model works at: a larger still ran past the cap.
       expect(t.calls.sizes).toEqual(["720x1280"]);
       expect(`${t.calls.image[0]} ${t.calls.talk[0].prompt}`).not.toMatch(/zmeu|tavo/i);

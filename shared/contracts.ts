@@ -114,6 +114,9 @@ const creatorCardShape = {
   niches: z.array(nicheSlug).min(1).max(3),
   city: z.string().nullable(),
   engagementPct: z.number().nonnegative(),
+  // The profile's Authority score, 0 to 100. Display data: it arrives with the dataset and is passed through.
+  // Nothing in this repository computes it, and it takes no part in ranking, fit levels, prices or prompts.
+  authority: z.number().int().min(0).max(100),
   manager: cardManagerSchema.nullable(),
 };
 
@@ -934,6 +937,7 @@ export const LikenessRosterItemSchema = LikenessSchema.extend({
   handle: z.string().min(1),
   tier: TierSchema,
   platform: PlatformSchema,
+  authority: z.number().int().min(0).max(100),
 }).strict();
 export type LikenessRosterItem = z.infer<typeof LikenessRosterItemSchema>;
 

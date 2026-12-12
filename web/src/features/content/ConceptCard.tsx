@@ -197,8 +197,10 @@ export function ConceptCard({ concept, source, state, approvedBy, onApprove, app
       onFocus={() => setActive(true)}
       onBlur={() => setActive(false)}
       className={cn(
-        'relative flex flex-col transition-opacity duration-move ease-stage',
+        'relative flex flex-col transition-[opacity,box-shadow] duration-move ease-stage',
         onStage && 'rounded-lg',
+        // Under the pointer: the ring one step brighter, with the pointer light.
+        state === 'open' && 'hover:[--lift-ring:var(--rule-3)]',
         approved && '[--lift-ring:var(--money-rule)]',
         state === 'dimmed' && 'opacity-55',
         className,

@@ -58,6 +58,7 @@ counts of `rosterByKind`: integers, counted by the loader).
   "niches": ["music"],
   "city": "București",
   "engagementPct": 3.5,
+  "authority": 88,
   "manager": { "id": "mgr_label", "name": "Velar Music", "type": "label" }
 }
 ```
@@ -75,9 +76,10 @@ counts of `rosterByKind`: integers, counted by the loader).
 | niches | 1 to 3 slugs, primary first | from the 25-slug taxonomy in `06-data.md` |
 | city | string or null | display string, with diacritics |
 | engagementPct | number, one decimal | |
+| authority | integer, 0 to 100 | Lyren's Authority score for the profile. Display data: read from the data file and passed through unchanged. Nothing in this repository computes it, and the matcher, the fit level, the price check and the prompts do not read it |
 | manager | `{ id, name, type: "label" \| "agency" }` or null | always null in the index lane; null in the roster lane means independent |
 
-There is no image, region, posts or score field in any shape. Avatars are monograms drawn by the
+There is no image, region or posts field in any shape. The one score is `authority`, supplied with the data. Avatars are monograms drawn by the
 `Avatar` primitive from `name` and `id`.
 
 `CreatorProfile` (`GET /api/creators/:id`) = `CreatorCard` plus:
@@ -171,7 +173,7 @@ index file loaded: up to 16 roster + up to 24 index. Without: up to 40 roster.
   "rank": 1,
   "creator": { "id": "tiktok:ada.solc", "lane": "roster", "platform": "tiktok", "handle": "ada.solc",
                "name": "Ada Solc", "kind": "creator", "followers": 205300, "tier": "mid",
-               "niches": ["fitness", "lifestyle"], "city": "Cluj", "engagementPct": 4.1, "manager": null },
+               "niches": ["fitness", "lifestyle"], "city": "Cluj", "engagementPct": 4.1, "authority": 84, "manager": null },
   "fitLevel": "strong",
   "reason": "Films early gym sessions for students, the audience this launch is aimed at.",
   "reasonSource": "ai",
@@ -193,7 +195,7 @@ index file loaded: up to 16 roster + up to 24 index. Without: up to 40 roster.
 | Field | Rule |
 |---|---|
 | rank | 1-based, per lane |
-| fitLevel | `strong` \| `partial` \| `loose`. Computed by server code only, never by the model, the same way in the AI tier and the fallback tier: `loose` when `coverage.level` is `none` or the profile entered the candidates through two or more relaxations; `partial` when it entered through exactly one relaxation, or its `caveat` is not null, or `coverage.level` is `thin` (under thin coverage an item is at most `partial`); `strong` otherwise. Rendered with `FitTag` |
+| fitLevel | `strong` \| `partial` \| `loose`. Computed by server code only, never by the model, the same way in the AI tier and the fallback tier: `loose` when `coverage.level` is `none` or the profile entered the candidates through two or more relaxations; `partial` when it entered through exactly one relaxation, or its `caveat` is not null, or `coverage.level` is `thin` (under thin coverage an item is at most `partial`); `strong` otherwise. Three caps follow, in code, after the model has answered (`capFitLevel` in `server/match/matcher.ts`): a profile whose niche is none of the brief's and whose audience shares nothing with the brief's audience is `loose`; when the brief names cities and the profile's city is none of them, at most `partial`; when the brief names platforms and the profile's is none of them, at most `partial`. A brief that names no niche, no city or no platform is not capped on that point. The reason text is not changed by a cap. Rendered with `FitTag` |
 | reason | one sentence, at most 180 chars, in the brief's language |
 | reasonSource | `ai` (written by the model; carries the AI mark) or `template` (built by code; no mark) |
 | evidence | 1 to 3 `Evidence` chips, always rendered by the server from dataset fields, original text with diacritics. kinds: `caption` (a quoted caption), `bio` (a quoted fragment, at most 60 chars), `city`, `niche`, `engagement` ("4.1% engagement"), `reach` ("205k followers") |
@@ -250,7 +252,7 @@ Offers exist only for `lane: "roster"` creators. Creating one for an index id an
   "budgetCents": 1200000,
   "creator": { "id": "tiktok:tavo", "lane": "roster", "platform": "tiktok", "handle": "tavo", "name": "TAVO",
                "kind": "artist", "followers": 1187400, "tier": "macro", "niches": ["music"],
-               "city": "București", "engagementPct": 3.5,
+               "city": "București", "engagementPct": 3.5, "authority": 88,
                "manager": { "id": "mgr_label", "name": "Velar Music", "type": "label" } },
   "managerId": "mgr_label",
   "payee": "company",

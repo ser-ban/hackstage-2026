@@ -6,12 +6,11 @@ import { deliverableLabel, formatDate } from '@shared/format';
 import { allowedActions } from '@shared/offer-machine';
 import { priceVerdict } from '@shared/pricing';
 import { cn, useOffer, useOfferAction } from '@/lib';
-import { AiMark, Avatar, Button, ErrorState, EvidenceChips, FitTag, Meter, PlatformIcon, Quote, Skeleton, StatusPill, Surface } from '@/ui';
+import { AiMark, AuthorityRing, Avatar, Button, ErrorState, EvidenceChips, FitTag, Meter, PlatformIcon, Quote, Skeleton, StatusPill, Surface } from '@/ui';
 import { breakdownModel, wasCountered } from './breakdown';
 import { copy } from './copy';
 import { MoneyBreakdown } from './MoneyBreakdown';
 import { OfferActions } from './OfferActions';
-import { STILL_PILL } from './OfferRow';
 import { PriceCheck } from './PriceCheck';
 import { DEFAULT_VIEW, inboxPath, viewOfOffer, type InboxView } from './view';
 
@@ -83,14 +82,14 @@ export function OfferDetail() {
             </span>
             <Skeleton width={148} height={22} className="rounded-full" />
           </div>
-          <div className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_296px] min-[1100px]:grid-cols-[minmax(0,1fr)_340px]">
             <div className="flex flex-col gap-4 px-5 py-5">
               <Skeleton width={150} height={8} />
               <Skeleton lines={4} height={12} />
               <Skeleton width={64} height={8} className="mt-4" />
               <Skeleton lines={2} height={10} width="70%" />
             </div>
-            <div className="flex flex-col gap-3 border-t border-rule-1 p-5 lg:border-l lg:border-t-0 lg:px-4 lg:pb-4 lg:pt-[18px]">
+            <div className="flex flex-col gap-3 border-t border-rule-1 p-5 lg:border-l lg:border-t-0 lg:px-3 lg:pb-4 lg:pt-[18px] min-[1100px]:px-4">
               <Skeleton width={72} height={8} />
               <Skeleton shape="block" height={148} />
               <Skeleton shape="block" height={44} />
@@ -136,7 +135,7 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
       <BackLink view={viewOfOffer(offer)} />
 
       <Surface level={1} padding="none" className={pane}>
-        <header className="flex shrink-0 flex-wrap items-center gap-x-3.5 gap-y-3 border-b border-rule-1 px-5 py-4">
+        <header className="flex shrink-0 flex-wrap items-center gap-x-3.5 gap-y-3 border-b border-rule-1 px-5 py-4 lg:[@media(max-height:640px)]:px-4 lg:[@media(max-height:640px)]:py-2">
           <Avatar id={creator.id} name={creator.name} size="md" ring="example" />
           <div className="flex min-w-[12rem] flex-1 flex-col gap-0.5">
             <h1 className="m-0 truncate text-h1 text-fg-1">{creator.name}</h1>
@@ -150,23 +149,25 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
               </span>
             </p>
           </div>
-          {/* The pill pops when the status changes while the offer is open, and is still when the offer is opened (see OfferRow). */}
-          <span className={cn('inline-flex', offer.status === openedAs.current && STILL_PILL)}>
-            <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="manager" />
-          </span>
+          {/* The creator's Authority score, as the profile data gives it. */}
+          <AuthorityRing value={creator.authority} caption="side" className="flex-row-reverse" />
+          <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="manager" />
         </header>
 
         {/*
           One scroll for the document. In one column the reading order is brief, money, then terms
-          and fit. From 1150 px the brief, the terms and the fit are the document on the left and
-          the money is a 340 px side column that stays in view while the document scrolls.
+          and fit. From 980 px the brief, the terms and the fit are the document on the left and
+          the money is a side column (296 px, 340 px from 1100) that stays in view while the document
+          scrolls. In a short window (the stage at 125% is 1024 x 576) the paddings tighten and the
+          brief shows four lines, so the money, the check and the terms are all there on arrival.
         */}
         <div className="outline-offset-[-2px] min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:overflow-y-auto min-[900px]:overscroll-contain">
           {/* The three parts ease into place in order; solid, because they replace a skeleton or another offer. */}
-          <div className="settle grid min-h-full lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]" data-solid="">
-            <section aria-labelledby="offer-brief" className="flex min-w-0 flex-col gap-3 px-5 pb-5 pt-[18px] lg:col-start-1 [@media(min-height:820px)]:pb-7 [@media(min-height:820px)]:pt-6">
+          <div className="settle grid min-h-full lg:grid-cols-[minmax(0,1fr)_296px] lg:grid-rows-[auto_1fr] min-[1100px]:grid-cols-[minmax(0,1fr)_340px]" data-solid="">
+            <section aria-labelledby="offer-brief" className="flex min-w-0 flex-col gap-3 px-5 pb-5 pt-[18px] lg:col-start-1 [@media(min-height:820px)]:pb-7 [@media(min-height:820px)]:pt-6 lg:[@media(max-height:640px)]:gap-2.5 lg:[@media(max-height:640px)]:px-4 lg:[@media(max-height:640px)]:pb-4 lg:[@media(max-height:640px)]:pt-3">
               <SectionHead id="offer-brief">{copy.briefHeading}</SectionHead>
-              <Quote clamp={false} className="max-w-[62ch]">
+              {/* Whole at every size but the short two-column one, where it shows four lines and its title holds the rest. */}
+              <Quote clamp={4} className="max-w-[62ch] [&>blockquote]:![-webkit-line-clamp:unset] lg:[@media(max-height:640px)]:[&>blockquote]:![-webkit-line-clamp:4]">
                 {offer.brief.text}
               </Quote>
               {message ? (
@@ -178,14 +179,15 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
             </section>
 
             <div className="min-w-0 border-t border-rule-1 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-l lg:border-t-0 lg:bg-[rgba(255,255,255,0.014)]">
-              <div className="flex flex-col gap-3 p-5 lg:sticky lg:top-0 lg:px-4 lg:pb-4 lg:pt-[18px] lg:[@media(min-height:820px)]:pt-6">
-                <MoneyBreakdown model={model} name={creator.name} signed={signed} />
-                {showPriceCheck ? <PriceCheck offer={offer} /> : null}
+              <div className="p-5 lg:sticky lg:top-0 lg:px-3 lg:pb-4 lg:pt-[18px] min-[1100px]:px-4 lg:[@media(min-height:820px)]:pt-6 lg:[@media(max-height:640px)]:pb-2.5 lg:[@media(max-height:640px)]:pt-3">
+                <MoneyBreakdown model={model} name={creator.name} signed={signed}>
+                  {showPriceCheck ? <PriceCheck offer={offer} /> : null}
+                </MoneyBreakdown>
               </div>
             </div>
 
             <div className="flex min-w-0 flex-col lg:col-start-1">
-              <section aria-labelledby="offer-terms" className="flex flex-col gap-3 border-t border-rule-1 px-5 py-[18px] [@media(min-height:820px)]:py-6">
+              <section aria-labelledby="offer-terms" className="flex flex-col gap-3 border-t border-rule-1 px-5 py-[18px] [@media(min-height:820px)]:py-6 lg:[@media(max-height:640px)]:px-4 lg:[@media(max-height:640px)]:py-3.5">
                 <SectionHead id="offer-terms">{copy.termsHeading}</SectionHead>
                 <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-3">
                   <div className="flex min-w-0 flex-col gap-0.5">
@@ -199,7 +201,7 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
                 </dl>
               </section>
 
-              <section aria-labelledby="offer-fit" className="flex flex-col gap-3 border-t border-rule-1 px-5 py-[18px] [@media(min-height:820px)]:py-6">
+              <section aria-labelledby="offer-fit" className="flex flex-col gap-3 border-t border-rule-1 px-5 py-[18px] [@media(min-height:820px)]:py-6 lg:[@media(max-height:640px)]:px-4 lg:[@media(max-height:640px)]:py-3.5">
                 <SectionHead id="offer-fit">{copy.fitHeading(creator.name)}</SectionHead>
                 <div className="flex items-center gap-3">
                   <FitTag level={offer.fit.level} />

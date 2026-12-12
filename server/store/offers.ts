@@ -156,11 +156,26 @@ export class OfferStore {
     return this.options.persistDir ? path.join(this.options.persistDir, "offers.json") : null;
   }
 
+  /**
+   * An offer saved by an earlier build may hold a creator card without a field the card has since gained
+   * (`authority`). The missing field is filled from the dataset, where the row still exists; everything the
+   * offer recorded stays as it was.
+   */
+  private withCurrentCards(raw: unknown): unknown {
+    if (!Array.isArray(raw)) return raw;
+    return raw.map((offer: unknown) => {
+      const creator = (offer as { creator?: { id?: unknown; authority?: unknown } } | null)?.creator;
+      if (!creator || creator.authority !== undefined || typeof creator.id !== "string") return offer;
+      const current = this.dataset.byId.get(creator.id)?.card;
+      return current ? { ...(offer as object), creator: { ...creator, authority: current.authority } } : offer;
+    });
+  }
+
   private loadPersisted(): boolean {
     const file = this.persistPath();
     if (!file || !existsSync(file)) return false;
     try {
-      const offers = z.array(OfferSchema).parse(JSON.parse(readFileSync(file, "utf8")));
+      const offers = z.array(OfferSchema).parse(this.withCurrentCards(JSON.parse(readFileSync(file, "utf8"))));
       for (const offer of offers) this.offers.set(offer.id, offer);
       return true;
     } catch (error) {

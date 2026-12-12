@@ -30,6 +30,11 @@ export interface ClipPlayerProps {
   onScreenText?: string[];
   /** Called when the sound starts or stops. */
   onSoundChange?: (on: boolean) => void;
+  /**
+   * The clip starts on its own only while no other clip is running. Without it a clip starts on
+   * its own and the others stop. No clip starts on its own under reduced motion.
+   */
+  yields?: boolean;
   /** Sizes the player: a width class or a width in `style`. The frame keeps 9:16. */
   className?: string;
   style?: CSSProperties;
@@ -37,6 +42,9 @@ export interface ClipPlayerProps {
 
 /** The bed of a live preview plays about 18 dB under the voice. */
 const BED_VOLUME = 0.13;
+
+// One clip at a time: every player on the page is here, and a clip that starts pauses the others.
+const clips = new Set<HTMLVideoElement>();
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
@@ -61,7 +69,8 @@ function IconButton({ label, pressed, onClick, children }: { label: string; pres
 /**
  * A clip in the phone frame with its bar of controls: play and pause, the sound, the clock, the
  * captions, full screen. The line along the foot of the frame shows the position and can be
- * dragged. The clip loops; the sound never starts on its own.
+ * dragged. The clip loops; the sound never starts on its own. Under reduced motion the clip does
+ * not start on its own either: it rests on its poster or first frame until Play is pressed.
  */
 export function ClipPlayer({
   url,
@@ -76,13 +85,14 @@ export function ClipPlayer({
   captionStyle = STUDIO_CAPTIONS,
   onScreenText = [],
   onSoundChange,
+  yields = false,
   className,
   style,
 }: ClipPlayerProps) {
   // Captions are on until the viewer switches them off; the choice is not stored.
   const [captionsOn, setCaptionsOn] = useState(true);
   const [soundOn, setSoundState] = useState(false);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
   const [full, setFull] = useState(false);
   const [time, setTime] = useState({ now: 0, total: 0 });
   const rootRef = useRef<HTMLDivElement>(null);
@@ -101,6 +111,19 @@ export function ClipPlayer({
   };
   // A player that goes away takes its sound with it.
   useEffect(() => () => notify.current?.(false), []);
+
+  // The clip starts muted on its own, unless motion is reduced, or it yields and another clip runs.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return undefined;
+    clips.add(video);
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const busy = yields && [...clips].some((other) => other !== video && !other.paused);
+    if (!still && !busy) void video.play().catch(() => undefined);
+    return () => {
+      clips.delete(video);
+    };
+  }, [url, yields]);
 
   // The separate tracks of a faceless clip: the spoken lines or the song, and the bed.
   const tracks = () => [audioRef.current, bedRef.current].filter((track): track is HTMLAudioElement => track !== null);
@@ -220,7 +243,7 @@ export function ClipPlayer({
               poster={poster ?? undefined}
               muted={!talking || !soundOn}
               loop
-              autoPlay
+              preload="auto"
               playsInline
               disablePictureInPicture
               controlsList="nodownload noplaybackrate noremoteplayback"
@@ -229,6 +252,8 @@ export function ClipPlayer({
               onPlay={(event) => {
                 setPlaying(true);
                 follow(event.currentTarget);
+                // Never two clips at once: the one that starts stops the others.
+                for (const other of clips) if (other !== event.currentTarget && !other.paused) other.pause();
               }}
               onPause={() => {
                 setPlaying(false);

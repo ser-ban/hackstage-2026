@@ -1,5 +1,7 @@
 # 17. Design, second pass
 
+> Superseded where it differs: `07-design.md` as Miriam rewrote it on Sat 12 Dec (third pass: colour, typeface, depth, top navigation, motion, the inbox list) wins over this file on every point where the two disagree.
+
 Sat 12 Dec, 13:30. Serban's verdict on the first pass: static pages, big text, default containers,
 no texture, no motion. He is right, and the cause is `07-design.md`: it carried a landing page's
 reading sizes into a working tool and asked for no motion outside the Field.

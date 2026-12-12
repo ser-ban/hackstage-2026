@@ -1,5 +1,5 @@
 {
-  "dataVersion": "roster-2026-12-12.2",
+  "dataVersion": "roster-2026-12-12.3",
   "promptVersion": "2026-12-12.5",
   "sampleId": "s03",
   "text": "We're launching a vitamin C serum from Brumela in September. Instagram, women 22-35 in Bucharest and Cluj. We want creators who already post skincare routines, not one-off ads. 5,000 EUR total, 4 or 5 creators.",
@@ -63,6 +63,7 @@
         ],
         "city": "București",
         "engagementPct": 2.9,
+        "authority": 39,
         "manager": {
           "id": "mgr_agency",
           "name": "Vireo Talent",
@@ -85,6 +86,7 @@
         ],
         "city": "București",
         "engagementPct": 1.5,
+        "authority": 33,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -106,6 +108,7 @@
         ],
         "city": "Sibiu",
         "engagementPct": 7,
+        "authority": 54,
         "manager": null
       },
       {
@@ -122,6 +125,7 @@
         ],
         "city": "Iași",
         "engagementPct": 8.3,
+        "authority": 68,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -144,6 +148,7 @@
         ],
         "city": "București",
         "engagementPct": 2.3,
+        "authority": 36,
         "manager": {
           "id": "mgr_agency",
           "name": "Vireo Talent",
@@ -164,6 +169,7 @@
         ],
         "city": "Râmnicu Vâlcea",
         "engagementPct": 9.4,
+        "authority": 65,
         "manager": null
       },
       {
@@ -181,6 +187,7 @@
         ],
         "city": "Brașov",
         "engagementPct": 5.4,
+        "authority": 56,
         "manager": null
       },
       {
@@ -199,6 +206,7 @@
         ],
         "city": "București",
         "engagementPct": 1.3,
+        "authority": 35,
         "manager": null
       }
     ],
@@ -245,6 +253,7 @@
           ],
           "city": "București",
           "engagementPct": 2.9,
+          "authority": 39,
           "manager": {
             "id": "mgr_agency",
             "name": "Vireo Talent",
@@ -300,6 +309,7 @@
           ],
           "city": "București",
           "engagementPct": 1.5,
+          "authority": 33,
           "manager": {
             "id": "mgr_label",
             "name": "Velar Music",
@@ -355,6 +365,7 @@
           ],
           "city": "București",
           "engagementPct": 2.3,
+          "authority": 36,
           "manager": {
             "id": "mgr_agency",
             "name": "Vireo Talent",
@@ -376,7 +387,7 @@
       },
       {
         "rank": 4,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "Beauty tutorials focus on accessible products and everyday makeup for students and working women.",
         "reasonSource": "ai",
         "evidence": [
@@ -408,6 +419,7 @@
           ],
           "city": "Iași",
           "engagementPct": 8.3,
+          "authority": 68,
           "manager": {
             "id": "mgr_label",
             "name": "Velar Music",
@@ -429,7 +441,7 @@
       },
       {
         "rank": 5,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "Beauty reviews cover how products wear on skin, with an audience interested in personal care.",
         "reasonSource": "ai",
         "evidence": [
@@ -458,6 +470,7 @@
           ],
           "city": "Brașov",
           "engagementPct": 5.4,
+          "authority": 56,
           "manager": null
         },
         "deliverable": {
@@ -475,7 +488,7 @@
       },
       {
         "rank": 6,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "Instagram beauty content features detailed nail designs and salon work.",
         "reasonSource": "ai",
         "evidence": [
@@ -503,6 +516,7 @@
           ],
           "city": "Râmnicu Vâlcea",
           "engagementPct": 9.4,
+          "authority": 65,
           "manager": null
         },
         "deliverable": {
@@ -520,7 +534,7 @@
       },
       {
         "rank": 7,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "Instagram beauty tutorials cover grooming and at-home care routines.",
         "reasonSource": "ai",
         "evidence": [
@@ -549,6 +563,7 @@
           ],
           "city": "Sibiu",
           "engagementPct": 7,
+          "authority": 54,
           "manager": null
         },
         "deliverable": {
@@ -596,6 +611,7 @@
           ],
           "city": "București",
           "engagementPct": 1.3,
+          "authority": 35,
           "manager": null
         },
         "deliverable": {

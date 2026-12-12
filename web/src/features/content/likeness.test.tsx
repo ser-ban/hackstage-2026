@@ -13,6 +13,7 @@ const tavo: LikenessRosterItem = LikenessRosterItemSchema.parse({
   handle: 'tavo',
   tier: 'macro',
   platform: 'tiktok',
+  authority: 88,
   consent: 'preview',
   faceOnFile: true,
   faceKind: 'fictional',

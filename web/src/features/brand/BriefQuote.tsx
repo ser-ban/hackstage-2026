@@ -20,8 +20,8 @@ export interface BriefQuoteProps {
 
 function Slot({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-baseline gap-3">
-      <dt className="w-[72px] shrink-0 text-label text-fg-3">{label}</dt>
+    <div className="flex items-baseline gap-2.5">
+      <dt className="w-[64px] shrink-0 text-label text-fg-3">{label}</dt>
       <dd className="m-0 min-w-0 break-words text-label text-fg-1">{children}</dd>
     </div>
   );
@@ -39,7 +39,7 @@ export function BriefQuote({ text, brief, hideMoney = false, pending = false, tr
         <Overline as="div" trailing={trailing} className="min-h-7">
           {copy.briefAttribution}
         </Overline>
-        <Quote className="self-stretch [&>blockquote]:![-webkit-line-clamp:2] lg:[&>blockquote]:![-webkit-line-clamp:6]">{text}</Quote>
+        <Quote className="self-stretch [&>blockquote]:![-webkit-line-clamp:2] lg:[&>blockquote]:![-webkit-line-clamp:4] xl:[&>blockquote]:![-webkit-line-clamp:6]">{text}</Quote>
       </div>
       {brief || pending ? (
         <div role="group" aria-label={copy.parsedBrief} className="flex flex-col gap-2.5 border-t border-rule-1 px-4 pb-4 pt-3.5">

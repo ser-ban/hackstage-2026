@@ -42,6 +42,7 @@ One real row of the roster (the committed file wins if this ever differs):
   "niches": ["fitness", "lifestyle"],
   "followers": 205300,
   "engagementPct": 4.1,
+  "authority": 84,
   "city": "Cluj",
   "bio": "Antrenamente scurte înainte de cursuri. Studentă la Cluj, cafea și sală la 6 dimineața. Vara mă găsiți pe la festivaluri. Public 18-24.",
   "recentCaptions": ["6 dimineața, sala goală, cel mai bun antrenament", "Ce mănânc într-o zi de sesiune", "Ce pun în rucsac pentru trei zile de festival"],
@@ -61,6 +62,7 @@ One real row of the roster (the committed file wins if this ever differs):
 | niches | 1 to 3 slugs, primary first, no duplicates | from the taxonomy below |
 | followers | integer, at least 1 000 | |
 | engagementPct | number with one decimal, 0.1 to 30.0 | a percentage: `4.1` means 4.1% |
+| authority | integer, 0 to 100 | the profile's Authority score. Supplied as data for the demo (see below); shown, never computed here |
 | city | string or null | display form with diacritics, e.g. "București", "Cluj", "Iași" |
 | bio | string, at most 220 chars | may be empty |
 | recentCaptions | 0 to 3 strings, each at most 140 chars | |
@@ -69,7 +71,13 @@ One real row of the roster (the committed file wins if this ever differs):
 | synthetic | boolean | roster rows: true. index rows: false |
 
 Not in any row: photo or avatar URL, region slug, post statistics, average views, audience data,
-any score, any contact detail.
+any contact detail, any score other than `authority`.
+
+**Authority.** The values are supplied as data for the demo: one integer per profile, merged into
+the file by hand. The scoring that produces Authority in Lyren is work that existed before the
+event and is not in this repository: no formula, no weights and no script that derives the number.
+The server reads the field and passes it to the screens. The matcher, the fit level, the price
+check and the model prompts do not read it.
 
 Text and diacritics: names, cities, bios and captions in the roster are Romanian with diacritics,
 in all 302 rows. Every text comparison (keywords, cities, cache key) normalises both sides first:
@@ -243,7 +251,7 @@ Run before every commit that touches `data/`. It exits non-zero on any error.
 
 | # | Error rule |
 |---|---|
-| 1 | every row parses against the row schema; ids are unique across both files; `id` equals `<platform>:<handle lowercased>` |
+| 1 | every row parses against the row schema, which includes an integer `authority` from 0 to 100; ids are unique across both files; `id` equals `<platform>:<handle lowercased>` |
 | 2 | every niche slug is in the taxonomy; no duplicates within a row |
 | 3 | roster: `synthetic` true on every row. index: `synthetic` false, `managerId` null, `rateFromCents` null on every row |
 | 4 | roster: at least 12 profiles per primary niche; exactly 23 `mgr_label` rows: 13 artists, all with primary niche `music`, and 10 creators; every artist is a `mgr_label` row; exactly 8 `mgr_agency` rows, all creators; every managed row has `rateFromCents` |
@@ -302,8 +310,10 @@ lead decides to. The app is complete without it.
 | managerId, rateFromCents | null |
 | synthetic | false |
 
-- Never exported: the authority score or any other derived score, audience data, photos or avatar
-  URLs, contact details, anything not visible on the public profile.
+- `authority`: an integer from 0 to 100, supplied as data for the demo like the roster's. The
+  scoring that produces it in Lyren is pre-existing work and is not in this repository.
+- Never exported: any other derived score, audience data, photos or avatar URLs, contact details,
+  anything not visible on the public profile.
 - Selection: public accounts in Romania with at least 10 000 followers, a non-empty bio and at
   least two captions; aim for 12 to 24 per niche, mixed platforms; leave out any account that
   appears to belong to a minor. A few hundred rows is enough; the pipeline sends at most 24 index

@@ -1,5 +1,5 @@
 {
-  "dataVersion": "roster-2026-12-12.2",
+  "dataVersion": "roster-2026-12-12.3",
   "promptVersion": "2026-12-12.5",
   "sampleId": "s04",
   "text": "Fuguța e o aplicație de livrat mâncare, deocamdată în Iași și Timișoara. Vrem studenți care comandă pe bune și filmează ce le vine: creatori nano și micro, pe TikTok și Instagram. 2.000 EUR cu totul.",
@@ -68,6 +68,7 @@
         ],
         "city": "Iași",
         "engagementPct": 9.3,
+        "authority": 64,
         "manager": null
       },
       {
@@ -84,6 +85,7 @@
         ],
         "city": "Timișoara",
         "engagementPct": 6.1,
+        "authority": 61,
         "manager": {
           "id": "mgr_agency",
           "name": "Vireo Talent",
@@ -104,6 +106,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 9,
+        "authority": 78,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -124,6 +127,7 @@
         ],
         "city": "Iași",
         "engagementPct": 9,
+        "authority": 61,
         "manager": null
       },
       {
@@ -141,6 +145,7 @@
         ],
         "city": "Timișoara",
         "engagementPct": 9.7,
+        "authority": 88,
         "manager": null
       },
       {
@@ -159,6 +164,7 @@
         ],
         "city": "Iași",
         "engagementPct": 8.9,
+        "authority": 75,
         "manager": null
       },
       {
@@ -175,6 +181,7 @@
         ],
         "city": "București",
         "engagementPct": 5.5,
+        "authority": 63,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -196,6 +203,7 @@
         ],
         "city": null,
         "engagementPct": 9,
+        "authority": 79,
         "manager": null
       },
       {
@@ -213,6 +221,7 @@
         ],
         "city": "București",
         "engagementPct": 8.2,
+        "authority": 70,
         "manager": null
       },
       {
@@ -231,6 +240,7 @@
         ],
         "city": "Iași",
         "engagementPct": 8.4,
+        "authority": 67,
         "manager": null
       },
       {
@@ -247,6 +257,7 @@
         ],
         "city": "Târgoviște",
         "engagementPct": 7.9,
+        "authority": 64,
         "manager": null
       },
       {
@@ -264,6 +275,7 @@
         ],
         "city": "Sibiu",
         "engagementPct": 8.4,
+        "authority": 68,
         "manager": null
       },
       {
@@ -280,6 +292,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 8.6,
+        "authority": 71,
         "manager": null
       },
       {
@@ -297,6 +310,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 9.6,
+        "authority": 76,
         "manager": null
       },
       {
@@ -313,6 +327,7 @@
         ],
         "city": "București",
         "engagementPct": 5.2,
+        "authority": 62,
         "manager": null
       },
       {
@@ -329,6 +344,7 @@
         ],
         "city": "Sibiu",
         "engagementPct": 9.2,
+        "authority": 64,
         "manager": null
       },
       {
@@ -345,6 +361,7 @@
         ],
         "city": "Oradea",
         "engagementPct": 8.5,
+        "authority": 85,
         "manager": null
       },
       {
@@ -363,6 +380,7 @@
         ],
         "city": "Brașov",
         "engagementPct": 5.3,
+        "authority": 36,
         "manager": null
       },
       {
@@ -380,6 +398,7 @@
         ],
         "city": "Timișoara",
         "engagementPct": 8.7,
+        "authority": 54,
         "manager": null
       },
       {
@@ -397,6 +416,7 @@
         ],
         "city": "Timișoara",
         "engagementPct": 8,
+        "authority": 71,
         "manager": null
       },
       {
@@ -414,6 +434,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 9.7,
+        "authority": 72,
         "manager": null
       },
       {
@@ -431,6 +452,7 @@
         ],
         "city": "Timișoara",
         "engagementPct": 4.3,
+        "authority": 55,
         "manager": null
       },
       {
@@ -448,6 +470,7 @@
         ],
         "city": "Iași",
         "engagementPct": 8.1,
+        "authority": 73,
         "manager": null
       },
       {
@@ -465,6 +488,7 @@
         ],
         "city": "Iași",
         "engagementPct": 8.9,
+        "authority": 48,
         "manager": null
       },
       {
@@ -482,6 +506,7 @@
         ],
         "city": "Baia Mare",
         "engagementPct": 9.6,
+        "authority": 75,
         "manager": null
       },
       {
@@ -499,6 +524,7 @@
         ],
         "city": null,
         "engagementPct": 9,
+        "authority": 68,
         "manager": null
       },
       {
@@ -516,6 +542,7 @@
         ],
         "city": "Târgu Mureș",
         "engagementPct": 6.5,
+        "authority": 57,
         "manager": {
           "id": "mgr_agency",
           "name": "Vireo Talent",
@@ -538,6 +565,7 @@
         ],
         "city": "Brașov",
         "engagementPct": 8,
+        "authority": 63,
         "manager": null
       },
       {
@@ -555,6 +583,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 5.1,
+        "authority": 49,
         "manager": null
       },
       {
@@ -572,6 +601,7 @@
         ],
         "city": "Sibiu",
         "engagementPct": 7,
+        "authority": 54,
         "manager": null
       },
       {
@@ -589,6 +619,7 @@
         ],
         "city": "Oradea",
         "engagementPct": 4.4,
+        "authority": 36,
         "manager": {
           "id": "mgr_agency",
           "name": "Vireo Talent",
@@ -610,6 +641,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 8,
+        "authority": 61,
         "manager": null
       },
       {
@@ -627,6 +659,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 7.9,
+        "authority": 68,
         "manager": null
       },
       {
@@ -644,6 +677,7 @@
         ],
         "city": "Brașov",
         "engagementPct": 9.1,
+        "authority": 57,
         "manager": null
       },
       {
@@ -661,6 +695,7 @@
         ],
         "city": "București",
         "engagementPct": 5.1,
+        "authority": 52,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -682,6 +717,7 @@
         ],
         "city": "Brașov",
         "engagementPct": 5.4,
+        "authority": 56,
         "manager": null
       },
       {
@@ -699,6 +735,7 @@
         ],
         "city": "Zalău",
         "engagementPct": 5.6,
+        "authority": 53,
         "manager": null
       }
     ],
@@ -745,6 +782,7 @@
           ],
           "city": "Iași",
           "engagementPct": 9.3,
+          "authority": 64,
           "manager": null
         },
         "deliverable": {
@@ -796,6 +834,7 @@
           ],
           "city": "Iași",
           "engagementPct": 8.4,
+          "authority": 67,
           "manager": null
         },
         "deliverable": {
@@ -842,6 +881,7 @@
           ],
           "city": "Timișoara",
           "engagementPct": 8.7,
+          "authority": 54,
           "manager": null
         },
         "deliverable": {
@@ -859,7 +899,7 @@
       },
       {
         "rank": 4,
-        "fitLevel": "strong",
+        "fitLevel": "partial",
         "reason": "Filmează pe TikTok viața de zi cu zi și arată ce mănâncă într-o zi la birou.",
         "reasonSource": "ai",
         "evidence": [
@@ -887,6 +927,7 @@
           ],
           "city": "București",
           "engagementPct": 5.5,
+          "authority": 63,
           "manager": {
             "id": "mgr_label",
             "name": "Velar Music",
@@ -936,6 +977,7 @@
           ],
           "city": "Iași",
           "engagementPct": 9,
+          "authority": 61,
           "manager": null
         },
         "deliverable": {
@@ -982,6 +1024,7 @@
           ],
           "city": "Timișoara",
           "engagementPct": 9.7,
+          "authority": 88,
           "manager": null
         },
         "deliverable": {
@@ -1028,6 +1071,7 @@
           ],
           "city": "Iași",
           "engagementPct": 8.9,
+          "authority": 48,
           "manager": null
         },
         "deliverable": {
@@ -1074,6 +1118,7 @@
           ],
           "city": "Cluj",
           "engagementPct": 9.7,
+          "authority": 72,
           "manager": null
         },
         "deliverable": {
