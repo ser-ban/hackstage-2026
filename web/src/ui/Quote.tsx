@@ -12,7 +12,7 @@ export interface QuoteProps {
 /** The brief quote block. The brand's text, never model text. */
 export function Quote({ children, attribution, className }: QuoteProps) {
   return (
-    <figure className={cn('m-0 border-l-2 border-rule-3 pl-4', className)}>
+    <figure className={cn('m-0 self-start border-l-2 border-rule-3 pl-4', className)}>
       <blockquote
         className="m-0 text-body-lg text-fg-1"
         title={typeof children === 'string' ? children : undefined}

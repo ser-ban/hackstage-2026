@@ -62,6 +62,8 @@ export default {
       zIndex: { sticky: '10', fly: '20', scrim: '40', sheet: '50', dialog: '60', toast: '70' },
       boxShadow: { 'lift-1': v('lift-1-shadow'), 'lift-2': v('lift-2-shadow'), 'lift-3': v('lift-3-shadow') },
       maxWidth: { narrow: '720px', content: '1216px', paper: '794px' },
+      // PageShell columns: the content width plus the two outer margins (16 px, 32 px from 860 wide).
+      width: { 'col-narrow': 'min(100%, 784px)', 'col-content': 'min(100%, 1280px)' },
     },
   },
   plugins: [],

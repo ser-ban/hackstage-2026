@@ -16,8 +16,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
   ink: 'bg-fg-1 text-black hover:bg-white',
   ghost: 'bg-transparent text-fg-1 border border-rule-3 hover:bg-surface-2',
-  quiet: 'bg-transparent text-fg-1 hover:bg-surface-2',
+  quiet: 'bg-transparent text-fg-2 hover:text-fg-1',
   danger: 'bg-transparent text-state-no border border-state-no hover:bg-state-no-wash',
+};
+
+// While loading with no right icon, the side padding gives up exactly the room the dots take (18 px + 8 px gap).
+const loadingPad: Record<NonNullable<ButtonProps['size']>, string> = {
+  sm: 'px-[3px]',
+  md: 'px-[7px]',
+  lg: 'px-[15px]',
 };
 
 const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
@@ -35,18 +42,19 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <Comp
       ref={ref}
       type={asChild ? undefined : (type ?? 'button')}
-      disabled={asChild ? undefined : disabled || loading}
+      disabled={asChild ? undefined : disabled}
       aria-disabled={disabled || loading || undefined}
       aria-busy={loading || undefined}
       data-variant={variant}
-      onClick={loading ? undefined : onClick}
+      onClick={loading ? (e) => e.preventDefault() : onClick}
       className={cn(
-        'inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-[560] no-underline',
+        'inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-[560] no-underline',
         'transition-[background-color,border-color,color,transform] duration-press ease-stage active:scale-[0.98]',
         'disabled:pointer-events-none disabled:border-transparent disabled:bg-surface-3 disabled:text-fg-4',
         variants[variant],
         sizes[size],
         loading && 'pointer-events-none',
+        loading && !iconRight && loadingPad[size],
         className,
       )}
       {...rest}
@@ -54,13 +62,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {iconLeft ? <span className="inline-flex h-[18px] w-[18px] items-center justify-center">{iconLeft}</span> : null}
       <Slottable>{children}</Slottable>
       {loading ? (
-        <span aria-hidden="true" className="inline-flex items-center gap-1">
+        <span aria-hidden="true" className="inline-flex w-[18px] shrink-0 items-center justify-between">
           {[0, 1, 2].map((i) => (
-            <span
-              key={i}
-              className="h-1 w-1 rounded-full bg-current"
-              style={{ animation: 'ui-pulse 900ms var(--ease-stage) infinite', animationDelay: `${i * 150}ms` }}
-            />
+            <span key={i} className="anim-pulse h-1 w-1 rounded-full bg-current" style={{ animationDelay: `${i * 150}ms` }} />
           ))}
         </span>
       ) : iconRight ? (

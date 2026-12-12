@@ -34,22 +34,22 @@ export function Paper({ title, meta, footnote = 'Template. Example data.', water
   return (
     <article
       data-paper=""
-      className={cn('relative mx-auto w-full max-w-paper overflow-hidden rounded-doc bg-doc p-6 text-doc-fg sm:p-8 md:p-14', className)}
+      className={cn('relative mx-auto w-full max-w-paper overflow-hidden rounded-doc bg-doc text-doc-fg', className)}
       style={docVars}
     >
       {watermark ? (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex select-none items-center justify-center font-[700] text-doc-fg"
-          style={{ opacity: 0.06, fontSize: 'min(22vw, 160px)', transform: 'rotate(-32deg)', letterSpacing: '0.08em' }}
+          style={{ opacity: 0.06, fontSize: 'min(24cqw, 180px)', transform: 'rotate(-32deg)', letterSpacing: '0.08em' }}
         >
           {watermark}
         </span>
       ) : null}
-      <div className="relative">
-        <header className="flex flex-wrap items-start justify-between gap-6">
-          <h1 className="m-0 text-h1 text-doc-fg">{title}</h1>
-          {meta ? <div className="text-label text-doc-fg2">{meta}</div> : null}
+      <div data-paper-body="" className="relative">
+        <header className="flex items-start justify-between gap-6">
+          <h1 className="m-0 min-w-0 text-h1 text-doc-fg">{title}</h1>
+          {meta ? <div className="shrink-0 text-right text-label text-doc-fg2">{meta}</div> : null}
         </header>
         <div className="mt-8 text-body leading-[26px]">{children}</div>
         <p className="m-0 mt-10 border-t border-doc-rule pt-4 text-label text-doc-fg2">{footnote}</p>

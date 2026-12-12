@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { useOpener } from './use-opener';
 
 export interface DialogProps {
   open: boolean;
@@ -17,14 +18,18 @@ export interface DialogProps {
 
 /** A short confirmation, a single decision, or one document preview. */
 export function Dialog({ open, onOpenChange, title, description, footer, children, size = 'sm', className }: DialogProps) {
+  const restoreFocus = useOpener(open);
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="fixed inset-0 z-scrim bg-scrim" />
+        <RadixDialog.Overlay data-ui="scrim" className="fixed inset-0 z-scrim bg-scrim" />
         <RadixDialog.Content
+          data-ui="dialog"
+          onCloseAutoFocus={restoreFocus}
           data-size={size}
           className={cn(
-            'fixed left-1/2 top-1/2 z-dialog flex max-h-[calc(100vh-48px)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg bg-surface-2 shadow-lift-3 outline-none',
+            // Centred by margins, not by a transform, so the entrance can animate transform.
+            'lift-3 fixed inset-0 z-dialog m-auto flex h-fit max-h-[calc(100vh-48px)] flex-col rounded-lg text-fg-1 outline-none',
             className,
           )}
           style={{ width: `min(${size === 'md' ? 720 : 420}px, calc(100vw - 48px))` }}

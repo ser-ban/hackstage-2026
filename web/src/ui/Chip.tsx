@@ -17,18 +17,18 @@ export interface ChipProps {
 const tones = {
   neutral: 'bg-surface-3 text-fg-2',
   match: 'bg-match-wash text-match-fg',
-  evidence: 'bg-transparent text-fg-2 border border-rule-2',
+  evidence: 'bg-transparent text-fg-2 border-rule-2',
 } as const;
 
 const sizes = { md: 'h-7 px-3 text-label', lg: 'h-9 px-4 text-body' } as const;
 
 export function Chip({ tone = 'neutral', icon, selected = false, onClick, size = 'md', title, className, children }: ChipProps) {
   const cls = cn(
-    'inline-flex max-w-full items-center gap-1.5 rounded-full align-middle',
+    'inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent align-middle',
     tones[tone],
     sizes[size],
-    onClick && 'cursor-pointer transition-colors duration-press ease-stage hover:text-fg-1',
-    onClick && selected && 'border border-match-rule bg-match-wash text-match-fg hover:text-match-fg',
+    onClick && 'cursor-pointer transition-colors duration-press ease-stage hover:border-rule-3 hover:text-fg-1 active:scale-[0.98]',
+    onClick && selected && 'border-match-rule bg-match-wash text-match-fg hover:border-match-rule hover:text-match-fg',
     className,
   );
   const inner = (
