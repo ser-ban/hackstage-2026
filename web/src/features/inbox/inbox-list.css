@@ -405,6 +405,11 @@
   .inbox-page {
     padding: 24px 16px;
   }
+  /* The four filters fit a 390 px window: the last one ran past its edge. */
+  .inbox-filter {
+    gap: 6px;
+    padding: 0 10px;
+  }
   .inbox-row {
     height: auto;
     min-height: 76px;

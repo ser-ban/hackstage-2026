@@ -259,7 +259,8 @@ export function ComposerPage() {
                 >
                   {text.length} / {MAX_LEN}
                 </span>
-                <span className="ml-auto flex min-w-0 items-center gap-2.5">
+                {/* Under 560 px the reason takes its own line under the button: beside it there is no room for a sentence. */}
+                <span className="ml-auto flex min-w-0 items-center gap-2.5 max-sm:flex-wrap max-sm:justify-end">
                   <Segmented
                     label={copy.templateLang}
                     value={lang}
@@ -271,7 +272,7 @@ export function ComposerPage() {
                   />
                   {/* Why the button cannot be pressed yet, beside it and never cut: the page says what it waits for. */}
                   {hint ? (
-                    <span key={hint} id={HINT_ID} role="status" className={cn('rise min-w-0 text-right text-label', unfilled ? 'text-fg-1' : 'text-fg-2')}>
+                    <span key={hint} id={HINT_ID} role="status" className={cn('rise min-w-0 text-right text-label max-sm:order-last max-sm:basis-full', unfilled ? 'text-fg-1' : 'text-fg-2')}>
                       {hint}
                     </span>
                   ) : null}
