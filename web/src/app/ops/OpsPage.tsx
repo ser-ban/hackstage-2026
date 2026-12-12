@@ -205,7 +205,7 @@ export function OpsPage() {
                 className="field w-full"
               />
             </label>
-            <Button type="submit" variant="ghost" className="h-9">
+            <Button type="submit" variant="ghost" className="mb-0.5">
               {copy.tokenSave}
             </Button>
           </form>
@@ -298,7 +298,7 @@ export function OpsPage() {
                 className="field w-full cursor-pointer py-[5px] pl-[5px] text-label text-fg-2 file:mr-3 file:h-[26px] file:cursor-pointer file:rounded-sm file:border-0 file:bg-tint-3 file:px-2.5 file:text-[12px] file:font-[560] file:text-fg-1 hover:file:bg-rule-2"
               />
             </label>
-            <Button type="submit" variant="ghost" loading={songBusy} disabled={!song || songBusy} className="h-9">
+            <Button type="submit" variant="ghost" loading={songBusy} disabled={!song || songBusy} className="mb-0.5">
               {copy.songUpload}
             </Button>
           </form>

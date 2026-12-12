@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, CircleSlash, EyeOff, Info, Send } 
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { ConceptId, MediaPolicy, Offer } from '@shared/contracts';
 import { deliverableLabel } from '@shared/format';
-import { useContentPlan, useContentPlanAction, useContentPreview, useMeta, useOffer } from '@/lib';
+import { cn, useContentPlan, useContentPlanAction, useContentPreview, useMeta, useOffer } from '@/lib';
 import { Avatar, Banner, Button, EmptyState, ErrorState, Overline, PageShell, PlatformIcon, Quote, Segmented, Sheen, SignTick, Skeleton, Stagger, Surface, toast } from '@/ui';
 import { briefWithoutMoney } from './brief';
 import { ConceptCard } from './ConceptCard';
@@ -37,7 +37,7 @@ function LoadingCards() {
       </p>
       <div className="grid gap-3 lg:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <Surface key={i} level={1} className="flex min-h-[calc(100vh-290px)] flex-col gap-4">
+          <Surface key={i} level={1} className="flex min-h-[max(320px,calc(100vh-290px))] flex-col gap-4">
             <Skeleton width={96} height={24} />
             <Skeleton width="62%" height={20} />
             <Skeleton lines={2} />
@@ -245,11 +245,11 @@ export function ContentPlanPage() {
             {briefWithoutMoney(offer.brief.text) || offer.brief.title}
           </Quote>
           {inputs.length > 0 ? (
-            <div className="flex shrink-0 flex-col gap-2" data-inputs="">
+            <div className="flex min-w-0 max-w-full flex-col gap-2" data-inputs="">
               <Overline as="span">{copy.inputs}</Overline>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 {inputs.map((item) => (
-                  <div key={item.kind} className="flex items-center gap-2.5" data-input={item.kind}>
+                  <div key={item.kind} className="flex min-w-0 items-center gap-2.5" data-input={item.kind}>
                     {item.image ? <img src={item.image} alt="" className="h-11 w-8 rounded-sm object-cover shadow-[0_0_0_1px_var(--rule-2)]" /> : null}
                     <span className="max-w-[220px] text-label text-fg-2">{item.line}</span>
                   </div>
@@ -266,9 +266,15 @@ export function ContentPlanPage() {
                 {/* The reason for the default is said while the choice is strategy only. */}
                 {allowed ? null : <span className="text-[12px] font-[420] leading-4 text-fg-3">{copy.mediaSwitchNote}</span>}
               </div>
-              <div className="max-w-full overflow-x-auto">
-                <Segmented label={copy.mediaSwitch} size="md" value={plan.mediaPolicy} onChange={setMediaPolicy} items={POLICY_ITEMS} className={action.isPending ? 'opacity-60' : undefined} />
-              </div>
+              {/* In a narrow window the two options stand one above the other: nothing is clipped. */}
+              <Segmented
+                label={copy.mediaSwitch}
+                size="md"
+                value={plan.mediaPolicy}
+                onChange={setMediaPolicy}
+                items={POLICY_ITEMS}
+                className={cn('max-sm:w-full max-sm:flex-col max-sm:items-stretch', action.isPending && 'opacity-60')}
+              />
             </>
           ) : (
             <p className="m-0 text-label text-fg-2">{allowed ? copy.mediaPreviewAllowed : copy.mediaStrategyOnly}</p>
@@ -300,12 +306,18 @@ export function ContentPlanPage() {
   }
 
   return (
-    <PageShell area={viewer === 'manager' ? 'inbox' : 'brand'} identity={identity}>
-      <Stagger className="flex flex-col gap-5">
+    // In a short window (the stage at 125 % zoom is 1024 x 576) the header is one line and the gaps
+    // are tighter, so a player on the stage and its controls stay above the fold.
+    <PageShell area={viewer === 'manager' ? 'inbox' : 'brand'} identity={identity} className="[@media(max-height:640px)]:pt-3">
+      <Stagger className="flex flex-col gap-5 [@media(max-height:640px)]:gap-3">
         <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <div className="flex min-w-0 items-center gap-3">
-            {offer ? <Avatar id={offer.creator.id} name={offer.creator.name} /> : null}
-            <div className="flex min-w-0 flex-col gap-0.5">
+            {offer ? (
+              <span className="inline-flex [@media(max-height:640px)]:hidden">
+                <Avatar id={offer.creator.id} name={offer.creator.name} />
+              </span>
+            ) : null}
+            <div className="flex min-w-0 flex-col gap-0.5 [@media(max-height:640px)]:flex-row [@media(max-height:640px)]:flex-wrap [@media(max-height:640px)]:items-baseline [@media(max-height:640px)]:gap-x-4">
               <h1 className="m-0 text-h1 text-fg-1">{offer ? copy.title(offer.creator.name, offer.brand.name) : copy.fallbackTitle}</h1>
               {offer ? (
                 <p className="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-label text-fg-2">

@@ -419,7 +419,8 @@ shows no euro amount, and with the model off three template concepts still rende
       `tsx server/content/save-clip.ts <key> <conceptId> <clip.mp4> <still.jpg>` files one. Two
       are committed: `off_demo_tavo` k1 and `studio_en_morenito` k3. After any re-warm of the saved
       runs the clips must be made again, because the concepts change.
-    - The page: the player is muted, loops and has no controls; the concept's on-screen texts are
+    - The page: the player is muted, loops and has no controls (as first built; it now has its own
+      controls, see section 12, "Labels"); the concept's on-screen texts are
       HTML over it and never part of the clip; the fixed label is beside it. After a failure one
       "Try again" is offered.
 
@@ -799,8 +800,9 @@ consent." for `consented` with a cloned voice; "Face from a photo given with con
 `consented` with a placeholder voice, so the page never claims consent for a stock voice. Then the
 voice label of item 18. The "Inputs" row shows the face reference as a thumbnail with the same
 wording, only while the preview is a talking clip. The player has no separate audio element for
-this kind: the clip is muted and loops, "Sound on" plays it once from the start with its own
-sound, then it loops muted again.
+this kind: the clip starts muted and loops; the sound control unmutes the clip itself from its
+start, and it keeps looping with its sound until the viewer mutes it (the owner asked for standard
+controls: play and pause, sound, a seek line, full screen).
 
 **Measured**
 

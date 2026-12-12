@@ -23,25 +23,53 @@
   opacity: 0.7;
 }
 
-/* The player on the stage: as large as the window's height allows, so the whole frame and its bar
-   of controls stay above the fold (340 px wide at 1440 x 900, 240 px at 1150 x 720). */
+/* The player on the stage is sized from the window's height, so the whole frame and what stands
+   under it (the bar of controls, the rendering status, the line the brand waits on) stay above the
+   fold: 340 px wide at 1440 x 900, 238 px at 1152 x 720, 220 px at 1024 x 576. `--under` is the
+   height of what stands under the frame. */
 .stage-frame {
+  --under: 40px;
   width: min(100%, 300px);
+}
+.stage-frame[data-under='status'] {
+  --under: 76px;
+}
+.stage-frame[data-under='line'] {
+  --under: 58px;
 }
 @media (min-width: 980px) {
   .stage-frame {
-    width: clamp(232px, calc((100vh - 296px) * 0.5625), 340px);
+    width: clamp(204px, calc((100vh - 256px - var(--under)) * 0.5625), 340px);
+    width: clamp(204px, calc((100dvh - 256px - var(--under)) * 0.5625), 340px);
+  }
+}
+/* A short window (the stage at 125 % zoom is 1024 x 576): the page header is one line, the well
+   and the gaps are tighter, and the frame takes every pixel that leaves. */
+@media (max-height: 640px) {
+  .stage-well {
+    padding: 12px !important;
+  }
+  .stage-frame,
+  .stage-frame .clip-inner,
+  .consented-frame .clip-inner {
+    gap: 8px;
+  }
+}
+@media (min-width: 980px) and (max-height: 640px) {
+  .stage-frame {
+    width: clamp(180px, calc((100vh - 142px - var(--under)) * 0.5625), 340px);
+    width: clamp(180px, calc((100dvh - 142px - var(--under)) * 0.5625), 340px);
   }
 }
 
-/* The consented clip's player: a little smaller than the stage, it is one block among others. */
+/* The consented clip's player: smaller than the stage, it is one block among others. With its
+   heading it fits a 576 px high window. */
 .consented-frame {
-  width: 260px;
+  width: 216px;
   max-width: 100%;
 }
 /* Its note is a sentence, not a label: sentence case, and it may wrap. */
 .consented-frame .clip-tag {
-  font-size: 11px;
   letter-spacing: 0;
   text-transform: none;
   line-height: 15px;
@@ -59,7 +87,7 @@
   backdrop-filter: blur(6px);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   color: rgba(255, 255, 255, 0.88);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 560;
   line-height: 14px;
   letter-spacing: 0.06em;
@@ -101,6 +129,11 @@
   inset: 0;
   background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
   animation: ui-shimmer 2.8s linear infinite;
+}
+
+/* The AI mark inside a concept: its letters at the smallest style of the scale (micro, 11 px). */
+[data-concept] [data-ai] > span:first-child {
+  font-size: 11px;
 }
 
 /* The gold ring is the approved card's own: the panels inside it keep their rings. */
@@ -261,15 +294,22 @@
 .clip-seek .clip-progress {
   transition: height 150ms var(--ease-stage);
 }
-.clip-seek:hover .clip-progress,
-.clip-seek:focus-visible .clip-progress {
+.clip-seek:hover .clip-progress {
   height: 5px;
 }
+/* Focus as on every other control: a 2 px ring, here inside the frame's foot, and a thicker line. */
 .clip-seek:focus-visible {
-  outline: none;
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
 .clip-seek:focus-visible .clip-progress {
-  box-shadow: 0 0 0 1px var(--focus);
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
 }
 
 /* Full screen: the frame grows to the height of the screen, the bar stays under it. */
