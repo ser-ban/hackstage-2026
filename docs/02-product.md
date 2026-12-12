@@ -120,7 +120,7 @@ Done when:
 | Disclosure under the list | MUST | "Reasons marked AI are generated from profile data and can be wrong." Followed by `AnchorLabel` in full form once, when any card shows an estimate |
 | In-budget mark on cards | SHOULD | "In budget" |
 | Profile drawer from a card | SHOULD | |
-| Editing the parsed chips, filters, sort, search, pagination, charts, scores out of 100, export, compare | CUT | To change the result the brand edits the brief text and submits again |
+| Editing the parsed chips, filters, sort, search, pagination, charts, a fit score out of 100 (the fit stays a word; Authority, added on 12 Dec, is a separate figure, see `18-dna.md`), export, compare | CUT | To change the result the brand edits the brief text and submits again |
 
 **With index:** rendered when the shortlist response's `index` array has items. The page gets `Tabs` with two items, "Bookable now" (everything above) and "Also fits, from the open index". The index tab shows only index cards: `Avatar`, @handle, `PlatformIcon`, niche, followers, `FitTag`, reason, caveat, `EvidenceChips max={2}` and the status line "Public profile. Not on {APP_NAME} yet. Not contacted." While the index tab is open, no budget line, tray, tracker, roster card or euro amount is rendered anywhere on the page.
 

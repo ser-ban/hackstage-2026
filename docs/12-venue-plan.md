@@ -13,7 +13,7 @@ Press reports about 350 teams and 1 100 participants (unverified). With up to 11
 |---|---|---|
 | People who own or sell talent | Does this bring money or take margin? Would a partnerships team open it every morning? | The inbox, the commission line "set by you", "managers pay nothing", the 30-day pilot ask |
 | Artists | Is a name used without the person? Is the artist treated fairly? | "No real person has a price put in their mouth." The independent's view: 1 410 received |
-| Brand-side marketers | Is the shortlist any good and can the reason be trusted? | Reasons with evidence, no scores out of 100, the thin-coverage answer |
+| Brand-side marketers | Is the shortlist any good and can the reason be trusted? | Reasons with evidence, the Authority score beside the follower count, the thin-coverage answer |
 | Builders and founders | What is real, what was built in 24 hours, where is the business? | The "what is real" block, the commit history, the plain-code fallback |
 
 ## 2. What earns a 4 on each criterion
@@ -22,7 +22,7 @@ Press reports about 350 teams and 1 100 participants (unverified). With up to 11
 |---|---|---|
 | Impact 30% | A juror recognises their own Monday in the first 20 seconds; the label is shown as the winner (complete offers, what it keeps, what the artist receives); one quote from a manager at the venue | "An influencer marketplace for Romania", a market-size slide, nothing for the label |
 | Functionality 25% | A word from a juror runs live; an offer leaves one screen and lands on another without a reload; a counter travels back; the summary numbers add up in a juror's head; no dead button; an honest answer when coverage is thin | Pre-baked screens, a long silent wait, "imagine that here", a fine animation followed by two plain forms |
-| Originality 20% | Both sides of a deal meeting live; the money and tax worked out for the Romanian case; a model that shows evidence, refuses to score and says "thin coverage" | "Fiverr for influencers", "ChatGPT recommends creators" |
+| Originality 20% | Both sides of a deal meeting live; the money and tax worked out for the Romanian case; a model that shows evidence and says "thin coverage"; Authority, which separates relevance from follower count | "Fiverr for influencers", "ChatGPT recommends creators" |
 | Applicability 15% | No integration to start (a roster is a list of handles); fits how managers are paid; limits stated without bluffing; a concrete next step (one roster, 30 days) | Payments hand-waved, real artists with invented prices |
 | Presentation 10% | One brief, one story, two screens, 3:55, a voice that does not type, a closing line, no slides | A feature tour, overtime, a dark screen the projector washes out |
 
