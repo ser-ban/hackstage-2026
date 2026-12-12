@@ -1,0 +1,27 @@
+{
+  "key": "off_demo_tavo",
+  "promptVersion": "2026-12-13.p1",
+  "inputHash": "9c30f1adf7c5e705541d43809932a588",
+  "savedAt": "2026-12-12T20:37:53.201Z",
+  "source": "ai",
+  "windows": [
+    {
+      "day": "thu",
+      "from": "18:00",
+      "to": "20:00",
+      "why": "Artist trap din București și repetiții pentru sezonul de festivaluri, bun joi seara înainte de ieșiri."
+    },
+    {
+      "day": "sat",
+      "from": "11:00",
+      "to": "13:00",
+      "why": "Public 18-24 din București, Cluj și Constanța, liber sâmbăta la prânz înainte de festivaluri."
+    },
+    {
+      "day": "sun",
+      "from": "19:00",
+      "to": "21:00",
+      "why": "Piese noi în fiecare lună și concertul din Cluj, potrivit duminică seara când lumea se pregătește de săptămână."
+    }
+  ]
+}

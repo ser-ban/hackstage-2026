@@ -1,0 +1,27 @@
+{
+  "key": "off_seed_oana",
+  "promptVersion": "2026-12-13.p1",
+  "inputHash": "661d8599654c052276c099df9f234b15",
+  "savedAt": "2026-12-12T20:37:55.269Z",
+  "source": "ai",
+  "windows": [
+    {
+      "day": "fri",
+      "from": "18:00",
+      "to": "20:00",
+      "why": "Weekend trip planning fits Friday evening, when girls in Timișoara can map a short escape."
+    },
+    {
+      "day": "sat",
+      "from": "10:00",
+      "to": "12:00",
+      "why": "Solo travel and cheap flights suit a Saturday morning, when trip ideas feel easy to save."
+    },
+    {
+      "day": "sun",
+      "from": "19:00",
+      "to": "21:00",
+      "why": "A week of Europe itineraries fits Sunday night, when weekend plans are getting set."
+    }
+  ]
+}

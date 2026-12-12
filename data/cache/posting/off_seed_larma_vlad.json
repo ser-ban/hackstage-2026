@@ -1,0 +1,27 @@
+{
+  "key": "off_seed_larma_vlad",
+  "promptVersion": "2026-12-13.p1",
+  "inputHash": "7b6098229c2a41a37ef678d88ce744f7",
+  "savedAt": "2026-12-12T20:38:11.561Z",
+  "source": "ai",
+  "windows": [
+    {
+      "day": "thu",
+      "from": "18:00",
+      "to": "20:00",
+      "why": "Food challenges and honest reactions fit a Thursday evening when people plan weekend festivals."
+    },
+    {
+      "day": "sat",
+      "from": "11:00",
+      "to": "13:00",
+      "why": "București and airport food captions suit a Saturday midday post while people are on the move."
+    },
+    {
+      "day": "sun",
+      "from": "19:00",
+      "to": "21:00",
+      "why": "He tries the spiciest and biggest meals, so a Sunday night slot matches a relaxed watch mood."
+    }
+  ]
+}

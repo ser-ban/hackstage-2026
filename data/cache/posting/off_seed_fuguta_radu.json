@@ -1,0 +1,27 @@
+{
+  "key": "off_seed_fuguta_radu",
+  "promptVersion": "2026-12-13.p1",
+  "inputHash": "ad1c0674388dc72394a00f84e61c8944",
+  "savedAt": "2026-12-12T20:38:01.563Z",
+  "source": "ai",
+  "windows": [
+    {
+      "day": "tue",
+      "from": "12:00",
+      "to": "14:00",
+      "why": "„prețuri de student” și „Hai la Piața Nicolina cu 50 de lei” merg bine la prânz, când studenții comandă"
+    },
+    {
+      "day": "thu",
+      "from": "18:00",
+      "to": "20:00",
+      "why": "„Shaorma de la 11 noaptea” arată pofta de seară, iar joi prinde bine înainte de cină"
+    },
+    {
+      "day": "sun",
+      "from": "11:00",
+      "to": "13:00",
+      "why": "Street food din Iași și Moldova se potrivește duminica la prânz, când lumea stă și se uită la mâncare"
+    }
+  ]
+}
