@@ -239,6 +239,7 @@ export default function FieldCanvas({ run, field, level, reserve, onFail, chunkM
       document.removeEventListener('visibilitychange', onVisibility);
       wrap.removeEventListener('pointermove', onPointerMove);
       wrap.removeEventListener('pointerleave', onPointerLeave);
+      renderer.dispose();
       rendererRef.current = null;
       loop.size = null;
       loop.kick = null;

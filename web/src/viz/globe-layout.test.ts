@@ -96,10 +96,10 @@ describe('globe layout (level 3 of the Field)', () => {
 
   it('gives each candidate a monogram circle that fits the orbit, or none when it would be too small', () => {
     const wide = stageGeometry(960, 540, 104);
-    expect(avatarRadius(8, wide.rx, wide.ry)).toBe(12);
+    expect(avatarRadius(8, wide.rx, wide.ry)).toBe(14);
     const r40 = avatarRadius(40, wide.rx, wide.ry);
     expect(r40).toBeGreaterThanOrEqual(7);
-    expect(r40).toBeLessThanOrEqual(12);
+    expect(r40).toBeLessThanOrEqual(14);
     // Forty circles side by side are not longer than the orbit.
     const perimeter = Math.PI * (3 * (wide.rx + wide.ry) - Math.sqrt((3 * wide.rx + wide.ry) * (wide.rx + 3 * wide.ry)));
     expect(40 * 2 * r40).toBeLessThan(perimeter);

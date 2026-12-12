@@ -42,6 +42,7 @@ import {
   type FieldLayout,
   type StageGeometry,
 } from './field-layout';
+import { assignFaces, FACE_CELL, FACE_COLS, facesAtlas, loadFaces } from './faces';
 import { avatarRadius, globeMatrix, globeRadii, layoutGlobe, lensWarp, RING_GAP, type GlobeLayout } from './globe-layout';
 import type { MatchFieldStatus } from './match-run';
 
@@ -93,6 +94,8 @@ interface NodeState {
   /** A non-winner that has returned to its place in the field. */
   back: boolean;
   sprite: HTMLCanvasElement | null;
+  /** Level 3 trial: its cell in the atlas of faces, or -1 for the monogram. */
+  face: number;
   /** Level 3: when this candidate leaves the globe, ms after the candidates arrive. */
   delay: number;
   /** How far it is from its dot (0) to its place on the orbit (1), in this frame. */
@@ -110,7 +113,7 @@ const PULSE_MS = 1200;
 const PULSE_BAND = 18;
 const FOCUS_R = 15;
 const WINNER_R = 12;
-const SPRITE_R = 16;
+const SPRITE_R = 20;
 const ALPHA_STEPS = [0.58, 0.66, 0.74, 0.8];
 const DIM_ALPHA = 0.3;
 // The canvas uses the page's one typeface, read from the token (tokens.css names it, nothing else does).
@@ -142,6 +145,8 @@ const FOUND_FLIGHT_MS = 380;
 const LENS_ZOOM = 1.6;
 const LENS_GROW = 0.9;
 const LENS_NODE_R = 26;
+/** Level 3: the candidate under the lens, larger than a circle on the ring. */
+const GLOBE_FOCUS_R = 18;
 const SWEEP_MS = 2_400;
 const TAG_H = 28;
 const TAG_PAD = 9;
@@ -245,8 +250,12 @@ export class FieldRenderer {
   private pointerY = 0;
   private pointerOn = false;
   private labelH = LABEL_H;
-  /** Radius of a candidate's monogram circle on the orbit; 0 when candidates are plain nodes. */
+  /** Radius of a candidate's circle on the orbit; 0 when candidates are plain nodes. */
   private avatarR = 0;
+  private focusR = FOCUS_R;
+  private winnerR = WINNER_R;
+  /** Withdraws the wait for the atlas of faces, if one is pending. */
+  private offFaces: (() => void) | null = null;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -321,6 +330,9 @@ export class FieldRenderer {
     this.labelH = globeLevel ? TAG_H : LABEL_H;
     if (globeLevel) this.layoutGlobe();
     else this.globe = null;
+    // The trial with faces: the pictures are asked for as soon as the globe is on screen, long
+    // before a match. Circles made before they arrive are monograms and are made again then.
+    if (globeLevel && !this.offFaces) this.offFaces = loadFaces(() => this.remakeSprites());
     this.isCand = new Uint8Array(layout ? layout.count : this.globe ? this.globe.count : 0);
     this.sortedDist = new Float32Array(layout ? layout.count : 0);
     this.maxDist = Math.hypot(this.width, geo.stageH) / 2 + 40;
@@ -459,6 +471,9 @@ export class FieldRenderer {
     // From level 2 consecutive candidates sit far apart on the orbit; level 1 keeps them side by side.
     const stride = this.level >= 2 ? orbitStride(list.length) : 1;
     this.avatarR = this.level >= 3 ? avatarRadius(list.length, this.geo.rx, this.geo.ry) : 0;
+    this.focusR = this.level >= 3 ? GLOBE_FOCUS_R : FOCUS_R;
+    this.winnerR = Math.max(WINNER_R, this.avatarR);
+    const faces = this.level >= 3 ? assignFaces(list) : null;
     const stagger = this.level >= 3 && list.length > 1 ? FOUND_STAGGER_MS / (list.length - 1) : 0;
     this.nodes = list.map((c, i) => {
       const fi = layout ? (layout.index.get(c.id) ?? -1) : globe ? (globe.index.get(c.id) ?? -1) : -1;
@@ -481,7 +496,8 @@ export class FieldRenderer {
         y: cy,
         order: -1,
         back: false,
-        sprite: this.makeSprite(c),
+        sprite: this.makeSprite(c, faces ? faces[i] : -1),
+        face: faces ? faces[i] : -1,
         delay: i * stagger,
         k: 0,
       };
@@ -493,8 +509,25 @@ export class FieldRenderer {
     this.focus = this.scene.focusId ? (this.byId.get(this.scene.focusId) ?? null) : null;
   }
 
-  /** Monogram bitmap, prepared when the candidates arrive, never during a transition. */
-  private makeSprite(c: CreatorCard): HTMLCanvasElement | null {
+  /** The faces have arrived: the circles of the candidates on screen are made again. */
+  private remakeSprites(): void {
+    for (const node of this.nodes) {
+      const c = this.scene.nodes[node.index];
+      if (c && node.face >= 0) node.sprite = this.makeSprite(c, node.face);
+    }
+  }
+
+  /** Called by the owner when the canvas goes away. */
+  dispose(): void {
+    this.offFaces?.();
+    this.offFaces = null;
+  }
+
+  /**
+   * The bitmap of a candidate's circle, prepared when the candidates arrive, never during a
+   * transition: the monogram, or (level 3 trial, `face` >= 0) a face from the atlas.
+   */
+  private makeSprite(c: CreatorCard, face: number): HTMLCanvasElement | null {
     try {
       const m = monogram(c.id, c.name);
       const px = Math.round(SPRITE_R * 2 * Math.max(1, this.dpr));
@@ -503,6 +536,23 @@ export class FieldRenderer {
       el.height = px;
       const g = el.getContext('2d');
       if (!g) return null;
+      const atlas = face >= 0 ? facesAtlas() : null;
+      if (atlas) {
+        g.save();
+        g.beginPath();
+        g.arc(px / 2, px / 2, px / 2, 0, TAU);
+        g.clip();
+        g.drawImage(atlas, (face % FACE_COLS) * FACE_CELL, Math.floor(face / FACE_COLS) * FACE_CELL, FACE_CELL, FACE_CELL, 0, 0, px, px);
+        g.restore();
+        // A hairline, so a dark picture still reads as a circle on black.
+        const line = Math.max(1, px / 36);
+        g.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+        g.lineWidth = line;
+        g.beginPath();
+        g.arc(px / 2, px / 2, px / 2 - line / 2, 0, TAU);
+        g.stroke();
+        return el;
+      }
       g.fillStyle = m.fill;
       g.beginPath();
       g.arc(px / 2, px / 2, px / 2, 0, TAU);
@@ -523,7 +573,7 @@ export class FieldRenderer {
     const node = this.byId.get(id);
     if (!node || this.width <= 0) return null;
     const a = orbitAngleAt(this.orbit, node.slot + this.spin);
-    return { x: this.geo.cx + Math.cos(a) * this.geo.rx, y: this.geo.cy + Math.sin(a) * this.geo.ry, size: WINNER_R * 2 };
+    return { x: this.geo.cx + Math.cos(a) * this.geo.rx, y: this.geo.cy + Math.sin(a) * this.geo.ry, size: this.winnerR * 2 };
   }
 
   /** True when nothing will change any more until the scene does: the loop may stop. */
@@ -707,6 +757,7 @@ export class FieldRenderer {
     // Plain candidate nodes, bright. On level 3 each is its monogram: a small circle, found on the
     // globe and brought to the ring.
     const avatarR = this.avatarR;
+    const winnerR = this.winnerR;
     ctx.fillStyle = this.colors.bright;
     for (let n = 0; n < this.nodes.length; n += 1) {
       const node = this.nodes[n];
@@ -752,11 +803,11 @@ export class FieldRenderer {
     if (focus) {
       const g = easeStage((now - this.focusAt) / 150);
       const from = avatarR > 0 ? avatarR : focus.nodeR;
-      const r = from + (FOCUS_R - from) * g;
+      const r = from + (this.focusR - from) * g;
       ctx.globalAlpha = 1;
       this.disc(focus, r);
       // Level 3: the lens is the ring round the candidate under attention.
-      const reach = globeLevel ? LENS_NODE_R : FOCUS_R + 3;
+      const reach = globeLevel ? LENS_NODE_R : this.focusR + 3;
       if (!globeLevel) {
         ctx.strokeStyle = this.colors.bright;
         ctx.lineWidth = 2;
@@ -799,7 +850,7 @@ export class FieldRenderer {
           // Chosen, not yet locked: already its monogram, with a neutral ring and link. The accent comes with the lock.
           const g = easeStage((now - this.resolveAt) / 150);
           const from = avatarR > 0 ? avatarR : node.nodeR;
-          const rc = from + (WINNER_R - from) * g;
+          const rc = from + (winnerR - from) * g;
           ctx.strokeStyle = this.colors.bright;
           if (this.step < 2) {
             ctx.globalAlpha = 0.4;
@@ -818,7 +869,7 @@ export class FieldRenderer {
           continue;
         }
         const bump = since < LOCK_PULSE_MS ? Math.sin((since / LOCK_PULSE_MS) * Math.PI) * 0.35 : 0;
-        const r = WINNER_R * (1 + bump);
+        const r = winnerR * (1 + bump);
         if (this.step < 2) {
           ctx.globalAlpha = 0.9;
           ctx.strokeStyle = this.colors.match;
@@ -834,7 +885,7 @@ export class FieldRenderer {
           ctx.strokeStyle = this.colors.match;
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(node.x, node.y, WINNER_R + 4 + 26 * easeStage(e), 0, TAU);
+          ctx.arc(node.x, node.y, winnerR + 4 + 26 * easeStage(e), 0, TAU);
           ctx.stroke();
         }
         ctx.globalAlpha = 1;
@@ -848,7 +899,7 @@ export class FieldRenderer {
       if (strong && labels) {
         for (let n = 0; n < this.nodes.length; n += 1) {
           const node = this.nodes[n];
-          if (node.order >= 0) this.keepClear(node.index, node.x, node.y, WINNER_R + 3);
+          if (node.order >= 0) this.keepClear(node.index, node.x, node.y, winnerR + 3);
         }
         // Their handles, in winner order, as many as fit without touching each other or a winner.
         for (let i = 0; i < winnerCount && this.rectCount < MAX_LABELS; i += 1) {
@@ -856,7 +907,7 @@ export class FieldRenderer {
           if (!node || node.order !== i) continue;
           const since = now - (this.resolveAt + lockDelay(i, winnerCount));
           if (since < 0) continue;
-          if (this.placeLabel(node, WINNER_R + 3, false)) this.drawLabel(node, Math.min(1, since / 150), true);
+          if (this.placeLabel(node, winnerR + 3, false)) this.drawLabel(node, Math.min(1, since / 150), true);
         }
       }
     }

@@ -104,18 +104,31 @@ reaches `main`; the other two are choices of look.
    candidate on the ring is its monogram circle (the bitmaps are made once, when the candidates
    arrive). Under 7 px of radius, on a crowded or small orbit, candidates are plain nodes again.
 
-**Faces were asked for and are not there.** Miriam asked for the circles to carry faces from
-thispersondoesnotexist.com. They carry the monogram instead: decision A5 and rule 9 of `CLAUDE.md`
-say avatars are monograms for everyone, and `08` section 10 says no photos in the Field. A
-photoreal face reads as the creator's own photo, and with the index lane on it would stand beside
-a real account's handle. The bitmap of a circle is made in one function (`makeSprite` in
-`field-renderer.ts`), so a different picture is a change in one place if the lead allows one.
+**Faces: a trial.** Miriam asked for the circles to carry faces from thispersondoesnotexist.com.
+The first answer was the monogram, because decision A5 and rule 9 of `CLAUDE.md` say avatars are
+monograms and `08` section 10 says no photos in the Field. She then asked for a try with faces and
+for `CLAUDE.md` to say so; rule 9 on this branch now names the trial. What is there:
+
+- On level 3, a candidate of the example roster is drawn with a face: on the ring, under the lens
+  and as a winner. `web/src/viz/faces.ts` gives the faces, `web/src/viz/faces/faces.jpg` holds
+  them, and `web/src/viz/faces/README.md` says where each came from and how the file was made.
+- TAVO and Ada Solc show the portraits they already have in `data/media/people/`. The other 62
+  faces are of people who do not exist, fetched from that page; pictures of children and of people
+  who might be under 18 were left out.
+- A profile of the `index` lane is a real account and never gets a face. A test holds this.
+- Only the Field shows faces. A winner's circle flies to a card that still shows the monogram.
+- One switch ends the trial: `FACES_ON` in `faces.ts`.
+
+For the lead: A5, `08` section 10 and `CLAUDE.md` rule 9 on `main` still say monograms only; the
+page states no licence for its pictures; the write-up has to name them as fetched from a third
+party; and the generated pictures elsewhere in the product carry the line "Fictional person.
+Generated face.", which the Field does not show.
 
 Checked on localhost in a browser: `/brand` at rest (pointer on and off the panel) and one full
 match from a sample brief; `/` with the visual at rest; `/brand` and `/` in a 1024 x 576 frame;
 on `/lab/matchfield`, fields of 60, 520 and 3 000 profiles, both lanes, 40 candidates, the find,
-the error path, the 320 x 240 frame, and the soak of 20 matches in a visible tab before the find
-was added (20 calls of `onResolved`, none missed or doubled, level 3, degrade step 0, script time
+the error path, the 320 x 240 frame, one match on `/brand` with faces, and the soak of 20 matches
+in a visible tab before the find was added (20 calls of `onResolved`, none missed or doubled, level 3, degrade step 0, script time
 0.3 ms a frame on this laptop). `pnpm verify` is green. Not checked: the soak again with the find,
 the demo laptop with a second display.
 

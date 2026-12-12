@@ -96,3 +96,7 @@ Human changes: none yet
 Sat 17:32 | Claude Code (Fable 5.2) | generated
 Branch preview/field-globe only, at Miriam's request: web/src/viz/field-renderer.ts, globe-layout.ts, globe-layout.test.ts (the find: candidates light up under the lens and are brought to the ring as monogram circles); web/src/ui/PageShell.tsx, web/src/app/RoleEntry.tsx (the demo note under the pages removed); docs/19-frontend-reference.md sections 6 and 7. Faces from thispersondoesnotexist.com were asked for and not used (decision A5, rule 9); the studio's notice about the artist was left in place
 Human changes: none yet
+
+Sat 18:20 | Claude Code (Fable 5.2) | generated
+Branch preview/field-globe only, a trial Miriam asked for: web/src/viz/faces.ts, faces.test.ts, faces/faces.jpg, faces/README.md, field-renderer.ts, FieldCanvas.tsx, globe-layout.ts (candidates of the example roster drawn with faces in the match visual); CLAUDE.md rule 9 (the trial is named there, at her request); docs/19-frontend-reference.md section 6. faces.jpg is not AI-written code: 62 faces were fetched from thispersondoesnotexist.com (a third-party face generator, no licence stated) and two are the portraits already in data/media/people; they were chosen by looking at them and redrawn at 96 px
+Human changes: none yet

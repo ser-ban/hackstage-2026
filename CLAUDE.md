@@ -29,6 +29,10 @@ event's rules. `docs/00-decisions.md` is the source of truth when documents disa
 9. **People.** No photo, voice or likeness of a real person. Avatars are the `<Avatar>` monogram.
    One exception, decided by Serban on Sat 12 Dec: his own face and voice, from samples he gave, in the
    one saved clip `data/media/consented-serban.mp4` (face reference row `kind: "consented"`). Nobody else.
+   A trial on the branch `preview/field-globe`, asked by Miriam on Sat 12 Dec and not yet seen by Serban:
+   in the match visual (level 3) a candidate of the example roster is drawn with a generated face of a
+   person who does not exist (`web/src/viz/faces/`, one switch: `FACES_ON`). A profile of the `index`
+   lane is a real account: it keeps the monogram, always.
 10. **AI mark.** Every sentence written by a model at run time is shown with `<AiMark>`.
 11. **No dead controls.** Nothing clickable that does nothing. What is not built is not rendered.
 12. **Colour.** Violet only for matched, live or the active choice. Gold only for money.
