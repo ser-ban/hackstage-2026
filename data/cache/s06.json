@@ -1,5 +1,5 @@
 {
-  "dataVersion": "roster-2026-12-12.2",
+  "dataVersion": "roster-2026-12-12.3",
   "promptVersion": "2026-12-12.5",
   "sampleId": "s06",
   "text": "Lansăm Miau Bun, o hrană uscată pentru pisici. Vrem doar YouTube, clipuri lungi cu pisica de acasă, nu reclame de 15 secunde. Buget 3.000 EUR.",
@@ -60,6 +60,7 @@
         ],
         "city": "București",
         "engagementPct": 2.7,
+        "authority": 62,
         "manager": null
       },
       {
@@ -76,6 +77,7 @@
         ],
         "city": "Sibiu",
         "engagementPct": 3.5,
+        "authority": 46,
         "manager": null
       },
       {
@@ -93,6 +95,7 @@
         ],
         "city": "Craiova",
         "engagementPct": 3.9,
+        "authority": 53,
         "manager": null
       },
       {
@@ -110,6 +113,7 @@
         ],
         "city": null,
         "engagementPct": 3.5,
+        "authority": 48,
         "manager": null
       },
       {
@@ -127,6 +131,7 @@
         ],
         "city": "Bacău",
         "engagementPct": 3.4,
+        "authority": 40,
         "manager": null
       },
       {
@@ -144,6 +149,7 @@
         ],
         "city": null,
         "engagementPct": 4.5,
+        "authority": 48,
         "manager": null
       },
       {
@@ -161,6 +167,7 @@
         ],
         "city": "Oradea",
         "engagementPct": 4.4,
+        "authority": 42,
         "manager": null
       },
       {
@@ -178,6 +185,7 @@
         ],
         "city": "Craiova",
         "engagementPct": 3.3,
+        "authority": 39,
         "manager": null
       },
       {
@@ -196,6 +204,7 @@
         ],
         "city": "Oradea",
         "engagementPct": 3.9,
+        "authority": 44,
         "manager": null
       },
       {
@@ -212,6 +221,7 @@
         ],
         "city": "București",
         "engagementPct": 2.2,
+        "authority": 66,
         "manager": null
       },
       {
@@ -229,6 +239,7 @@
         ],
         "city": null,
         "engagementPct": 2.2,
+        "authority": 51,
         "manager": null
       },
       {
@@ -247,6 +258,7 @@
         ],
         "city": "București",
         "engagementPct": 3.8,
+        "authority": 36,
         "manager": null
       },
       {
@@ -265,6 +277,7 @@
         ],
         "city": null,
         "engagementPct": 1.6,
+        "authority": 33,
         "manager": null
       }
     ],
@@ -309,6 +322,7 @@
           ],
           "city": "București",
           "engagementPct": 2.7,
+          "authority": 62,
           "manager": null
         },
         "deliverable": {
@@ -354,6 +368,7 @@
           ],
           "city": "Sibiu",
           "engagementPct": 3.5,
+          "authority": 46,
           "manager": null
         },
         "deliverable": {
@@ -400,6 +415,7 @@
           ],
           "city": "Bacău",
           "engagementPct": 3.4,
+          "authority": 40,
           "manager": null
         },
         "deliverable": {
@@ -446,6 +462,7 @@
           ],
           "city": null,
           "engagementPct": 2.2,
+          "authority": 51,
           "manager": null
         },
         "deliverable": {
@@ -493,6 +510,7 @@
           ],
           "city": "București",
           "engagementPct": 3.8,
+          "authority": 36,
           "manager": null
         },
         "deliverable": {
@@ -539,6 +557,7 @@
           ],
           "city": null,
           "engagementPct": 3.5,
+          "authority": 48,
           "manager": null
         },
         "deliverable": {
@@ -586,6 +605,7 @@
           ],
           "city": "Oradea",
           "engagementPct": 3.9,
+          "authority": 44,
           "manager": null
         },
         "deliverable": {
@@ -632,6 +652,7 @@
           ],
           "city": "Craiova",
           "engagementPct": 3.9,
+          "authority": 53,
           "manager": null
         },
         "deliverable": {

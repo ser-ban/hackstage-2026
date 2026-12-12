@@ -53,6 +53,8 @@ function checkRow(row: Row, lane: Lane): void {
   if (typeof er !== "number" || er < 0.1 || er > 30 || Math.abs(er * 10 - Math.round(er * 10)) > 1e-9) {
     bad(1, "engagementPct is not a number with one decimal between 0.1 and 30.0");
   }
+  // Supplied data: the check is on its form only. Nothing here or elsewhere in the repository works the number out.
+  if (!isInt(row.authority) || row.authority < 0 || row.authority > 100) bad(1, "authority is not an integer between 0 and 100");
   if (!(row.city === null || (isString(row.city) && row.city !== ""))) bad(1, "city is not a string or null");
   if (!isString(row.bio)) bad(1, "bio is not a string");
   if (!Array.isArray(row.recentCaptions) || row.recentCaptions.length > 3 || !row.recentCaptions.every(isString)) {

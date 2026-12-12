@@ -1,5 +1,5 @@
 {
-  "dataVersion": "roster-2026-12-12.2",
+  "dataVersion": "roster-2026-12-12.3",
   "promptVersion": "2026-12-12.5",
   "sampleId": "s02",
   "text": "Suntem un label și scoatem un single nou pe 20 iunie, pop cu refren de dans. Căutăm 6 creatori de TikTok, conturi mici și medii, care fac dans, lifestyle sau umor și pot filma un clip de 15 secunde pe refren. Public 16-24. Buget 5.000 EUR.",
@@ -63,6 +63,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 9.6,
+        "authority": 76,
         "manager": null
       },
       {
@@ -79,6 +80,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 9,
+        "authority": 78,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -100,6 +102,7 @@
         ],
         "city": "Târgu Mureș",
         "engagementPct": 6.5,
+        "authority": 57,
         "manager": {
           "id": "mgr_agency",
           "name": "Vireo Talent",
@@ -120,6 +123,7 @@
         ],
         "city": "București",
         "engagementPct": 5.5,
+        "authority": 63,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -140,6 +144,7 @@
         ],
         "city": "Oradea",
         "engagementPct": 9,
+        "authority": 73,
         "manager": null
       },
       {
@@ -157,6 +162,7 @@
         ],
         "city": "București",
         "engagementPct": 8.2,
+        "authority": 70,
         "manager": null
       },
       {
@@ -175,6 +181,7 @@
         ],
         "city": "Iași",
         "engagementPct": 9.3,
+        "authority": 64,
         "manager": null
       },
       {
@@ -192,6 +199,7 @@
         ],
         "city": "Timișoara",
         "engagementPct": 6.6,
+        "authority": 52,
         "manager": null
       },
       {
@@ -209,6 +217,7 @@
         ],
         "city": "Timișoara",
         "engagementPct": 9.7,
+        "authority": 88,
         "manager": null
       },
       {
@@ -226,6 +235,7 @@
         ],
         "city": "Craiova",
         "engagementPct": 9.2,
+        "authority": 73,
         "manager": null
       },
       {
@@ -244,6 +254,7 @@
         ],
         "city": "Iași",
         "engagementPct": 8.9,
+        "authority": 75,
         "manager": null
       },
       {
@@ -261,6 +272,7 @@
         ],
         "city": null,
         "engagementPct": 9,
+        "authority": 68,
         "manager": null
       },
       {
@@ -278,6 +290,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 9.7,
+        "authority": 72,
         "manager": null
       },
       {
@@ -295,6 +308,7 @@
         ],
         "city": null,
         "engagementPct": 9,
+        "authority": 79,
         "manager": null
       },
       {
@@ -313,6 +327,7 @@
         ],
         "city": "Brașov",
         "engagementPct": 8,
+        "authority": 63,
         "manager": null
       }
     ],
@@ -354,6 +369,7 @@
           ],
           "city": "Cluj",
           "engagementPct": 9.6,
+          "authority": 76,
           "manager": null
         },
         "deliverable": {
@@ -399,6 +415,7 @@
           ],
           "city": "Oradea",
           "engagementPct": 9,
+          "authority": 73,
           "manager": null
         },
         "deliverable": {
@@ -445,6 +462,7 @@
           ],
           "city": "Craiova",
           "engagementPct": 9.2,
+          "authority": 73,
           "manager": null
         },
         "deliverable": {
@@ -490,6 +508,7 @@
           ],
           "city": "Cluj",
           "engagementPct": 9,
+          "authority": 78,
           "manager": {
             "id": "mgr_label",
             "name": "Velar Music",
@@ -539,6 +558,7 @@
           ],
           "city": "București",
           "engagementPct": 5.5,
+          "authority": 63,
           "manager": {
             "id": "mgr_label",
             "name": "Velar Music",
@@ -589,6 +609,7 @@
           ],
           "city": "Timișoara",
           "engagementPct": 9.7,
+          "authority": 88,
           "manager": null
         },
         "deliverable": {
@@ -635,6 +656,7 @@
           ],
           "city": "Târgu Mureș",
           "engagementPct": 6.5,
+          "authority": 57,
           "manager": {
             "id": "mgr_agency",
             "name": "Vireo Talent",
@@ -685,6 +707,7 @@
           ],
           "city": "Timișoara",
           "engagementPct": 6.6,
+          "authority": 52,
           "manager": null
         },
         "deliverable": {

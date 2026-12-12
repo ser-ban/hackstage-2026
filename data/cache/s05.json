@@ -1,5 +1,5 @@
 {
-  "dataVersion": "roster-2026-12-12.2",
+  "dataVersion": "roster-2026-12-12.3",
   "promptVersion": "2026-12-12.5",
   "sampleId": "s05",
   "text": "Larma Fest, three days in Constanța in August. We need one artist to headline and post about it, plus five local creators (lifestyle, food, travel) to cover the weekend from the crowd. TikTok and Instagram. Budget 15,000 EUR.",
@@ -64,6 +64,7 @@
         ],
         "city": "Iași",
         "engagementPct": 9.3,
+        "authority": 64,
         "manager": null
       },
       {
@@ -80,6 +81,7 @@
         ],
         "city": "Timișoara",
         "engagementPct": 6.6,
+        "authority": 72,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -100,6 +102,7 @@
         ],
         "city": "București",
         "engagementPct": 3.5,
+        "authority": 88,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -120,6 +123,7 @@
         ],
         "city": "București",
         "engagementPct": 7.4,
+        "authority": 74,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -140,6 +144,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 9,
+        "authority": 78,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -161,6 +166,7 @@
         ],
         "city": "Brăila",
         "engagementPct": 4.6,
+        "authority": 73,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -181,6 +187,7 @@
         ],
         "city": "Timișoara",
         "engagementPct": 6.1,
+        "authority": 61,
         "manager": {
           "id": "mgr_agency",
           "name": "Vireo Talent",
@@ -201,6 +208,7 @@
         ],
         "city": "București",
         "engagementPct": 5.5,
+        "authority": 63,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -222,6 +230,7 @@
         ],
         "city": "București",
         "engagementPct": 1.9,
+        "authority": 45,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -242,6 +251,7 @@
         ],
         "city": "București",
         "engagementPct": 4,
+        "authority": 71,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -263,6 +273,7 @@
         ],
         "city": "Iași",
         "engagementPct": 5.9,
+        "authority": 50,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -284,6 +295,7 @@
         ],
         "city": null,
         "engagementPct": 9,
+        "authority": 79,
         "manager": null
       },
       {
@@ -301,6 +313,7 @@
         ],
         "city": "București",
         "engagementPct": 8.2,
+        "authority": 70,
         "manager": null
       },
       {
@@ -317,6 +330,7 @@
         ],
         "city": null,
         "engagementPct": 4.1,
+        "authority": 58,
         "manager": {
           "id": "mgr_agency",
           "name": "Vireo Talent",
@@ -338,6 +352,7 @@
         ],
         "city": "Ploiești",
         "engagementPct": 2.2,
+        "authority": 53,
         "manager": null
       },
       {
@@ -356,6 +371,7 @@
         ],
         "city": "București",
         "engagementPct": 2.3,
+        "authority": 36,
         "manager": {
           "id": "mgr_agency",
           "name": "Vireo Talent",
@@ -378,6 +394,7 @@
         ],
         "city": "București",
         "engagementPct": 1.6,
+        "authority": 43,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -399,6 +416,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 5.2,
+        "authority": 46,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -419,6 +437,7 @@
         ],
         "city": "Târgoviște",
         "engagementPct": 7.9,
+        "authority": 64,
         "manager": null
       },
       {
@@ -437,6 +456,7 @@
         ],
         "city": "București",
         "engagementPct": 3.1,
+        "authority": 46,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -458,6 +478,7 @@
         ],
         "city": "Sibiu",
         "engagementPct": 8.4,
+        "authority": 68,
         "manager": null
       },
       {
@@ -474,6 +495,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 8.6,
+        "authority": 71,
         "manager": null
       },
       {
@@ -490,6 +512,7 @@
         ],
         "city": "București",
         "engagementPct": 5.2,
+        "authority": 62,
         "manager": null
       },
       {
@@ -506,6 +529,7 @@
         ],
         "city": "Iași",
         "engagementPct": 9,
+        "authority": 61,
         "manager": null
       },
       {
@@ -522,6 +546,7 @@
         ],
         "city": "Sibiu",
         "engagementPct": 9.2,
+        "authority": 64,
         "manager": null
       },
       {
@@ -538,6 +563,7 @@
         ],
         "city": "Oradea",
         "engagementPct": 8.5,
+        "authority": 85,
         "manager": null
       },
       {
@@ -556,6 +582,7 @@
         ],
         "city": "Brașov",
         "engagementPct": 5.3,
+        "authority": 36,
         "manager": null
       },
       {
@@ -573,6 +600,7 @@
         ],
         "city": "București",
         "engagementPct": 1.4,
+        "authority": 35,
         "manager": null
       },
       {
@@ -589,6 +617,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 2.9,
+        "authority": 59,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -610,6 +639,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 9.6,
+        "authority": 76,
         "manager": null
       },
       {
@@ -627,6 +657,7 @@
         ],
         "city": "Timișoara",
         "engagementPct": 9.7,
+        "authority": 88,
         "manager": null
       },
       {
@@ -645,6 +676,7 @@
         ],
         "city": "Iași",
         "engagementPct": 8.9,
+        "authority": 75,
         "manager": null
       },
       {
@@ -662,6 +694,7 @@
         ],
         "city": null,
         "engagementPct": 9,
+        "authority": 68,
         "manager": null
       },
       {
@@ -679,6 +712,7 @@
         ],
         "city": "Târgu Mureș",
         "engagementPct": 6.5,
+        "authority": 57,
         "manager": {
           "id": "mgr_agency",
           "name": "Vireo Talent",
@@ -700,6 +734,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 9.7,
+        "authority": 72,
         "manager": null
       },
       {
@@ -717,6 +752,7 @@
         ],
         "city": "Cluj",
         "engagementPct": 4.1,
+        "authority": 84,
         "manager": null
       },
       {
@@ -734,6 +770,7 @@
         ],
         "city": "Baia Mare",
         "engagementPct": 9.6,
+        "authority": 75,
         "manager": null
       },
       {
@@ -752,6 +789,7 @@
         ],
         "city": "București",
         "engagementPct": 3.3,
+        "authority": 58,
         "manager": {
           "id": "mgr_label",
           "name": "Velar Music",
@@ -773,6 +811,7 @@
         ],
         "city": "Oradea",
         "engagementPct": 4.4,
+        "authority": 36,
         "manager": {
           "id": "mgr_agency",
           "name": "Vireo Talent",
@@ -794,6 +833,7 @@
         ],
         "city": "București",
         "engagementPct": 4.4,
+        "authority": 68,
         "manager": {
           "id": "mgr_agency",
           "name": "Vireo Talent",
@@ -838,6 +878,7 @@
           ],
           "city": "Timișoara",
           "engagementPct": 6.6,
+          "authority": 72,
           "manager": {
             "id": "mgr_label",
             "name": "Velar Music",
@@ -888,6 +929,7 @@
           ],
           "city": "Cluj",
           "engagementPct": 4.1,
+          "authority": 84,
           "manager": null
         },
         "deliverable": {
@@ -933,6 +975,7 @@
           ],
           "city": "București",
           "engagementPct": 5.5,
+          "authority": 63,
           "manager": {
             "id": "mgr_label",
             "name": "Velar Music",
@@ -982,6 +1025,7 @@
           ],
           "city": "București",
           "engagementPct": 4,
+          "authority": 71,
           "manager": {
             "id": "mgr_label",
             "name": "Velar Music",
@@ -1031,6 +1075,7 @@
           ],
           "city": "București",
           "engagementPct": 5.2,
+          "authority": 62,
           "manager": null
         },
         "deliverable": {
@@ -1078,6 +1123,7 @@
           ],
           "city": "București",
           "engagementPct": 1.6,
+          "authority": 43,
           "manager": {
             "id": "mgr_label",
             "name": "Velar Music",
@@ -1129,6 +1175,7 @@
           ],
           "city": "București",
           "engagementPct": 3.1,
+          "authority": 46,
           "manager": {
             "id": "mgr_label",
             "name": "Velar Music",
@@ -1178,6 +1225,7 @@
           ],
           "city": "Cluj",
           "engagementPct": 2.9,
+          "authority": 59,
           "manager": {
             "id": "mgr_label",
             "name": "Velar Music",
