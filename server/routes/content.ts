@@ -16,6 +16,7 @@ import {
   StudioPreviewAvailabilitySchema,
   StudioPreviewRequestSchema,
   STUDIO_PRESET,
+  conceptPreviewKind,
   type Concept,
   type ContentPlan,
   type Offer,
@@ -24,7 +25,8 @@ import {
 import { conceptGenerator } from "../content/generate";
 import { contentInputFor, type ContentInput, type SongInput } from "../content/input";
 import { ContentPlanStore } from "../content/plans";
-import { previewAdaptersFromEnv, type ImageAdapter, type VideoAdapter } from "../content/preview-adapters";
+import { FaceReferences } from "../content/face-refs";
+import { previewAdaptersFromEnv, publicBaseUrl, type ImageAdapter, type TalkAdapter, type VideoAdapter } from "../content/preview-adapters";
 import { MEDIA_ROUTE, NO_PREVIEW, PreviewRunner, type StartResult } from "../content/preview-runner";
 import type { SceneContext } from "../content/preview-scene";
 import { isMediaFileName, SavedClips } from "../content/saved-clips";
@@ -38,13 +40,17 @@ import { checked, HttpError, parseBody, type AppContext } from "../context";
 
 const RESET_PATH = "/api/admin/reset";
 const PRODUCT_ROUTE = "/api/media/product";
+const PERSON_ROUTE = "/api/media/person";
 
 export interface ContentRouteOptions {
   /** Folder that holds cache/content/ with the saved runs and media/ with the saved clips. Absent: none. */
   dataDir?: string;
   /** Read the saved runs and clips at boot. Default true; tests of the model call turn it off. */
   savedRuns?: boolean;
-  /** Where OPENAI_API_KEY, AI_IMAGE_MODEL, FAL_KEY and FAL_VIDEO_ENDPOINT are read from. */
+  /**
+   * Where OPENAI_API_KEY, AI_IMAGE_MODEL, FAL_KEY and FAL_VIDEO_ENDPOINT are read from, and for a
+   * talking preview FAL_TALK_ENDPOINT and PUBLIC_BASE_URL (else RAILWAY_PUBLIC_DOMAIN).
+   */
   env?: Record<string, string | undefined>;
   /** Live clips are written to <persistDir>/preview-media, else to the OS temp folder. */
   persistDir?: string;
@@ -53,6 +59,10 @@ export interface ContentRouteOptions {
     image?: ImageAdapter | null;
     video?: VideoAdapter | null;
     voice?: VoiceAdapter | null;
+    talk?: TalkAdapter | null;
+    publicBaseUrl?: string | null;
+    /** False: no creator has a face reference, whatever data/media/people/ holds. */
+    faces?: boolean;
     pollMs?: number;
     capMs?: number;
     ceiling?: number;
@@ -90,7 +100,7 @@ function songScene(input: SongInput): SceneContext {
 
 function sendMedia(reply: FastifyReply, file: string, range: string | undefined): FastifyReply {
   const size = statSync(file).size;
-  const type = file.endsWith(".mp4") ? "video/mp4" : file.endsWith(".mp3") ? "audio/mpeg" : "image/jpeg";
+  const type = file.endsWith(".mp4") ? "video/mp4" : file.endsWith(".mp3") ? "audio/mpeg" : file.endsWith(".png") ? "image/png" : file.endsWith(".webp") ? "image/webp" : "image/jpeg";
   reply.header("content-type", type).header("accept-ranges", "bytes").header("cache-control", "public, max-age=3600");
   const match = range ? /^bytes=(\d*)-(\d*)$/.exec(range.trim()) : null;
   if (match && (match[1] !== "" || match[2] !== "")) {
@@ -121,6 +131,8 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   // Layer 2: saved clips, and live jobs when the keys and the two model variables exist.
   const savedClips = new SavedClips(useSaved ? (options.dataDir as string) : null);
   const products = new ProductReferences(options.dataDir ?? null);
+  // Talking preview: the creators who have a face reference (data/media/people/).
+  const faces = new FaceReferences(options.preview?.faces === false ? null : (options.dataDir ?? null));
   const fromEnv = previewAdaptersFromEnv(options.env ?? {});
   const runtimeDir = options.preview?.runtimeDir ?? path.join(options.persistDir ?? os.tmpdir(), "preview-media");
   const runner = new PreviewRunner({
@@ -131,6 +143,9 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     // The spoken lines as audio: off unless the three voice variables are set.
     voice: options.preview?.voice !== undefined ? options.preview.voice : voiceAdapterFromEnv(options.env ?? {}),
     pronunciation: loadPronunciation(options.dataDir ?? null),
+    // The talking-video model, and the public address it fetches the voice track from.
+    talk: options.preview?.talk !== undefined ? options.preview.talk : fromEnv.talk,
+    publicBaseUrl: options.preview?.publicBaseUrl !== undefined ? options.preview.publicBaseUrl : publicBaseUrl(options.env ?? {}),
     runtimeDir,
     pollMs: options.preview?.pollMs,
     capMs: options.preview?.capMs,
@@ -151,9 +166,16 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   const shown = (plan: ContentPlan): ContentPlan => {
     const approved = plan.concepts.find((concept) => concept.id === plan.approvedConceptId);
     const idle = plan.preview.status === "none" || plan.preview.status === "failed";
-    const available = plan.mediaPolicy === "preview_allowed" && idle && approved !== undefined && runner.available(plan.offerId, approved);
-    const product = products.find(ctx.store.get(plan.offerId)?.brand.name ?? "");
-    return { ...plan, preview: { ...plan.preview, available }, productPhotoUrl: product ? `${PRODUCT_ROUTE}/${product.file}` : null };
+    const offer = ctx.store.get(plan.offerId);
+    const face = faces.find(offer?.creator.id ?? "");
+    const available = plan.mediaPolicy === "preview_allowed" && idle && approved !== undefined && runner.available(plan.offerId, approved, face);
+    const product = products.find(offer?.brand.name ?? "");
+    return {
+      ...plan,
+      preview: { ...plan.preview, available },
+      productPhotoUrl: product ? `${PRODUCT_ROUTE}/${product.file}` : null,
+      faceReference: face ? { url: `${PERSON_ROUTE}/${face.file}`, kind: face.kind } : null,
+    };
   };
 
   const shownStudio = (plan: StudioPlan, input: SongInput): StudioPlan => {
@@ -202,7 +224,8 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
   });
 
   // Layer 2. Generation is opt-in: the endpoint refuses until the manager has allowed a preview.
-  // Then it needs an approved concept, and that concept must be faceless (`previewable`). A saved
+  // Then it needs an approved concept that can have a preview: a faceless format, or a format with
+  // the creator on camera when the creator has a face reference (then it is a talking clip). A saved
   // clip answers `ready` at once; otherwise a live job starts and the plan moves through `queued`
   // and `rendering` to `ready` or `failed`. Either side may ask; the other sees it through the poll.
   app.post("/api/offers/:id/content-plan/preview", MODEL_ROUTE, async (request) => {
@@ -218,8 +241,9 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
       throw new HttpError(409, "not_approved", "A preview needs an approved concept.", { plan: shown(plan) });
     }
     const approved = plan.concepts.find((concept) => concept.id === plan.approvedConceptId) as Concept;
-    if (!approved.previewable) {
-      throw new HttpError(409, "not_previewable", "The approved concept puts the creator on camera; a generated preview is faceless.", { plan: shown(plan) });
+    const face = faces.find(offer.creator.id);
+    if (conceptPreviewKind(approved, face !== null) === null) {
+      throw new HttpError(409, "not_previewable", "The approved concept puts the creator on camera and this creator has no face reference.", { plan: shown(plan) });
     }
     // One job per plan at a time; a finished preview is not made twice.
     const busy = plan.preview.status === "queued" || plan.preview.status === "rendering" || runner.isRunning(id);
@@ -231,6 +255,7 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
         context: dealScene(input, approved, products.find(input.brandName)),
         productReference: products.find(input.brandName)?.image ?? null,
         speak: { lang: input.lang },
+        face,
         update: (preview) => plans.setPreview(id, plan.createdAt, preview),
       });
       if (!started.ok) throw new HttpError(409, "preview_unavailable", UNAVAILABLE[started.reason], { plan: shown(plan) });
@@ -284,7 +309,7 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     }
     const concept = plan.concepts.find((item) => item.id === body.conceptId) as Concept;
     if (!concept.previewable) {
-      throw new HttpError(409, "not_previewable", "This concept puts the creator on camera; a generated preview is faceless.", { plan: shownStudio(plan, input) });
+      throw new HttpError(409, "not_previewable", "This concept puts the creator on camera; a studio preview is faceless.", { plan: shownStudio(plan, input) });
     }
     const status = plan.preview?.status ?? "none";
     const busy = status === "queued" || status === "rendering" || runner.isRunning(planId);
@@ -308,6 +333,13 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     const { file } = request.params as { file: string };
     if (!products.has(file)) throw new HttpError(404, "not_found", "No such product photo.");
     return sendMedia(reply, path.join(products.dir, file), request.headers.range);
+  });
+
+  // The face reference of a creator (the inputs row of the page, for a talking preview).
+  app.get(`${PERSON_ROUTE}/:file`, async (request, reply) => {
+    const { file } = request.params as { file: string };
+    if (!faces.has(file)) throw new HttpError(404, "not_found", "No such face reference.");
+    return sendMedia(reply, path.join(faces.dir, file), request.headers.range);
   });
 
   // The clips and their stills: saved ones from data/media/, live ones from the runtime folder.

@@ -3,6 +3,9 @@
 // fal's queue REST API (queue.fal.run): submit, poll the status, read the result, download the
 // mp4. Written from the provider test of docs/15-content-addon.md section 7.
 //
+// A talking preview uses a second fal model (FAL_TALK_ENDPOINT): the still of a person and the
+// spoken lines in, a clip with lip movement out.
+//
 // No model id and no key is written here. The image model is AI_IMAGE_MODEL, the fal model is
 // FAL_VIDEO_ENDPOINT, the keys are OPENAI_API_KEY and FAL_KEY. With any of them missing the
 // adapter does not exist and a live preview is unavailable.
@@ -12,7 +15,15 @@ export interface ImageAdapter {
    * One vertical still for the prompt, as JPEG bytes. With `reference` (the brand's product
    * photo, JPEG) the still is made from it, so the product in the frame is that product.
    */
-  generate(input: { prompt: string; reference?: Buffer | null; signal: AbortSignal }): Promise<Buffer>;
+  generate(input: { prompt: string; reference?: Buffer | null; references?: ImageReference[]; signal: AbortSignal }): Promise<Buffer>;
+}
+
+/** One reference image of a still, in the order the prompt names them ("the first reference image"). */
+export interface ImageReference {
+  image: Buffer;
+  /** The media type: image/jpeg, image/png or image/webp. */
+  type: string;
+  name: string;
 }
 
 export interface VideoJob {
@@ -28,6 +39,17 @@ export interface VideoAdapter {
   submit(input: { prompt: string; still: Buffer; signal: AbortSignal }): Promise<VideoJob>;
   status(job: VideoJob, signal: AbortSignal): Promise<VideoState>;
   /** The finished clip, as MP4 bytes. */
+  download(job: VideoJob, signal: AbortSignal): Promise<Buffer>;
+}
+
+/**
+ * A talking clip: one still of a person and the spoken lines as audio in, a clip with lip
+ * movement and that audio out. The provider fetches the audio itself, so it is given as a public
+ * https URL (it refuses a data URI for audio); the still goes inline.
+ */
+export interface TalkAdapter {
+  submit(input: { prompt: string; still: Buffer; audioUrl: string; signal: AbortSignal }): Promise<VideoJob>;
+  status(job: VideoJob, signal: AbortSignal): Promise<VideoState>;
   download(job: VideoJob, signal: AbortSignal): Promise<Buffer>;
 }
 
@@ -52,14 +74,15 @@ async function readJson(res: Response, what: string): Promise<Record<string, unk
 export function createOpenAiImageAdapter(options: { apiKey: string; model: string; baseURL?: string }): ImageAdapter {
   const base = (options.baseURL ?? "https://api.openai.com/v1").replace(/\/+$/, "");
   return {
-    async generate({ prompt, reference, signal }) {
+    async generate({ prompt, reference, references, signal }) {
+      const refs: ImageReference[] = references ?? (reference ? [{ image: reference, type: "image/jpeg", name: "product.jpg" }] : []);
       const settings = { model: options.model, prompt, size: STILL_SIZE, quality: "medium", output_format: "jpeg", output_compression: "85", n: "1" };
       let res: Response;
-      if (reference) {
-        // The edit call of the Image API takes the reference photo as `image[]` (multipart).
+      if (refs.length > 0) {
+        // The edit call of the Image API takes the reference photos as `image[]` (multipart), in order.
         const form = new FormData();
         for (const [name, value] of Object.entries(settings)) form.append(name, value);
-        form.append("image[]", new Blob([new Uint8Array(reference)], { type: "image/jpeg" }), "product.jpg");
+        for (const ref of refs) form.append("image[]", new Blob([new Uint8Array(ref.image)], { type: ref.type }), ref.name);
         res = await fetch(`${base}/images/edits`, { method: "POST", signal, headers: { authorization: `Bearer ${options.apiKey}` }, body: form });
       } else {
         res = await fetch(`${base}/images/generations`, {
@@ -77,23 +100,17 @@ export function createOpenAiImageAdapter(options: { apiKey: string; model: strin
   };
 }
 
-export function createFalVideoAdapter(options: { apiKey: string; endpoint: string; baseURL?: string; seconds?: number }): VideoAdapter {
+/** The queue calls every fal model shares: submit a body, read the status, download the clip. */
+function falQueue(options: { apiKey: string; endpoint: string; baseURL?: string }) {
   const base = (options.baseURL ?? "https://queue.fal.run").replace(/\/+$/, "");
   const auth = { authorization: `Key ${options.apiKey}` };
   return {
-    async submit({ prompt, still, signal }) {
+    async submit(input: Record<string, unknown>, signal: AbortSignal): Promise<VideoJob> {
       const res = await fetch(`${base}/${options.endpoint.replace(/^\/+/, "")}`, {
         method: "POST",
         signal,
         headers: { ...auth, "content-type": "application/json" },
-        body: JSON.stringify({
-          prompt,
-          start_image_url: `data:image/jpeg;base64,${still.toString("base64")}`,
-          resolution: "720p",
-          aspect_ratio: "9:16",
-          duration: options.seconds ?? CLIP_SECONDS,
-          audio: false,
-        }),
+        body: JSON.stringify(input),
       });
       const body = await readJson(res, "The video provider");
       if (typeof body.request_id !== "string" || typeof body.status_url !== "string" || typeof body.response_url !== "string") {
@@ -102,7 +119,7 @@ export function createFalVideoAdapter(options: { apiKey: string; endpoint: strin
       return { requestId: body.request_id, statusUrl: body.status_url, responseUrl: body.response_url };
     },
 
-    async status(job, signal) {
+    async status(job: VideoJob, signal: AbortSignal): Promise<VideoState> {
       const res = await fetch(job.statusUrl, { headers: auth, signal });
       const body = await readJson(res, "The video provider");
       if (body.error) return "failed";
@@ -112,7 +129,7 @@ export function createFalVideoAdapter(options: { apiKey: string; endpoint: strin
       return "failed";
     },
 
-    async download(job, signal) {
+    async download(job: VideoJob, signal: AbortSignal): Promise<Buffer> {
       const result = await readJson(await fetch(job.responseUrl, { headers: auth, signal }), "The video provider");
       const url = (result.video as { url?: unknown } | undefined)?.url;
       if (typeof url !== "string" || !url.startsWith("https://")) throw new Error("The video provider returned no clip.");
@@ -126,6 +143,52 @@ export function createFalVideoAdapter(options: { apiKey: string; endpoint: strin
   };
 }
 
+export function createFalVideoAdapter(options: { apiKey: string; endpoint: string; baseURL?: string; seconds?: number }): VideoAdapter {
+  const queue = falQueue(options);
+  return {
+    submit: ({ prompt, still, signal }) =>
+      queue.submit(
+        {
+          prompt,
+          start_image_url: `data:image/jpeg;base64,${still.toString("base64")}`,
+          resolution: "720p",
+          aspect_ratio: "9:16",
+          duration: options.seconds ?? CLIP_SECONDS,
+          audio: false,
+        },
+        signal,
+      ),
+    status: queue.status,
+    download: queue.download,
+  };
+}
+
+/**
+ * The talking-video model on fal's queue: a still and an audio URL in, 720p. The clip is as long
+ * as the audio. Measured on 12 Dec: about 150 s for 6 s of speech.
+ */
+export function createFalTalkAdapter(options: { apiKey: string; endpoint: string; baseURL?: string }): TalkAdapter {
+  const queue = falQueue(options);
+  return {
+    submit: ({ prompt, still, audioUrl, signal }) =>
+      queue.submit({ prompt, image_url: `data:image/jpeg;base64,${still.toString("base64")}`, audio_url: audioUrl, resolution: "720p" }, signal),
+    status: queue.status,
+    download: queue.download,
+  };
+}
+
+/**
+ * Where this app is reachable from outside: PUBLIC_BASE_URL, else the domain Railway gives the
+ * service (RAILWAY_PUBLIC_DOMAIN). The talking-video provider fetches the voice track from the
+ * app's own media route, so with neither set no live talking job can be made.
+ */
+export function publicBaseUrl(env: Record<string, string | undefined>): string | null {
+  const explicit = env.PUBLIC_BASE_URL?.trim().replace(/\/+$/, "");
+  if (explicit && /^https:\/\/[^\s/]+/.test(explicit)) return explicit;
+  const domain = env.RAILWAY_PUBLIC_DOMAIN?.trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
+  return domain && /^[A-Za-z0-9.-]+$/.test(domain) ? `https://${domain}` : null;
+}
+
 /** FAL_VIDEO_SECONDS: the length of a clip, 5 to 10 s. Default 5; a saved clip with a voice is made at 7. */
 function clipSeconds(value: string | undefined): number {
   const seconds = Number(value);
@@ -133,7 +196,7 @@ function clipSeconds(value: string | undefined): number {
 }
 
 /** The adapters this environment can build. Either may be null: then no live preview is made. */
-export function previewAdaptersFromEnv(env: Record<string, string | undefined>): { image: ImageAdapter | null; video: VideoAdapter | null } {
+export function previewAdaptersFromEnv(env: Record<string, string | undefined>): { image: ImageAdapter | null; video: VideoAdapter | null; talk: TalkAdapter | null } {
   const image =
     env.OPENAI_API_KEY && env.AI_IMAGE_MODEL
       ? createOpenAiImageAdapter({ apiKey: env.OPENAI_API_KEY, model: env.AI_IMAGE_MODEL, baseURL: env.OPENAI_BASE_URL || undefined })
@@ -142,5 +205,7 @@ export function previewAdaptersFromEnv(env: Record<string, string | undefined>):
     env.FAL_KEY && env.FAL_VIDEO_ENDPOINT
       ? createFalVideoAdapter({ apiKey: env.FAL_KEY, endpoint: env.FAL_VIDEO_ENDPOINT, baseURL: env.FAL_QUEUE_URL || undefined, seconds: clipSeconds(env.FAL_VIDEO_SECONDS) })
       : null;
-  return { image, video };
+  // The talking-video model is its own variable; with it missing only faceless previews are made.
+  const talk = env.FAL_KEY && env.FAL_TALK_ENDPOINT ? createFalTalkAdapter({ apiKey: env.FAL_KEY, endpoint: env.FAL_TALK_ENDPOINT, baseURL: env.FAL_QUEUE_URL || undefined }) : null;
+  return { image, video, talk };
 }
