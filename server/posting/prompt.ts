@@ -8,7 +8,7 @@ import { deliverableLabel } from "../../shared/format";
 import type { ModelRequest } from "../ai/types";
 import type { PostingInput } from "./input";
 
-export const POSTING_PROMPT_VERSION = "2026-12-13.p2";
+export const POSTING_PROMPT_VERSION = "2026-12-13.p3";
 export const POSTING_TIMEOUT_MS = 8_000;
 const MAX_OUTPUT_TOKENS = 500;
 
@@ -57,6 +57,7 @@ Return exactly 3 windows of one week.
 
 Rules for "why":
 - It is a reason, not a measurement. Never mention data, statistics, studies, analytics, an algorithm, peak hours, percentages or "most active".
+- You do not know what the audience does. When the sentence says when the audience, or any group of people (students, women 22-35, followers), is free or what it does, say it as likely and never as a fact: "can", "may", "usually", "often" in English; "poate", "pot", "de obicei", "probabil" in Romanian. "Students can watch after classes", never "Students watch after classes".
 - Plain words a creator would use when planning a week. No exclamation mark, no question mark, no emoji, no hashtag.
 - Each window has its own reason, built on a different fact.
 - Write about the creator and the audience in the third person. Never "I", "my", "we", "you" or "your". Words copied from a caption go inside quotation marks.

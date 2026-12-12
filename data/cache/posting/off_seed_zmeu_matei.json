@@ -1,27 +1,27 @@
 {
   "key": "off_seed_zmeu_matei",
-  "promptVersion": "2026-12-13.p2",
+  "promptVersion": "2026-12-13.p3",
   "inputHash": "d9d46f57c58b6e248560bfca08418159",
-  "savedAt": "2026-12-12T20:51:52.528Z",
+  "savedAt": "2026-12-12T22:32:59.214Z",
   "source": "ai",
   "windows": [
     {
       "day": "thu",
-      "from": "12:00",
-      "to": "14:00",
-      "why": "Publicul 18-24 e între cursuri și joburi de vară, iar joi prinde bine un sketch scurt la prânz."
+      "from": "19:00",
+      "to": "21:00",
+      "why": "Publicul de 18–24 ani poate avea timp după cursuri, iar sketch-urile despre examene se potrivesc serii de joi."
+    },
+    {
+      "day": "fri",
+      "from": "17:00",
+      "to": "19:00",
+      "why": "Prima zi la un job de vară apare în postările lui Matei, iar vineri după-amiază poate prinde începutul timpului liber."
     },
     {
       "day": "sat",
-      "from": "18:00",
-      "to": "20:00",
-      "why": "București, Cluj și Constanța ies spre festivaluri, iar sâmbăta se potrivește cu energia de seară."
-    },
-    {
-      "day": "sun",
       "from": "20:00",
       "to": "22:00",
-      "why": "„Prima zi la primul job de vară” cere un slot de duminică seara, când se pregătește săptămâna."
+      "why": "Sezonul festivalurilor se apropie, iar sâmbătă seara poate fi un moment firesc pentru un video despre planuri de ieșit."
     }
   ]
 }

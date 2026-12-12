@@ -1,27 +1,27 @@
 {
   "key": "off_seed_brumela_maria",
-  "promptVersion": "2026-12-13.p2",
+  "promptVersion": "2026-12-13.p3",
   "inputHash": "c38bfd1e2fa3ef18913c6655911fd6c8",
-  "savedAt": "2026-12-12T20:51:58.700Z",
+  "savedAt": "2026-12-12T22:33:06.494Z",
   "source": "ai",
   "windows": [
     {
       "day": "sun",
-      "from": "18:00",
-      "to": "20:00",
-      "why": "She posts \"Rutina mea de duminică seara\" and a serum fits that calm evening skincare slot."
+      "from": "19:00",
+      "to": "21:00",
+      "why": "Her Sunday evening mask-and-planner routine makes this a natural time for a skincare reel."
     },
     {
       "day": "wed",
-      "from": "19:00",
-      "to": "21:00",
-      "why": "The brief wants women 22-35 in Bucharest and Cluj, who can catch a skincare reel after work."
+      "from": "20:00",
+      "to": "22:00",
+      "why": "Women aged 22–35 in Bucharest and Cluj may have time to watch after a midweek workday."
     },
     {
       "day": "sat",
       "from": "10:00",
       "to": "12:00",
-      "why": "Beauty and lifestyle from București suits a weekend morning when a routine reel feels natural."
+      "why": "Her weekend-routine niche fits a Saturday morning, when viewers may have time for a beauty reel."
     }
   ]
 }

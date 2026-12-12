@@ -24,8 +24,8 @@ const input: PostingInput = {
   profile: { name: "Ada Solc", kind: "creator", niches: ["fitness"], city: "Cluj", bio: "Student. Gym at 6 in the morning.", captions: ["Coffee, then the gym."] },
 };
 
-const window = (over: Partial<PostingWindow> = {}): PostingWindow => ({ day: "mon", from: "18:00", to: "20:00", why: "Students finish classes by early evening, so Monday after six fits.", ...over });
-const three = [window(), window({ day: "wed", why: "The brief names 18 to 24 year olds, who are free midweek evenings." }), window({ day: "sat", from: "11:00", to: "13:00", why: "She trains early, so a late Saturday morning post sits next to her routine." })];
+const window = (over: Partial<PostingWindow> = {}): PostingWindow => ({ day: "mon", from: "18:00", to: "20:00", why: "Students usually finish classes by early evening, so Monday after six fits.", ...over });
+const three = [window(), window({ day: "wed", why: "The brief names 18 to 24 year olds, who can be free midweek evenings." }), window({ day: "sat", from: "11:00", to: "13:00", why: "She trains early, so a late Saturday morning post sits next to her routine." })];
 
 const liveAi = (steps: FakeStep[]) => {
   const adapter = fakeAdapter(steps);
@@ -71,12 +71,34 @@ describe("the guards of a posting-time answer", () => {
     }
   });
 
+  it("refuses a reason that states what an audience does as a fact, and keeps one that says it as likely", () => {
+    for (const why of [
+      "Publicul 18-24 din București, Cluj și Constanța intră pe TikTok după ziua de lucru sau facultate.",
+      "Studenții din Iași comandă după cursuri, iar clipul se potrivește seara, lângă mâncare.",
+      "„Piesa nouă iese vineri” leagă lansarea de weekend, iar duminica seara merge bine pentru publicul care stă pe TikTok.",
+      "Women 22-35 in Bucharest and Cluj unwind after work, so a skincare reel fits Tuesday evening.",
+      "Bucharest food reviews fit a Thursday dinner scroll, when people plan where to eat.",
+    ]) {
+      expect(windowProblem(window({ why })), why).toBe("the reason states an audience habit as a fact");
+    }
+    for (const why of [
+      "Publicul 18-24 din București poate urmări TikTok seara, după ziua de lucru sau facultate.",
+      "Studenții din Iași comandă de obicei după cursuri, iar clipul se potrivește seara.",
+      "Women 22-35 in Bucharest and Cluj can fit skincare content after work, so Tuesday evening feels natural.",
+      // No audience named: the creator's own day is in the input, and may be said plainly.
+      "„Backstage la concertul din Cluj” arată viața de scenă, iar sâmbăta la prânz se leagă de pregătirile de festival.",
+      "She trains early, so a late Saturday morning post sits next to her routine.",
+    ]) {
+      expect(windowProblem(window({ why })), why).toBeNull();
+    }
+  });
+
   it("refuses a window that is too short or too long, a banned word, and marks that do not belong", () => {
     expect(windowProblem(window({ to: "18:30" }))).toMatch(/minutes long/);
     expect(windowProblem(window({ from: "10:00", to: "20:00" }))).toMatch(/minutes long/);
     expect(windowProblem(window({ to: "17:00" }))).toMatch(/minutes long/);
     expect(windowProblem(window({ why: "This is the best time for a viral post about energy drinks." }))).toBe("the reason carries a banned word");
-    expect(windowProblem(window({ why: "Students are free after six, so post then!" }))).toBe("the reason carries a mark that is not allowed");
+    expect(windowProblem(window({ why: "Students can be free after six, so post then!" }))).toBe("the reason carries a mark that is not allowed");
     expect(windowProblem(window({ why: "Too short" }))).toMatch(/characters long/);
   });
 
@@ -110,6 +132,7 @@ describe("the request", () => {
     const request = postingRequest(input);
     expect(request.task).toBe("posting_times");
     expect(request.system).toContain("What you do not have: any audience data.");
+    expect(request.system).toContain("say it as likely and never as a fact");
     expect(request.user).toContain("Platform: TikTok.");
     expect(request.user).toContain("Gym at 6 in the morning.");
     expect(request.user).toContain("Audience 18-24");

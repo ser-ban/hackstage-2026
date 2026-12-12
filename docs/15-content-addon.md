@@ -1631,8 +1631,11 @@ It is a suggestion, never a measurement: the build has no audience data. The ord
 The guards (`server/posting/guards.ts`) judge each window on its own: two hours give or take one,
 a reason of 12 to 140 characters, no banned word, no `!`, `?`, `#` or emoji, nothing that reads
 as a measurement (data, statistics, studies, an algorithm, peak hours, percentages, "most
-active", engagement), and nothing that speaks as the creator or to the reader outside quotation
-marks. A bad or repeated window is dropped; fewer than two good ones and the rule of thumb answers.
+active", engagement), nothing that speaks as the creator or to the reader outside quotation
+marks, and nothing that states what an audience does as a fact: a reason that names an audience
+(the public, followers, students, people, an age range) has to carry a word of likelihood ("can",
+"may", "usually"; "poate", "pot", "de obicei"). The prompt asks for the same. A bad or repeated
+window is dropped; fewer than two good ones and the rule of thumb answers.
 
 What the screen says. Under a model answer each reason carries the AI mark and the note reads
 "Suggested by AI from the profile and the brief. Not measured: this demo has no audience data."
@@ -1641,8 +1644,9 @@ Under the rule of thumb there is no AI mark and the note reads "A general rule o
 
 The samples. 17 files, one per accepted offer of the seed, written by `server/posting/warm.ts`
 from the app's own model call. A sample is written only when the answer passed the guards whole;
-nothing in a sample is hand-written or repaired. Every result was read before it was kept and
-one was made again. An offer accepted on the stage has no sample: with the model live it gets a
+nothing in a sample is hand-written or repaired. Every result was read before it was kept. All
+17 were made again on 13 Dec with the rule about audience habits (QA round 4, Q4-38: some saved
+reasons stated a habit of the audience as a fact); one offer needed a second try. An offer accepted on the stage has no sample: with the model live it gets a
 call, in cache mode it gets the rule of thumb.
 
 **Formats used most.** The DNA promises "trending ideas and templates". The build has no trend

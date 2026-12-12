@@ -50,6 +50,30 @@ export function speaksInPerson(why: string): boolean {
   return ENGLISH_I.test(own) || PERSON_PATTERNS.some((pattern) => pattern.test(plain));
 }
 
+// A reason must not state what an audience does as a fact: nothing here is measured, so a habit of
+// "the audience", "students" or "women 22-35" is a likelihood. A reason that names such a group has
+// to carry a word that says so ("can", "usually", "poate", "de obicei"). Words quoted from a caption
+// are left alone. Checked on the normalised text, so the Romanian forms are plain.
+const AUDIENCE_PATTERNS = [
+  /\b(public(ul|ului)?|audient[a-z]*|urmaritor[a-z]*|fani(i|lor)?|spectator[a-z]*|lumea|oameni(i|lor)?)\b/,
+  /\b(studenti(i|lor)?|studentele(lor)?|elevi(i|lor)?|tineri(i|lor)?|adolescenti(i|lor)?|incepatori(i|lor)?|baieti(i|lor)?|fete(le|lor)?|femei(le|lor)?|barbati(i|lor)?|parinti(i|lor)?)\b/,
+  /\b(audience|followers|fans|viewers|people|students|teens|teenagers|beginners|women|men|girls|boys|guys|parents|travelers|travellers|commuters|crowd)\b/,
+  // An age range, as a brief names its audience: "18-24", "22 to 35".
+  /\b[1-6]\d\s?(-|–|to|la)\s?[1-6]\d\b(?!:)/,
+];
+const HEDGE_PATTERNS = [
+  /\b(poate|pot|putea|probabil|adesea|deseori|uneori|tinde|tind)\b/,
+  /\bde (obicei|regula)\b/,
+  /\b(s-)?ar\b/,
+  /\b(may|might|can|could|would|usually|often|likely|probably|typically|tend|tends)\b/,
+];
+
+/** True when a reason names an audience and says what it does with no word of likelihood. */
+export function statesAudienceHabit(why: string): boolean {
+  const plain = normalizeText(why.replace(QUOTED, " "));
+  return AUDIENCE_PATTERNS.some((pattern) => pattern.test(plain)) && !HEDGE_PATTERNS.some((pattern) => pattern.test(plain));
+}
+
 const minutes = (clock: string) => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5));
 
 /** Why one window cannot be shown, or null. */
@@ -63,6 +87,7 @@ export function windowProblem(window: PostingWindow): string | null {
   const plain = normalizeText(why);
   if (MEASUREMENT_PATTERNS.some((pattern) => pattern.test(plain))) return "the reason reads as a measurement";
   if (speaksInPerson(why)) return "the reason speaks as the creator or to the reader";
+  if (statesAudienceHabit(why)) return "the reason states an audience habit as a fact";
   return null;
 }
 

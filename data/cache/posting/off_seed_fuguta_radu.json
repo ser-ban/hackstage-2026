@@ -1,27 +1,27 @@
 {
   "key": "off_seed_fuguta_radu",
-  "promptVersion": "2026-12-13.p2",
+  "promptVersion": "2026-12-13.p3",
   "inputHash": "ad1c0674388dc72394a00f84e61c8944",
-  "savedAt": "2026-12-12T20:51:49.669Z",
+  "savedAt": "2026-12-12T22:32:55.638Z",
   "source": "ai",
   "windows": [
     {
-      "day": "mon",
-      "from": "18:00",
-      "to": "20:00",
-      "why": "Studenții din Iași comandă după cursuri, iar clipul se potrivește seara, lângă mâncare."
-    },
-    {
-      "day": "wed",
+      "day": "tue",
       "from": "12:00",
       "to": "14:00",
-      "why": "„Hai la Piața Nicolina cu 50 de lei” arată prânzul ieftin, bun pentru pauza de la mijlocul săptămânii."
+      "why": "Prețurile de student din Iași se potrivesc cu o pauză de prânz, când studenții pot urmări TikTok."
     },
     {
-      "day": "sun",
+      "day": "thu",
       "from": "19:00",
       "to": "21:00",
-      "why": "„Shaorma de la 11 noaptea” arată pofta de seară, când un clip de livrare stă firesc pe TikTok."
+      "why": "Testele de street food din Iași se potrivesc cu seara, când studenții pot căuta ceva de mâncare."
+    },
+    {
+      "day": "sat",
+      "from": "21:00",
+      "to": "23:00",
+      "why": "Shaorma de la 11 noaptea arată că Radu explorează mâncarea târziu, când studenții pot sta pe TikTok."
     }
   ]
 }
