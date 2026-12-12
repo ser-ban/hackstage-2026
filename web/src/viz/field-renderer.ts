@@ -8,6 +8,9 @@
 //          a patch of the surface), a ring runs round it, and a round lens travels over the dots and
 //          enlarges what is under it. While ranking the candidates leave the globe for the ring, and
 //          the lens is the attention: it rests on one candidate at a time and names it in a tag.
+//          The find: when the candidates arrive the whole face is under the lens for a moment, their
+//          dots light up, and one after another each becomes its monogram circle and is brought to
+//          the ring. Every circle is a real candidate; the order they leave in is choreography.
 //          The lens only enlarges; it never marks a dot as found. No text is drawn on the sphere.
 //          Geometry in globe-layout.ts, from the public mathematics only; levels 1 and 2 are unchanged.
 //
@@ -39,7 +42,7 @@ import {
   type FieldLayout,
   type StageGeometry,
 } from './field-layout';
-import { globeMatrix, globeRadii, layoutGlobe, lensWarp, RING_GAP, type GlobeLayout } from './globe-layout';
+import { avatarRadius, globeMatrix, globeRadii, layoutGlobe, lensWarp, RING_GAP, type GlobeLayout } from './globe-layout';
 import type { MatchFieldStatus } from './match-run';
 
 export interface FieldScene {
@@ -90,6 +93,10 @@ interface NodeState {
   /** A non-winner that has returned to its place in the field. */
   back: boolean;
   sprite: HTMLCanvasElement | null;
+  /** Level 3: when this candidate leaves the globe, ms after the candidates arrive. */
+  delay: number;
+  /** How far it is from its dot (0) to its place on the orbit (1), in this frame. */
+  k: number;
 }
 
 const TAU = Math.PI * 2;
@@ -128,8 +135,10 @@ const PERSPECTIVE = 0.08;
 const DEPTH_STEPS = 5;
 const DEPTH_ALPHA = [0.3, 0.38, 0.56, 0.78, 0.96];
 const DEPTH_SCALE = [0.84, 0.9, 0.97, 1.04, 1.1];
-const SKIP = 255;
-const LENS_MAX = 640;
+const LENS_MAX = 2048;
+// The find: the candidates leave the globe one after another, in the server's order.
+const FOUND_STAGGER_MS = 320;
+const FOUND_FLIGHT_MS = 380;
 const LENS_ZOOM = 1.6;
 const LENS_GROW = 0.9;
 const LENS_NODE_R = 26;
@@ -236,6 +245,8 @@ export class FieldRenderer {
   private pointerY = 0;
   private pointerOn = false;
   private labelH = LABEL_H;
+  /** Radius of a candidate's monogram circle on the orbit; 0 when candidates are plain nodes. */
+  private avatarR = 0;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -380,7 +391,7 @@ export class FieldRenderer {
       }
       if (scene.status === 'resolved') {
         // Props may arrive in any order: resolved without a ranking phase shows the nodes already gathered.
-        if (prev.status !== 'ranking') this.rankAt = now - ARRIVE_MS;
+        if (prev.status !== 'ranking') this.rankAt = now - ARRIVE_MS - FOUND_STAGGER_MS;
         this.resolveAt = now;
       }
       // An error (or a cancel) in the middle of ranking: the candidates travel back, they do not vanish.
@@ -447,6 +458,8 @@ export class FieldRenderer {
     this.ctx.font = LABEL_FONT;
     // From level 2 consecutive candidates sit far apart on the orbit; level 1 keeps them side by side.
     const stride = this.level >= 2 ? orbitStride(list.length) : 1;
+    this.avatarR = this.level >= 3 ? avatarRadius(list.length, this.geo.rx, this.geo.ry) : 0;
+    const stagger = this.level >= 3 && list.length > 1 ? FOUND_STAGGER_MS / (list.length - 1) : 0;
     this.nodes = list.map((c, i) => {
       const fi = layout ? (layout.index.get(c.id) ?? -1) : globe ? (globe.index.get(c.id) ?? -1) : -1;
       if (fi >= 0) this.isCand[fi] = 1;
@@ -469,6 +482,8 @@ export class FieldRenderer {
         order: -1,
         back: false,
         sprite: this.makeSprite(c),
+        delay: i * stagger,
+        k: 0,
       };
       if (!this.byId.has(c.id)) this.byId.set(c.id, node);
       return node;
@@ -625,12 +640,15 @@ export class FieldRenderer {
         node.restR = (this.globe ? this.globe.r[node.fi] : 0) * DEPTH_SCALE[level];
         node.restAlpha = DEPTH_ALPHA[level] * QUIET_AS_BRIGHT;
       }
+      // Level 3: each candidate leaves in its turn. Levels 1 and 2: all together.
+      const kin = globeLevel ? easeStage((now - this.rankAt - node.delay) / FOUND_FLIGHT_MS) : kIn;
+      node.k = kin;
       const a = orbitAngleAt(this.orbit, node.slot + this.spin);
       const ox = cx + Math.cos(a) * rx;
       const oy = cy + Math.sin(a) * ry;
       if (leaving) {
-        const hx = node.sx + (ox - node.sx) * kIn;
-        const hy = node.sy + (oy - node.sy) * kIn;
+        const hx = node.sx + (ox - node.sx) * kin;
+        const hy = node.sy + (oy - node.sy) * kin;
         node.x = hx + (node.sx - hx) * kLeave;
         node.y = hy + (node.sy - hy) * kLeave;
       } else if (resolved && node.order < 0) {
@@ -641,8 +659,8 @@ export class FieldRenderer {
           if (node.fi >= 0) this.isCand[node.fi] = 0; // an ordinary dot again
         }
       } else {
-        node.x = node.sx + (ox - node.sx) * kIn;
-        node.y = node.sy + (oy - node.sy) * kIn;
+        node.x = node.sx + (ox - node.sx) * kin;
+        node.y = node.sy + (oy - node.sy) * kin;
       }
     }
 
@@ -686,7 +704,9 @@ export class FieldRenderer {
       }
     }
 
-    // Plain candidate nodes, bright.
+    // Plain candidate nodes, bright. On level 3 each is its monogram: a small circle, found on the
+    // globe and brought to the ring.
+    const avatarR = this.avatarR;
     ctx.fillStyle = this.colors.bright;
     for (let n = 0; n < this.nodes.length; n += 1) {
       const node = this.nodes[n];
@@ -694,18 +714,23 @@ export class FieldRenderer {
       // Once the result is in, a winner is never a plain dot: it is drawn with the winners below.
       const isWinner = resolved && node.order >= 0;
       if (isWinner) continue;
-      let r = node.restR + (node.nodeR - node.restR) * kIn;
+      const full = avatarR > 0 ? avatarR : node.nodeR;
+      let r = node.restR + (full - node.restR) * node.k;
       let alpha = 1;
       if (leaving) {
         r += (node.restR - r) * kLeave;
         alpha = node.fi >= 0 ? 1 + (node.restAlpha * restDim - 1) * kLeave : 1 - kLeave;
       } else if (resolved) {
-        r = node.nodeR + (node.restR - node.nodeR) * kOut;
+        r = full + (node.restR - full) * kOut;
         const rest = globeLevel ? node.restAlpha * restDim : DIM_ALPHA;
         alpha = node.fi >= 0 ? 1 + (rest - 1) * kOut : 1 - kOut; // not a dot of the field: it leaves
       }
       if (r <= 0 || alpha <= 0) continue;
       ctx.globalAlpha = alpha;
+      if (avatarR > 0 && node.sprite && r >= 4) {
+        ctx.drawImage(node.sprite, node.x - r, node.y - r, r * 2, r * 2);
+        continue;
+      }
       ctx.beginPath();
       ctx.arc(node.x, node.y, r, 0, TAU);
       ctx.fill();
@@ -726,7 +751,8 @@ export class FieldRenderer {
     // The candidate under attention: monogram, white ring, handle. Never the accent.
     if (focus) {
       const g = easeStage((now - this.focusAt) / 150);
-      const r = focus.nodeR + (FOCUS_R - focus.nodeR) * g;
+      const from = avatarR > 0 ? avatarR : focus.nodeR;
+      const r = from + (FOCUS_R - from) * g;
       ctx.globalAlpha = 1;
       this.disc(focus, r);
       // Level 3: the lens is the ring round the candidate under attention.
@@ -751,7 +777,7 @@ export class FieldRenderer {
             this.trail[k] = null;
             continue;
           }
-          if (!this.placeLabel(node, node.nodeR + 2, false)) {
+          if (!this.placeLabel(node, (avatarR > 0 ? avatarR : node.nodeR) + 2, false)) {
             this.trail[k] = null; // it would overlap: it goes, and does not come back
             continue;
           }
@@ -772,7 +798,8 @@ export class FieldRenderer {
         if (resolvedRole(node.order, winnerCount, now - this.resolveAt) === 'chosen') {
           // Chosen, not yet locked: already its monogram, with a neutral ring and link. The accent comes with the lock.
           const g = easeStage((now - this.resolveAt) / 150);
-          const rc = node.nodeR + (WINNER_R - node.nodeR) * g;
+          const from = avatarR > 0 ? avatarR : node.nodeR;
+          const rc = from + (WINNER_R - from) * g;
           ctx.strokeStyle = this.colors.bright;
           if (this.step < 2) {
             ctx.globalAlpha = 0.4;
@@ -1048,9 +1075,10 @@ export class FieldRenderer {
       ty = focus.y;
       tr = LENS_NODE_R;
       tau = 55;
-    } else if (status === 'ranking') {
-      tr = roam * 0.8;
-      tau = 160;
+    } else if (status === 'ranking' && this.nodes.length > 0 && now - this.rankAt < ARRIVE_MS) {
+      // The find: for a moment the whole face is under the lens, and the candidates leave from under it.
+      tr = R + 8;
+      tau = 90;
     } else if (status === 'parsing') {
       // The search: a steady sweep over the whole face. It never dwells on a dot: nothing is known yet.
       const a = ((now - this.parseAt) / SWEEP_MS) * TAU - Math.PI / 2;
@@ -1058,7 +1086,7 @@ export class FieldRenderer {
       tx = cx + Math.cos(a) * reach;
       ty = cy + Math.sin(a) * reach;
       tau = 110;
-    } else if (this.pointerOn && this.pointerY < this.geo.stageH) {
+    } else if ((status === 'idle' || status === 'error') && this.pointerOn && this.pointerY < this.geo.stageH) {
       // At rest the lens answers the pointer.
       tx = this.pointerX;
       ty = this.pointerY;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FieldTuple } from '@shared/contracts';
 import { stageGeometry } from './field-layout';
-import { globeMatrix, globeRadii, layoutGlobe, lensWarp, RING_GAP } from './globe-layout';
+import { avatarRadius, globeMatrix, globeRadii, layoutGlobe, lensWarp, RING_GAP } from './globe-layout';
 
 function field(count: number, lanes: 'roster' | 'both' = 'roster'): FieldTuple[] {
   return Array.from({ length: count }, (_, i) => [`tiktok:h${i}`, i % 25, 1, 4_000 + i * 2_500, lanes === 'both' && i % 3 === 0 ? 1 : 0]);
@@ -92,6 +92,20 @@ describe('globe layout (level 3 of the Field)', () => {
       expect(gathered).toBeLessThanOrEqual(rest);
       expect(gathered).toBeLessThan(Math.min(geo.rx, geo.ry));
     }
+  });
+
+  it('gives each candidate a monogram circle that fits the orbit, or none when it would be too small', () => {
+    const wide = stageGeometry(960, 540, 104);
+    expect(avatarRadius(8, wide.rx, wide.ry)).toBe(12);
+    const r40 = avatarRadius(40, wide.rx, wide.ry);
+    expect(r40).toBeGreaterThanOrEqual(7);
+    expect(r40).toBeLessThanOrEqual(12);
+    // Forty circles side by side are not longer than the orbit.
+    const perimeter = Math.PI * (3 * (wide.rx + wide.ry) - Math.sqrt((3 * wide.rx + wide.ry) * (wide.rx + 3 * wide.ry)));
+    expect(40 * 2 * r40).toBeLessThan(perimeter);
+    const small = stageGeometry(320, 240, 104);
+    expect(avatarRadius(40, small.rx, small.ry)).toBe(0);
+    expect(avatarRadius(0, wide.rx, wide.ry)).toBe(0);
   });
 
   it('magnifies without tearing: the lens keeps its centre and rim, and never flips the order of points', () => {

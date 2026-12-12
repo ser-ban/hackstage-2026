@@ -168,6 +168,18 @@ export function globeRadii(geo: StageGeometry, width: number): GlobeRadii {
 }
 
 /**
+ * Radius of a candidate's monogram circle on the orbit, CSS px: up to 12 when there is room, less
+ * when the orbit is crowded, and 0 when the circle would be too small to tell apart (the candidate
+ * is then a plain node, as on levels 1 and 2).
+ */
+export function avatarRadius(count: number, rx: number, ry: number): number {
+  if (count <= 0) return 0;
+  const perimeter = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
+  const r = Math.min(12, (perimeter / count) * 0.38);
+  return r >= 7 ? r : 0;
+}
+
+/**
  * The magnifier. A point at fraction `u` of the lens radius (0 centre, 1 rim) is drawn at the
  * returned fraction: the centre and the rim stay where they are, the middle spreads by `m`
  * (1 = no lens, at most 2 so the order of points never flips).
