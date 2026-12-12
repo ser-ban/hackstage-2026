@@ -1,0 +1,82 @@
+{
+  "key": "off_seed_miau_gabriel",
+  "promptVersion": "2026-12-12.c6",
+  "inputHash": "f1781e41312a6bb797bc57cfa518fd8b",
+  "savedAt": "2026-12-12T17:42:31.096Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "pov",
+      "title": "Eticheta, pe îndelete",
+      "hook": "Gabriel Hanganu răsucește punga și caută lista de ingrediente.",
+      "beats": [
+        "Degetul lui Gabriel Hanganu urmărește lista de ingrediente",
+        "El citește procentele de pe ambalaj cu voce joasă",
+        "Mâna lui pune punga lângă bolul pisicii"
+      ],
+      "onScreenText": [
+        "ce citesc pe etichetă",
+        "prima dată: ingredientele"
+      ],
+      "caption": "Îmi place să citesc etichetele înainte să aleg hrana pisicii. Tu ce cauți prima dată? #MiauBun #ad",
+      "sound": "ambient de casă, ritm lent și liniștit",
+      "whyItFits": "Gabriel Hanganu are în bio recenzii de hrană și în caption 2 explică cum citește eticheta unei hrane pentru pisici.",
+      "voiceover": [
+        "Stai, vreau să văd ce scrie aici.",
+        "Miau Bun intră și el în comparația mea.",
+        "Tu ce verifici prima dată pe etichetă?"
+      ],
+      "previewable": true
+    },
+    {
+      "id": "k2",
+      "format": "product_in_hand",
+      "title": "Bolul de dimineață",
+      "hook": "Gabriel Hanganu umple bolul de dimineață, iar pisica vine în fugă.",
+      "beats": [
+        "Mâna lui Gabriel Hanganu deschide punga lângă bolul de dimineață",
+        "Toarnă hrana uscată în bol",
+        "Pisica vine în fugă la bol"
+      ],
+      "onScreenText": [
+        "rutina mea începe cu eticheta",
+        "ingrediente, apoi bolul"
+      ],
+      "caption": "Recunosc, mă uit la etichetă chiar și când mă grăbesc dimineața. #MiauBun #ad",
+      "sound": "ambient de dimineață, tempo lent și cald",
+      "whyItFits": "Bio-ul lui Gabriel Hanganu spune că face recenzii de hrană pentru pisici și citește etichetele.",
+      "voiceover": [
+        "Dimineața, lista de ingrediente mă prinde iar.",
+        "Am pus Miau Bun în rutina de acasă.",
+        "Eu citesc eticheta înainte să umplu bolul."
+      ],
+      "previewable": true
+    },
+    {
+      "id": "k3",
+      "format": "talk_to_camera",
+      "title": "Ce verific înainte să aleg",
+      "hook": "Gabriel Hanganu ridică ambalajul spre cameră și arată eticheta.",
+      "beats": [
+        "Gabriel Hanganu se așază lângă masa unde ține hrana",
+        "El arată cu degetul lista de ingrediente de pe ambalaj",
+        "Întoarce ambalajul și citește procentele către cameră"
+      ],
+      "onScreenText": [
+        "ce verific înainte să aleg",
+        "ingrediente și procente"
+      ],
+      "caption": "La mine, alegerea începe cu lista de ingrediente și procentele. #MiauBun #ad",
+      "sound": "ambient de cameră, tempo mediu și calm",
+      "whyItFits": "Gabriel Hanganu scrie în bio despre ingrediente și procente, iar caption 1 compară mărci de hrană uscată.",
+      "voiceover": [
+        "Mă uit întâi la ingrediente, apoi la procente.",
+        "La Miau Bun, asta vreau să citesc atent.",
+        "Așa aleg eu hrana pentru pisica mea."
+      ],
+      "previewable": false
+    }
+  ],
+  "note": "The format, hook, beats of k2 were edited by hand to describe what the saved clip shows. Its spoken lines, on-screen texts and caption are the model's."
+}

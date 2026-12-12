@@ -55,6 +55,10 @@ export const SavedClipSchema = z.object({
    * clip plays with `audio` as before.
    */
   music: z.string().regex(/^[a-z0-9-]{1,40}\.(mp3|m4a|mp4)$/).optional(),
+  /** A small poster for a grid (about 360 px wide): a frame of the clip itself. */
+  thumb: z.string().regex(FILE_NAME).optional(),
+  /** The length of the clip in seconds, measured when it was filed. */
+  durationS: z.number().positive().optional(),
 });
 export type SavedClip = z.infer<typeof SavedClipSchema>;
 export const MediaManifestSchema = z.object({
@@ -117,6 +121,11 @@ export class SavedClips {
     return this.clips.find((clip) => clip.key === key && clip.conceptId === concept.id && clip.conceptHash === conceptHash(concept)) ?? null;
   }
 
+  /** Every saved clip that can be served, in the order of the manifest. */
+  all(): readonly SavedClip[] {
+    return this.clips;
+  }
+
   /** True when any clip is saved for this plan key. */
   hasKey(key: string): boolean {
     return this.clips.some((clip) => clip.key === key);
@@ -128,6 +137,6 @@ export class SavedClips {
   }
 
   has(file: string): boolean {
-    return this.staged.includes(file) || this.clips.some((clip) => clip.file === file || clip.poster === file || clip.audio === file);
+    return this.staged.includes(file) || this.clips.some((clip) => clip.file === file || clip.poster === file || clip.audio === file || clip.thumb === file);
   }
 }

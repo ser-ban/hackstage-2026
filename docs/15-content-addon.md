@@ -33,7 +33,9 @@ of templates, pricing of the add-on on screen, anything that claims a trend.
    (`pov`, `product_in_hand`, `before_after`, `text_overlay`), which the server marks
    `previewable: true`. A concept that puts the creator on camera has a generated preview, a
    talking clip, only for a creator with a face reference: a generated portrait of a fictional
-   profile, or a photo the person gave with consent (section 12). The lead chose option C for the pitch: a real Global Records
+   profile, or a photo the person gave with consent (section 12). A fictional profile of the
+   example roster that has no portrait yet is given one when the preview is first asked for
+   (section 19); a real account never is. The lead chose option C for the pitch: a real Global Records
    artist appears only on the Song studio screen (section 10), which has no deal, no offer and no
    price, and carries a fixed notice that the artist has not taken part. No concept there shows,
    quotes or imitates the artist; Art. 9 allows the artist's name and official material inside
@@ -975,19 +977,24 @@ and the record that says which one a creator agreed to.
 - **What is on file** is read from `data/media/` and cannot be set by a request. `faceOnFile` and
   `faceKind` come from the face references (`data/media/people/manifest.json`). `voiceOnFile`
   is true where a saved clip of one of the creator's deals is filed with a voice cloned from a
-  sample (`voice: "cloned"` in `data/media/manifest.json`). The talking pipeline has one voice
-  for every creator, the one of the environment, so no other creator has a voice of their own.
-  In the committed data that is one creator, TAVO.
+  sample (`voice: "cloned"` in `data/media/manifest.json`). In the committed data that is one
+  creator, TAVO. The stock voice each other creator has in `data/voices.json` (section 19) is a
+  placeholder, not their voice, and does not count.
 - **Whose record it is.** A creator on a manager's roster has the record the manager keeps. A
   creator with no manager holds their own: independents set their own level. The setting screen
   for them is not built; the endpoint takes `managerId=independent` on the PATCH.
-- **The seed**, `data/likeness.json`, in two lists that are kept apart. `independent`: Ada Solc,
-  who has a face reference, at `preview`. `roster`: one row for each of the 23 creators of the
-  label's roster (`mgr_label`). TAVO, the one with a face reference, starts at `preview`. Diana Albu (until
-  2027-06-30, not for gambling) and Dan Cârjă (until 2027-12-31, not for alcohol) start at
-  `licensed`. The other 20 start at `none`. Creators of the other manager and every other
-  independent creator have no row and read as `none`. A stored file written before a creator
-  joined the seed keeps what it holds, and that creator starts from the seed.
+- **The seed**, `data/likeness.json`, in two lists that are kept apart. `roster`: one row for
+  each creator a manager signed, the label's 23 first, then the agency's 8. `independent`: one
+  row for each of the 271 creators with no manager. Since 12 Dec, 19:40 every profile of the
+  example roster starts at `preview`, so the gate does not stand in the way of a demonstration:
+  all of them are fictional. Diana Albu (until 2027-06-30, not for gambling) and Dan Cârjă (until
+  2027-12-31, not for alcohol) stay at `licensed`. Exactly three start at `none`, one per kind of
+  manager, so the gate can be shown on purpose: Veda Lorin (`instagram:veda.lorin`, the label),
+  `instagram:controller.si.cafea` (the agency) and `instagram:anamaria.yoga.sibiu` (independent).
+  None of the three is in a saved sample shortlist; a test holds that. A stored file written
+  before a creator joined the seed keeps what it holds, and that creator starts from the seed:
+  a deployed volume that already holds the label's 23 rows keeps their old levels until
+  `POST /api/admin/reset`.
 - **The store**, `server/store/likeness.ts`: in memory, written to `<DATA_DIR>/likeness.json`
   when `DATA_DIR` is set and read back at boot, like the offers. `POST /api/admin/reset` puts
   every record back to the seed.
@@ -1200,3 +1207,201 @@ from one cause: the deployed image had no ffmpeg.
    and after.
 5. **Range requests** were already answered by the media route (206, and 416 past the end);
    nothing changed there.
+
+## 18. The gallery, and the clips of 12 Dec evening
+
+The owner asked for a demo with many more clips than the three of the stage. Fourteen were made
+and filed, each attached to an accepted deal of the seed, and one endpoint lists every saved clip.
+
+**The deals.** Fourteen rows at the end of `data/seed/offers.json`: `accepted`, outside
+`cmp_demo`, two to six days old. Creator, fit level, reason and price come from the saved sample
+shortlists (`data/cache/s01.json` and the others), so the stories connect; brand and brief are
+each sample's own. Five brands, fourteen creators, nano to macro, TikTok, Instagram and YouTube.
+Three are on the label's roster (Ștefan Zilnic, Kaiser Nord, Vlad Gherasim), two on the agency's
+(Matei Costache, Maria Vlădoiu), nine independent. An offers file on a deployed volume gains the
+new deals at the next boot (`OfferStore`); the stage offers a stage reset left out stay out.
+
+**The inbox.** The label's view gains three rows in its "Accepted" group, under TAVO, because
+they are older. "New" and "Waiting on brand" are as before. "Declined" now starts three rows
+lower. The agency's view gains two accepted rows, the independents' nine.
+
+**The plans.** `data/seed/content-plans.json` names each deal's concept. At boot and after every
+reset `seededPlan()` (`server/content/seed-plans.ts`) puts the plan in place: the saved run's
+three concepts, that concept approved, generated media allowed, the saved clip as the preview and
+`released: true`, so both sides see it without a click. A plan the offer already has is kept. The
+two stage deals are not in the file: their preview still starts unshared, which the stage shows.
+The saved runs were written by the text model (`warm.ts off_seed_...`). For eight faceless
+concepts the hook and beats were then edited by hand to describe what the clip shows, and for
+two of them the format as well (a concept the model wrote for the creator on camera, shown as
+hands only); one title was edited too. Each file's `note` says so. The spoken lines, on-screen
+texts and captions are the model's; three sets were written again after a read (`--words`), one
+of them because a line ended with "Count: 20 words.", which the guard now refuses.
+
+**The clips.** Faceless: a still from the product photo, then image-to-video, six seconds, 720 x
+1280, with a generated sound bed and no voice. Talking: a portrait from the profile's avatar
+(section 19), a still, a stock voice, the talking model, the camera drift. Every clip was looked
+at on six frames. Two faceless clips were made again: a wristband that changed its clasp while it
+was put on, and one that changed wrists. The place of a saved faceless clip was set by hand where
+the niche's own place did not fit the scene (a park, a doorway, a car), and the fixed sentences
+of the scene prompt that speak of "lettering and ring" were replaced for products that are not a
+can. Both are steps of the making, not of the product: a live preview still takes the place from
+`world.ts` and the sentences as they are.
+
+| Creator | Brand | Format | Kind | Voice (seed) | Video seed | Length | File |
+|---|---|---|---|---|---|---|---|
+| Ștefan Zilnic | ZMEU Energy | `product_in_hand` | faceless | none | 1322041257 | 6.0 s | `off_seed_zmeu_stefan-k3.mp4` |
+| Kaiser Nord | ZMEU Energy | `get_ready` | talking | Brian (47) | not returned | 6.6 s | `off_seed_zmeu_kaiser-k2.mp4` |
+| Matei Costache | ZMEU Energy | `get_ready` | talking | Will (7) | not returned | 9.3 s | `off_seed_zmeu_matei-k1.mp4` |
+| Radu Pe Bară | ZMEU Energy | `pov` | faceless | none | 177802727 | 6.0 s | `off_seed_zmeu_radu-k1.mp4` |
+| Maria Vlădoiu | Brumela | `pov` | faceless | none | 1671913884 | 6.0 s | `off_seed_brumela_maria-k2.mp4` |
+| Ștefania Runa | Brumela | `pov` | faceless | none | 1583863642 | 6.0 s | `off_seed_brumela_stefania-k2.mp4` |
+| Lucian Zamfirescu | Brumela | `product_in_hand` | faceless | none | 1642742077 | 6.0 s | `off_seed_brumela_lucian-k2.mp4` |
+| Radu Feraru | Fuguța | `pov` | faceless | none | 93598195 | 6.0 s | `off_seed_fuguta_radu-k1.mp4` |
+| Maria Spiridon | Fuguța | `get_ready` | talking | Sarah (11) | not returned | 8.3 s | `off_seed_fuguta_maria-k3.mp4` |
+| Cristina Mocanu | Fuguța | `talk_to_camera` | talking | Jessica (7) | not returned | 7.4 s | `off_seed_fuguta_cristina-k3.mp4` |
+| Mirabela Chirilă | Fuguța | `pov` | faceless | none | 381311757 | 6.0 s | `off_seed_fuguta_mirabela-k1.mp4` |
+| Vlad Gherasim | Larma Fest | `pov` | faceless | none | 1264726020 | 6.0 s | `off_seed_larma_vlad-k1.mp4` |
+| Rareș Zotescu | Larma Fest | `pov` | faceless | none | 351133257 | 6.0 s | `off_seed_larma_rares-k1.mp4` |
+| Gabriel Hanganu | Miau Bun | `product_in_hand` | faceless | none | 2137785455 | 6.0 s | `off_seed_miau_gabriel-k2.mp4` |
+
+Cost, by the prices of the routing table: a faceless clip about 0.60 USD of video (six seconds)
+and under one cent of sound; a talking clip 0.10 USD a second, so 0.66 to 0.93 USD. The whole
+batch: 12 image-to-video jobs (7.20 USD), 4 talking jobs (3.16 USD), 15 sound beds, 23 images,
+10 voice takes. Within the caps of the task (18 video jobs, 30 images, 16 voice takes).
+
+**Product photos.** `data/media/products/` gained one generated reference per new brand: a serum
+bottle (Brumela), a paper delivery bag with a round sticker (Fuguța), a pouch with the word MIAU
+(Miau Bun), a woven wristband (Larma Fest). Only the pouch carries lettering.
+
+**The files.** Every new clip is under 2 MB and plays from its first bytes. Each clip of the
+manifest, the older ones included, has a `thumb` (a JPEG 360 x 640, about 27 KB) and `durationS`.
+
+**The endpoint.** `GET /api/content/gallery?viewer=brand|manager` (`04-contracts.md`). Items come
+from the manifest; whose deal a clip belongs to is read from the seed, and what plays from the
+same code that answers a plan with a saved clip. The rules:
+
+- The manager is given every saved clip. The brand is given a deal's clip only when that deal's
+  plan holds exactly this preview, ready and shared. On a fresh seed that is the fourteen new
+  clips; the three clips of the stage deals appear for the brand as each is shared.
+- The studio clip and the consented clip belong to no deal and are in both lists.
+- `offerId` is null when the offer does not exist right now (the stage offers after a stage
+  reset): the clip is still described, without a link.
+- `labels` are the lines a page shows with the clip, in order, in the words of the content plan
+  page (a test compares them with `web/src/features/content/copy.ts`): "AI-generated preview.
+  Fictional example. Not published.", then "Fictional person. Generated face." for a talking
+  clip of a fictional profile, the line about the voice, "Background sound generated by AI." The
+  consented clip has "AI-generated preview. Not published." and its consent note.
+- Not guarded: as for every clip, the media route is open (section 15).
+
+`useGallery(viewer)` in `web/src/lib/gallery-hooks.ts` reads it. No page shows it yet.
+
+## 19. A likeness, a voice and a persona for every fictional creator (12 Dec, 19:40)
+
+Until now a talking preview worked for the creators with a committed portrait. Anyone else picked
+on stage got nothing. All 302 profiles of the example roster are fictional, so each can have a
+face and a voice of their own; none is made before it is needed.
+
+**Likeness on demand.** When a talking preview is started for a roster profile that has no face
+reference, the job makes one first (`server/content/portrait.ts`): one call to the image model,
+1024 x 1536, written from the profile: how the first name usually presents and the age band the
+bio implies (data, below), the niche, the place where their content happens as the background, a
+friendly resting expression. Nothing of the bio's text, the name or the handle reaches the image
+model. The plan stays `queued` while the portrait is made; no new status word was added. The
+portrait is then the creator's face reference like any other: the plan shows it, the still is
+made from it, and the next preview uses it again.
+
+- **Who.** Only a profile of the roster lane whose row is `synthetic` (`isFictionalRosterProfile`).
+  Never the index lane, never an id outside the roster, never the consented team member, never a
+  creator who already has a face reference. The consent gate comes first: a creator at `none`
+  gets 409 `consent_required` and no image call.
+- **Where it is kept.** `<DATA_DIR>/people/<creator id>.jpg` with a `manifest.json` of the same
+  shape as the repository's, `kind: "fictional"`, note "Fictional person. Generated face. Made
+  when a preview was first asked for, from the profile and its avatar as a loose reference."
+  Read at boot, so it survives a restart. Without `DATA_DIR` it lives in memory until the process
+  ends. Only `fictional` rows are read from that folder, and a row of the repository wins.
+  `POST /api/admin/reset` does not remove a made portrait: no runtime media is removed by a
+  reset, and a face that was shown once should not change at the next click.
+- **Consistency with the avatars.** The designer's branch shows a small face for every roster
+  profile (`web/src/ui/faces/`, an atlas of 96 px cells and a map). When that folder is in the
+  checkout and ffmpeg is in the runtime, `AvatarAtlas` cuts the creator's cell, draws it at 384
+  px and gives it to the image model as a loose reference ("the same person: the same hair, the
+  same age, the same complexion and the same face shape"). Tested on 12 Dec on seven creators by
+  looking at avatar and portrait side by side: the likeness held in all seven, a hat and
+  glasses included. So that is the method. Without the folder, or without ffmpeg, the portrait is
+  made from the profile alone (tests cover both). `AVATAR_ATLAS_DIR` names another folder with
+  the two files. Two things to know: the age in a portrait is the avatar's, which for some
+  profiles is not the age the bio implies (a student account with a face of forty), and the
+  avatars come from a face generator whose licence is not stated (that folder's README).
+- **Failure.** A portrait that fails fails the preview, which can be asked again; nothing is kept
+  from the failed try.
+- **What the plan says before the portrait exists.** The page offers a talking preview only for
+  a plan with a `faceReference`. So for a creator who can be given a face the manager's plan
+  carries `faceReference: { url, kind: "fictional", onDemand: true }`: the address the portrait
+  will have. Until it exists that address answers with the profile's avatar when the server has
+  the atlas, else 404; afterwards the same address is the portrait and `onDemand` is gone. The
+  brand's plan has no face reference before a preview is shared, as before. The likeness record
+  says `faceOnFile: false` until the portrait is made.
+
+**A voice for everyone.** `data/voices.json`, one row per roster profile: `{ voice, delivery,
+persona, subject, age }`. `voice` is a stock voice id, or `cloned` for the voice of the
+environment, which is TAVO's alone. No code picks a voice at run time: `Personas.stockVoice()`
+reads the file, and both pipelines send that id for the creator's deal. A stock voice is labelled
+a placeholder ("AI voice placeholder. The creator records the real one."), whatever the
+environment's voice is. `delivery` (two or three words) replaces the general style tag for the
+voice model that reads tags (the faceless voice-over); the talking voice reads no tags, so it is
+not sent there.
+
+- **Which voices.** One Romanian line was made with ten stock voices of the account, with the
+  talking settings and seed 47, and measured: length, pauses, and the loss of the provider's
+  forced alignment against the text (lower is closer to the words). Nobody listened.
+
+  | Voice | Length | Alignment loss | Kept |
+  |---|---|---|---|
+  | Will | 5.62 s | 0.378 | men, younger |
+  | Brian | 6.16 s | 0.397 | men, older |
+  | Chris | 5.80 s | 0.413 | men, younger |
+  | Jessica | 5.88 s | 0.419 | women, younger |
+  | Sarah | 6.53 s | 0.431 | women, younger |
+  | Matilda | 6.30 s | 0.431 | women, older |
+  | Liam | 6.87 s | 0.436 | no |
+  | Bill | 7.18 s | 0.444 | no |
+  | Ivy | 6.50 s | 0.493 | no |
+  | Alice | 6.69 s | 0.504 | no |
+
+- **Who gets which.** By presentation and age band (20s and 30s, or older), in turn through the
+  voices of the group, in roster order; then two neighbours of a saved sample shortlist that
+  would share a voice are moved apart. In the six saved shortlists no more than 4 of 42
+  neighbouring pairs share one. Fixed rows: TAVO (`cloned`), Ada Solc (the voice of her saved
+  clip, hers alone), and the four creators of the new talking clips.
+- **Presentation.** The designer's map records a cell per profile and nothing else, so `subject`
+  and `age` were read from the name and the bio by the text model, in the same call as the notes.
+
+**A persona note.** `persona` is one short line per creator on how they talk and what about
+("deadpan office sketches, slow banter, polite regional misunderstandings"). Written once by the
+cheap text model, 25 profiles a call (`server/content/warm-personas.ts`); 34 were read across the
+niches. A note with characters outside plain English is refused and asked for again (four rows
+came back with stray characters); one row, `instagram:slow.living.iasi`, was written by hand
+after four tries. The note goes into the user message of the plan prompt ("how they talk (write
+their spoken lines, on-screen texts and caption in this manner): ..."). The system prompt and the
+prompt version are unchanged, and a saved run does not depend on the note: the saved runs were
+written before it existed.
+
+**Retries.** The still, the voice and the submit of a video job are tried once more after 408,
+429 or 5xx, or when the connection failed before an answer (`fetchWithRetry`): 2.5 s later after
+a 429, 1.2 s otherwise. A job the provider accepted has answered 2xx and is never sent twice; a
+call that failed while it was being sent could in theory have been accepted, which the second
+try would double. A 403 (an account out of balance, seen twice on 12 Dec) is not tried again.
+The voice provider allows three calls at the same moment: that 429 is the one the retry is for.
+
+**Measured live** (a local server, real providers, three new deals, each plan written on the
+spot, the avatar atlas given through `AVATAR_ATLAS_DIR`):
+
+| Creator | Portrait | Scene | Still | Voice | Clip | Lighter file | Whole job | Voice: length, gap after the first line |
+|---|---|---|---|---|---|---|---|---|
+| Bunica Ioana (older, Matilda) | 13.1 s | 1.1 s | 17.1 s | 1.1 s | 53.2 s | 2.6 s | 90 s | 7.7 s, 0.36 s |
+| Andreea Lăcătuș (Sarah) | 11.3 s | 1.0 s | 10.7 s | 0.7 s | 74.2 s | 1.9 s | 102 s | 5.1 s, 0.33 s |
+| Vasile Filip (Will) | 10.9 s | 1.7 s | 13.2 s | 0.9 s | 49.6 s | 2.3 s | 81 s | 8.3 s, 0.94 s |
+
+All three finished at the first try, the portrait matched the avatar, and the six frames showed
+no warped face or product. The long gap in the third take is inside a first line of two
+sentences ("Eu comand repede. În teorie."), each of which is its own paragraph for the voice.

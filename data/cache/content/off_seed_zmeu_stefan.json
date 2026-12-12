@@ -1,0 +1,82 @@
+{
+  "key": "off_seed_zmeu_stefan",
+  "promptVersion": "2026-12-12.c6",
+  "inputHash": "508642e6de5583623691952c9297cd3f",
+  "savedAt": "2026-12-12T17:40:57.831Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "pov",
+      "title": "Înainte de setul greu",
+      "hook": "Ștefan Zilnic își strânge cureaua înainte de primul set.",
+      "beats": [
+        "Ștefan Zilnic își așază palmele pe bara încărcată",
+        "Deschide doza lângă bancă și ia o gură",
+        "Își fixează centura și începe seria"
+      ],
+      "onScreenText": [
+        "pov: ziua 47",
+        "azi trag de mine"
+      ],
+      "caption": "La ziua 47, uneori mă conving să mai fac o serie. #ZMEUEnergy #ad",
+      "sound": "hip-hop instrumental lent, cu ritm apăsat",
+      "whyItFits": "Ștefan Zilnic postează despre masă musculară și antrenamente; seria grea se leagă de vlogul lui zilnic.",
+      "voiceover": [
+        "Azi am venit cu bateria pe avarie.",
+        "Mi-am luat ZMEU Energy fără zahăr pentru seturile grele.",
+        "Hai să vedem dacă-mi iese seria."
+      ],
+      "previewable": true
+    },
+    {
+      "id": "k2",
+      "format": "day_in_life",
+      "title": "Masa de după antrenament",
+      "hook": "Ștefan Zilnic își pune masa pe cântar după sală.",
+      "beats": [
+        "Ștefan Zilnic cântărește mâncarea pe blatul din bucătărie",
+        "Toarnă băutura într-un pahar și așază farfuria",
+        "Notează masa în jurnalul alimentar"
+      ],
+      "onScreenText": [
+        "masa de azi",
+        "fără zahăr, pe gustul meu"
+      ],
+      "caption": "Încă îmi cântăresc mesele, chiar și când cred că le nimeresc din ochi. #ZMEUEnergy #ad",
+      "sound": "lo-fi hip-hop, tempo mediu, relaxat",
+      "whyItFits": "Ștefan Zilnic a postat ce mănâncă și cât cântărește la ziua 47, plus o zi de mâncare la 3200 kcal.",
+      "voiceover": [
+        "Am crezut că-mi iese masa din ochi.",
+        "Cu ZMEU Energy lângă farfurie, îmi țin rutina simplă.",
+        "Tu ce pui în farfurie azi?"
+      ],
+      "previewable": false
+    },
+    {
+      "id": "k3",
+      "format": "product_in_hand",
+      "title": "Geanta pentru sală",
+      "hook": "Ștefan Zilnic își face geanta de sală cu o seară înainte.",
+      "beats": [
+        "Mâinile lui Ștefan Zilnic împăturesc tricoul lângă geanta deschisă pe pat",
+        "Pune prosopul și doza în geantă",
+        "Trage fermoarul și ridică geanta de pe pat"
+      ],
+      "onScreenText": [
+        "checklist de sală",
+        "prosop, tricou, gata"
+      ],
+      "caption": "Îmi fac geanta de seara, că dimineața uit mereu ceva. #ZMEUEnergy #ad",
+      "sound": "pop instrumental, tempo alert, lejer",
+      "whyItFits": "Ștefan Zilnic face vloguri zilnice din sală, iar bio-ul lui urmărește masa musculară de la ziua 1 la 100.",
+      "voiceover": [
+        "Am uitat prosopul de prea multe ori.",
+        "În geantă pun și ZMEU Energy, pentru drumul spre sală.",
+        "Ce uiți tu mereu?"
+      ],
+      "previewable": true
+    }
+  ],
+  "note": "The format, hook, beats of k3 were edited by hand to describe what the saved clip shows. Its spoken lines, on-screen texts and caption are the model's."
+}

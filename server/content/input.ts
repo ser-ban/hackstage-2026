@@ -19,9 +19,15 @@ export interface ContentInput {
     bio: string;
     captions: string[];
   };
+  /**
+   * How this creator talks, from data/voices.json, when there is a note. A hint for the words the
+   * model writes in their name. Not part of what a saved run is tied to (saved-runs.ts): the
+   * saved runs were written before the notes existed.
+   */
+  persona?: string;
 }
 
-export function contentInputFor(offer: Offer, dataset: Dataset): ContentInput {
+export function contentInputFor(offer: Offer, dataset: Dataset, persona?: string | null): ContentInput {
   const row = dataset.byId.get(offer.creator.id)?.row;
   return {
     offerId: offer.id,
@@ -37,6 +43,7 @@ export function contentInputFor(offer: Offer, dataset: Dataset): ContentInput {
       bio: row?.bio ?? "",
       captions: row?.recentCaptions.slice(0, 3) ?? [],
     },
+    ...(persona ? { persona } : {}),
   };
 }
 

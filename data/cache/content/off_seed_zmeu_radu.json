@@ -1,0 +1,81 @@
+{
+  "key": "off_seed_zmeu_radu",
+  "promptVersion": "2026-12-12.c6",
+  "inputHash": "4b33364951ac2618d4a15fb6176bac65",
+  "savedAt": "2026-12-12T17:43:26.156Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "pov",
+      "title": "Pauza dintre seturi",
+      "hook": "Radu Pe Bară își șterge palmele și deschide ZMEU Energy.",
+      "beats": [
+        "Degetele lui Radu Pe Bară se strâng pe bara din parc",
+        "Radu Pe Bară bea din doză, cu mâinile în cadru",
+        "Palmele lui Radu Pe Bară revin pe bară"
+      ],
+      "onScreenText": [
+        "pov: încă una și gata",
+        "pauza mea de set"
+      ],
+      "caption": "Îmi place să-mi iau pauza scurtă și să mai încerc o dată. #ZMEUEnergy #ad",
+      "sound": "hip-hop instrumental lent, ritm constant, aer de antrenament",
+      "whyItFits": "Radu Pe Bară arată progresul spre prima tracțiune și antrenează începători în parcurile din Timișoara.",
+      "voiceover": [
+        "Credeam că pauza mea ține cât o respirație.",
+        "ZMEU Energy e fără zahăr, așa că-l iau între seturi.",
+        "Hai, mai încerc o tracțiune."
+      ],
+      "previewable": true
+    },
+    {
+      "id": "k2",
+      "format": "day_in_life",
+      "title": "Pregătirea pentru sesiunea de duminică",
+      "hook": "Radu Pe Bară își pune doza în geanta de antrenament.",
+      "beats": [
+        "Radu Pe Bară își leagă șireturile înainte să plece",
+        "Radu Pe Bară bea din doză după câteva tracțiuni",
+        "Radu Pe Bară își scutură mâinile și reia exercițiul"
+      ],
+      "onScreenText": [
+        "prima tracțiune începe aici",
+        "fiecare repetare contează"
+      ],
+      "caption": "Îmi amintesc cât de greu mi s-a părut prima încercare. #ZMEUEnergy #ad",
+      "sound": "lo-fi hip-hop, tempo mediu, stare calmă și concentrată",
+      "whyItFits": "Bio-ul lui Radu Pe Bară menționează sesiunea gratuită de duminică și progresul de la zero la prima tracțiune.",
+      "voiceover": [
+        "Am emoții când vin începătorii la bară.",
+        "Mi-am luat ZMEU Energy pentru pauza dintre încercări.",
+        "Fiecare începe de undeva."
+      ],
+      "previewable": false
+    },
+    {
+      "id": "k3",
+      "format": "talk_to_camera",
+      "title": "Bara din parc sau cea de acasă",
+      "hook": "Radu Pe Bară arată spre bara din parc și ridică din umeri.",
+      "beats": [
+        "Radu Pe Bară își fixează telefonul și intră în cadru",
+        "Radu Pe Bară vorbește despre alegerea barei pentru studenți",
+        "Radu Pe Bară deschide doza și ia o gură"
+      ],
+      "onScreenText": [
+        "acasă sau în parc?",
+        "eu aleg după chef"
+      ],
+      "caption": "Eu aleg bara după cât chef am să ies din casă. Tu ce alegi? #ZMEUEnergy #ad",
+      "sound": "beat electronic discret, tempo mediu, energie jucăușă",
+      "whyItFits": "O descriere a lui Radu Pe Bară compară bara din parc cu cea de acasă pentru studenți.",
+      "voiceover": [
+        "Bara de acasă câștigă la comoditate.",
+        "ZMEU Energy îl păstrez pentru zilele cu antrenament afară.",
+        "Tu unde prinzi mai ușor ritmul?"
+      ],
+      "previewable": false
+    }
+  ]
+}

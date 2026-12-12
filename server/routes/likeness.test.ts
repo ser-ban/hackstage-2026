@@ -47,14 +47,17 @@ describe("GET /api/likeness and PATCH /api/likeness/:creatorId", () => {
       updatedAt: "2026-12-12T12:40:00.000Z",
     });
     const count = (consent: string) => body.creators.filter((item) => item.consent === consent).length;
-    expect([count("preview"), count("licensed"), count("none")]).toEqual([1, 2, 20]);
-    expect(body.creators.filter((item) => item.faceOnFile || item.voiceOnFile).map((item) => item.creatorId)).toEqual([TAVO]);
+    expect([count("preview"), count("licensed"), count("none")]).toEqual([20, 2, 1]);
+    // What is on file: TAVO's portrait and voice, and the portrait of one more creator of the label.
+    expect(body.creators.filter((item) => item.faceOnFile || item.voiceOnFile).map((item) => item.creatorId)).toEqual([TAVO, "tiktok:kaiser.nord"]);
+    expect(body.creators.filter((item) => item.voiceOnFile).map((item) => item.creatorId)).toEqual([TAVO]);
     expect(res.payload).not.toMatch(/cents|rate|price|€|EUR/i);
-    // The label is the default; the other manager's roster has no records.
+    // The label is the default; the other manager's roster starts at preview too, with one creator at none.
     expect(LikenessRosterSchema.parse((await list("")).json()).managerId).toBe("mgr_label");
     const agency = LikenessRosterSchema.parse((await list("?managerId=mgr_agency")).json());
     expect(agency.creators).toHaveLength(8);
-    expect(agency.creators.every((item) => item.consent === "none" && item.updatedAt === null)).toBe(true);
+    expect(agency.creators.filter((item) => item.consent === "none").map((item) => item.creatorId)).toEqual(["instagram:controller.si.cafea"]);
+    expect(agency.creators.filter((item) => item.consent === "preview")).toHaveLength(7);
   });
 
   it("an unknown manager answers 400 invalid_request", async () => {
@@ -121,8 +124,9 @@ describe("GET /api/likeness and PATCH /api/likeness/:creatorId", () => {
     expect((await app.inject({ method: "POST", url: "/api/admin/reset" })).statusCode).toBe(200);
     const body = LikenessRosterSchema.parse((await list()).json());
     expect(body.creators[0]).toMatchObject({ consent: "preview", excluded: [], updatedAt: "2026-12-12T12:40:00.000Z" });
-    expect(body.creators.filter((item) => item.consent !== "none").map((item) => item.creatorId)).toEqual([TAVO, "instagram:kosmetika.diana.blu", "tiktok:ramasul.bun"]);
-    expect(LikenessRosterSchema.parse((await list("?managerId=mgr_agency")).json()).creators.every((item) => item.consent === "none")).toBe(true);
+    expect(body.creators.filter((item) => item.consent === "licensed").map((item) => item.creatorId)).toEqual(["instagram:kosmetika.diana.blu", "tiktok:ramasul.bun"]);
+    expect(body.creators.filter((item) => item.consent === "none").map((item) => item.creatorId)).toEqual(["instagram:veda.lorin"]);
+    expect(LikenessRosterSchema.parse((await list("?managerId=mgr_agency")).json()).creators.filter((item) => item.consent === "none")).toHaveLength(1);
   });
 });
 

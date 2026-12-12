@@ -210,7 +210,9 @@ describe("the product reference", () => {
     expect(zmeu).toMatchObject({ brand: "ZMEU Energy", file: "zmeu-energy.jpg" });
     expect(zmeu!.image.subarray(0, 2).equals(Buffer.from([0xff, 0xd8]))).toBe(true);
     expect(zmeu!.description).toMatch(/matte black/);
-    expect(products.find("Brumela")).toBeNull();
+    expect(products.find("Corvitta")).toBeNull();
+    // The sample brands of the gallery clips have a photo each.
+    for (const brand of ["Brumela", "Fuguța", "Miau Bun", "Larma Fest"]) expect(products.find(brand)?.image.subarray(0, 2).equals(Buffer.from([0xff, 0xd8])), brand).toBe(true);
     expect(new ProductReferences(null).find("ZMEU Energy")).toBeNull();
   });
 
@@ -616,12 +618,20 @@ describe("the committed clips of the stage examples", () => {
           // One concept is approved per plan: each clip of an offer is asked for on a fresh plan.
           await post("/api/admin/reset");
           const url = `/api/offers/${clip.key}/content-plan`;
-          await post(`${url}/actions`, { actor: "manager", type: "set_media_policy", mediaPolicy: "preview_allowed" });
-          await post(`${url}/actions`, { actor: "manager", type: "approve", conceptId: clip.conceptId });
-          const before = ContentPlanSchema.parse((await get(url)).json());
-          expect(before.preview.available, clip.file).toBe(true);
-          expect(before.productPhotoUrl).toBe("/api/media/product/zmeu-energy.jpg");
-          preview = ContentPlanSchema.parse((await post(`${url}/preview`, { actor: "manager" })).json()).preview;
+          const seeded = ContentPlanSchema.parse((await get(url)).json());
+          if (seeded.preview.status === "ready") {
+            // A deal of the gallery: the seed has its concept approved and its preview shared.
+            expect(seeded, clip.file).toMatchObject({ approvedConceptId: clip.conceptId, mediaPolicy: "preview_allowed", preview: { released: true } });
+            expect(seeded.productPhotoUrl, clip.file).toMatch(/^\/api\/media\/product\/[a-z-]+\.jpg$/);
+            preview = seeded.preview;
+          } else {
+            await post(`${url}/actions`, { actor: "manager", type: "set_media_policy", mediaPolicy: "preview_allowed" });
+            await post(`${url}/actions`, { actor: "manager", type: "approve", conceptId: clip.conceptId });
+            const before = ContentPlanSchema.parse((await get(url)).json());
+            expect(before.preview.available, clip.file).toBe(true);
+            expect(before.productPhotoUrl).toBe("/api/media/product/zmeu-energy.jpg");
+            preview = ContentPlanSchema.parse((await post(`${url}/preview`, { actor: "manager" })).json()).preview;
+          }
         } else {
           const lang = clip.key.split("_")[1];
           const studio = StudioPlanSchema.parse((await post("/api/studio/plan", { song: "Morenito", mood: "Latin pop, summer", lang, output: "preview_allowed" })).json());

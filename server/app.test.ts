@@ -186,27 +186,38 @@ describe("brief endpoints (plain-code matcher)", () => {
 });
 
 describe("offers", () => {
-  it("lists the 9 seeded offers, newest first, with the inbox and campaign filters", async () => {
+  it("lists the 23 seeded offers, newest first, with the inbox and campaign filters", async () => {
     const all = OffersResponseSchema.parse((await get("/api/offers")).json());
-    expect(all.offers).toHaveLength(9);
+    expect(all.offers).toHaveLength(23);
     const times = all.offers.map((o) => o.updatedAt);
     expect([...times].sort().reverse()).toEqual(times);
     const status = Object.fromEntries(all.offers.map((o) => [o.id, o.status]));
-    expect(status).toEqual({
+    // The nine offers the inbox and the stage script rely on, and the fourteen accepted deals of the gallery clips.
+    const gallery = all.offers.filter((o) => /^off_seed_(zmeu|brumela|fuguta|larma|miau)_/.test(o.id));
+    expect(gallery).toHaveLength(14);
+    expect(gallery.every((o) => o.status === "accepted" && o.campaignId !== "cmp_demo")).toBe(true);
+    expect(new Set(gallery.map((o) => o.creator.id)).size).toBe(14);
+    expect(new Set(gallery.map((o) => o.brand.name))).toEqual(new Set(["ZMEU Energy", "Brumela", "Fuguța", "Larma Fest", "Miau Bun"]));
+    // They were accepted days ago, so every one of them is older than the nine: the inbox opens as before.
+    const oldestOfNine = all.offers.filter((o) => !gallery.includes(o)).map((o) => o.createdAt).sort()[0];
+    expect(gallery.every((o) => o.updatedAt < oldestOfNine)).toBe(true);
+    expect(status).toMatchObject({
       off_demo_tavo: "accepted", off_demo_ada: "accepted", off_seed_diana: "sent", off_seed_blocul7: "viewed",
       off_seed_irina: "declined", off_seed_dani: "sent", off_seed_cosmin: "countered", off_seed_radu: "sent", off_seed_oana: "accepted",
     });
     const anchors = Object.fromEntries(all.offers.map((o) => [o.id, [o.anchorCents, o.anchorKind]]));
-    expect(anchors).toEqual({
+    expect(anchors).toMatchObject({
       off_demo_tavo: [400000, "rate_card"], off_demo_ada: [150000, "rate_card"], off_seed_diana: [310000, "rate_card"],
       off_seed_blocul7: [170000, "rate_card"], off_seed_irina: [180000, "rate_card"], off_seed_dani: [100000, "rate_card"],
       off_seed_cosmin: [220000, "rate_card"], off_seed_radu: [75000, "estimate"], off_seed_oana: [55000, "estimate"],
     });
     const ids = async (query: string) =>
       OffersResponseSchema.parse((await get(`/api/offers?${query}`)).json()).offers.map((o) => o.id).sort();
-    expect(await ids("inbox=mgr_label")).toEqual(["off_demo_tavo", "off_seed_blocul7", "off_seed_diana", "off_seed_irina"]);
-    expect(await ids("inbox=mgr_agency")).toEqual(["off_seed_cosmin", "off_seed_dani"]);
-    expect(await ids("inbox=independent")).toEqual(["off_demo_ada", "off_seed_oana", "off_seed_radu"]);
+    expect(await ids("inbox=mgr_label")).toEqual(["off_demo_tavo", "off_seed_blocul7", "off_seed_diana", "off_seed_irina", "off_seed_larma_vlad", "off_seed_zmeu_kaiser", "off_seed_zmeu_stefan"]);
+    expect(await ids("inbox=mgr_agency")).toEqual(["off_seed_brumela_maria", "off_seed_cosmin", "off_seed_dani", "off_seed_zmeu_matei"]);
+    const independent = await ids("inbox=independent");
+    expect(independent).toHaveLength(12);
+    expect(independent).toEqual(expect.arrayContaining(["off_demo_ada", "off_seed_oana", "off_seed_radu"]));
     expect(await ids("campaignId=cmp_demo")).toEqual(["off_demo_ada", "off_demo_tavo"]);
     expect(await ids("inbox=mgr_label&campaignId=cmp_demo")).toEqual(["off_demo_tavo"]);
     expect((await get("/api/offers?inbox=nobody")).statusCode).toBe(400);
@@ -365,13 +376,13 @@ describe("offers", () => {
 describe("admin", () => {
   it("reset restores the seed, in both forms", async () => {
     const stage = await post("/api/admin/reset", { includeDemoCampaign: false });
-    expect(stage.json()).toEqual({ ok: true, offers: 7 });
+    expect(stage.json()).toEqual({ ok: true, offers: 21 });
     expect(OffersResponseSchema.parse((await get("/api/offers?campaignId=cmp_demo")).json()).offers).toEqual([]);
     expect(DealDocumentsSchema.parse((await get("/api/campaigns/cmp_demo/deal")).json()).state).toBe("empty");
     const full = await post("/api/admin/reset");
-    expect(full.json()).toEqual({ ok: true, offers: 9 });
+    expect(full.json()).toEqual({ ok: true, offers: 23 });
     const emptyJson = await app.inject({ method: "POST", url: "/api/admin/reset", headers: { "content-type": "application/json" } });
-    expect(emptyJson.json()).toEqual({ ok: true, offers: 9 });
+    expect(emptyJson.json()).toEqual({ ok: true, offers: 23 });
     expect((await get("/api/offers/off_t1")).statusCode).toBe(404);
     expect(DealDocumentsSchema.parse((await get("/api/campaigns/cmp_demo/deal")).json())).toEqual(demoDeal);
   });
@@ -408,7 +419,7 @@ describe("admin", () => {
       const wrong = await guarded.inject({ method: "POST", url: "/api/admin/reset", headers: { "x-admin-token": "nope" } });
       expect(wrong.statusCode).toBe(401);
       const allowed = await guarded.inject({ method: "POST", url: "/api/admin/reset", headers: { "x-admin-token": "secret" } });
-      expect(allowed.json()).toEqual({ ok: true, offers: 9 });
+      expect(allowed.json()).toEqual({ ok: true, offers: 23 });
       expect((await guarded.inject({ method: "GET", url: "/api/health" })).statusCode).toBe(200);
     } finally {
       await guarded.close();

@@ -27,6 +27,9 @@ export const ConsentedSectionSchema = z.object({
   voiceSeed: z.number().int().nonnegative().optional(),
   savedAt: z.string().optional(),
   madeWith: z.string().optional(),
+  /** A small poster for a grid, and the length of the clip in seconds. */
+  thumb: z.string().regex(/^[A-Za-z0-9_-]{1,80}\.jpg$/).optional(),
+  durationS: z.number().positive().optional(),
 });
 export type ConsentedSection = z.infer<typeof ConsentedSectionSchema>;
 
@@ -57,7 +60,12 @@ export class ConsentedClips {
 
   /** True for the clip's own file: the media route may serve it. */
   has(file: string): boolean {
-    return this.section !== null && this.section.file === file;
+    return this.section !== null && (this.section.file === file || this.section.thumb === file);
+  }
+
+  /** The manifest section of the clip, or null: what the gallery lists it from. */
+  describe(): ConsentedSection | null {
+    return this.section;
   }
 
   get(): ConsentedClip {
