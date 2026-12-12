@@ -8,18 +8,15 @@ import {
   FALLBACK_PAIR,
   parseDemoFilm,
   parseFilmCredits,
-  parseGallery,
   pickContrastPair,
   type ChartProfile,
   type ContrastPair,
   type DemoFilm,
   type FilmCreditsData,
-  type GalleryClip,
 } from './logic';
 
 export const DEMO_FILM_PATH = '/hero/demo.json';
 export const FILM_CREDITS_PATH = '/hero/credits.json';
-export const GALLERY_PATH = '/api/content/gallery';
 
 // The profiles the saved sample brief s01 (data/cache/s01.json) considered: its candidates, in the
 // server's order. All are profiles of the example roster. The chart's two are chosen from what the
@@ -111,21 +108,6 @@ export function useFilmCredits(): UseQueryResult<FilmCreditsData | null, ClientE
         return parseFilmCredits(await api<unknown>(FILM_CREDITS_PATH, { signal }));
       } catch {
         return null;
-      }
-    },
-    ...once,
-  });
-}
-
-/** Up to six generated clips. Empty when the endpoint is not there (404) or holds nothing. */
-export function useGalleryClips(): UseQueryResult<GalleryClip[], ClientError> {
-  return useQuery<GalleryClip[], ClientError>({
-    queryKey: ['landing', 'gallery'],
-    queryFn: async ({ signal }) => {
-      try {
-        return parseGallery(await api<unknown>(GALLERY_PATH, { signal }));
-      } catch {
-        return [];
       }
     },
     ...once,

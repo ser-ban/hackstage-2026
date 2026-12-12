@@ -1,6 +1,5 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { inboxPath } from '@/features/inbox/view';
 import { Button } from '@/ui';
 import { copy } from './copy';
 import { FilmCredits } from './FilmCredits';
@@ -27,7 +26,7 @@ export function Closing() {
             <Link to="/inbox">{c.manager}</Link>
           </Button>
           <Button asChild variant="ghost" size="lg" iconRight={<ArrowRight aria-hidden="true" />}>
-            <Link to={inboxPath('independent')}>{c.creator}</Link>
+            <Link to="/creator">{c.creator}</Link>
           </Button>
         </Reveal>
       </section>

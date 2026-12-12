@@ -1,5 +1,8 @@
 import { AuthoritySection } from './AuthoritySection';
+import { ClipStrip } from './ClipStrip';
+import { Closing } from './Closing';
 import { DemoFilmSection } from './DemoFilm';
+import { HowItWorks } from './HowItWorks';
 import { Sides } from './Sides';
 import { WhatItIs } from './WhatItIs';
 import './landing.css';
@@ -18,6 +21,9 @@ export function LandingSections() {
       <Sides />
       <AuthoritySection />
       <DemoFilmSection />
+      <HowItWorks />
+      <ClipStrip />
+      <Closing />
     </div>
   );
 }
