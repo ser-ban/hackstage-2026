@@ -1,27 +1,26 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { Maximize2, Minimize2, Pause, Play, Volume2, VolumeX } from 'lucide-react';
-import { cn } from '@/lib';
 import { Skeleton } from '@/ui';
 import { copy } from './copy';
 import { useDemoFilm } from './data';
-import { chapterAt, chapterSeek, clampSeek, clock, seekByKey, type DemoFilm, type FilmChapter } from './logic';
+import { chapterSeek, clampSeek, clock, markedChapter, seekByKey, type DemoFilm, type FilmChapter } from './logic';
 import { Reveal } from './Reveal';
 
 const c = copy.film;
 
-/** A control of the bar: the same 32 px square as the clip player's, with its three states. */
-function IconButton({ label, pressed, onClick, children }: { label: string; pressed?: boolean; onClick: () => void; children: ReactNode }) {
+/**
+ * A control of the bar: the same 32 px square as the clip player's, with its three states. Its
+ * name says what a press does and its icon shows how things stand; it carries no pressed state,
+ * so a film at rest is never announced as doing something.
+ */
+function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
       aria-label={label}
       title={label}
-      aria-pressed={pressed}
       onClick={onClick}
-      className={cn(
-        'hit-44 press inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] border-0 bg-transparent hover:bg-tint-2 hover:text-fg-1 [&>svg]:h-4 [&>svg]:w-4',
-        pressed ? 'text-fg-1' : 'text-fg-2',
-      )}
+      className="hit-44 press inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] border-0 bg-transparent text-fg-2 hover:bg-tint-2 hover:text-fg-1 [&>svg]:h-4 [&>svg]:w-4"
     >
       {children}
     </button>
@@ -95,7 +94,10 @@ function FilmPlayer({ film, onMissing }: { film: DemoFilm; onMissing: () => void
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [full, setFull] = useState(false);
-  const [time, setTime] = useState({ now: 0, chapter: chapterAt(film.chapters, 0) });
+  // No chapter is marked while the film rests on its poster: the poster may be any frame. The
+  // marker appears once the film has been played or taken to a position.
+  const started = useRef(false);
+  const [time, setTime] = useState({ now: 0, chapter: -1 });
   const [total, setTotal] = useState(film.durationS);
 
   // The film's own clock: the position line follows every frame (a transform, no render); the
@@ -104,7 +106,7 @@ function FilmPlayer({ film, onMissing }: { film: DemoFilm; onMissing: () => void
     const length = videoRef.current && videoRef.current.duration > 0 ? videoRef.current.duration : total;
     if (fillRef.current && length > 0) fillRef.current.style.transform = `scaleX(${Math.min(1, seconds / length).toFixed(4)})`;
     const now = Math.floor(seconds);
-    const chapter = chapterAt(film.chapters, seconds);
+    const chapter = markedChapter(film.chapters, seconds, started.current);
     setTime((last) => (last.now === now && last.chapter === chapter ? last : { now, chapter }));
   };
   const showRef = useRef(show);
@@ -136,6 +138,7 @@ function FilmPlayer({ film, onMissing }: { film: DemoFilm; onMissing: () => void
     const video = videoRef.current;
     if (!video) return;
     const to = clampSeek(seconds, video.duration > 0 ? video.duration : total);
+    started.current = true;
     video.currentTime = to;
     show(to);
   };
@@ -190,7 +193,11 @@ function FilmPlayer({ film, onMissing }: { film: DemoFilm; onMissing: () => void
             aria-label={c.label}
             className="ld-film-video"
             onClick={togglePlay}
-            onPlay={() => setPlaying(true)}
+            onPlay={(event) => {
+              started.current = true;
+              setPlaying(true);
+              show(event.currentTarget.currentTime);
+            }}
             onPause={() => setPlaying(false)}
             onEnded={() => setPlaying(false)}
             onLoadedMetadata={(event) => {
@@ -236,8 +243,8 @@ function FilmPlayer({ film, onMissing }: { film: DemoFilm; onMissing: () => void
           <IconButton label={playing ? c.pause : c.play} onClick={togglePlay}>
             {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
           </IconButton>
-          {/* The icon shows the state; the name says what a press does. */}
-          <IconButton label={muted ? c.unmute : c.mute} pressed={!muted} onClick={toggleSound}>
+          {/* The icon shows whether the film's sound is on; the name says what a press does. */}
+          <IconButton label={muted ? c.unmute : c.mute} onClick={toggleSound}>
             {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
           </IconButton>
           <span aria-hidden="true" className="ld-film-clock figure">

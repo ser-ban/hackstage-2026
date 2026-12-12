@@ -125,6 +125,15 @@ export function chapterAt(chapters: readonly FilmChapter[], timeS: number): numb
   return current;
 }
 
+/**
+ * The chapter the list marks as current. None (-1) while the film rests where it arrived, on its
+ * poster, which may be a frame of any chapter; from the first play or seek on, the chapter at the
+ * film's position.
+ */
+export function markedChapter(chapters: readonly FilmChapter[], timeS: number, started: boolean): number {
+  return started ? chapterAt(chapters, timeS) : -1;
+}
+
 /** A position inside the film: never before its start, never on its last frame (the film would end at once). */
 export function clampSeek(timeS: number, durationS: number): number {
   if (!Number.isFinite(timeS) || timeS < 0) return 0;

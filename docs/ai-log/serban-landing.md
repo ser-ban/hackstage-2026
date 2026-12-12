@@ -15,3 +15,7 @@ Human changes: none yet
 Sat 21:00 | Claude Code | generated
 After the merge of main (the draft demo film in web/public/hero/, the creator door to /creator): web/src/app/landing/Closing.tsx (the third button follows the door). The draft film played in the player (chapters, keys, sound, full screen); the fallbacks checked with the requests blocked (fixed example numbers in the Authority chart, the still in place of the film, no clip strip, no credits link)
 Human changes: none yet
+
+Sat 21:10 | Claude Code | generated
+web/src/app/landing/DemoFilm.tsx, logic.ts, logic.test.ts, landing.css: the player's buttons carry no pressed state (the sound button is named by what a press does, its icon shows the state); no chapter is marked until the film has been played or sought (markedChapter, with a test); a section is as tall as its content, so 144 px lie between one section's content and the next title at 1440 x 900 (it was 223 to 296). Measured and looked at in Chromium at 1440 x 900, 1152 x 720 and 1024 x 576, before and after
+Human changes: none yet

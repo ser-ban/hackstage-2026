@@ -15,14 +15,12 @@
   flex: none;
 }
 
-/* A section is one screen under the bar, like the doors: its contents sit in the middle of it. */
+/* A section is as tall as what is in it, and never taller than one screen under the bar at the
+   three stage sizes: the same room above and below each, so the titles come at an even pace. */
 .ld-section {
   box-sizing: border-box;
   display: flex;
-  min-height: calc(100vh - var(--nav-h));
-  min-height: calc(100dvh - var(--nav-h));
   flex-direction: column;
-  justify-content: center;
   gap: clamp(18px, 4.4vh, 40px);
   padding: clamp(28px, 8vh, 80px) var(--ld-pad);
   scroll-margin-top: var(--nav-h);
@@ -815,9 +813,8 @@ button.ld-chapter[aria-current='true']:hover {
    --------------------------------------------------------------------------------------------- */
 
 .ld-closing {
-  min-height: 0;
   gap: clamp(20px, 4.4vh, 40px);
-  padding-top: clamp(48px, 15vh, 150px);
+  padding-top: clamp(40px, 11vh, 110px);
   padding-bottom: clamp(48px, 13vh, 130px);
 }
 /* The display size (tailwind `text-display`). */
@@ -1041,10 +1038,9 @@ button.ld-chapter[aria-current='true']:hover {
   }
 }
 
-/* Under 720 px everything stacks, and a section is as tall as what is in it. */
+/* Under 720 px everything stacks. */
 @media (max-width: 719px) {
   .ld-section {
-    min-height: 0;
     gap: 24px;
     padding-top: 56px;
     padding-bottom: 56px;

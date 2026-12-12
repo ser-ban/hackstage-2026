@@ -8,6 +8,7 @@ import {
   FALLBACK_PAIR,
   followerShare,
   heroPath,
+  markedChapter,
   parseDemoFilm,
   parseFilmCredits,
   pickContrastPair,
@@ -85,6 +86,15 @@ describe('the chapters of the demo film', () => {
   it('has no chapter before the first one starts, or with no chapters', () => {
     expect(chapterAt([{ t: 4, title: 'Late start' }], 2)).toBe(-1);
     expect(chapterAt([], 10)).toBe(-1);
+  });
+
+  it('marks no chapter while the film rests on its poster, and the playing one after a play or a seek', () => {
+    expect(markedChapter(CHAPTERS, 0, false)).toBe(-1);
+    expect(markedChapter(CHAPTERS, 40, false)).toBe(-1);
+    expect(markedChapter(CHAPTERS, 0, true)).toBe(0);
+    expect(markedChapter(CHAPTERS, 40, true)).toBe(2);
+    // A press on a chapter is a seek: that chapter is marked at once.
+    expect(markedChapter(CHAPTERS, chapterSeek(CHAPTERS, 3, 90)!, true)).toBe(3);
   });
 
   it('seeks to the start of the chapter that was pressed, and that chapter is then the current one', () => {
