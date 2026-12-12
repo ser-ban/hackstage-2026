@@ -17,9 +17,8 @@ export interface RosterCardProps {
   justSent?: boolean;
 }
 
-// Evidence chips wrap to two lines instead of cutting (REQ-lead-15b).
-const EVIDENCE_WRAP =
-  '[&>*]:!h-auto [&>*]:min-h-7 [&>*]:!whitespace-normal [&>*]:!rounded-md [&>*]:!py-1 [&_.truncate]:!whitespace-normal [&_.truncate]:[display:-webkit-box] [&_.truncate]:[-webkit-line-clamp:2] [&_.truncate]:[-webkit-box-orient:vertical]';
+const WRAP_CHIPS =
+  '[&>span]:h-auto [&>span]:min-h-7 [&>span]:whitespace-normal [&>span]:py-1 [&_.truncate]:overflow-visible [&_.truncate]:whitespace-normal [&_.truncate]:text-clip';
 
 /** One shortlist item from the roster lane. */
 export function RosterCard({ item, origin, index, selected, onToggle, onOpen, offer, justSent = false }: RosterCardProps) {
@@ -34,7 +33,7 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
           <button
             type="button"
             onClick={() => onOpen(c.id)}
-            className="cursor-pointer truncate border-0 bg-transparent p-0 text-left text-h3 text-fg-1 hover:underline"
+            className="cursor-pointer break-words border-0 bg-transparent p-0 text-left text-h3 text-fg-1 hover:underline"
           >
             {c.name}
           </button>
@@ -46,8 +45,12 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
             {c.niches[0]} · {compactFollowers(c.followers)}
           </span>
         </div>
-        {offer || justSent ? null : (
-          <label className="ml-auto flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-body text-fg-1">
+        {offer ? (
+          <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" className="shrink-0" />
+        ) : justSent ? (
+          <StatusPill status="sent" awaiting="manager" viewer="brand" className="shrink-0" />
+        ) : (
+          <label className="-mt-2 flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-body text-fg-1">
             <input
               type="checkbox"
               checked={selected}
@@ -64,7 +67,7 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
         <AiMark source={item.reasonSource}>{item.reason}</AiMark>
       </p>
       {item.caveat ? <p className="m-0 text-body text-fg-3">{item.caveat}</p> : null}
-      <EvidenceChips evidence={item.evidence} max={2} className={EVIDENCE_WRAP} />
+      <EvidenceChips evidence={item.evidence} max={2} className={WRAP_CHIPS} />
 
       <p className="m-0 text-body text-fg-2">{c.manager ? copy.managedBy(c.manager.name) : copy.independent}</p>
 
@@ -92,14 +95,7 @@ export function RosterCard({ item, origin, index, selected, onToggle, onOpen, of
         )}
       </div>
 
-      <div className="mt-auto flex flex-col gap-3 pt-1">
-        <span className="text-label text-fg-3">{copy.example}</span>
-        {offer ? (
-          <StatusPill status={offer.status} awaiting={offer.awaiting} viewer="brand" />
-        ) : justSent ? (
-          <StatusPill status="sent" awaiting="manager" viewer="brand" />
-        ) : null}
-      </div>
+      <span className="mt-auto pt-1 text-label text-fg-3">{copy.example}</span>
     </Surface>
   );
 }

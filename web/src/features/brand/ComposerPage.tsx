@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { ParseResponse } from '@shared/contracts';
 import { readBriefPrefill } from '@/app';
@@ -17,19 +17,6 @@ const MAX_LEN = 2000;
 const MIN_LEN = 5;
 
 type Failure = 'not_a_brief' | 'no_candidates' | 'network';
-
-// From 1100 px the composer and the Field sit side by side (REQ-lead-11). One Field instance either way.
-const WIDE = '(min-width: 1100px)';
-const subscribeWide = (cb: () => void) => {
-  if (typeof window.matchMedia !== 'function') return () => {};
-  const mq = window.matchMedia(WIDE);
-  mq.addEventListener('change', cb);
-  return () => mq.removeEventListener('change', cb);
-};
-const readWide = () => typeof window.matchMedia === 'function' && window.matchMedia(WIDE).matches;
-function useWide() {
-  return useSyncExternalStore(subscribeWide, readWide, () => true);
-}
 
 /** A0 composer and A1 wait in place. Owns the request state machine. */
 export function ComposerPage() {
@@ -157,63 +144,40 @@ export function ComposerPage() {
     }
   };
 
-  const wide = useWide();
   const fieldReady = !meta.isLoading && !field.isLoading;
   const message =
     failure === 'not_a_brief' ? copy.notABrief : failure === 'no_candidates' ? copy.noCandidates : failure === 'network' ? copy.network : null;
 
-  const field_ = meta.isError ? null : (
-    <div
-      className={
-        busy
-          ? 'relative w-full max-w-[960px] overflow-hidden rounded-md'
-          : wide
-            ? 'relative h-[calc(100vh-136px)] max-h-[720px] min-h-[440px] w-full overflow-hidden rounded-md'
-            : 'relative aspect-video w-full overflow-hidden rounded-md'
-      }
-      style={busy ? { height: 'clamp(440px, calc(100vh - 300px), 640px)' } : undefined}
-    >
-      {fieldReady ? (
-        <MatchField
-          status={phase}
-          field={field.data}
-          coverage={parsed?.coverage ?? null}
-          candidates={parsed?.candidates ?? null}
-          winnerIds={phase === 'resolved' ? winnerIds : null}
-          onFocus={setFocusId}
-          onResolved={onResolved}
-          className="absolute inset-0"
-        />
-      ) : (
-        <Skeleton shape="block" height="100%" />
-      )}
-    </div>
-  );
-
+  const wide = 'min-[1100px]';
   return (
     <PageShell area="brand" identity={{ name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact }}>
+      {/* Resting: one column below 1100 px (Field second), two columns from 1100 px. Waiting: one centred column. */}
       <div
-        className={busy ? 'flex flex-col gap-3' : wide ? 'grid grid-cols-[minmax(0,55fr)_minmax(0,45fr)] items-start gap-10' : 'flex flex-col gap-6'}
+        className={
+          busy
+            ? 'flex flex-col gap-2'
+            : 'flex flex-col gap-6 min-[1100px]:grid min-[1100px]:grid-cols-[11fr_9fr] min-[1100px]:gap-x-10 min-[1100px]:gap-y-6'
+        }
       >
-        {busy ? (
-          <div className="flex max-w-col-content flex-col gap-3">
-            <BriefQuote
-              text={text}
-              brief={parsed?.brief ?? null}
-              compact
-              trailing={
-                <Button variant="quiet" size="sm" onClick={cancel}>
-                  {copy.cancel}
-                </Button>
-              }
-            />
-            {/* Above the Field so it stays in view at 1280 x 720 (REQ-lead-12). */}
-            <CandidatePanel candidates={parsed?.candidates ?? []} focusId={phase === 'ranking' ? focusId : null} />
-          </div>
-        ) : (
-          <div className="flex min-w-0 flex-col gap-6">
-            <h1 className={wide ? 'm-0 text-display text-fg-1' : 'm-0 text-h1 text-fg-1'}>{copy.heading}</h1>
-            <div className="flex flex-col gap-4">
+        <div className={busy ? 'flex max-w-col-content flex-col gap-2' : 'flex flex-col gap-4 min-[1100px]:col-start-1 min-[1100px]:row-start-1'}>
+          {busy ? null : <h1 className="m-0 text-h1 text-fg-1 min-[1100px]:text-display">{copy.heading}</h1>}
+          {busy ? (
+            <>
+              <BriefQuote
+                text={text}
+                brief={parsed?.brief ?? null}
+                compact
+                oneLine
+                trailing={
+                  <Button variant="quiet" size="sm" onClick={cancel}>
+                    {copy.cancel}
+                  </Button>
+                }
+              />
+              <CandidatePanel candidates={parsed?.candidates ?? []} focusId={phase === 'ranking' ? focusId : null} />
+            </>
+          ) : (
+            <>
               <TextArea
                 ref={textRef}
                 label={copy.textLabel}
@@ -248,25 +212,50 @@ export function ComposerPage() {
                   ) : null}
                 </div>
               ) : null}
+            </>
+          )}
+        </div>
+
+        <div className={busy ? 'hidden' : `order-3 flex flex-col gap-4 ${wide}:order-none ${wide}:col-start-1 ${wide}:row-start-2`}>
+          {meta.isError ? (
+            <ErrorState title={copy.pageDataError} onRetry={() => void meta.refetch()} />
+          ) : meta.data ? (
+            <>
+              <TemplateChips templates={meta.data.briefTemplates} text={text} onPick={(t) => pickTemplate(t.text)} />
+              <SampleChips samples={meta.data.sampleBriefs} text={text} onPick={pickSample} />
+            </>
+          ) : (
+            <Skeleton width={240} height={36} />
+          )}
+        </div>
+
+        {meta.isError ? null : (
+          <div
+            className={
+              busy
+                ? 'relative w-full max-w-[960px] overflow-hidden rounded-md'
+                : `relative order-2 w-full overflow-hidden rounded-md ${wide}:sticky ${wide}:top-24 ${wide}:order-none ${wide}:col-start-2 ${wide}:row-span-2 ${wide}:row-start-1 ${wide}:h-[calc(100vh-10rem)] ${wide}:min-h-[420px] ${wide}:self-start`
+            }
+            style={busy ? { height: 'clamp(480px, calc(100vh - 250px), 640px)' } : undefined}
+          >
+            <div className={busy ? 'contents' : 'absolute inset-0 max-[1099px]:static max-[1099px]:aspect-video'}>
+              {fieldReady ? (
+                <MatchField
+                  status={phase}
+                  field={field.data}
+                  coverage={parsed?.coverage ?? null}
+                  candidates={parsed?.candidates ?? null}
+                  winnerIds={phase === 'resolved' ? winnerIds : null}
+                  onFocus={setFocusId}
+                  onResolved={onResolved}
+                  className="absolute inset-0"
+                />
+              ) : (
+                <Skeleton shape="block" height="100%" />
+              )}
             </div>
-
-            {/* Below 1100 px the Field comes before the chips, so its top is on the first screen (REQ-lead-11). */}
-            {wide ? null : field_}
-
-            {meta.isError ? (
-              <ErrorState title={copy.pageDataError} onRetry={() => void meta.refetch()} />
-            ) : meta.data ? (
-              <div className="flex flex-col gap-4">
-                <TemplateChips templates={meta.data.briefTemplates} text={text} onPick={(t) => pickTemplate(t.text)} />
-                <SampleChips samples={meta.data.sampleBriefs} text={text} onPick={pickSample} />
-              </div>
-            ) : (
-              <Skeleton width={240} height={36} />
-            )}
           </div>
         )}
-        {/* The same element holds the Field in the wide composer and in the wait, so it is not remounted on submit. */}
-        {busy || wide ? <div className={busy ? undefined : 'sticky top-6'}>{field_}</div> : null}
       </div>
     </PageShell>
   );

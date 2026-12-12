@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { EXAMPLE_BRAND } from '@/app/example-brand';
 import { useCampaignStore, useOffers, useShortlist } from '@/lib';
@@ -15,8 +15,6 @@ import { OfferDrawer } from './OfferDrawer';
 import { OfferTray } from './OfferTray';
 import { newBlock, type OfferBlockState } from './offer-blocks';
 import { Tracker } from './Tracker';
-
-const reducedMotion = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 type Origin = { x: number; y: number; size: number };
 
@@ -65,7 +63,6 @@ export function CampaignPage() {
   const [profileId, setProfileId] = useState<string | null>(null);
   const offersQuery = useOffers({ campaignId });
   const [tab, setTab] = useState<'roster' | 'index'>('roster');
-  const firstOfSend = useRef(false);
 
   const own = campaignId === store.campaignId && store.shortlist !== null && store.brief !== null;
   const identity = { name: EXAMPLE_BRAND.name, detail: EXAMPLE_BRAND.contact };
@@ -92,7 +89,6 @@ export function CampaignPage() {
   const chosen = shortlist.roster.filter((r) => selected.has(r.creator.id) && !offerOf(r.creator.id) && !sentCreators.has(r.creator.id));
 
   const openDrawer = () => {
-    firstOfSend.current = false;
     setBlocks((prev) => {
       const next = { ...prev };
       for (const item of chosen) if (!next[item.creator.id]) next[item.creator.id] = newBlock(item, newId('off'));
@@ -102,13 +98,8 @@ export function CampaignPage() {
   };
   const allSent = () => {
     setDrawerOpen(false);
-    // Clear after the sheet's exit, so it never shows an empty body or a zero total while it closes (REQ-lead-09);
-    // then make sure the tracker is in view (REQ-lead-10).
-    window.setTimeout(() => {
-      setSelected(new Set());
-      setBlocks({});
-      window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
-    }, 320);
+    setSelected(new Set());
+    setBlocks({});
   };
 
   const doRetry = () =>
@@ -130,7 +121,7 @@ export function CampaignPage() {
       <div className="flex flex-col gap-6">
         {onIndexTab ? null : <Tracker campaignId={campaignId} />}
         <header className="flex flex-col gap-4">
-          <BriefQuote text={store.briefText} brief={brief} hideMoney={onIndexTab} lines={1} />
+          <BriefQuote text={store.briefText} brief={brief} hideMoney={onIndexTab} compact oneLine />
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-body-lg text-fg-2">
             <span>{copy.receipt(counts.w, counts.c, counts.t)}</span>
             {brief.budgetCents !== null && !onIndexTab ? (
@@ -218,12 +209,8 @@ export function CampaignPage() {
           brief={brief}
           briefText={store.briefText}
           onSent={(id) => {
-            // The first offer of a send lands: bring the tracker into view (REQ-lead-10).
-            if (!firstOfSend.current) {
-              firstOfSend.current = true;
-              window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
-            }
             setSentCreators((prev) => new Set(prev).add(id));
+            window.scrollTo({ top: 0 });
           }}
           onAllSent={allSent}
         />

@@ -46,12 +46,8 @@ export function Tracker({ campaignId, standalone = false }: TrackerProps) {
   const totals = deal.data && deal.data.state !== 'empty' ? deal.data.totals : null;
   const anyAccepted = rows.some((o) => o.status === 'accepted');
   return (
-    <section className="flex flex-col gap-3" aria-labelledby={standalone ? undefined : 'tracker-heading'}>
-      {standalone ? null : (
-        <h2 id="tracker-heading" className="m-0 text-h2 text-fg-1">
-          {copy.offersHeading}
-        </h2>
-      )}
+    <section className="flex flex-col gap-3">
+      {standalone ? null : <h2 className="m-0 text-h2 text-fg-1">{copy.offersHeading}</h2>}
       {offers.isError ? <ErrorState compact title={copy.offersError} onRetry={() => void offers.refetch()} /> : null}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         {totals && totals.budgetCents !== null && totals.budgetLeftCents !== null ? (
@@ -67,7 +63,7 @@ export function Tracker({ campaignId, standalone = false }: TrackerProps) {
           <span />
         )}
         {anyAccepted ? (
-          <Button asChild variant="ghost">
+          <Button asChild variant="ghost" size="sm">
             <Link to={`/brand/c/${encodeURIComponent(campaignId)}/summary`}>{copy.summary}</Link>
           </Button>
         ) : null}

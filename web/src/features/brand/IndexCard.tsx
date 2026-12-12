@@ -9,6 +9,9 @@ export interface IndexCardProps {
   onOpen: (id: string) => void;
 }
 
+const WRAP_CHIPS =
+  '[&>span]:h-auto [&>span]:min-h-7 [&>span]:whitespace-normal [&>span]:py-1 [&_.truncate]:overflow-visible [&_.truncate]:whitespace-normal [&_.truncate]:text-clip';
+
 /** An index-lane item. Carries no money field and renders no euro amount. */
 export function IndexCard({ item, origin, index, onOpen }: IndexCardProps) {
   const c = item.creator;
@@ -39,7 +42,7 @@ export function IndexCard({ item, origin, index, onOpen }: IndexCardProps) {
         <AiMark source={item.reasonSource}>{item.reason}</AiMark>
       </p>
       {item.caveat ? <p className="m-0 text-body text-fg-3">{item.caveat}</p> : null}
-      <EvidenceChips evidence={item.evidence} max={2} />
+      <EvidenceChips evidence={item.evidence} max={2} className={WRAP_CHIPS} />
       <p className="m-0 mt-auto text-body text-fg-2">{item.status}</p>
     </Surface>
   );

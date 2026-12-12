@@ -1,10 +1,12 @@
 import type { RosterItem } from '@shared/contracts';
 import { PRICE_MAX_CENTS, PRICE_MIN_CENTS, PRICE_STEP_CENTS, QTY_MAX, QTY_MIN } from '@shared/constants';
 import { deliverableLabel } from '@shared/format';
-import { cn } from '@/lib/cn';
 import { AnchorLabel, Avatar, Money, Stepper, Surface, TextArea } from '@/ui';
 import { copy } from './copy';
-import { anchorAt, localIsoDate, withAmount, withQty, type OfferBlockState } from './offer-blocks';
+import { anchorAt, isDueDateValid, localIsoDate, withAmount, withQty, type OfferBlockState } from './offer-blocks';
+
+// The stepper's hint sits beside it, and its anchor track is not drawn.
+const HINT_BESIDE = '!flex-row !flex-wrap !items-center !gap-3 [&>div[aria-hidden]]:hidden';
 
 export interface OfferBlockProps {
   item: RosterItem;
@@ -17,8 +19,8 @@ export function OfferBlock({ item, block, onChange }: OfferBlockProps) {
   const c = item.creator;
   const anchor = anchorAt(item, block.qty);
   const locked = block.state === 'sending' || block.state === 'sent';
+  const dateOk = block.state === 'sent' || isDueDateValid(block.dueDate);
   const tomorrow = localIsoDate(new Date(), 1);
-  const pastDate = block.dueDate !== '' && block.dueDate < tomorrow;
   return (
     <Surface level={1} padding="md" className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
@@ -47,27 +49,23 @@ export function OfferBlock({ item, block, onChange }: OfferBlockProps) {
         />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <label className="flex flex-col gap-2 text-label text-fg-3">
-          {copy.dueDate}
-          <input
-            type="date"
-            required
-            min={tomorrow}
-            value={block.dueDate}
-            disabled={locked}
-            aria-invalid={pastDate || undefined}
-            aria-describedby={pastDate ? `${block.id}-date` : undefined}
-            onChange={(e) => onChange({ ...block, dueDate: e.target.value })}
-            className={cn('h-11 w-fit rounded-sm border bg-surface-3 px-3 text-body text-fg-1', pastDate ? 'border-state-no' : 'border-rule-2')}
-          />
-        </label>
-        {pastDate ? (
-          <span id={`${block.id}-date`} role="status" className="text-body text-fg-1">
-            {copy.pastDate}
+      <label className="flex flex-col gap-2 text-label text-fg-3">
+        {copy.dueDate}
+        <input
+          type="date"
+          required
+          min={tomorrow}
+          value={block.dueDate}
+          disabled={locked}
+          onChange={(e) => onChange({ ...block, dueDate: e.target.value })}
+          className="h-11 w-fit rounded-sm border border-rule-2 bg-surface-3 px-3 text-body text-fg-1"
+        />
+        {dateOk ? null : (
+          <span role="alert" className="text-body text-fg-1">
+            {copy.dateError}
           </span>
-        ) : null}
-      </div>
+        )}
+      </label>
 
       <div className="flex flex-wrap items-start gap-x-8 gap-y-3">
         <Stepper
@@ -77,6 +75,7 @@ export function OfferBlock({ item, block, onChange }: OfferBlockProps) {
           min={PRICE_MIN_CENTS}
           max={PRICE_MAX_CENTS}
           anchorCents={anchor.anchorCents}
+          className={HINT_BESIDE}
           disabled={locked}
           onChange={(a) => onChange(withAmount(block, a))}
         />
