@@ -39,6 +39,9 @@ export const copy = {
     ...(hasBudget ? ['{used} of {budget} used, {left} left.'] : []),
   ],
 
+  // The overline of the budget meter in the side column
+  budget: 'Budget',
+
   // The contract preview (Romanian titles with "(model)", body in English: decision B11)
   contractTitle: {
     copyright_assignment: 'Contract de cesiune a drepturilor de autor (model)',

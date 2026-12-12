@@ -4,7 +4,7 @@ import type { ParsedBrief, RosterItem } from '@shared/contracts';
 import { PLATFORM_FEE_BPS } from '@shared/constants';
 import { formatEur } from '@shared/format';
 import { useCampaignStore, useCreateOffer } from '@/lib';
-import { Button, Money, Sheet } from '@/ui';
+import { Button, Meter, Money, Sheet, Stagger } from '@/ui';
 import { OfferBlock } from './OfferBlock';
 import { copy } from './copy';
 import { buildOfferRequest, isDueDateValid, overBudgetCents, totalsOf, type OfferBlockState } from './offer-blocks';
@@ -74,43 +74,50 @@ export function OfferDrawer({ open, onOpenChange, items, blocks, onBlock, campai
     (totals.budgetCents !== null ? ` ${copy.totalsOf} ${formatEur(totals.budgetCents)}` : '');
 
   const footer = (
-    <div className="flex flex-col gap-3">
-      <p className="m-0 text-body text-fg-3">{copy.footnote}</p>
-      {/* Short on screen so the line fits the footer at 1280; the full wording is in the title (REQ-lead-22g). */}
-      <p className="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-body-lg text-fg-2" title={totalsTitle}>
-        <span>{copy.totalsOffers}</span>
-        <Money cents={totals.subtotalCents} size="lg" />
-        <span>+ {copy.totalsFeeShort}</span>
-        <Money cents={totals.feeCents} size="lg" />
-        <span>=</span>
-        <Money cents={totals.totalCents} size="lg" tone="gold" />
-        {totals.budgetCents !== null ? (
-          <>
-            <span>{copy.totalsOf}</span>
-            <Money cents={totals.budgetCents} size="lg" />
-          </>
-        ) : null}
-      </p>
-      {over !== null ? (
-        <p role="status" className="m-0 flex items-center gap-2 text-body-lg text-fg-1">
-          <TriangleAlert aria-hidden="true" size={16} className="shrink-0 text-state-no" />
-          <Money cents={over} size="md" />
-          <span>{copy.overBudget}</span>
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        {/* Short on screen so the line fits the footer; the full wording is in the title (REQ-lead-22g). */}
+        <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1 text-label text-fg-3" title={totalsTitle}>
+          <span>{copy.totalsOffers}</span>
+          <Money cents={totals.subtotalCents} size="md" />
+          <span>+ {copy.totalsFeeShort}</span>
+          <Money cents={totals.feeCents} size="md" />
+          <span>=</span>
+          <Money cents={totals.totalCents} size="lg" tone="gold" countUp />
+          {totals.budgetCents !== null ? (
+            <>
+              <span>{copy.totalsOf}</span>
+              <Money cents={totals.budgetCents} size="md" />
+            </>
+          ) : null}
         </p>
+        <Button size="lg" onClick={() => void send()} disabled={sending || todo === 0 || !dateOk} loading={sending} className="ml-auto">
+          {sending ? copy.sending : label}
+        </Button>
+      </div>
+      {totals.budgetCents !== null ? (
+        <Meter label={copy.budgetPrefix} value={totals.totalCents} max={totals.budgetCents} tone="money" valueText={totalsTitle} />
       ) : null}
-      <Button size="lg" onClick={() => void send()} disabled={sending || todo === 0 || !dateOk} loading={sending}>
-        {sending ? copy.sending : label}
-      </Button>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <p className="m-0 text-[12px] font-[420] leading-4 text-fg-3">{copy.footnote}</p>
+        {over !== null ? (
+          <p role="status" className="rise m-0 flex items-center gap-1.5 text-label text-state-no">
+            <TriangleAlert aria-hidden="true" size={14} className="shrink-0" />
+            <Money cents={over} size="sm" className="![color:inherit]" />
+            <span>{copy.overBudget}</span>
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 
   return (
     <Sheet open={open} onOpenChange={(o) => !sending && onOpenChange(o)} title={copy.drawerTitle} width="lg" footer={footer}>
-      <div className="flex flex-col gap-4">
+      <Stagger className="flex flex-col gap-3">
         {shown.map((item) => (
           <OfferBlock key={item.creator.id} item={item} block={view[item.creator.id]} onChange={(next) => onBlock(item.creator.id, next)} />
         ))}
-      </div>
+      </Stagger>
     </Sheet>
   );
 }

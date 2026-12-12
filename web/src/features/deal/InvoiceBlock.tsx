@@ -1,6 +1,6 @@
 import type { DealDocuments } from '@shared/contracts';
 import { deliverableLabel } from '@shared/format';
-import { Button, Money, Surface } from '@/ui';
+import { Button, Money, Overline, Surface } from '@/ui';
 import { copy } from './copy';
 
 export interface InvoiceBlockProps {
@@ -9,12 +9,14 @@ export interface InvoiceBlockProps {
   onPreview: () => void;
 }
 
+const COLS = 'grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 px-4';
+
 /** One invoice for the whole campaign: a line per accepted offer, subtotal, platform fee, total. No VAT figure. */
 export function InvoiceBlock({ deal, onPreview }: InvoiceBlockProps) {
   const { totals } = deal;
   return (
-    <Surface as="section" level={2} aria-labelledby="deal-invoice" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <Surface as="section" level={1} padding="none" aria-labelledby="deal-invoice" className="flex flex-col overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
         <div className="flex min-w-0 flex-col">
           <h2 id="deal-invoice" className="m-0 text-h2 text-fg-1">
             {copy.invoiceHeading}
@@ -28,35 +30,43 @@ export function InvoiceBlock({ deal, onPreview }: InvoiceBlockProps) {
           {copy.previewInvoice}
         </Button>
       </div>
-      <dl className="m-0 flex flex-col gap-2">
-        {deal.lines.map((line) => (
-          <div key={line.offerId} className="flex items-baseline justify-between gap-4">
-            <dt className="min-w-0 text-body text-fg-1">
-              {line.creator.name}
-              <span className="text-fg-3"> · {deliverableLabel(line.deliverable.type, line.deliverable.qty)}</span>
-            </dt>
-            <dd className="m-0 text-right">
-              <Money cents={line.feeCents} size="md" />
-            </dd>
-          </div>
+      <div aria-hidden="true" className={`${COLS} border-y border-rule-1 bg-tint-1 py-2`}>
+        <Overline as="span">{copy.invoice.description}</Overline>
+        <Overline as="span" className="text-right">
+          {copy.invoice.amount}
+        </Overline>
+      </div>
+      <dl className="m-0 flex flex-col">
+        {deal.lines.map((line, i) => (
+            <div key={line.offerId} className={`${COLS} min-h-[48px] items-center py-3 ${i > 0 ? 'border-t border-rule-1' : ''}`}>
+              <dt className="min-w-0 text-body text-fg-1">
+                {line.creator.name}
+                <span className="text-fg-3"> · {deliverableLabel(line.deliverable.type, line.deliverable.qty)}</span>
+              </dt>
+              <dd className="m-0 text-right">
+                <Money cents={line.feeCents} size="md" />
+              </dd>
+            </div>
         ))}
-        <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-rule-2 pt-3">
-          <dt className="text-body text-fg-2">{copy.subtotal}</dt>
+        <div className={`${COLS} border-t border-rule-1 pb-1 pt-3`}>
+          <dt className="text-label text-fg-3">{copy.subtotal}</dt>
           <dd className="m-0 text-right">
-            <Money cents={totals.subtotalCents} size="lg" />
+            <Money cents={totals.subtotalCents} size="md" />
           </dd>
         </div>
-        <div className="flex items-baseline justify-between gap-4">
-          <dt className="text-body text-fg-2">{copy.fee(totals.platformFeeBps / 100)}</dt>
+        <div className={`${COLS} pb-3 pt-1`}>
+          <dt className="text-label text-fg-3">{copy.fee(totals.platformFeeBps / 100)}</dt>
           <dd className="m-0 text-right">
-            <Money cents={totals.platformFeeCents} size="lg" />
+            <Money cents={totals.platformFeeCents} size="md" />
           </dd>
         </div>
-        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 border-t-2 border-money-rule pt-3">
+        {/* The decisive amount of the page: a gold hairline above it, the figure counted. */}
+        <div className={`${COLS} relative items-center bg-tint-1 py-4`}>
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-money-rule via-money-rule to-transparent" />
           <dt className="text-h3 text-fg-1">{copy.total}</dt>
           <dd className="m-0 flex flex-wrap items-baseline justify-end gap-x-3 text-right">
-            <Money cents={totals.totalCents} size="xl" tone="gold" />
-            <span className="text-body text-fg-2">{deal.vatNote}</span>
+            <Money cents={totals.totalCents} size="xl" tone="gold" countUp countFrom={0} />
+            <span className="text-label text-fg-3">{deal.vatNote}</span>
           </dd>
         </div>
       </dl>

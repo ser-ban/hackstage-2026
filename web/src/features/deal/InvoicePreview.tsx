@@ -30,12 +30,12 @@ export function InvoicePreview({ deal, open, onClose }: InvoicePreviewProps) {
           ) : undefined
         }
       >
-        <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-8 gap-y-1">
-          <dt className="text-fg-3">{copy.invoice.issuer}</dt>
+        <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-8 gap-y-1">
+          <dt className="text-label text-fg-3">{copy.invoice.issuer}</dt>
           <dd className="m-0">{APP_NAME}</dd>
           {deal.brand ? (
             <>
-              <dt className="text-fg-3">{copy.invoice.billedTo}</dt>
+              <dt className="text-label text-fg-3">{copy.invoice.billedTo}</dt>
               <dd className="m-0">
                 {deal.brand.name}, {deal.brand.contact}
               </dd>
@@ -43,13 +43,13 @@ export function InvoicePreview({ deal, open, onClose }: InvoicePreviewProps) {
           ) : null}
         </dl>
 
-        <table className="mt-6 w-full border-collapse text-left">
+        <table className="mt-7 w-full border-collapse text-left">
           <thead>
             <tr className="bg-surface-3">
-              <th scope="col" className="px-3 py-2 text-label text-fg-3">
+              <th scope="col" className="px-3 py-2 text-micro text-fg-3">
                 {copy.invoice.description}
               </th>
-              <th scope="col" className="px-3 py-2 text-right text-label text-fg-3">
+              <th scope="col" className="px-3 py-2 text-right text-micro text-fg-3">
                 {copy.invoice.amount}
               </th>
             </tr>
@@ -57,33 +57,33 @@ export function InvoicePreview({ deal, open, onClose }: InvoicePreviewProps) {
           <tbody>
             {deal.lines.map((line) => (
               <tr key={line.offerId} className="border-b border-rule-1">
-                <td className="px-3 py-2">
+                <td className="px-3 py-2.5">
                   {line.creator.name}, {deliverableLabel(line.deliverable.type, line.deliverable.qty)}
                 </td>
-                <td className="px-3 py-2 text-right">
-                  <Money cents={line.feeCents} size="sm" />
+                <td className="px-3 py-2.5 text-right">
+                  <Money cents={line.feeCents} size="md" />
                 </td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr>
-              <td className="px-3 pb-1 pt-3 text-fg-3">{copy.subtotal}</td>
-              <td className="px-3 pb-1 pt-3 text-right">
-                <Money cents={totals.subtotalCents} size="sm" />
+              <td className="px-3 pb-1 pt-3.5 text-label text-fg-3">{copy.subtotal}</td>
+              <td className="px-3 pb-1 pt-3.5 text-right">
+                <Money cents={totals.subtotalCents} size="md" />
               </td>
             </tr>
             <tr>
-              <td className="px-3 pb-3 pt-1 text-fg-3">{copy.fee(totals.platformFeeBps / 100)}</td>
-              <td className="px-3 pb-3 pt-1 text-right">
-                <Money cents={totals.platformFeeCents} size="sm" />
+              <td className="px-3 pb-3.5 pt-1 text-label text-fg-3">{copy.fee(totals.platformFeeBps / 100)}</td>
+              <td className="px-3 pb-3.5 pt-1 text-right">
+                <Money cents={totals.platformFeeCents} size="md" />
               </td>
             </tr>
             <tr className="border-t-2 border-money-rule">
-              <td className="px-3 py-3 text-h3 text-money">{copy.total}</td>
-              <td className="px-3 py-3 text-right">
-                <Money cents={totals.totalCents} size="md" tone="gold" />
-                <span className="ml-2 text-fg-3">{deal.vatNote}</span>
+              <td className="px-3 py-3.5 text-h3 text-money">{copy.total}</td>
+              <td className="px-3 py-3.5 text-right">
+                <Money cents={totals.totalCents} size="lg" tone="gold" />
+                <span className="ml-3 text-label text-fg-3">{deal.vatNote}</span>
               </td>
             </tr>
           </tfoot>
