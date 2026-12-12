@@ -54,6 +54,8 @@ export const copy = {
     receives: (name: string) => `${name} receives`,
     noteCompany: 'Invoiced through your company. No withholding.',
     noteIndividual: 'Copyright-assignment contract (template). Example for an individual with no company.',
+    // The limits of the 6% (decision B7), as a second line of the note.
+    noteIndividualLimits: 'Applies when the fee is copyright income. Withheld by the payer of the fee. Social contributions not included.',
   },
   priceCheck: {
     below: {
@@ -87,6 +89,8 @@ export const copy = {
     declined: 'Declined.',
     declinedByBrand: 'Declined by the brand.',
   },
+  // The contract template of an accepted offer, the same paper the brand opens from its booking summary.
+  previewContract: 'Preview contract',
   notFound: 'This offer does not exist.',
   actionFailed: 'Could not reach the server. Check the connection and try again.',
 } as const;

@@ -233,7 +233,9 @@ Breakdown lines by payee:
 | Payee | Lines after the first |
 |---|---|
 | Through a manager's company | "Your commission {pct}% (set by you) {commission}" / "{name} receives {net}" / "Invoiced through your company. No withholding." `{pct}` is `MANAGER_COMMISSION_BPS / 100` from `@shared/constants`; there is no control to change it |
-| Individual | "Income tax withheld at source (6%) {tax}" / "{name} receives {net}" / "Copyright-assignment contract (template). Example for an individual with no company." |
+| Individual | "Income tax withheld at source (6%) {tax}" / "{name} receives {net}" / "Copyright-assignment contract (template). Example for an individual with no company." / as a second line of the note, the limits of decision B7: "Applies when the fee is copyright income. Withheld by the payer of the fee. Social contributions not included." |
+
+Once the offer is accepted the money column ends with one button, "Preview contract" (SHOULD). It opens the same contract template the brand opens from the booking summary (A5, "Contract preview"), with "Print" in its footer. The line on the paper is built by `dealLine(offer)` of `shared/money`; the parties are `offer.brand` and the creator, the campaign is `offer.brief.title`, the footnote is `DEAL_DISCLAIMER`.
 
 First line and basis by status:
 
@@ -276,10 +278,10 @@ Done when:
 - For the stage example the screen shows exactly: lines 4 000 and 1 500, subtotal 5 500, fee 550, total 6 050 with the VAT note, withheld 90, Ada Solc receives 1 410, 2 creators, 1 invoice, 2 contracts, 6 050 of 12 000 used, 5 950 left.
 - No VAT figure appears anywhere.
 - Each contracting row opens its own preview with the right title.
-
-## 6. Do not build
 - For the stage example the statement shows TAVO 4 000, nothing withheld, 4 000 to Velar Music; Ada Solc 1 500, 90 withheld, 1 410 to Ada Solc; foot row 5 500, 90, 5 410. The pack prints as four pages.
 - For a campaign of 3 000 with 4 400 booked the budget reads "4 400 of 3 000 used, 1 400 over".
+
+## 6. Do not build
 
 Decided in `00-decisions.md` B13; repeated here with the sentence to say when the idea comes up. The cut order when time runs out, and what is never cut, are in `09-build-plan.md` section 11 only.
 

@@ -88,4 +88,27 @@ describe('OfferDetail, closed offers', () => {
     expect(html).toContain('€3,200');
     expect(html).toContain('prepares the paperwork');
   });
+
+  it('an accepted offer offers its contract template; an open or declined one does not', () => {
+    expect(render(accepted)).toContain('Preview contract');
+    const open = OfferSchema.parse({ ...accepted, id: 'off_test_open', status: 'viewed', awaiting: 'manager', agreedPriceCents: null });
+    expect(render(open)).not.toContain('Preview contract');
+  });
+
+  it('an individual reads the limits of the 6%: copyright income, the payer withholds, no social contributions', () => {
+    const individual = OfferSchema.parse({
+      ...accepted,
+      id: 'off_test_individual',
+      managerId: null,
+      payee: 'individual',
+      creator: { ...accepted.creator, manager: null },
+      currentPriceCents: 150_000,
+      agreedPriceCents: 150_000,
+    });
+    const html = render(individual);
+    expect(html).toContain('Income tax withheld at source (6%)');
+    expect(html).toContain('Applies when the fee is copyright income. Withheld by the payer of the fee. Social contributions not included.');
+    // A company's offer has no withholding, so it does not carry the line.
+    expect(render(accepted)).not.toContain('Social contributions');
+  });
 });

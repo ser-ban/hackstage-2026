@@ -70,6 +70,7 @@ export function MoneyBreakdown({ model, name, signed = false, children, classNam
       {/* The check comes before the note: in a short window the note is the part that may fall below the fold. */}
       {children}
       <p className="m-0 text-label text-fg-3">{note}</p>
+      {model.payee === 'individual' ? <p className="m-0 text-label text-fg-3">{copy.breakdown.noteIndividualLimits}</p> : null}
     </section>
   );
 }

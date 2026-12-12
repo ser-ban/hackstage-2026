@@ -11,6 +11,7 @@ import { breakdownModel, wasCountered } from './breakdown';
 import { copy } from './copy';
 import { MoneyBreakdown } from './MoneyBreakdown';
 import { OfferActions } from './OfferActions';
+import { OfferContract } from './OfferContract';
 import { PriceCheck } from './PriceCheck';
 import { DEFAULT_VIEW, inboxPath, viewOfOffer, type InboxView } from './view';
 
@@ -182,6 +183,8 @@ function OfferDetailBody({ offer }: { offer: Offer }) {
               <div className="p-5 lg:sticky lg:top-0 lg:px-3 lg:pb-4 lg:pt-[18px] min-[1100px]:px-4 lg:[@media(min-height:820px)]:pt-6 lg:[@media(max-height:640px)]:pb-2.5 lg:[@media(max-height:640px)]:pt-3">
                 <MoneyBreakdown model={model} name={creator.name} signed={signed}>
                   {showPriceCheck ? <PriceCheck offer={offer} /> : null}
+                  {/* Once accepted: the paperwork the status line names, as the template itself. Before the notes, which may fall below the fold. */}
+                  <OfferContract offer={offer} className="self-start" />
                 </MoneyBreakdown>
               </div>
             </div>
