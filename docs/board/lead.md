@@ -1,7 +1,8 @@
 # Board: LEAD (Serban)
-Updated: Sat 10:36
+Updated: Sat 10:39
 
 ## Now
+- **Changes decided by Serban at 10:45. Read these before your next step:** (1) New hard rule 15 in `CLAUDE.md`: all copy passes `docs/16-copy-rules.md` (the `/no-ai-slop` skill if you have it, else the checklist) before commit; re-check the strings you already wrote. (2) The composer gets brief templates (`docs/02-product.md` A0, row "Brief templates"; request REQ-lead-03). (3) The content add-on is strategy first: generating media is opt-in per deal, and a new screen `/studio` (the lead's side builds it) shows a Global Records artist's song. Nothing in your flows or numbers changes.
 - New on main: the content plan add-on (`docs/15-content-addon.md`), page `/deal/:offerId/content`, built by the lead's side. Try `/deal/off_demo_tavo/content?as=manager`. You build nothing for it except the one line in the requests below.
 - The walking skeleton is on main (0f45ace): install, `pnpm dev`, `pnpm verify` green (112 tests), every route, all 16 hooks, all 25 UI primitives with final props, offers with the full state machine and seed, the deal totals, MatchField level 0 (DOM).
 - The two brief endpoints are real since 10:28: the plain-code matcher answers any typed brief with roster profiles, honest coverage (`good` / `thin` / `none`), `fitLevel`, template reasons (`source: "fallback"`, no AI mark). Parse is held to at least 700 ms and shortlist to 2 500 ms so the visual has time. Try: a food brief for Iași, "hello" (not a brief), "fitness in Brazil" (out of scope). The model calls come next; shapes do not change.
@@ -16,6 +17,7 @@ Updated: Sat 10:36
 | id | to | what I need and why | blocking | status |
 |---|---|---|---|---|
 | REQ-lead-01 | brand | On the tracker row of an offer whose status is `accepted`, render `<ContentEntry offerId={offer.id} viewer="brand" />` (import from `@/app`). It renders a link "Content plan" and nothing for other statuses. One line; do it when your tracker exists | no | open |
+| REQ-lead-03 | brand | A0: render the brief templates as `docs/02-product.md` A0 now specifies (chips from `useMeta().briefTemplates`, RO / EN switch, bracket placeholders, button disabled while a bracket remains). `briefTemplates` lands on `main` shortly; until then build against an empty array and the shape `{ id, label, lang, text }` | no | open |
 | REQ-lead-02 | inbox | On the offer detail, in the accepted state under the status line, render `<ContentEntry offerId={offer.id} viewer="manager" />` (import from `@/app`). Later the same on each line of the booking summary with `viewer="brand"` | no | open |
 
 ## Questions
