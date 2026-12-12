@@ -1,6 +1,13 @@
 // The hooks of the content plan (docs/15-content-addon.md section 3) and of the song studio (section 10).
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from '@tanstack/react-query';
-import type { ContentPlan, ContentPlanActionRequest, StudioPlan, StudioPlanRequest } from '@shared/contracts';
+import type {
+  ContentPlan,
+  ContentPlanActionRequest,
+  StudioPlan,
+  StudioPlanRequest,
+  StudioPreviewAvailability,
+  StudioPreviewRequest,
+} from '@shared/contracts';
 import { api, type ClientError } from './client';
 
 export const CONTENT_POLL_MS = 2_000;
@@ -41,7 +48,71 @@ export function useContentPlanAction(): UseMutationResult<ContentPlan, ClientErr
 
 /** The song studio: a song and a mood in, three concepts for creators out. */
 export function useStudioPlan(): UseMutationResult<StudioPlan, ClientError, StudioPlanRequest> {
+  const qc = useQueryClient();
   return useMutation<StudioPlan, ClientError, StudioPlanRequest>({
     mutationFn: (vars) => api<StudioPlan>('/api/studio/plan', { method: 'POST', body: vars }),
+    onSuccess: (plan) => {
+      // The server keeps the plan under its id; the page reads and polls it from there.
+      if (plan.planId) qc.setQueryData(studioPlanKey(plan.planId), plan);
+    },
+  });
+}
+
+// Layer 2: the generated preview.
+
+/** Either side asks for the preview of the approved concept. The other side sees it through the plan's poll. */
+export function useContentPreview(): UseMutationResult<ContentPlan, ClientError, { offerId: string; actor: 'manager' | 'brand' }> {
+  const qc = useQueryClient();
+  return useMutation<ContentPlan, ClientError, { offerId: string; actor: 'manager' | 'brand' }>({
+    mutationFn: ({ offerId, actor }) => api<ContentPlan>(`${planPath(offerId)}/preview`, { method: 'POST', body: { actor } }),
+    onSuccess: (plan) => {
+      qc.setQueryData(contentPlanKey(plan.offerId), plan);
+    },
+    onError: (_error, vars) => {
+      void qc.invalidateQueries({ queryKey: contentPlanKey(vars.offerId) });
+    },
+  });
+}
+
+export const studioPlanKey = (planId: string | null) => ['studio-plan', planId] as const;
+
+/** Whether the studio offers the output choice with a preview at all. */
+export function useStudioPreviewAvailable(): UseQueryResult<StudioPreviewAvailability, ClientError> {
+  return useQuery<StudioPreviewAvailability, ClientError>({
+    queryKey: ['studio-preview-available'],
+    queryFn: ({ signal }) => api<StudioPreviewAvailability>('/api/studio/preview', { signal }),
+    staleTime: 30_000,
+    retry: false,
+  });
+}
+
+/** A studio plan the server keeps, by id. Polls every 2 000 ms only while its preview is being made. */
+export function useStudioPlanById(planId: string | null): UseQueryResult<StudioPlan, ClientError> {
+  return useQuery<StudioPlan, ClientError>({
+    queryKey: studioPlanKey(planId),
+    queryFn: ({ signal }) => api<StudioPlan>(`/api/studio/plans/${encodeURIComponent(planId ?? '')}`, { signal }),
+    enabled: planId !== null,
+    staleTime: Infinity,
+    refetchInterval: (query) => {
+      const status = query.state.data?.preview?.status;
+      return status === 'queued' || status === 'rendering' ? CONTENT_POLL_MS : false;
+    },
+    refetchIntervalInBackground: true,
+    retry: false,
+  });
+}
+
+/** Asks for the preview of one concept of a studio plan. */
+export function useStudioPreview(): UseMutationResult<StudioPlan, ClientError, { planId: string; conceptId: StudioPreviewRequest['conceptId'] }> {
+  const qc = useQueryClient();
+  return useMutation<StudioPlan, ClientError, { planId: string; conceptId: StudioPreviewRequest['conceptId'] }>({
+    mutationFn: ({ planId, conceptId }) =>
+      api<StudioPlan>(`/api/studio/plans/${encodeURIComponent(planId)}/preview`, { method: 'POST', body: { conceptId } }),
+    onSuccess: (plan, vars) => {
+      qc.setQueryData(studioPlanKey(vars.planId), plan);
+    },
+    onError: (_error, vars) => {
+      void qc.invalidateQueries({ queryKey: studioPlanKey(vars.planId) });
+    },
   });
 }

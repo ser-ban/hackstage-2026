@@ -1,13 +1,14 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { ConceptId, Offer } from '@shared/contracts';
 import { deliverableLabel } from '@shared/format';
-import { useContentPlan, useContentPlanAction, useOffer } from '@/lib';
+import { useContentPlan, useContentPlanAction, useContentPreview, useOffer } from '@/lib';
 import { Banner, Button, EmptyState, ErrorState, PageShell, Quote, Skeleton, Surface, toast } from '@/ui';
 import { briefWithoutMoney } from './brief';
 import { Switch } from './_local/Switch';
 import { ConceptCard } from './ConceptCard';
-import { copy } from './copy';
-import { previewOffered } from './preview';
+import { copy, previewCopy } from './copy';
+import { previewOffered, previewShown } from './preview';
+import { PreviewPanel } from './PreviewPanel';
 
 type Viewer = 'brand' | 'manager';
 
@@ -48,6 +49,10 @@ export function ContentPlanPage() {
   const planQuery = useContentPlan(offerId, { enabled: accepted });
   const plan = accepted ? planQuery.data : undefined;
   const action = useContentPlanAction();
+  const previewAction = useContentPreview();
+  const startPreview = () => {
+    previewAction.mutate({ offerId, actor: viewer }, { onError: () => toast({ title: previewCopy.startError, tone: 'error' }) });
+  };
 
   const identity = offer
     ? viewer === 'brand'
@@ -117,7 +122,17 @@ export function ContentPlanPage() {
               onApprove={viewer === 'manager' && approvedId === null ? () => approve(concept.id) : undefined}
               approving={approvingId === concept.id}
               disabled={action.isPending}
-              canPreview={previewOffered(plan, concept)}
+              preview={
+                previewShown(plan, concept) ? (
+                  <PreviewPanel
+                    preview={plan.preview}
+                    onScreenText={concept.onScreenText}
+                    canStart={previewOffered(plan, concept)}
+                    onStart={startPreview}
+                    starting={previewAction.isPending}
+                  />
+                ) : undefined
+              }
             />
           ))}
         </div>

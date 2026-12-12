@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { STUDIO_LIMITS, STUDIO_PRESET, type BriefTemplate } from '@shared/contracts';
+import { STUDIO_LIMITS, STUDIO_PRESET, type BriefTemplate, type MediaPolicy } from '@shared/contracts';
 import { briefPrefillPath } from '@/app/brief-prefill';
-import { useMeta, useStudioPlan } from '@/lib';
-import { Banner, Button, Chip, ErrorState, PageShell, Skeleton, Surface, TextArea } from '@/ui';
+import { useMeta, useStudioPlan, useStudioPlanById, useStudioPreview, useStudioPreviewAvailable } from '@/lib';
+import { Banner, Button, Chip, ErrorState, PageShell, Skeleton, Surface, TextArea, toast } from '@/ui';
 import { ConceptCard } from './ConceptCard';
-import { studioCopy as copy } from './copy';
+import { previewCopy, studioCopy as copy } from './copy';
+import { PreviewPanel } from './PreviewPanel';
 
 type Lang = 'ro' | 'en';
 
@@ -32,12 +33,28 @@ export function StudioPage() {
   const [song, setSong] = useState<string>(STUDIO_PRESET.song);
   const [mood, setMood] = useState<string>(STUDIO_PRESET.mood);
   const [lang, setLang] = useState<Lang>('en');
+  // The label's opt-in. The second option exists only while a preview is available.
+  const [output, setOutput] = useState<MediaPolicy>('strategy_only');
+  const [planId, setPlanId] = useState<string | null>(null);
   const meta = useMeta();
+  const previewAvailable = useStudioPreviewAvailable().data?.available === true;
   const plan = useStudioPlan();
+  // The plan as the server keeps it: it changes while a preview is being made.
+  const kept = useStudioPlanById(planId).data;
+  const result = kept ?? plan.data;
+  const previewAction = useStudioPreview();
 
   const ready = song.trim() !== '' && mood.trim() !== '';
   const submit = () => {
-    if (ready && !plan.isPending) plan.mutate({ song: song.trim(), mood: mood.trim(), lang });
+    if (!ready || plan.isPending) return;
+    plan.mutate(
+      { song: song.trim(), mood: mood.trim(), lang, output: previewAvailable ? output : 'strategy_only' },
+      { onSuccess: (made) => setPlanId(made.planId ?? null) },
+    );
+  };
+  const startPreview = (conceptId: 'k1' | 'k2' | 'k3') => {
+    if (!result?.planId) return;
+    previewAction.mutate({ planId: result.planId, conceptId }, { onError: () => toast({ title: previewCopy.startError, tone: 'error' }) });
   };
   const brief = songBrief(meta.data?.briefTemplates, lang, STUDIO_PRESET.artist, song);
 
@@ -72,9 +89,20 @@ export function StudioPage() {
             <div className="flex flex-col gap-2">
               <span className="text-label text-fg-3">{copy.output}</span>
               {/* The second option, with a generated preview, is rendered only when a preview is available. */}
-              <Chip size="lg" tone="match">
-                {copy.strategyOnly}
-              </Chip>
+              {previewAvailable ? (
+                <div className="flex flex-wrap gap-2">
+                  <Chip size="lg" selected={output === 'strategy_only'} onClick={() => setOutput('strategy_only')}>
+                    {copy.strategyOnly}
+                  </Chip>
+                  <Chip size="lg" selected={output === 'preview_allowed'} onClick={() => setOutput('preview_allowed')}>
+                    {copy.strategyAndPreview}
+                  </Chip>
+                </div>
+              ) : (
+                <Chip size="lg" tone="match">
+                  {copy.strategyOnly}
+                </Chip>
+              )}
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -107,17 +135,46 @@ export function StudioPage() {
           </div>
         ) : plan.isError ? (
           <ErrorState title={copy.error} onRetry={submit} />
-        ) : plan.data ? (
+        ) : result ? (
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
-              <h2 className="m-0 text-h2 text-fg-1">{copy.resultTitle(plan.data.song)}</h2>
+              <h2 className="m-0 text-h2 text-fg-1">{copy.resultTitle(result.song)}</h2>
               <p className="m-0 text-body text-fg-3">{copy.resultNote}</p>
             </div>
-            {plan.data.source === 'fallback' ? <Banner tone="info">{copy.fallbackBanner}</Banner> : null}
+            {result.source === 'fallback' ? <Banner tone="info">{copy.fallbackBanner}</Banner> : null}
             <div className="grid items-start gap-5 lg:grid-cols-3">
-              {plan.data.concepts.map((concept) => (
-                <ConceptCard key={concept.id} concept={concept} source={plan.data.source} state="open" approvedBy="" />
-              ))}
+              {result.concepts.map((concept) => {
+                const chosen = result.previewConceptId === concept.id && result.preview && result.preview.status !== 'none';
+                const canStart = result.previewAvailableFor?.includes(concept.id) === true;
+                return (
+                  <ConceptCard
+                    key={concept.id}
+                    concept={concept}
+                    source={result.source}
+                    state="open"
+                    approvedBy=""
+                    preview={
+                      chosen && result.preview ? (
+                        <PreviewPanel
+                          preview={result.preview}
+                          onScreenText={concept.onScreenText}
+                          canStart={canStart}
+                          onStart={() => startPreview(concept.id)}
+                          starting={previewAction.isPending}
+                        />
+                      ) : canStart ? (
+                        <PreviewPanel
+                          preview={{ status: 'none', kind: null, url: null, posterUrl: null, saved: false, available: true }}
+                          onScreenText={concept.onScreenText}
+                          canStart
+                          onStart={() => startPreview(concept.id)}
+                          starting={previewAction.isPending && previewAction.variables?.conceptId === concept.id}
+                        />
+                      ) : undefined
+                    }
+                  />
+                );
+              })}
             </div>
           </div>
         ) : null}

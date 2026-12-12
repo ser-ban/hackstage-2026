@@ -1,0 +1,108 @@
+import { useState } from 'react';
+import type { ContentPreview } from '@shared/contracts';
+import { Button, Skeleton } from '@/ui';
+import { previewCopy as copy } from './copy';
+
+export interface PreviewPanelProps {
+  preview: ContentPreview;
+  /** The concept's on-screen texts, drawn over the player as HTML. They are never part of the clip. */
+  onScreenText: string[];
+  /** The server can make or serve a preview right now: the button may exist. */
+  canStart: boolean;
+  onStart: () => void;
+  starting?: boolean;
+}
+
+/** A 9:16 frame at a fixed width, so the card does not jump between states. */
+function Frame({ children }: { children: React.ReactNode }) {
+  return <div className="relative aspect-[9/16] w-[180px] shrink-0 overflow-hidden rounded-md bg-surface-3">{children}</div>;
+}
+
+/**
+ * Layer 2: the generated preview of one concept. The button exists only when a preview is
+ * available; then the rendering state, then the player. The clip is muted, loops, and has no
+ * controls, so there is no download control. The fixed label sits beside the player.
+ */
+export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false }: PreviewPanelProps) {
+  // One retry after a failure; a second failure leaves the message without a button.
+  const [retried, setRetried] = useState(false);
+
+  if (preview.status === 'none') {
+    if (!canStart) return null;
+    return (
+      <div data-preview="none">
+        <Button variant="ghost" onClick={onStart} loading={starting}>
+          {copy.generate}
+        </Button>
+      </div>
+    );
+  }
+
+  if (preview.status === 'failed') {
+    return (
+      <div data-preview="failed" className="flex flex-wrap items-center gap-3" role="status">
+        <p className="m-0 text-body text-fg-1">{copy.failed}</p>
+        {canStart && !retried ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            loading={starting}
+            onClick={() => {
+              setRetried(true);
+              onStart();
+            }}
+          >
+            {copy.retry}
+          </Button>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (preview.status === 'queued' || preview.status === 'rendering') {
+    return (
+      <div data-preview={preview.status} className="flex gap-4" role="status" aria-busy="true">
+        <Frame>
+          <Skeleton shape="block" width="100%" height="100%" className="rounded-none" />
+        </Frame>
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="m-0 text-body-lg text-fg-1">{copy.rendering}</p>
+          <p className="m-0 text-body text-fg-3">{copy.takes}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div data-preview="ready" className="flex gap-4">
+      <Frame>
+        {preview.url ? (
+          <video
+            src={preview.url}
+            poster={preview.posterUrl ?? undefined}
+            muted
+            loop
+            autoPlay
+            playsInline
+            disablePictureInPicture
+            controlsList="nodownload noplaybackrate noremoteplayback"
+            onContextMenu={(event) => event.preventDefault()}
+            aria-label={copy.label}
+            className="h-full w-full object-cover"
+          />
+        ) : null}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[14%] flex flex-col items-center gap-1 px-2">
+          {onScreenText.map((text, i) => (
+            <span key={i} className="max-w-full rounded-sm bg-black/70 px-2 py-0.5 text-center text-label text-white">
+              {text}
+            </span>
+          ))}
+        </div>
+      </Frame>
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="m-0 text-body text-fg-1">{copy.label}</p>
+        {preview.saved ? <p className="m-0 text-body text-fg-3">{copy.saved}</p> : null}
+      </div>
+    </div>
+  );
+}

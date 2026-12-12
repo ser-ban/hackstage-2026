@@ -15,8 +15,8 @@ export interface ConceptCardProps {
   onApprove?: () => void;
   approving?: boolean;
   disabled?: boolean;
-  /** Layer 2: the preview control exists only when this is true (see preview.ts). Nothing is rendered for it yet. */
-  canPreview?: boolean;
+  /** Layer 2: the preview area of this concept (see PreviewPanel and preview.ts). Absent: nothing is rendered. */
+  preview?: ReactNode;
 }
 
 function Part({ label, children }: { label: string; children: ReactNode }) {
@@ -29,7 +29,7 @@ function Part({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** One concept of the content plan. Model-written sentences carry the AI mark; templates do not. */
-export function ConceptCard({ concept, source, state, approvedBy, onApprove, approving = false, disabled = false, canPreview = false }: ConceptCardProps) {
+export function ConceptCard({ concept, source, state, approvedBy, onApprove, approving = false, disabled = false, preview }: ConceptCardProps) {
   const mark = source === 'ai' ? 'ai' : 'template';
   return (
     <Surface
@@ -38,7 +38,6 @@ export function ConceptCard({ concept, source, state, approvedBy, onApprove, app
       selected={state === 'approved'}
       data-concept={concept.id}
       data-state={state}
-      data-can-preview={canPreview || undefined}
       aria-label={concept.title}
       className={cn('flex flex-col gap-4 transition-opacity duration-move ease-stage', state === 'dimmed' && 'opacity-50')}
     >
@@ -52,6 +51,8 @@ export function ConceptCard({ concept, source, state, approvedBy, onApprove, app
           </Button>
         ) : null}
       </header>
+
+      {preview}
 
       <Part label={copy.hook}>
         <p className="m-0 text-body-lg text-fg-1">
