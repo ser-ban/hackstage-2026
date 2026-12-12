@@ -165,6 +165,19 @@ export class LikenessStore {
   }
 
   /**
+   * One creator of the example roster, as the list gives it. With `managerId` named, only when
+   * the record is that manager's (`null`: the creator has no manager and holds their own);
+   * without it, whoever holds the record. Null answer: no such creator on the roster, or the
+   * record is someone else's.
+   */
+  one(creatorId: string, managerId?: string | null): LikenessRosterItem | null {
+    const profile = this.dataset.byId.get(creatorId);
+    if (!profile || profile.card.lane !== "roster") return null;
+    if (managerId !== undefined && profile.row.managerId !== managerId) return null;
+    return this.item(profile);
+  }
+
+  /**
    * Sets what the request names and stamps the record. `managerId` null: the creator has no
    * manager and sets their own. Null answer: no such creator on that manager's roster, or the
    * creator is not independent.
