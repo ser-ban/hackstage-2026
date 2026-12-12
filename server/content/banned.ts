@@ -63,3 +63,40 @@ export function hasBannedWord(text: string): boolean {
   const plain = normalizeText(text);
   return BANNED_PATTERNS.some((pattern) => pattern.test(plain));
 }
+
+// The creator's own words (voiceover, onScreenText, caption) follow the creator-voice rules of
+// docs/15-content-addon.md instead of the interface checklist. They may ask a question and start
+// in lower case, and they still never carry these: a superlative, fake urgency, "link in bio",
+// or a promise about results. Case and diacritics are ignored.
+const VOICE_PATTERNS = [
+  // Superlatives.
+  /\b(cel|cea|cei|cele) mai\b/,
+  /\bthe (most|greatest|finest)\b/,
+  /\b(greatest|number one|no\.? ?1)\b/,
+  /#1\b/,
+  // Fake urgency.
+  /\b(doar|numai) (azi|astazi|acum)\b/,
+  /\bultima sansa\b/,
+  /\bgrabeste[\s-]te\b/,
+  /\bnu rata\w*\b/,
+  /\bcat mai (e|sunt) (in )?stoc\b/,
+  /\b(hurry|last chance|only today|today only|limited time|don'?t miss|while (it|stocks?) lasts?)\b/,
+  // The sales line.
+  /\blink(ul)? (e )?(in|din) bio\b/,
+  /\bcod(ul)? de reducere\b/,
+  /\b(discount|promo) code\b/,
+  // A promise about results.
+  /\b100 ?%/,
+  /\brezultate\w*\b/,
+  /\bresults?\b/,
+  /\b(iti|va) promit\b/,
+  /\bi promise\b/,
+  /\b(functioneaza|merge) sigur\b/,
+  /\bit (really |actually )?works\b/,
+];
+
+/** True when a line of the creator's own words carries a superlative, fake urgency, the sales line or a promise. */
+export function hasVoiceBan(text: string): boolean {
+  const plain = normalizeText(text);
+  return VOICE_PATTERNS.some((pattern) => pattern.test(plain));
+}

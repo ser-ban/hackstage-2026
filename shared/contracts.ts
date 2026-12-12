@@ -568,7 +568,7 @@ export const CONCEPT_LIMITS = {
   onScreenText: 40,
   onScreenMin: 1,
   onScreenMax: 3,
-  caption: 220,
+  caption: 150,
   sound: 80,
   whyItFits: 180,
   voiceover: 110,

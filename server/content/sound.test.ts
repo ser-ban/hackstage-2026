@@ -13,6 +13,7 @@ import { SCENE_PROMPT_VERSION, type SceneContext } from "./preview-scene";
 import { CONTENT_PROMPT_VERSION } from "./prompt";
 import { conceptHash, SavedClips } from "./saved-clips";
 import { createFalSoundAdapter, soundAdapterFromEnv, soundPrompt, type SoundAdapter } from "./sound";
+import { songSlug } from "./studio";
 import type { VoiceAdapter } from "./voice";
 
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
@@ -166,6 +167,70 @@ describe("the committed song clip", () => {
       const withSong = await studioClip();
       expect(withSong).toMatchObject({ status: "ready", saved: true, audioUrl: "/api/media/songs/morenito.mp3", voice: null, bed: false, music: true });
       expect((await app.inject({ method: "GET", url: withSong!.audioUrl! })).headers["content-type"]).toBe("audio/mpeg");
+    } finally {
+      await app.close();
+    }
+  });
+});
+
+describe("a live studio preview and the uploaded song", () => {
+  const liveStudio = async (title: string, upload: { name: string; type: string } | null) => {
+    const f = fakes();
+    const app = await buildApp({
+      webDist: "/nonexistent",
+      committedCache: false,
+      persistDir: tmp(),
+      adapters: [fakeAdapter([SCENE])],
+      env: { ...FAKE_ENV, AI_MODE: "cache_only" },
+      preview: { image: f.image, video: f.video, voice: f.voice, sound: null, pollMs: 5, capMs: 2_000, runtimeDir: tmp() },
+    });
+    const post = (url: string, payload?: unknown) => app.inject({ method: "POST", url, payload: payload as object | undefined });
+    if (upload) {
+      const put = await app.inject({ method: "PUT", url: `/api/admin/media/songs/${upload.name}`, headers: { "content-type": upload.type }, payload: Buffer.from("an-excerpt-of-the-song") });
+      expect(put.statusCode, upload.name).toBe(200);
+    }
+    const studio = StudioPlanSchema.parse((await post("/api/studio/plan", { song: title, mood: "Latin pop, summer", lang: "en", output: "preview_allowed" })).json());
+    const concept = studio.concepts.find((item) => item.previewable)!;
+    await post("/api/admin/ai-mode", { mode: "live" });
+    await post(`/api/studio/plans/${studio.planId}/preview`, { conceptId: concept.id });
+    let preview: ContentPreview | undefined;
+    for (let i = 0; i < 400 && preview?.status !== "ready"; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      preview = StudioPlanSchema.parse((await app.inject({ method: "GET", url: `/api/studio/plans/${studio.planId}` })).json()).preview;
+    }
+    return { app, preview: preview!, voiceCalls: f.calls };
+  };
+
+  it("a file named after the song's slug is the clip's sound: music, the song's address, no voice", async () => {
+    const { app, preview } = await liveStudio("Morenito", { name: "morenito.mp3", type: "audio/mpeg" });
+    try {
+      expect(preview).toMatchObject({ status: "ready", saved: false, clipKind: "faceless", music: true, audioUrl: "/api/media/songs/morenito.mp3", voice: null, bed: false, bedUrl: null });
+      expect((await app.inject({ method: "GET", url: preview.audioUrl! })).headers["content-type"]).toBe("audio/mpeg");
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("no file for this title: the clip is sent as before, silent and without a voice", async () => {
+    for (const upload of [null, { name: "another-song.mp3", type: "audio/mpeg" }]) {
+      const { app, preview } = await liveStudio("Morenito", upload);
+      try {
+        expect(preview).toMatchObject({ status: "ready", music: false, audioUrl: null, voice: null });
+      } finally {
+        await app.close();
+      }
+    }
+  });
+
+  it("a title with diacritics and spaces is matched by its slug, also as m4a", async () => {
+    expect(songSlug("Morenito")).toBe("morenito");
+    expect(songSlug("  Dor de tine, încă o dată!  ")).toBe("dor-de-tine-inca-o-data");
+    expect(songSlug("Țară & Mare (Remix) 2026")).toBe("tara-mare-remix-2026");
+    expect(songSlug("!!!")).toBe("");
+    expect(songSlug("a".repeat(60)).length).toBe(40);
+    const { app, preview } = await liveStudio("Dor de tine, încă o dată", { name: "dor-de-tine-inca-o-data.m4a", type: "audio/mp4" });
+    try {
+      expect(preview).toMatchObject({ status: "ready", music: true, audioUrl: "/api/media/songs/dor-de-tine-inca-o-data.m4a", voice: null });
     } finally {
       await app.close();
     }

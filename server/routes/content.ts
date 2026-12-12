@@ -29,14 +29,14 @@ import { ContentPlanStore } from "../content/plans";
 import { ConsentedClips } from "../content/consented";
 import { FaceReferences } from "../content/face-refs";
 import { clipSeconds, previewAdaptersFromEnv, publicBaseUrl, type ImageAdapter, type TalkAdapter, type VideoAdapter } from "../content/preview-adapters";
-import { MEDIA_ROUTE, NO_PREVIEW, PreviewRunner, type StartResult } from "../content/preview-runner";
+import { MEDIA_ROUTE, NO_PREVIEW, PreviewRunner, SONG_ROUTE, type StartResult } from "../content/preview-runner";
 import { SONGS_FOLDER } from "./songs";
 import { soundAdapterFromEnv, type SoundAdapter } from "../content/sound";
 import type { SceneContext } from "../content/preview-scene";
 import { isMediaFileName, SavedClips } from "../content/saved-clips";
 import { ProductReferences, type ProductReference } from "../content/product-refs";
 import { savedRunKey, SavedRuns } from "../content/saved-runs";
-import { songInputFor, studioPlan, StudioPlanStore } from "../content/studio";
+import { songInputFor, songSlug, studioPlan, StudioPlanStore } from "../content/studio";
 import { planPersistence } from "../store/plan-file";
 import { loadPronunciation, voiceAdapterFromEnv, type VoiceAdapter } from "../content/voice";
 import { worldForDeal, worldForSong } from "../content/world";
@@ -204,13 +204,31 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     };
   };
 
+  /** The uploaded excerpt of a song, when one is on the volume: `<slug of the title>.mp3` or `.m4a` under <DATA_DIR>/songs. */
+  const songFile = (title: string): string | null => {
+    const slug = songSlug(title);
+    if (!musicDir || slug === "") return null;
+    return ["mp3", "m4a"].map((extension) => `${slug}.${extension}`).find((name) => existsSync(path.join(musicDir, name))) ?? null;
+  };
+
+  /**
+   * A finished studio clip, saved or live, plays the song itself when its excerpt has been
+   * uploaded: the same fields as the saved clip's music slot, and never a spoken track. With no
+   * file for this title the preview is sent as it is.
+   */
+  const withSong = (preview: StudioPlan["preview"], title: string): StudioPlan["preview"] => {
+    const file = preview?.status === "ready" ? songFile(title) : null;
+    return preview && file ? { ...preview, audioUrl: `${SONG_ROUTE}/${file}`, music: true, voice: null, bed: false, bedUrl: null } : preview;
+  };
+
   const shownStudio = (plan: StudioPlan, input: SongInput): StudioPlan => {
     const idle = !plan.preview || plan.preview.status === "none" || plan.preview.status === "failed";
     const key = savedRunKey(input);
     const previewAvailableFor =
       plan.mediaPolicy === "preview_allowed" && idle ? plan.concepts.filter((concept) => runner.available(key, concept)).map((concept) => concept.id) : [];
     // The cues of a finished studio clip. No creator here, so no matched style.
-    const captioned = plan.preview ? { preview: captionSource.attach(plan.preview, plan.concepts.find((concept) => concept.id === plan.previewConceptId)) } : {};
+    const preview = withSong(plan.preview, input.song);
+    const captioned = preview ? { preview: captionSource.attach(preview, plan.concepts.find((concept) => concept.id === plan.previewConceptId)) } : {};
     return { ...plan, ...captioned, previewAvailableFor };
   };
 

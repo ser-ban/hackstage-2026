@@ -11,6 +11,7 @@ import {
   type ConceptId,
 } from "../../shared/contracts";
 import { hasBannedWord } from "./banned";
+import { captionTag } from "./creator-voice";
 import type { ContentInput } from "./input";
 
 type Lang = "ro" | "en";
@@ -107,10 +108,13 @@ interface Template {
   title: string;
   hook: (v: Vars) => string;
   beats: (v: Vars) => string[];
+  // The creator's own words (docs/15-content-addon.md, "Creator voice"): they give a follower a
+  // reason to care and never describe the video. No fact about the product, which a template
+  // cannot know. The brand is said once, in the spoken lines; the caption leaves it to the tag.
   onScreenText: (v: Vars) => string[];
   caption: (v: Vars) => string;
   sound: string;
-  /** What the creator says, first person, the way people talk to a phone. */
+  /** What the creator says: a hook, the brand inside the moment, a line that lands. */
   voiceover: (v: Vars) => string[];
   /** The closing sentence of `whyItFits`: why this format suits the deliverable. */
   fit: (v: Vars) => string;
@@ -127,10 +131,10 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
         "Text pe ecran peste gestul de deschidere",
         `Tăietură pe un cadru obișnuit pentru pagină: ${v.niche}`,
       ],
-      onScreenText: (v) => [`POV: ${clamp(v.brand, 34)}`, "încearcă și tu"],
-      caption: (v) => `Așa se vede ${v.brand} din perspectiva mea.`,
+      onScreenText: () => ["pov: lucrul fără de care nu pleci", "tu ce iei mereu cu tine?"],
+      caption: () => "am un obicei: nu plec fără asta. voi ce luați mereu cu voi?",
       sound: "instrumental calm, ritm rar, fără voce",
-      voiceover: (v) => [`Uite ce am în mână acum.`, `E ${v.brand} și vine cu mine peste tot.`],
+      voiceover: (v) => ["Recunosc, nu plec nicăieri fără un lucru.", `Ăsta e, ${v.brand}.`, "Voi ce aveți mereu la voi?"],
       fit: (v) => `Un ${v.deliverable} filmat subiectiv păstrează același ton.`,
     },
     product_in_hand: {
@@ -142,10 +146,10 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
         "Trei detalii apar pe rând ca text pe ecran",
         `Produsul rămâne pe masă, lângă obiecte care țin de ${v.niche}`,
       ],
-      onScreenText: (v) => [v.brand, "trei detalii, zece secunde"],
-      caption: (v) => `Am ținut produsul ${v.brand} în mână și vi-l arăt exact cum e.`,
+      onScreenText: () => ["părerea mea, pe scurt", "îl păstrezi sau nu?"],
+      caption: () => "m-am uitat la el de aproape și rămâne la mine. voi l-ați păstra?",
       sound: "beat minimal, tobe moi, tempo mediu",
-      voiceover: (v) => [`Vă arăt de aproape cum arată ${v.brand}.`],
+      voiceover: (v) => ["Vreți o părere sinceră?", `M-am uitat bine la ${v.brand}, de aproape.`, "Rămâne la mine!"],
       fit: (v) => `Un ${v.deliverable} cu produsul în mână rămâne la fel de direct.`,
     },
     day_in_life: {
@@ -156,10 +160,10 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
         `La jumătatea zilei deschide produsul ${v.brand} în fața camerei`,
         "Seara, un cadru scurt cu ce a rămas de făcut",
       ],
-      onScreenText: (v) => ["o zi obișnuită", `pauza cu ${clamp(v.brand, 30)}`],
-      caption: (v) => `O zi obișnuită și pauza mea cu ${v.brand}.`,
+      onScreenText: () => ["pentru zilele lungi", "tu când iei pauză?"],
+      caption: () => "pentru zilele în care nu mă opresc deloc: o pauză, măcar una.",
       sound: "instrumental lo-fi, cald, tempo lent",
-      voiceover: (v) => [`Vă iau cu mine azi.`, `Pe la prânz fac o pauză cu ${v.brand}.`],
+      voiceover: (v) => ["Zilele lungi au nevoie de o pauză.", `A mea e cu ${v.brand}.`, "Voi când vă opriți?"],
       fit: (v) => `Un ${v.deliverable} despre o zi obișnuită continuă aceeași poveste.`,
     },
     get_ready: {
@@ -170,10 +174,10 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
         `Produsul ${v.brand} ajunge în geantă, cu eticheta spre cameră`,
         `Ultimul cadru, ${v.name} ia geanta și iese din cadru`,
       ],
-      onScreenText: (v) => ["mă pregătesc", `iau ${clamp(v.brand, 28)} cu mine`],
-      caption: (v) => `Mă pregătesc de plecare și iau ${v.brand} cu mine.`,
+      onScreenText: () => ["pov: iar ești în întârziere", "ce nu uit niciodată"],
+      caption: () => "mereu plec în ultima clipă, dar geanta e făcută de aseară.",
       sound: "beat lejer, tempo mediu, fără voce",
-      voiceover: (v) => [`Mă pregătesc de plecare.`, `${v.brand} vine cu mine în geantă.`],
+      voiceover: (v) => ["Iar plec în ultima clipă.", `Măcar ${v.brand} e deja în geantă.`, "Restul, pe drum!"],
       fit: (v) => `Un ${v.deliverable} filmat la pregătire arată produsul în rutina de zi cu zi.`,
     },
     talk_to_camera: {
@@ -184,10 +188,10 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
         "Îl arată spre cameră și spune când îl folosește",
         "Încheie cu o întrebare pentru cei care se uită",
       ],
-      onScreenText: (v) => [v.brand, "pe scurt"],
-      caption: (v) => `V-am spus pe scurt ce cred despre ${v.brand}.`,
+      onScreenText: () => ["la ce nu renunți?", "spune-mi în comentarii"],
+      caption: () => "eu am zis la ce nu renunț. acum voi.",
       sound: "fără muzică, doar vocea și sunetul camerei",
-      voiceover: (v) => [`Vreau să vă spun pe scurt despre ${v.brand}.`, `Vă zic și când îmi prinde bine.`],
+      voiceover: (v) => ["Am o întrebare pentru voi.", `Eu țin ${v.brand} aproape în fiecare zi.`, "Voi la ce nu renunțați?"],
       fit: (v) => `Un ${v.deliverable} vorbit la cameră sună ca restul postărilor de pe pagină.`,
     },
     before_after: {
@@ -199,10 +203,10 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
         "Tranziție: palma acoperă obiectivul",
         "Același cadru după, cu text pe ecran",
       ],
-      onScreenText: (v) => ["înainte", "după", v.brand],
-      caption: (v) => `Am schimbat un singur lucru în cadru, ${v.brand}.`,
+      onScreenText: () => ["ceva lipsea de aici", "vezi diferența?"],
+      caption: () => "masa mea avea nevoie de un singur lucru în plus. ghiciți care.",
       sound: "percuție scurtă pe tranziție, apoi instrumental luminos",
-      voiceover: (v) => [`Așa arăta masa înainte.`, `Și așa arată cu ${v.brand} pe ea.`],
+      voiceover: (v) => ["Ceva lipsea de pe masa asta.", `Acum e aici, ${v.brand}.`, "Voi vedeți diferența?"],
       fit: (v) => `Un ${v.deliverable} cu înainte și după are loc pe aceeași pagină.`,
     },
     text_overlay: {
@@ -214,10 +218,10 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
         "Al doilea și al treilea rând, câte unul pe tăietură",
         "Final: mâna ia produsul din cadru",
       ],
-      onScreenText: (v) => ["trei lucruri de știut", v.brand],
-      caption: (v) => `Am pus pe ecran trei lucruri despre ${v.brand}.`,
+      onScreenText: () => ["3 motive pentru care îl păstrez", "al treilea e al meu"],
+      caption: () => "am trei motive și niciunul nu e complicat. care e al vostru?",
       sound: "instrumental ritmat, accente pe fiecare rând de text",
-      voiceover: (v) => [`Trei lucruri despre ${v.brand}, pe scurt.`, `Le aveți scrise pe ecran.`],
+      voiceover: (v) => ["Trei motive, pe scurt.", `De ce țin ${v.brand} la îndemână.`, "Al treilea e preferatul meu!"],
       fit: (v) => `Un ${v.deliverable} cu text pe ecran spune mesajul clar.`,
     },
   },
@@ -231,10 +235,10 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
         "Text on screen over the opening gesture",
         `Cut to a shot that is usual for the page: ${v.niche}`,
       ],
-      onScreenText: (v) => [`POV: ${clamp(v.brand, 34)}`, "try it yourself"],
-      caption: (v) => `This is how ${v.brand} looks from where I stand.`,
+      onScreenText: () => ["pov: the thing you never leave without", "what is always in your bag?"],
+      caption: () => "I have one habit: this comes everywhere with me. what do you always carry?",
       sound: "calm instrumental, slow rhythm, no vocals",
-      voiceover: (v) => [`Look what I have in my hand right now.`, `It is ${v.brand}, and it comes everywhere with me.`],
+      voiceover: (v) => ["I admit it, I never leave without one thing.", `This is it, ${v.brand}.`, "What do you always carry?"],
       fit: (v) => `Shot point-of-view, this ${v.deliverable} keeps the same tone.`,
     },
     product_in_hand: {
@@ -246,10 +250,10 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
         "Three details appear one by one as text on screen",
         `The product stays on the table, next to things that belong to ${v.niche}`,
       ],
-      onScreenText: (v) => [v.brand, "three details, ten seconds"],
-      caption: (v) => `I held the ${v.brand} product and I am showing it exactly as it is.`,
+      onScreenText: () => ["my honest take", "keep it or not?"],
+      caption: () => "I looked at it up close and it stays with me. would you keep it?",
       sound: "minimal beat, soft drums, medium tempo",
-      voiceover: (v) => [`Let me show you ${v.brand} up close.`],
+      voiceover: (v) => ["Want my honest take?", `I had a proper look at ${v.brand}, up close.`, "It stays with me!"],
       fit: (v) => `With the product in hand, this ${v.deliverable} stays just as direct.`,
     },
     day_in_life: {
@@ -260,10 +264,10 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
         `Midday, ${v.name} opens the ${v.brand} product on camera`,
         "Evening, one short shot of what is left to do",
       ],
-      onScreenText: (v) => ["an ordinary day", `a break with ${clamp(v.brand, 27)}`],
-      caption: (v) => `An ordinary day and my break with ${v.brand}.`,
+      onScreenText: () => ["for the long days", "when do you take a break?"],
+      caption: () => "for the days when I do not stop at all: one break, at least one.",
       sound: "lo-fi instrumental, warm, slow tempo",
-      voiceover: (v) => [`Come along with me today.`, `Around noon I take a break with ${v.brand}.`],
+      voiceover: (v) => ["Long days need one break.", `Mine is with ${v.brand}.`, "When do you stop?"],
       fit: (v) => `As an ordinary day, this ${v.deliverable} continues the same story.`,
     },
     get_ready: {
@@ -274,10 +278,10 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
         `The ${v.brand} product goes into the bag, label to the camera`,
         `Last shot, ${v.name} takes the bag and leaves the frame`,
       ],
-      onScreenText: (v) => ["getting ready", `${clamp(v.brand, 26)} comes along`],
-      caption: (v) => `I am getting ready to leave and ${v.brand} comes with me.`,
+      onScreenText: () => ["pov: you are running late again", "the one thing I never forget"],
+      caption: () => "I always leave at the last minute, but the bag was packed last night.",
       sound: "easy beat, medium tempo, no vocals",
-      voiceover: (v) => [`I am getting ready to leave.`, `${v.brand} goes in the bag with me.`],
+      voiceover: (v) => ["Leaving at the last minute again.", `At least ${v.brand} is already in the bag.`, "The rest, on the way!"],
       fit: (v) => `Filmed while getting ready, this ${v.deliverable} shows the product in a daily routine.`,
     },
     talk_to_camera: {
@@ -288,10 +292,10 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
         `${v.name} holds it up to the camera and says when it gets used`,
         `${v.name} ends with a question for the viewers`,
       ],
-      onScreenText: (v) => [v.brand, "in short"],
-      caption: (v) => `I told you in short what I think about ${v.brand}.`,
+      onScreenText: () => ["what would you never give up?", "tell me in the comments"],
+      caption: () => "I said what I will not give up. your turn.",
       sound: "no music, only the voice and the room",
-      voiceover: (v) => [`I want to tell you about ${v.brand} in short.`, `I will also say when I reach for it.`],
+      voiceover: (v) => ["I have a question for you.", `I keep ${v.brand} close most days.`, "What would you never give up?"],
       fit: (v) => `Spoken to camera, this ${v.deliverable} sounds like the other posts on the page.`,
     },
     before_after: {
@@ -303,10 +307,10 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
         "Transition: a palm covers the lens",
         "The same frame after, with text on screen",
       ],
-      onScreenText: (v) => ["before", "after", v.brand],
-      caption: (v) => `I changed one thing in the frame, ${v.brand}.`,
+      onScreenText: () => ["something was missing here", "spot the difference?"],
+      caption: () => "my table needed one more thing. guess which.",
       sound: "one short percussion hit on the cut, then a bright instrumental",
-      voiceover: (v) => [`This is the table before.`, `And this is the table with ${v.brand} on it.`],
+      voiceover: (v) => ["Something was missing from this table.", `Now it is here, ${v.brand}.`, "Can you see the difference?"],
       fit: (v) => `As a before and after, this ${v.deliverable} sits on the same page.`,
     },
     text_overlay: {
@@ -318,10 +322,10 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
         "The second and third lines, one per cut",
         "End: a hand takes the product out of frame",
       ],
-      onScreenText: (v) => ["three things to know", v.brand],
-      caption: (v) => `I put three things about ${v.brand} on screen.`,
+      onScreenText: () => ["3 reasons I keep it", "the third one is mine"],
+      caption: () => "I have three reasons and none of them is complicated. what is yours?",
       sound: "rhythmic instrumental, an accent on every line of text",
-      voiceover: (v) => [`Three things about ${v.brand}, quickly.`, `They are written on the screen.`],
+      voiceover: (v) => ["Three reasons, quickly.", `Why I keep ${v.brand} within reach.`, "The third one is my favourite!"],
       fit: (v) => `With text on screen, this ${v.deliverable} states the message plainly.`,
     },
   },
@@ -374,7 +378,8 @@ export function templateConcept(format: ConceptFormat, id: ConceptId, input: Con
     hook: clamp(template.hook(v), CONCEPT_LIMITS.hook),
     beats: template.beats(v).map((beat) => clamp(beat, CONCEPT_LIMITS.beat)),
     onScreenText: template.onScreenText(v).map((text) => clamp(text, CONCEPT_LIMITS.onScreenText)),
-    caption: `${clamp(template.caption(v), CONCEPT_LIMITS.caption - 4)} #ad`,
+    // The caption ends with the brand's tag and "#ad"; a brand that cannot be shown gets no tag.
+    caption: [clamp(template.caption(v), CONCEPT_LIMITS.caption - 40), hasBannedWord(input.brandName) ? "" : captionTag(input), "#ad"].filter(Boolean).join(" "),
     sound: clamp(template.sound, CONCEPT_LIMITS.sound),
     voiceover: template.voiceover(v).map((line) => clamp(line, CONCEPT_LIMITS.voiceover)),
     whyItFits: whyItFits(input, v, template.fit(v), index),

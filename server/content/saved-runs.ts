@@ -89,7 +89,7 @@ export class SavedRuns {
 }
 
 /** Writes one saved run. Used by the warm script only. */
-export function writeSavedRun(dataDir: string, input: ConceptInput, concepts: Concept[], savedAt: string): string {
+export function writeSavedRun(dataDir: string, input: ConceptInput, concepts: Concept[], savedAt: string, note?: string): string {
   const dir = path.join(dataDir, SAVED_RUNS_FOLDER);
   mkdirSync(dir, { recursive: true });
   const run: SavedRun = SavedRunSchema.parse({
@@ -99,6 +99,7 @@ export function writeSavedRun(dataDir: string, input: ConceptInput, concepts: Co
     savedAt,
     source: "ai",
     concepts,
+    ...(note ? { note } : {}),
   });
   const file = path.join(dir, `${run.key}.json`);
   writeFileSync(file, `${JSON.stringify(run, null, 2)}\n`);

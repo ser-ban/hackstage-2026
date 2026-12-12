@@ -1,53 +1,55 @@
 {
   "key": "studio_en_morenito",
-  "promptVersion": "2026-12-12.c5",
+  "promptVersion": "2026-12-12.c6",
   "inputHash": "49a67984142fc5c9bf0466c46cf75fa2",
-  "savedAt": "2026-12-12T10:05:15.005Z",
+  "savedAt": "2026-12-12T12:55:46.075Z",
   "source": "ai",
   "concepts": [
     {
       "id": "k1",
       "format": "dance",
-      "title": "Easy summer steps",
-      "hook": "You step into frame and sway your shoulders side to side.",
+      "title": "Side-step in the kitchen",
+      "hook": "You step into frame and sway your shoulders.",
       "beats": [
-        "You step right, then left, with your hands at your sides",
-        "On the first beat of the chorus, you clap once overhead",
-        "As the chorus continues, you turn and sway back to center"
+        "You tap right, then left on the first beat of the chorus",
+        "You roll your shoulders as the verse begins",
+        "You clap once when the chorus ends"
       ],
       "onScreenText": [
-        "summer steps",
-        "Morenito"
+        "pov: dinner can wait",
+        "one beat, one tiny reset"
       ],
-      "caption": "I’m dancing to Morenito in the garden. #ad",
+      "caption": "I’m keeping this little kitchen ritual for the days that need a softer landing. #Morenito #ad",
       "sound": "the chorus, first 15 seconds",
-      "whyItFits": "The Latin pop rhythm and summer mood suit simple side steps in a garden.",
+      "whyItFits": "The Latin pop rhythm and summery mood suit a simple side-step and shoulder roll.",
       "voiceover": [
-        "I’m in the garden for a quick dance.",
-        "I’ll keep the steps simple."
+        "I was meant to make dinner. Now I need a dance break.",
+        "Morenito makes even a Tuesday feel a little more playful.",
+        "Your turn: what’s your kitchen dance move?"
       ],
       "previewable": false
     },
     {
       "id": "k2",
       "format": "get_ready",
-      "title": "Getting ready for a walk",
-      "hook": "You hold up a shirt beside the mirror.",
+      "title": "Getting ready for a rooftop evening",
+      "hook": "You hold up two shirts beside your face.",
       "beats": [
-        "You pull on the shirt and smooth the sleeves",
-        "When the verse ends, you add sunglasses and check the mirror",
-        "On the first beat of the chorus, you grab your bag and head out"
+        "You pull on a shirt as the first verse starts",
+        "You smooth your sleeves on the first beat of the chorus",
+        "You turn toward the mirror when the chorus ends"
       ],
       "onScreenText": [
-        "ready to go",
-        "Morenito"
+        "outfit indecision again",
+        "this one feels like summer"
       ],
-      "caption": "I’m getting ready with Morenito playing. #ad",
-      "sound": "the verse into the first 15 seconds of the chorus",
-      "whyItFits": "The bright Latin pop sound suits a light outfit and a sunny walk.",
+      "caption": "I take outfit decisions way too seriously. Morenito helped me loosen up. #Morenito #ad",
+      "sound": "the first verse and chorus, 20 seconds",
+      "whyItFits": "The bright Latin pop feel pairs with an easy getting-ready routine and a summer outfit.",
       "voiceover": [
-        "I’m getting ready to head outside.",
-        "I’m choosing something light today."
+        "Why does picking an outfit take forever.",
+        "This song makes the choice feel lighter.",
+        "Okay, this one stays."
       ],
       "previewable": false
     },
@@ -62,17 +64,19 @@
         "As the chorus continues, you turn at the path’s edge and walk on"
       ],
       "onScreenText": [
-        "steps in the sun",
-        "Morenito"
+        "pov: a walk turns into a mood",
+        "my little summer reset"
       ],
-      "caption": "I’m taking a walk to Morenito. #ad",
+      "caption": "I needed a reason to get outside, and this was a pretty good one. #Morenito #ad",
       "sound": "the chorus, first 15 seconds",
       "whyItFits": "The summery Latin pop beat fits a steady walk and quick foot taps.",
       "voiceover": [
-        "I’m out for a short walk.",
-        "I’m filming my steps as I go."
+        "I came out for a walk, then Morenito got me moving.",
+        "Now this is my kind of summer reset.",
+        "What song gets you out the door?"
       ],
       "previewable": true
     }
-  ]
+  ],
+  "note": "Written again with prompt 2026-12-12.c6. Kept as they were, because a saved clip was made from them: the format, hook and beats of k3, and their spoken lines where a voice is recorded. Their caption and on-screen texts are new. The other concepts are new."
 }

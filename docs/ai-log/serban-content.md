@@ -41,3 +41,8 @@ Human changes: none yet
 Sat 13:30 | Claude Code | generated
 The final recipe for talking clips (server/content/voice.ts: paragraphs, previous_text, seed; talk-scene.ts motion prompt; drift.ts camera drift; talk-clip.ts pauses, --seed; speak.ts --seed), the consented clip (server/content/consented.ts, consented.test.ts, GET /api/content/consented-clip, useConsentedClip in web/src/lib/content-hooks.ts, align.ts support), docs/15-content-addon.md sections 11, 12 and 14. Model output committed, not edited: data/media/off_demo_tavo-k2.mp4, .jpg and .mp3 made again (ElevenLabs speech API, seed 47; talking-video model on fal; camera drift and re-encode with ffmpeg), caption cues of two voice tracks (ElevenLabs forced alignment). Committed as supplied by the lead, not made here: data/media/consented-serban.mp4, consented-serban.mp3 and data/media/people/serban.jpg (his own face and cloned voice, with his consent)
 Human changes: none yet
+
+Sat 14:55 | Claude Code | generated
+Creator voice: server/content/prompt.ts (the plan and the creator's own words written by two sets of rules, a second request for one concept's own words), creator-voice.ts, guards.ts, banned.ts, warm.ts (kept concepts, --words), templates.ts and song-templates.ts (spoken lines, on-screen texts and captions of the fallback concepts in both languages), tests, docs/15-content-addon.md section 15, docs/16-copy-rules.md; the uploaded song for any studio clip (server/routes/content.ts, songSlug). Model output committed after reading, not edited: the four saved runs under data/cache/content/ written again with the text model (the spoken lines of the three concepts with a recorded voice kept word for word)
+Human changes: none yet
+
