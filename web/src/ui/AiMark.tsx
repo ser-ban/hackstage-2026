@@ -16,11 +16,11 @@ export function AiMark({ children, source = 'ai', className }: AiMarkProps) {
   return (
     <span data-ai="" className={className}>
       {children}
-      {children ? ' ' : null}
+      {children ? '\u00a0' : null}
       <span
         title={TITLE}
         aria-label={TITLE}
-        className={cn('inline-flex h-5 items-center rounded-sm bg-surface-3 px-1.5 align-middle text-micro uppercase text-fg-2')}
+        className={cn('inline-flex h-5 select-none items-center rounded-sm bg-surface-3 px-1.5 align-[0.1em] text-micro uppercase text-fg-2')}
       >
         AI
       </span>
