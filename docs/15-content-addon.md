@@ -195,12 +195,36 @@ data, that a real artist took part, or that the clip is final content.
    Captions are quoted in `whyItFits` as the profile wrote them. A brand name, creator name or
    caption that carries a banned word is not inserted.
 7. **Screen.** The approve button sits under the card title so it is visible without scrolling at
-   1280 x 720. A quiet link leads back ("Back to the campaign" for the brand, "Back to the offer"
+   1280 x 720. A quiet link leads back ("Open the campaign" for the brand, "Open the offer"
    for the manager). `useContentPlan(offerId, { enabled })` takes an optional second argument so
    the page does not poll before the offer is accepted. `ContentEntry` reads the shared offers
    poll (`useOffers()`), so many entries on one screen cost one request.
-8. **Layer 2 is not built.** The preview endpoint answers 409 `preview_unavailable`,
-   `preview.status` stays `none`, and the web renders no preview button.
+8. **Layer 2 is not built.** `preview.status` stays `none` and the web renders no preview
+   button. The preview endpoint answers, in this order: 409 `preview_not_allowed` while
+   `mediaPolicy` is `strategy_only`; 409 `not_approved` with no approved concept; 409
+   `preview_unavailable`.
+9. **Media policy.** The manager may switch it on and off again; the brand answers 409
+   `not_your_turn`. A plan stored without the field reads as `strategy_only`. `@/ui` has no
+   switch, so the page uses `web/src/features/content/_local/Switch.tsx` (request to the lead:
+   a `Switch` primitive).
+10. **Brief templates.** Ten texts under the key `templates` of `data/seed/briefs.json`, served as
+    `Meta.briefTemplates` (an older server reads as an empty list). Every template holds the
+    placeholders for platform, audience and budget: `[platformă]`, `[vârstă]`, `[sumă]` in
+    Romanian, `[platform]`, `[age range]`, `[amount]` in English.
+11. **Banned words.** The concept guards drop the words of rule 1 and of `16-copy-rules.md` items
+    2 and 10 (`server/content/banned.ts`). A profile caption that carries one is not quoted.
+12. **Song studio.**
+    - The preset is `STUDIO_PRESET` in `shared/contracts.ts` (the page shows it before any
+      request); `server/content/studio.ts` re-exports it. The request cannot change the artist.
+    - The second input type of `generateConcepts` is `SongInput` (`kind: "song"`); its templates
+      are in `server/content/song-templates.ts`. No concept text names the artist or the label;
+      `sound` says which part of the song, never its title.
+    - The route lives in `server/routes/content.ts`, so `server/app.ts` is unchanged.
+    - The page has a choice "Concept language" (RO or EN, default EN, since the preset mood line
+      is English). The output choice shows only "Strategy only".
+    - "Find creators for this song" opens `/brand?brief=<text>`: the song template of the chosen
+      language with `[artist]` and the song placeholder filled in, the other brackets left for
+      the brand. The composer reads it with `readBriefPrefill(useSearchParams()[0])` from `@/app`.
 
 ## 10. Song studio (option C, for the pitch). `/studio`. Owner: CONTENT
 

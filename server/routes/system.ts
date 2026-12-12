@@ -48,6 +48,7 @@ export function registerSystemRoutes(app: FastifyInstance, ctx: AppContext): voi
         },
         managers: ctx.dataset.managers,
         sampleBriefs: ctx.dataset.sampleBriefs,
+        briefTemplates: ctx.dataset.briefTemplates,
         rosterSize: ctx.dataset.roster.length,
         indexSize: ctx.dataset.index.length,
       },

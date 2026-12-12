@@ -4,7 +4,7 @@ import { Matcher } from "../match/matcher";
 import { EMPTY_BRIEF } from "../match/parser";
 import { loadDataset } from "../store/dataset";
 import type { CallTimeouts } from "./calls";
-import { applyGuards, guardWords, mentionsMoney, numbersAreKnown, renderEvidence } from "./guards";
+import { applyGuards, BANNED_COPY_WORDS, guardWords, hasBannedCopy, mentionsMoney, numbersAreKnown, renderEvidence } from "./guards";
 import { BriefPipeline } from "./pipeline";
 import { candidateLine } from "./prompts";
 import { AiRuntime } from "./runtime";
@@ -106,7 +106,8 @@ describe("call 2: rerank", () => {
     const { pipeline, adapter } = setup([{ kind: "ok", data: goodOutput }]);
     const res = ShortlistSchema.parse(await pipeline.shortlist(brief, ids, Date.now()));
     expect(res).toMatchObject({ source: "ai", provider: "openai", cached: false });
-    expect(res.roster.map((item) => item.creator.id)).toEqual(["tiktok:tavo", "tiktok:ada.solc", "tiktok:kaiser.nord"]);
+    expect(res.roster.slice(0, 3).map((item) => item.creator.id)).toEqual(["tiktok:tavo", "tiktok:ada.solc", "tiktok:kaiser.nord"]);
+    expect(res.roster).toHaveLength(6);
     const [tavo, ada] = res.roster;
     expect(tavo).toMatchObject({ rank: 1, reasonSource: "ai", reason: "Artist trap din București, cu scene mari de festival.", fitLevel: "strong", anchorCents: 400000 });
     expect(tavo.creator).toEqual(dataset.byId.get("tiktok:tavo")!.card);
@@ -178,7 +179,7 @@ describe("guards on a call 2 result", () => {
       pick("tiktok:kaiser.nord", "Trap din București."),
     ]);
     expect(out.dropped).toBe(sent.length < 40 ? 3 : 2);
-    expect(out.roster.map((p) => p.v.entry.profile.card.id)).toEqual(["tiktok:tavo", "tiktok:ada.solc", "tiktok:kaiser.nord"]);
+    expect(out.roster.filter((p) => p.ai).map((p) => p.v.entry.profile.card.id)).toEqual(["tiktok:tavo", "tiktok:ada.solc", "tiktok:kaiser.nord"]);
   });
 
   it("Lane: an item goes to the lane its data says, whatever array the model used", () => {
@@ -187,7 +188,7 @@ describe("guards on a call 2 result", () => {
       sent, lines, brief, sizes,
     });
     expect(out.index).toEqual([]);
-    expect(out.roster).toHaveLength(3);
+    expect(out.roster.filter((p) => p.ai)).toHaveLength(3);
   });
 
   it("Money: a currency word or sign replaces the reason with a template", () => {
@@ -235,22 +236,86 @@ describe("guards on a call 2 result", () => {
     expect(renderEvidence(["city"], verdict)[0].kind).toBe("niche");
   });
 
-  it("Count: fewer than 3 valid roster picks are filled from the naive order up to 4; more than the size are cut", () => {
-    const few = run([pick("tiktok:ada.solc", "Fitness.")]);
-    expect(few.roster).toHaveLength(4);
+  it("Count: a short answer is filled to 6 from the matcher's order with template reasons; a long one is cut to the size", () => {
+    const few = run([pick("tiktok:ada.solc", "Antrenamente pentru studenți din Cluj.")]);
+    expect(few.roster).toHaveLength(6);
     expect(few.roster[0].ai).toBeDefined();
-    expect(few.roster.slice(1, 3).every((p) => p.ai === undefined)).toBe(true);
-    const many = run(sent.slice(0, 12).map((v) => ({ id: ALIASES[sent.indexOf(v)], reason: "Potrivit.", evidence: ["niche"], caveat: null })));
+    expect(few.roster.slice(1).every((p) => p.ai === undefined)).toBe(true);
+    // The fill follows the matcher's order and never repeats a pick.
+    const naive = sent.map((v) => v.entry.profile.card.id).filter((id) => id !== "tiktok:ada.solc");
+    expect(few.roster.slice(1, 5).map((p) => p.v.entry.profile.card.id)).toEqual(naive.slice(0, 4));
+    expect(new Set(few.roster.map((p) => p.v.entry.profile.card.id)).size).toBe(6);
+    // The roster-list rule still holds after the fill.
+    expect(few.roster.some((p) => p.v.entry.profile.card.manager !== null)).toBe(true);
+    expect(few.roster.some((p) => p.v.entry.profile.card.manager === null)).toBe(true);
+
+    const list = ShortlistSchema.parse(matcher.assemble(brief, matcher.coverageFor(brief, sent.length), few, { source: "ai", provider: "openai", startedAt: Date.now() }));
+    expect(list.roster.map((item) => item.reasonSource)).toEqual(["ai", "template", "template", "template", "template", "template"]);
+    expect(list.roster.map((item) => item.rank)).toEqual([1, 2, 3, 4, 5, 6]);
+
+    expect(run([]).roster).toHaveLength(6);
+    const six = run(sent.slice(0, 6).map((v) => ({ id: ALIASES[sent.indexOf(v)], reason: "Potrivit pentru brief.", evidence: ["niche"], caveat: null })));
+    expect(six.roster.filter((p) => p.ai !== undefined).length).toBeGreaterThanOrEqual(5);
+    expect(six.roster).toHaveLength(6);
+    const many = run(sent.slice(0, 12).map((v) => ({ id: ALIASES[sent.indexOf(v)], reason: "Potrivit pentru brief.", evidence: ["niche"], caveat: null })));
     expect(many.roster).toHaveLength(8);
+
+    // Fewer candidates than 6: the list holds all of them, no more.
+    const three = sent.slice(0, 3);
+    const small = applyGuards({ output: { roster: [], index: [] }, sent: three, lines: lines.slice(0, 3), brief, sizes });
+    expect(small.roster).toHaveLength(3);
+  });
+
+  it("the endpoint returns 6 items when the model picks 2", async () => {
+    const { pipeline } = setup([{ kind: "ok", data: { roster: goodOutput.roster.slice(0, 2), index: [] } }]);
+    const res = ShortlistSchema.parse(await pipeline.shortlist(brief, ids, Date.now()));
+    expect(res.source).toBe("ai");
+    expect(res.roster).toHaveLength(6);
+    expect(res.roster.map((item) => item.reasonSource)).toEqual(["ai", "ai", "template", "template", "template", "template"]);
+  });
+
+  it("Copy: a reason or caveat with a banned hype word or claim is replaced by the template reason", () => {
+    for (const word of BANNED_COPY_WORDS) expect(hasBannedCopy(`A ${word} fit for the launch.`)).toBe(true);
+    for (const text of ["Unlocks a new audience", "The BEST pick", "Elevates the brand", "game changing reach", "Magical content", "Guarantees reach"]) {
+      expect(hasBannedCopy(text)).toBe(true);
+    }
+    for (const text of ["Potrivire garantată cu publicul", "Pagina oficială a artistului", "Cel mai bun creator de fitness", "Cea mai bună alegere", "Conținut revoluționar", "Rezultate fără efort"]) {
+      expect(hasBannedCopy(text)).toBe(true);
+    }
+    for (const text of ["Filmează antrenamente pentru elevi și studenți din Cluj.", "Artist trap din București, cu scene mari de festival.", "Fitness creator with student audience in Cluj.", "Bestial de amuzant"]) {
+      expect(hasBannedCopy(text)).toBe(false);
+    }
+    const out = run([
+      pick("tiktok:tavo", "Cel mai bun artist pentru lansare, succes garantat."),
+      pick("tiktok:ada.solc", "Antrenamente pentru studenți din Cluj.", ["cap1"], "A powerful voice, but not in București."),
+      pick("tiktok:kaiser.nord", "Trap din București, backstage la concerte."),
+    ]);
+    expect(out.replaced).toBe(2);
+    const list = ShortlistSchema.parse(matcher.assemble(brief, matcher.coverageFor(brief, sent.length), out, { source: "ai", provider: "openai", startedAt: Date.now() }));
+    expect(list.roster[0]).toMatchObject({ creator: { id: "tiktok:tavo" }, reasonSource: "template" });
+    expect(list.roster[0].reason).toBe("Artist de muzică pe TikTok, din București; se potrivește cu nișa și platforma din brief.");
+    expect(list.roster[1]).toMatchObject({ creator: { id: "tiktok:ada.solc" }, reasonSource: "template" });
+    expect(list.roster[2]).toMatchObject({ creator: { id: "tiktok:kaiser.nord" }, reasonSource: "ai" });
+    for (const item of list.roster) expect(hasBannedCopy(`${item.reason} ${item.caveat ?? ""}`)).toBe(false);
   });
 
   it("Mix: a list with no managed profile gets the best-scored managed candidate in its last place", () => {
-    const independents = sent.filter((v) => v.entry.profile.card.manager === null).slice(0, 4);
-    const out = run(independents.map((v) => ({ id: ALIASES[sent.indexOf(v)], reason: "Potrivit.", evidence: ["niche"], caveat: null })));
-    expect(out.roster).toHaveLength(4);
-    expect(out.roster.slice(0, 3).every((p) => p.v.entry.profile.card.manager === null)).toBe(true);
-    expect(out.roster[3].v.entry.profile.card.manager).not.toBeNull();
-    expect(out.roster[3].ai).toBeUndefined();
+    const independents = sent.filter((v) => v.entry.profile.card.manager === null).slice(0, 8);
+    const managed = sent.filter((v) => v.entry.profile.card.manager !== null).slice(0, 2);
+    const own = [...independents, ...managed];
+    const out = applyGuards({
+      output: { roster: independents.map((_, i) => ({ id: ALIASES[i], reason: "Potrivit pentru brief.", evidence: ["niche"], caveat: null })), index: [] },
+      sent: own,
+      lines: own.map((v, i) => candidateLine(ALIASES[i], v)),
+      brief,
+      sizes,
+    });
+    const n = independents.length;
+    expect(n).toBeGreaterThanOrEqual(6);
+    expect(out.roster).toHaveLength(n);
+    expect(out.roster.slice(0, n - 1).every((p) => p.v.entry.profile.card.manager === null && p.ai !== undefined)).toBe(true);
+    expect(out.roster[n - 1].v).toBe(managed[0]);
+    expect(out.roster[n - 1].ai).toBeUndefined();
   });
 
   it("Fit level and Label: set by code; ai items say ai, template items say template", () => {

@@ -44,7 +44,10 @@ describe("content plan contract (docs/15-content-addon.md section 3)", () => {
 
   it("the example plan parses once it holds its three concepts", () => {
     const plan = planOf(three);
-    expect(ContentPlanSchema.parse(plan)).toEqual(plan);
+    // The example predates the media policy: a plan without one is strategy only.
+    expect(ContentPlanSchema.parse(plan)).toEqual({ ...plan, mediaPolicy: "strategy_only" });
+    expect(ContentPlanSchema.parse({ ...plan, mediaPolicy: "preview_allowed" }).mediaPolicy).toBe("preview_allowed");
+    expect(ContentPlanSchema.safeParse({ ...plan, mediaPolicy: "anything" }).success).toBe(false);
   });
 
   it("exactly three concepts, three formats, three ids", () => {
@@ -74,6 +77,10 @@ describe("content plan contract (docs/15-content-addon.md section 3)", () => {
     });
     expect(ContentPlanActionRequestSchema.safeParse({ actor: "manager", type: "approve", conceptId: "k4" }).success).toBe(false);
     expect(ContentPlanActionRequestSchema.safeParse({ actor: "manager", type: "edit", conceptId: "k1" }).success).toBe(false);
+    const policy = { actor: "manager", type: "set_media_policy", mediaPolicy: "preview_allowed" };
+    expect(ContentPlanActionRequestSchema.parse(policy)).toEqual(policy);
+    expect(ContentPlanActionRequestSchema.safeParse({ actor: "manager", type: "set_media_policy", mediaPolicy: "on" }).success).toBe(false);
+    expect(ContentPlanActionRequestSchema.safeParse({ actor: "manager", type: "set_media_policy" }).success).toBe(false);
     expect(ContentPreviewRequestSchema.parse({ actor: "brand" })).toEqual({ actor: "brand" });
   });
 });

@@ -10,6 +10,8 @@ export const alias = {
 };
 
 export default defineConfig({
+  // Pre-bundle the visual's package so the first dev load does not reload the page.
+  optimizeDeps: { include: ['thinking-orbs'] },
   root: 'web',
   plugins: [react()],
   resolve: { alias },

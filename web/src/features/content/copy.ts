@@ -10,6 +10,11 @@ export const copy = {
   fallbackBanner: 'Showing standard concepts from the plain templates.',
   approve: 'Approve this concept',
   approvedBy: (name: string) => `Approved by ${name}`,
+  mediaSwitch: 'Allow an AI-generated preview for this deal',
+  mediaSwitchNote: 'Off by default. Some labels do not use AI-generated media; the strategy works without it.',
+  mediaStrategyOnly: 'Strategy only. The manager has not allowed generated media.',
+  mediaPreviewAllowed: 'The manager allows a generated preview.',
+  mediaError: 'The setting could not be saved.',
   notAccepted: 'The content plan opens when the offer is accepted.',
   notFound: 'This offer could not be found.',
   loadError: 'The content plan could not be loaded.',
@@ -20,8 +25,8 @@ export const copy = {
   caption: 'Caption',
   sound: 'Sound',
   whyItFits: 'Why it fits',
-  backBrand: 'Back to the campaign',
-  backManager: 'Back to the offer',
+  backBrand: 'Open the campaign',
+  backManager: 'Open the offer',
 } as const;
 
 export const formatLabel: Record<ConceptFormat, string> = {
@@ -31,3 +36,25 @@ export const formatLabel: Record<ConceptFormat, string> = {
   before_after: 'Before and after',
   text_overlay: 'Text on screen',
 };
+
+// The song studio. Strings come verbatim from docs/15-content-addon.md section 10.
+export const studioCopy = {
+  title: 'Song studio',
+  lead: 'Three clip concepts creators can film with one song.',
+  notice:
+    'Demo with a Global Records artist, as the event rules allow during the event. INNA has not taken part. Nothing is published.',
+  artist: 'Artist',
+  label: 'Label',
+  song: 'Song',
+  mood: 'Mood',
+  language: 'Concept language',
+  output: 'Output',
+  strategyOnly: 'Strategy only',
+  submit: 'Write the strategy',
+  findCreators: 'Find creators for this song',
+  loading: 'Writing three concepts for this song.',
+  fallbackBanner: 'Showing standard concepts from the plain templates.',
+  error: 'The strategy could not be written.',
+  resultTitle: (song: string) => `Concepts for ${song}`,
+  resultNote: 'Creators film these with the song. No concept shows the artist.',
+} as const;

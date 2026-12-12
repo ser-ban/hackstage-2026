@@ -79,12 +79,37 @@
     transform: translateY(8px);
   }
 }
+.mf-canvas-wrap {
+  position: absolute;
+  inset: 0;
+}
+.mf-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.mf-orb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  pointer-events: none;
+}
 .mf-captions {
   position: absolute;
   left: 24px;
   right: 24px;
   bottom: 20px;
   min-height: 56px;
+  pointer-events: none;
+  /* Keeps the caption legible where it lies over dots: black, never a tint. */
+  text-shadow:
+    0 0 6px #000,
+    0 0 14px #000;
 }
 .mf-phase {
   margin: 0;

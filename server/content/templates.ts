@@ -143,9 +143,9 @@ const TEMPLATES: Record<Lang, Record<ConceptFormat, Template>> = {
         "Seară: text pe ecran cu concluzia zilei",
       ],
       onScreenText: (v) => ["o zi obișnuită", `pauza cu ${clamp(v.brand, 30)}`],
-      caption: (v) => `O zi obișnuită, cu o pauză care contează. ${v.brand}.`,
+      caption: (v) => `O zi obișnuită și pauza mea cu ${v.brand}.`,
       sound: "instrumental lo-fi, cald, tempo lent",
-      fit: (v) => `Un ${v.deliverable} de tip zi obișnuită continuă firesc.`,
+      fit: (v) => `Un ${v.deliverable} despre o zi obișnuită continuă aceeași poveste.`,
     },
     before_after: {
       title: "Înainte și după",
@@ -159,7 +159,7 @@ const TEMPLATES: Record<Lang, Record<ConceptFormat, Template>> = {
       onScreenText: (v) => ["înainte", "după", v.brand],
       caption: (v) => `Același cadru, o singură schimbare. ${v.brand}.`,
       sound: "percuție scurtă pe tranziție, apoi instrumental luminos",
-      fit: (v) => `Un ${v.deliverable} cu înainte și după se leagă de acest ritm.`,
+      fit: (v) => `Un ${v.deliverable} cu înainte și după are loc pe aceeași pagină.`,
     },
     text_overlay: {
       title: "Trei rânduri pe ecran",
@@ -215,9 +215,9 @@ const TEMPLATES: Record<Lang, Record<ConceptFormat, Template>> = {
         "Evening: text on screen with the day's one-line verdict",
       ],
       onScreenText: (v) => ["an ordinary day", `a break with ${clamp(v.brand, 27)}`],
-      caption: (v) => `An ordinary day, with one break that counts. ${v.brand}.`,
+      caption: (v) => `An ordinary day and my break with ${v.brand}.`,
       sound: "lo-fi instrumental, warm, slow tempo",
-      fit: (v) => `As an ordinary day, this ${v.deliverable} follows on naturally.`,
+      fit: (v) => `As an ordinary day, this ${v.deliverable} continues the same story.`,
     },
     before_after: {
       title: "Before and after",
@@ -231,7 +231,7 @@ const TEMPLATES: Record<Lang, Record<ConceptFormat, Template>> = {
       onScreenText: (v) => ["before", "after", v.brand],
       caption: (v) => `The same frame, one change. ${v.brand}.`,
       sound: "one short percussion hit on the cut, then a bright instrumental",
-      fit: (v) => `As a before and after, this ${v.deliverable} fits that rhythm.`,
+      fit: (v) => `As a before and after, this ${v.deliverable} sits on the same page.`,
     },
     text_overlay: {
       title: "Three lines on screen",
@@ -251,7 +251,7 @@ const TEMPLATES: Record<Lang, Record<ConceptFormat, Template>> = {
 };
 
 /** A value from the offer goes into a sentence only if it carries no banned word. */
-function safe(value: string, substitute: string, max: number): string {
+export function safe(value: string, substitute: string, max: number): string {
   const clean = value.replace(/\s+/g, " ").trim();
   if (clean === "" || hasBannedWord(clean)) return substitute;
   return clamp(clean, max);
