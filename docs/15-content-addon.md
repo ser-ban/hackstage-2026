@@ -27,11 +27,15 @@ of templates, pricing of the add-on on screen, anything that claims a trend.
 2. **No real person, brand, song or sound.** The prompt forbids them and a guard drops any concept
    that names something outside the brief and the profile. `sound` is a direction ("upbeat trap
    instrumental, 140 bpm feel"), never a title.
-3. **Likeness.** On a deal (fictional roster) everything stays faceless: formats show hands,
-   product, point of view and text on screen. The lead chose option C for the pitch: a real
-   Global Records artist appears only on the Song studio screen (section 10), which has no deal,
-   no offer and no price, and carries a fixed notice that the artist has not taken part. Art. 9
-   allows this inside the event only.
+3. **Likeness.** The restriction is on what we *generate*, not on what a creator films. A concept
+   may put the creator on camera (it is their own content: a dance, a transition, getting ready,
+   talking to the phone). A generated preview is always faceless: it is offered only for concepts
+   whose format is faceless (`pov`, `product_in_hand`, `before_after`, `text_overlay`), which the
+   server marks `previewable: true`. The lead chose option C for the pitch: a real Global Records
+   artist appears only on the Song studio screen (section 10), which has no deal, no offer and no
+   price, and carries a fixed notice that the artist has not taken part. No concept there shows,
+   quotes or imitates the artist; Art. 9 allows the artist's name and official material inside
+   the event only.
 3a. **Generation is opt-in.** A plan is strategy only until the manager (on a deal) or the label
    (in the studio) switches the preview on. With the switch off, no generation control is
    rendered and the preview endpoint refuses.
@@ -72,7 +76,8 @@ of templates, pricing of the add-on on screen, anything that claims a trend.
 | `ContentPlan.lang` | `"ro"` \| `"en"` | the brief's language |
 | `concepts` | exactly 3 `Concept` | three different `format` values |
 | `Concept.id` | `"k1"` \| `"k2"` \| `"k3"` | |
-| `Concept.format` | `"pov"` \| `"product_in_hand"` \| `"day_in_life"` \| `"before_after"` \| `"text_overlay"` | all faceless |
+| `Concept.format` | `"pov"` \| `"product_in_hand"` \| `"day_in_life"` \| `"before_after"` \| `"text_overlay"` \| `"dance"` \| `"transition"` \| `"get_ready"` \| `"talk_to_camera"` | the last four and `day_in_life` put the creator on camera |
+| `Concept.previewable` | boolean | set by code: true only for `pov`, `product_in_hand`, `before_after`, `text_overlay` |
 | `title` | string, at most 60 chars | |
 | `hook` | string, at most 120 | the first two seconds |
 | `beats` | 3 to 5 strings, at most 110 each | shots in order |
@@ -102,7 +107,7 @@ Reset (`/api/admin/reset`) clears plans with the offers. Hooks (in `web/src/lib`
 
 Input: the brief text, title and language; the brand name; the deliverable type and quantity; the
 profile's name, kind, niches, city, bio and three captions. Output: the schema above, strict.
-Rules for the prompt: three concepts with three different formats; faceless formats only; nothing
+Rules for the prompt: three concepts with three different formats, at least one of them faceless (so a preview is possible) and at least one with the creator on camera; formats native to TikTok and Reels that this creator would plausibly film; nothing
 that needs a location or prop the brief does not imply; no real brand other than the offer's
 brand, no real person, no song or sound title; the language of the brief; `whyItFits` quotes or
 paraphrases something from the input. Guards after the call, in code: schema and lengths; exactly
@@ -271,8 +276,12 @@ section 4 with a different input.
 - **Output choice:** two options, "Strategy only" (default) and "Strategy and an AI-generated
   preview". The second is rendered only when a preview is available (layer 2); otherwise only
   the first exists and no dead control is shown.
-- **Result:** three concept cards as in section 5 (formats a creator can film with the song:
-  no concept shows the artist), with `whyItFits` resting on the mood line. AI mark and fallback
+- **Result:** three concept cards as in section 5: things a creator films with the song (the
+  creator may be on camera; no concept shows, quotes or imitates the artist). For a song the
+  three must be native song formats: one movement format (`dance` or `transition`), one
+  `get_ready` or `day_in_life`, one faceless (`pov` or `text_overlay`). Each names the moment of
+  the song it is cut to in plain words ("the first beat of the chorus"), never a lyric.
+  `whyItFits` rests on the mood line. AI mark and fallback
   banner as in section 5.
 - Endpoint: `POST /api/studio/plan` with `{ song, mood, lang }` (song 1 to 80 chars, mood 1 to
   120) answers `{ artist, label, song, mood, source, lang, concepts }`. Model call with the
