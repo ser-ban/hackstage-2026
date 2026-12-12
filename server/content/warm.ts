@@ -4,10 +4,16 @@
 //   tsx server/content/warm.ts            write the four files
 //   tsx server/content/warm.ts --dry      print the answers, write nothing
 //   tsx server/content/warm.ts <key> ...  only these keys (off_demo_tavo, studio_en_morenito, ...)
+//   tsx server/content/warm.ts --force    also replace saved runs that already exist
+//
+// A saved run that exists is never overwritten without --force: its text is tied to a saved clip
+// and a recorded voice (data/media/), and a new run would detach them without a word.
 //
 // Needs the model step live (a key, AI_PARSE_MODEL, AI_RERANK_MODEL, optionally
 // AI_CONTENT_MODEL). Only an answer that passed every guard untouched is written. A person reads
 // every result before the files are committed. Re-run after any change to prompt.ts or the data.
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { STUDIO_PRESET } from "../../shared/contracts";
 import { createOpenAiAdapter } from "../ai/openai-adapter";
 import { AiRuntime } from "../ai/runtime";
@@ -16,13 +22,14 @@ import { loadSeedRows, OfferStore } from "../store/offers";
 import { inspectConcepts } from "./guards";
 import { contentInputFor, type ConceptInput } from "./input";
 import { conceptsRequest, ConceptsOutputSchema } from "./prompt";
-import { savedRunKey, writeSavedRun } from "./saved-runs";
+import { SAVED_RUNS_FOLDER, savedRunKey, writeSavedRun } from "./saved-runs";
 import { songInputFor } from "./studio";
 
 const STAGE_OFFERS = ["off_demo_tavo", "off_demo_ada"];
 
 async function main(): Promise<void> {
   const dry = process.argv.includes("--dry");
+  const force = process.argv.includes("--force");
   const dataset = loadDataset();
   const store = new OfferStore(dataset, loadSeedRows(DEFAULT_DATA_DIR), { bootId: "warm" });
   const adapters = process.env.OPENAI_API_KEY ? [createOpenAiAdapter({ apiKey: process.env.OPENAI_API_KEY })] : [];
@@ -49,6 +56,10 @@ async function main(): Promise<void> {
   for (const input of inputs) {
     const key = savedRunKey(input);
     if (only.length > 0 && !only.includes(key)) continue;
+    if (!dry && !force && existsSync(path.join(DEFAULT_DATA_DIR, SAVED_RUNS_FOLDER, `${key}.json`))) {
+      console.log(`${key}: a saved run exists and is kept. Its clip and voice are tied to it; use --force to replace it.`);
+      continue;
+    }
     // Up to three tries for an answer that needs no template.
     let written = false;
     for (let attempt = 1; attempt <= 3 && !written; attempt += 1) {

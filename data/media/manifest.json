@@ -3,41 +3,46 @@
     {
       "key": "off_demo_tavo",
       "conceptId": "k1",
-      "conceptHash": "c312bd353b829bca468f1bae7d8ca030",
+      "conceptHash": "2e1a326e78276a2a911c0d2521f919cf",
       "contentPromptVersion": "2026-12-12.c5",
-      "scenePromptVersion": "2026-12-12.p2",
+      "scenePromptVersion": "2026-12-12.p3",
       "file": "off_demo_tavo-k1.mp4",
       "poster": "off_demo_tavo-k1.jpg",
       "audio": "off_demo_tavo-k1.mp3",
       "voice": "cloned",
-      "savedAt": "2026-12-12T10:05:28.671Z",
-      "madeWith": "A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds. The spoken lines from the ElevenLabs speech API."
+      "savedAt": "2026-12-12T10:15:40.387Z",
+      "madeWith": "A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds. The spoken lines from the ElevenLabs speech API.",
+      "note": "The concept was edited by hand to describe what this clip shows (see the note in the saved run). Seven seconds, so the voice ends before the clip."
     },
     {
       "key": "off_demo_ada",
       "conceptId": "k1",
       "conceptHash": "91302cc29ce3d88f28558d6dff08f69f",
       "contentPromptVersion": "2026-12-12.c5",
-      "scenePromptVersion": "2026-12-12.p2",
+      "scenePromptVersion": "2026-12-12.p3",
       "file": "off_demo_ada-k1.mp4",
       "poster": "off_demo_ada-k1.jpg",
-      "audio": null,
-      "voice": null,
-      "savedAt": "2026-12-12T10:05:30.577Z",
-      "madeWith": "A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds. No sound."
+      "audio": "off_demo_ada-k1.mp3",
+      "voice": "placeholder",
+      "voiceId": "FGY2WhTYpPnrIDTdsKH5",
+      "savedAt": "2026-12-12T10:17:56.574Z",
+      "madeWith": "A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds. The spoken lines from the ElevenLabs speech API.",
+      "note": "Eight seconds, so the voice ends before the clip. Stock placeholder voice."
     },
     {
       "key": "studio_en_morenito",
       "conceptId": "k3",
       "conceptHash": "617cecc6e96096c2ba9592d4191e0c4d",
       "contentPromptVersion": "2026-12-12.c5",
-      "scenePromptVersion": "2026-12-12.p2",
+      "scenePromptVersion": "2026-12-12.p3",
       "file": "studio_en_morenito-k3.mp4",
       "poster": "studio_en_morenito-k3.jpg",
-      "audio": null,
-      "voice": null,
-      "savedAt": "2026-12-12T10:05:35.743Z",
-      "madeWith": "A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds. No sound."
+      "audio": "studio_en_morenito-k3.mp3",
+      "voice": "placeholder",
+      "voiceId": "cgSgspJ2msm6clMCkdW9",
+      "savedAt": "2026-12-12T10:15:45.574Z",
+      "madeWith": "A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds. The spoken lines from the ElevenLabs speech API.",
+      "note": "The video was made with scene prompt 2026-12-12.p2 and accepted on 12 Dec; filed again unchanged. Stock placeholder voice."
     }
   ]
 }

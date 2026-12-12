@@ -77,7 +77,7 @@ export function createOpenAiImageAdapter(options: { apiKey: string; model: strin
   };
 }
 
-export function createFalVideoAdapter(options: { apiKey: string; endpoint: string; baseURL?: string }): VideoAdapter {
+export function createFalVideoAdapter(options: { apiKey: string; endpoint: string; baseURL?: string; seconds?: number }): VideoAdapter {
   const base = (options.baseURL ?? "https://queue.fal.run").replace(/\/+$/, "");
   const auth = { authorization: `Key ${options.apiKey}` };
   return {
@@ -91,7 +91,7 @@ export function createFalVideoAdapter(options: { apiKey: string; endpoint: strin
           start_image_url: `data:image/jpeg;base64,${still.toString("base64")}`,
           resolution: "720p",
           aspect_ratio: "9:16",
-          duration: CLIP_SECONDS,
+          duration: options.seconds ?? CLIP_SECONDS,
           audio: false,
         }),
       });
@@ -126,6 +126,12 @@ export function createFalVideoAdapter(options: { apiKey: string; endpoint: strin
   };
 }
 
+/** FAL_VIDEO_SECONDS: the length of a clip, 5 to 10 s. Default 5; a saved clip with a voice is made at 7. */
+function clipSeconds(value: string | undefined): number {
+  const seconds = Number(value);
+  return Number.isInteger(seconds) && seconds >= 5 && seconds <= 10 ? seconds : CLIP_SECONDS;
+}
+
 /** The adapters this environment can build. Either may be null: then no live preview is made. */
 export function previewAdaptersFromEnv(env: Record<string, string | undefined>): { image: ImageAdapter | null; video: VideoAdapter | null } {
   const image =
@@ -133,6 +139,8 @@ export function previewAdaptersFromEnv(env: Record<string, string | undefined>):
       ? createOpenAiImageAdapter({ apiKey: env.OPENAI_API_KEY, model: env.AI_IMAGE_MODEL, baseURL: env.OPENAI_BASE_URL || undefined })
       : null;
   const video =
-    env.FAL_KEY && env.FAL_VIDEO_ENDPOINT ? createFalVideoAdapter({ apiKey: env.FAL_KEY, endpoint: env.FAL_VIDEO_ENDPOINT, baseURL: env.FAL_QUEUE_URL || undefined }) : null;
+    env.FAL_KEY && env.FAL_VIDEO_ENDPOINT
+      ? createFalVideoAdapter({ apiKey: env.FAL_KEY, endpoint: env.FAL_VIDEO_ENDPOINT, baseURL: env.FAL_QUEUE_URL || undefined, seconds: clipSeconds(env.FAL_VIDEO_SECONDS) })
+      : null;
   return { image, video };
 }

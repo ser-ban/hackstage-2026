@@ -1,6 +1,9 @@
 // Files a preview clip as a saved run under data/media/ and adds it to the manifest.
 //
-//   tsx server/content/save-clip.ts <key> <conceptId> <clip.mp4> <still.jpg> [voice.mp3 cloned|placeholder]
+//   tsx server/content/save-clip.ts <key> <conceptId> <clip.mp4> <still.jpg> [voice.mp3 cloned|placeholder [voice id]]
+//
+// With a voice file: the audio is sped up by 6%, its trailing silence is cut, and the clip is
+// refused unless the audio ends at least 0.3 s before the video does (make the video longer).
 //
 // <key> is the saved-run key of the plan (`off_demo_tavo`, `studio_en_morenito`); the concept is
 // read from data/cache/content/<key>.json, so the clip is tied to exactly that concept and to the
@@ -16,8 +19,9 @@ import { conceptHash, MEDIA_FOLDER, MEDIA_MANIFEST, MediaManifestSchema, type Sa
 import { SAVED_RUNS_FOLDER, SavedRunSchema } from "./saved-runs";
 
 const MAX_BYTES = 5 * 1024 * 1024;
+const MIN_TAIL_SECONDS = 0.3;
 
-const [key, conceptId, clipPath, stillPath, voicePath, voiceKind] = process.argv.slice(2);
+const [key, conceptId, clipPath, stillPath, voicePath, voiceKind, voiceId] = process.argv.slice(2);
 if (!key || !conceptId || !clipPath || !stillPath) {
   console.log("usage: tsx server/content/save-clip.ts <key> <conceptId> <clip.mp4> <still.jpg>");
   process.exit(1);
@@ -45,9 +49,20 @@ for (const crf of [26, 29, 32]) {
 execFileSync("ffmpeg", ["-y", "-v", "error", "-i", stillPath, "-vf", "scale=720:1280", "-q:v", "4", path.join(dir, poster)]);
 
 const audio = voicePath ? `${key}-${conceptId}.mp3` : null;
-// The voice model reads slowly: a saved clip's audio is sped up by 6% here, at warm time. The
-// deployed server has no ffmpeg, so a live preview plays the audio as it was returned.
-if (voicePath && audio) execFileSync("ffmpeg", ["-y", "-v", "error", "-i", voicePath, "-filter:a", "atempo=1.06", "-b:a", "128k", path.join(dir, audio)]);
+// The voice model reads slowly: a saved clip's audio is sped up by 6% here, at warm time, and its
+// trailing silence is cut. The deployed server has no ffmpeg, so a live preview plays the audio
+// as it was returned.
+const seconds = (file: string) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { encoding: "utf8" }).trim());
+if (voicePath && audio) {
+  const trimEnd = "areverse,silenceremove=start_periods=1:start_silence=0.1:start_threshold=-40dB,areverse";
+  execFileSync("ffmpeg", ["-y", "-v", "error", "-i", voicePath, "-filter:a", `atempo=1.06,${trimEnd}`, "-b:a", "128k", path.join(dir, audio)]);
+  const [audioSeconds, videoSeconds] = [seconds(path.join(dir, audio)), seconds(path.join(dir, file))];
+  console.log(`audio ${audioSeconds.toFixed(2)} s, video ${videoSeconds.toFixed(2)} s`);
+  if (audioSeconds > videoSeconds - MIN_TAIL_SECONDS) {
+    console.log(`save-clip: the voice must end at least ${MIN_TAIL_SECONDS} s before the clip does. Make the clip longer (FAL_VIDEO_SECONDS, up to 8).`);
+    process.exit(1);
+  }
+}
 
 const manifestPath = path.join(dir, MEDIA_MANIFEST);
 const manifest = existsSync(manifestPath) ? MediaManifestSchema.parse(JSON.parse(readFileSync(manifestPath, "utf8"))) : { clips: [] };
@@ -61,6 +76,7 @@ const clip: SavedClip = {
   poster,
   audio,
   voice: audio ? (voiceKind === "cloned" ? "cloned" : "placeholder") : null,
+  ...(audio && voiceId ? { voiceId } : {}),
   savedAt: new Date().toISOString(),
   madeWith: `A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds.${audio ? " The spoken lines from the ElevenLabs speech API." : " No sound."}`,
 };

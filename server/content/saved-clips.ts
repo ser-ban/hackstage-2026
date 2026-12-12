@@ -27,8 +27,11 @@ export const SavedClipSchema = z.object({
   /** The spoken lines as mp3, and what kind of voice made them. */
   audio: z.string().regex(FILE_NAME).nullable().default(null),
   voice: z.enum(["cloned", "placeholder"]).nullable().default(null),
+  /** The voice the audio was made with, when it is not the one of the environment (a stock voice). */
+  voiceId: z.string().optional(),
   savedAt: z.string(),
   madeWith: z.string(),
+  note: z.string().optional(),
 });
 export type SavedClip = z.infer<typeof SavedClipSchema>;
 export const MediaManifestSchema = z.object({ clips: z.array(SavedClipSchema) });

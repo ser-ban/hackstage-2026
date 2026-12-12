@@ -9,11 +9,11 @@
       "id": "k1",
       "format": "pov",
       "title": "Ultimele repetiții",
-      "hook": "TAVO bate ritmul cu degetele pe marginea caietului de repetiții.",
+      "hook": "TAVO ia doza de lângă amplificator, în sala de repetiții.",
       "beats": [
-        "TAVO răsfoiește caietul cu notițe pentru set",
-        "Mâinile lui deschid o doză ZMEU Energy și o ridică spre cameră",
-        "TAVO bea din doză și bate ritmul pe caiet"
+        "TAVO ia doza ZMEU Energy de lângă amplificator",
+        "O deschide și bea o gură, filmat de la nivelul pieptului",
+        "Coboară doza înapoi lângă amplificator, cu setlistul în spate"
       ],
       "onScreenText": [
         "înainte de repetiție",
@@ -47,9 +47,9 @@
       "sound": "beat trap rar, cu ambianță discretă de culise",
       "whyItFits": "TAVO a postat despre backstage la concertul din Cluj, deci pauza de după set se potrivește profilului.",
       "voiceover": [
-        "Am ieșit de pe scenă, încă aud setul în cap.",
-        "Fără zahăr, ZMEU Energy.",
-        "Ajung la ea după concert, în culise."
+        "Am ieșit de pe scenă și deschid un ZMEU Energy.",
+        "Încă aud setul în cap.",
+        "N-are zahăr, de-asta îl beau după concert."
       ],
       "previewable": false
     },
@@ -72,10 +72,11 @@
       "whyItFits": "Bio-ul lui TAVO menționează piese noi în fiecare lună, iar o postare spune că setul nou e gata.",
       "voiceover": [
         "Pregătesc setul nou pentru următoarea repetiție.",
-        "ZMEU Energy, varianta fără zahăr.",
-        "O deschid când mă apuc de lucru."
+        "Căștile, notițele, tot ce-mi trebuie.",
+        "Și un ZMEU Energy fără zahăr, ca de fiecare dată."
       ],
       "previewable": false
     }
-  ]
+  ],
+  "note": "Edited by hand on 12 Dec after the run: the hook and beats of k1 (one continuous action the saved clip shows) and the spoken lines of k2 and k3 (the product is mentioned in a different sentence shape in each concept). Everything else is model output."
 }

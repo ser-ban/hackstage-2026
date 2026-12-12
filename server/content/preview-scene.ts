@@ -14,7 +14,7 @@ import type { AiRuntime } from "../ai/runtime";
 import type { ModelRequest } from "../ai/types";
 import { HOME_TERMS, type World } from "./world";
 
-export const SCENE_PROMPT_VERSION = "2026-12-12.p2";
+export const SCENE_PROMPT_VERSION = "2026-12-12.p3";
 const SCENE_TIMEOUT_MS = 8_000;
 
 export const SCENE_SCHEMA_NAME = "preview_scene";
@@ -53,6 +53,8 @@ Output two descriptions in plain English:
 - motion: what happens in the next five seconds, 1 or 2 sentences. One continuous action taken from the beats, done by the hands that are in the still. Small and physical: open, lift, pour, tap, turn, walk. Everything else in the frame stays as it is.
 
 The product: when a product is given, it is in the still and it is the one from the reference photo. Write "the can from the reference photo" (or the bottle, the box) and do not describe its colour, its lettering or its markings: the photo decides them. When no product is given, a product is plain and unlabelled, described by shape and material only.
+
+Drinking: when the beats have someone drink, the phone is at chest height looking down at the hands, or behind the shoulder. The can is lifted up and out of the top of the frame and comes back down; the mouth and the face never enter the frame.
 
 How it looks: vertical, handheld, a little off-centre, slight grain, the light of the place only, nothing staged, nothing glossy. The camera is the person's own eyes or their phone held in one hand.
 
@@ -100,7 +102,7 @@ const MOTION_RULES =
 
 // With a product in frame the phone is held still, so the room and the product do not drift.
 const MOTION_WITH_PRODUCT =
-  "The phone is held in one place: no pan, no turn, no zoom, no cut, and the background stays the same from start to finish. The product stays in frame the right way up with its lettering towards the camera, and it keeps its lettering and its ring exactly as in the first frame.";
+  "The phone is held in one place: no pan, no turn, no zoom, no cut, and the background stays the same from start to finish. Whenever the product is in frame it is the right way up and keeps its lettering and its ring exactly as in the first frame; it may be lifted out of the top of the frame to drink and brought back down.";
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

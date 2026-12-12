@@ -624,7 +624,8 @@ describe("the committed clips of the stage examples", () => {
           const studio = StudioPlanSchema.parse((await post("/api/studio/plan", { song: "Morenito", mood: "Latin pop, summer", lang, output: "preview_allowed" })).json());
           expect(studio.previewAvailableFor, clip.file).toContain(clip.conceptId);
           preview = StudioPlanSchema.parse((await post(`/api/studio/plans/${studio.planId}/preview`, { conceptId: clip.conceptId })).json()).preview;
-          expect(preview).toMatchObject({ audioUrl: null, voice: null });
+          // A studio clip may carry a stock placeholder voice, never a cloned one.
+          expect(clip.voice === "cloned").toBe(false);
         }
         expect(preview, clip.file).toMatchObject({ status: "ready", kind: "video", saved: true, url: `/api/media/preview/${clip.file}` });
         const served = await get(preview!.url!);
@@ -635,6 +636,8 @@ describe("the committed clips of the stage examples", () => {
         if (clip.audio) {
           expect(preview).toMatchObject({ audioUrl: `/api/media/preview/${clip.audio}`, voice: clip.voice });
           expect((await get(preview!.audioUrl!)).headers["content-type"]).toBe("audio/mpeg");
+        } else {
+          expect(preview).toMatchObject({ audioUrl: null, voice: null });
         }
       }
       expect((await get("/api/studio/preview")).json()).toEqual({ available: manifest.clips.some((clip) => clip.key.startsWith("studio_")) });

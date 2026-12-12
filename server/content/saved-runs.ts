@@ -21,6 +21,8 @@ export const SavedRunSchema = z.object({
   savedAt: z.string(),
   source: z.literal("ai"),
   concepts: z.array(ConceptSchema).length(3),
+  /** What a person changed by hand after the run, if anything. */
+  note: z.string().optional(),
 });
 export type SavedRun = z.infer<typeof SavedRunSchema>;
 
