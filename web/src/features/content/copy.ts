@@ -51,6 +51,13 @@ export const formatLabel: Record<ConceptFormat, string> = {
 // The song studio. Strings come verbatim from docs/15-content-addon.md section 10.
 export const studioCopy = {
   title: 'AI studio',
+  // What the page does, in one line. With the title it reads as one sentence: "AI studio: turn a song ...".
+  statement: 'Turn a song or a deal into short clips creators can film, and preview them with consent.',
+  // The three numbered sections of the page.
+  sectionClips: 'Clips made here',
+  sectionSong: 'Start from a song',
+  sectionRoster: 'Your roster and their consent',
+  sectionsNav: 'On this page',
   lead: 'Three clip concepts creators can film with one song.',
   notice:
     "Demo with a Global Records artist, within the event's rules. INNA has not taken part. Nothing is published.",
@@ -163,4 +170,21 @@ export const likenessCopy = {
     preview: 'Consent on record: previews only.',
     licensed: 'Consent on record: licensed clips.',
   } satisfies Record<LikenessConsent, string>,
+} as const;
+
+// The wall of clips (the studio, the creator's page). Checked against docs/16-copy-rules.md.
+export const wallCopy = {
+  kindLabel: 'Kind of clip',
+  kinds: { all: 'All', talking: 'Talking', faceless: 'Faceless' },
+  brandLabel: 'Brand',
+  count: (n: number) => (n === 1 ? '1 clip' : `${n} clips`),
+  empty: 'No clips here yet.',
+  emptyBody: 'A clip appears here when a preview is generated on a deal.',
+  emptyFilter: 'No clips match this filter.',
+  error: 'The clips could not be loaded.',
+  // The accessible name of a tile: it opens the clip.
+  open: (title: string, creator: string, brand: string) => `Open the clip ${title}, ${creator}${brand ? ` for ${brand}` : ''}`,
+  for: (brand: string) => `for ${brand}`,
+  openPlan: "Open the deal's content plan",
+  clip: 'Clip',
 } as const;

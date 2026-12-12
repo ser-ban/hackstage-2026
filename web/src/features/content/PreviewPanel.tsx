@@ -39,6 +39,8 @@ export interface PreviewPanelProps {
    * is a placeholder and the page holds nothing of the clip (the server has not sent it).
    */
   waitingFor?: string;
+  /** The clip starts on its own only while no other clip of the page runs (the studio, under its wall). */
+  yields?: boolean;
 }
 
 // The fixed label of rule 4, one tag per sentence, on the frame of the player.
@@ -89,7 +91,7 @@ function Fact({ icon: Icon, children, ...rest }: { icon: LucideIcon; children: R
  * clip carries its own voice: the sound control turns it on and the clip keeps looping. A line
  * says what the person on camera was made from.
  */
-export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false, size = 'card', header, children, captionStyle = STUDIO_CAPTIONS, onSoundChange, consent, waitingFor }: PreviewPanelProps) {
+export function PreviewPanel({ preview, onScreenText, canStart, onStart, starting = false, size = 'card', header, children, captionStyle = STUDIO_CAPTIONS, onSoundChange, consent, waitingFor, yields = false }: PreviewPanelProps) {
   const stage = size === 'stage';
   const cues = preview.captions ?? [];
   // One retry after a failure; a second failure leaves the message without a button.
@@ -196,6 +198,7 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
       captionStyle={captionStyle}
       onScreenText={onScreenText}
       onSoundChange={onSoundChange}
+      yields={yields}
       className={cn(stage ? 'stage-frame' : 'w-[200px]', sawWithheld.current && 'rise')}
     />
   );
