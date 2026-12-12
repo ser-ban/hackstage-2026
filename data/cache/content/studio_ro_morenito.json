@@ -1,63 +1,66 @@
 {
   "key": "studio_ro_morenito",
-  "promptVersion": "2026-12-12.c1",
+  "promptVersion": "2026-12-12.c2",
   "inputHash": "17c59c2b0f4249f8004bb8bd0f33157b",
-  "savedAt": "2026-12-12T09:02:05.162Z",
+  "savedAt": "2026-12-12T09:14:42.866Z",
   "source": "ai",
   "concepts": [
     {
       "id": "k1",
-      "format": "pov",
-      "title": "Ritm pe nisip",
-      "hook": "O mână trasează un cerc în nisip",
+      "format": "dance",
+      "title": "Pași de vară",
+      "hook": "Intri în cadru și ridici brațele pe ritm.",
       "beats": [
-        "Degetele bat ritmul pe o scoică",
-        "O palmă șterge cercul la începutul refrenului",
-        "Urme de pași înconjoară scoica"
+        "La primul beat al refrenului, faci doi pași laterali și bați din palme",
+        "La finalul refrenului, rotești umerii și revii cu fața spre telefon",
+        "Pe ultimul beat, ridici un genunchi și cobori brațele"
       ],
       "onScreenText": [
         "Morenito",
-        "ritm de vară"
+        "pași de vară"
       ],
-      "caption": "Filmez pașii mei pe nisip pe Morenito. #ad",
+      "caption": "Dansez pe Morenito în lumina de vară. #ad",
       "sound": "refrenul, primele 15 secunde",
-      "whyItFits": "Ritmul de pop latino și atmosfera de vară se potrivesc cu pașii pe nisip și cercul trasat cu mâna."
+      "whyItFits": "Pașii laterali și mișcările lejere se potrivesc cu atmosfera de vară și ritmul pop latino.",
+      "previewable": false
     },
     {
       "id": "k2",
-      "format": "product_in_hand",
-      "title": "Pahar cu gheață",
-      "hook": "Un pahar rece se umple cu cuburi de gheață",
+      "format": "get_ready",
+      "title": "Pregătire pentru o ieșire",
+      "hook": "Îți prinzi părul în fața telefonului sprijinit.",
       "beats": [
-        "Țin paharul în mâini și adaug o felie de lămâie",
-        "Ridic paharul pe primul accent al refrenului",
-        "Picăturile se adună pe sticla rece"
+        "Când începe strofa, alegi o cămașă și o așezi pe pat",
+        "La primul beat al refrenului, îți pui cămașa și închei nasturii",
+        "Când refrenul se termină, îți iei geanta și ieși din cadru"
       ],
       "onScreenText": [
         "Morenito",
-        "pauză răcoroasă"
+        "gata de ieșire"
       ],
-      "caption": "Țin un pahar rece în mâini pe Morenito. #ad",
-      "sound": "refrenul, primele 15 secunde",
-      "whyItFits": "Popul latino și nota de vară se potrivesc cu un pahar rece și gestul simplu de a-l ridica."
+      "caption": "Mă pregătesc de ieșire pe Morenito. #ad",
+      "sound": "strofa și primul refren, 20 de secunde",
+      "whyItFits": "Ritmul pop latino și atmosfera de vară însoțesc o pregătire lejeră pentru o ieșire.",
+      "previewable": false
     },
     {
       "id": "k3",
-      "format": "before_after",
-      "title": "Prosop întins la soare",
-      "hook": "Un prosop mototolit ocupă cadrul",
+      "format": "pov",
+      "title": "Pași pe ritm",
+      "hook": "Îți filmezi pantofii de sus în timp ce pășești.",
       "beats": [
-        "Întind prosopul pe un șezlong gol",
-        "La intrarea refrenului, așez o carte pe colț",
-        "Umbra frunzelor se mișcă peste prosop"
+        "La primul beat al strofei, faci trei pași pe alee, cu telefonul îndreptat în jos",
+        "Când începe refrenul, bați ritmul cu vârful pantofului",
+        "Pe ultimul beat al refrenului, faci un pas în lateral și continui mersul"
       ],
       "onScreenText": [
         "Morenito",
-        "după-amiază de vară"
+        "mers pe ritm"
       ],
-      "caption": "Întind prosopul și deschid cartea pe Morenito. #ad",
-      "sound": "refrenul, primele 15 secunde",
-      "whyItFits": "Atmosfera de vară din descriere se potrivește cu prosopul la soare și umbra frunzelor în mișcare."
+      "caption": "Îmi potrivesc pașii cu Morenito. #ad",
+      "sound": "strofa și refrenul, primele 18 secunde",
+      "whyItFits": "Mersul tău pe ritm se potrivește cu energia pop latino și atmosfera caldă de vară.",
+      "previewable": true
     }
   ]
 }
