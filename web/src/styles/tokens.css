@@ -91,6 +91,8 @@
 
 @layer utilities {
   /* Figures: slightly condensed, tabular lining digits (07-design.md section 3). */
+  /* The bundled Mona Sans draws its tabular zero slashed, and has no feature that changes it: of zero,
+     salt, ss01 to ss20 and cv01 to cv12, none alters the tabular digits (checked by rendering, 5.3.1). */
   .figure {
     font-stretch: 88%;
     font-variant-numeric: tabular-nums lining-nums;
@@ -247,35 +249,66 @@
   }
 }
 
-/* Print (the browser dialog is the export): only the Paper prints, on white, with no shadow.
-   With a document open in a Dialog, that one prints and the page's own sheets do not. */
+/* Print (the browser dialog is the export): only the Paper prints, on white, with no shadow, in normal
+   flow so a long document runs over as many pages as it needs. Everything that neither is, holds nor
+   sits inside a Paper is removed; what holds one is flattened to a plain block. With a document open
+   in a Dialog, that one prints and the page's own sheets do not. */
 @media print {
+  @page {
+    margin: 16mm;
+  }
   html,
-  body {
+  html body,
+  html body[data-scroll-locked] {
     background: #fff !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
-  body * {
-    visibility: hidden !important;
+  body *:not(:has([data-paper])):not([data-paper]):not([data-paper] *) {
+    display: none !important;
   }
-  [data-paper],
-  [data-paper] * {
-    visibility: visible !important;
+  body:has([data-ui='dialog'] [data-paper]) [data-paper]:not([data-ui='dialog'] [data-paper]) {
+    display: none !important;
   }
-  body:has([data-ui='dialog'] [data-paper]) [data-paper]:not([data-ui='dialog'] [data-paper]),
-  body:has([data-ui='dialog'] [data-paper]) [data-paper]:not([data-ui='dialog'] [data-paper]) * {
-    visibility: hidden !important;
+  body *:has([data-paper]) {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    background: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    animation: none !important;
   }
   [data-paper] {
-    position: fixed !important;
-    inset: 0 auto auto 0 !important;
-    width: 100% !important;
+    container-type: normal !important;
+    position: static !important;
+    width: auto !important;
     max-width: none !important;
     margin: 0 !important;
+    overflow: visible !important;
     border-radius: 0 !important;
     background: #fff !important;
     box-shadow: none !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+  [data-paper] + [data-paper] {
+    break-before: page;
+  }
+  [data-paper-body] {
+    padding: 0 !important;
   }
 }
 

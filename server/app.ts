@@ -7,6 +7,7 @@ import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance } from "fastify";
 import { nanoid } from "nanoid";
 import { envelope, HttpError, type AppContext } from "./context";
+import { Matcher } from "./match/matcher";
 import { registerAdminRoutes } from "./routes/admin";
 import { registerBriefRoutes } from "./routes/briefs";
 import { registerCampaignRoutes } from "./routes/campaigns";
@@ -24,8 +25,8 @@ export interface AppOptions {
   persistDir?: string;
   /** Null or unset: the admin routes are open. */
   adminToken?: string | null;
-  /** The fixture delays of the two brief endpoints. Off in tests. */
-  fixtureDelays?: boolean;
+  /** Hold instant answers of the two brief endpoints to their minimum duration. Off in tests. */
+  holdResults?: boolean;
   /** The built web app. Default: <repo>/web/dist. */
   webDist?: string;
   production?: boolean;
@@ -57,13 +58,14 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
 
   const ctx: AppContext = {
     dataset,
+    matcher: new Matcher(dataset),
     store,
     bootId,
     startedAtMs: Date.now(),
     sha: env.RAILWAY_GIT_COMMIT_SHA || "dev",
     ai: aiState(env),
     adminToken: options.adminToken || null,
-    fixtureDelays: options.fixtureDelays ?? true,
+    holdResults: options.holdResults ?? true,
     production: options.production ?? false,
   };
 
