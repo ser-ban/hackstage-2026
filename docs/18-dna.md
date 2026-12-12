@@ -44,16 +44,16 @@ The hero carries it as three beats: "Connecting brands" / "To their real communi
 - AI UGC, for creators.
 - AI influencers, for restricted brands (cigarettes, gambling, alcohol and the like).
 
-## 5. Where the build stands (lead's reading, 12 Dec 22:40)
+## 5. Where the build stands (lead's reading, 12 Dec 22:40; Authority rows updated after Serban's decision)
 
 | DNA item | In the product today | Gap |
 |---|---|---|
 | Access to real communities | A brief returns a shortlist with a reason and quoted evidence per creator; fit levels now separate candidates | Nothing shows the community itself (who follows, where) beyond the bio line |
 | Try before you buy | A generated preview of the approved concept, shared by the manager before anyone films | Present, not named this way anywhere |
 | 50 for the price of one | A budget, rate cards from nano to macro, "in budget" labels | No screen makes the comparison: one large creator against many small ones for the same money |
-| Based on data, not opinions | Followers, engagement, city, niches, quoted posts, a rate card check | **No Authority score.** The key value piece is absent |
+| Based on data, not opinions | Followers, engagement, Authority, city, niches, quoted posts, a rate card check | The Authority values are supplied as data, not computed here |
 | Followers, engagement | Shown per profile | Static example data, not live |
-| Authority | Not built. `06-data.md` deliberately keeps any derived score out of the example data | Decision needed, see below |
+| Authority | Shown per profile as a ring with the number: on shortlist cards beside the follower count, on the profile with one line of explanation, in the inbox offer and on the studio's roster cards. Supplied as data, not computed here | No screen sorts or filters by it; the order stays the matcher's |
 | Invoicing, briefs | Booking summary, invoice and contract previews, brief templates, sample briefs | Present |
 | Templates and ideas for creators | Three concepts per deal, song concepts in the studio | "Trending" is not backed by any data; posting times are not built |
 | Creators: control, less revisions | Consent level per creator, release before the brand sees a preview, concept approved before filming | Present. There is no creator-side screen: the manager acts for them |
@@ -62,7 +62,11 @@ The hero carries it as three beats: "Connecting brands" / "To their real communi
 | AI UGC | Faceless and talking previews, captions, sound, song studio | Present |
 | AI influencers for restricted brands | Not built. The consent record lets a real creator exclude alcohol, gambling and tobacco, which is the other half of the same idea | Pitch only. Check the law on tobacco and gambling advertising before naming them on a slide |
 
-**The Authority decision.** The score is Lyren's own, built before the event. Writing its formula in
-this repository would put it inside what the organiser may license under Art. 8.4. Showing example
-values as data, with the formula left out and that fact stated, tells the story without that cost.
-Serban decides.
+**The Authority decision.** Serban decided: Authority is shown, supplied as data, not computed here.
+The score is Lyren's own, built before the event. Writing its formula in this repository would put
+it inside what the organiser may license under Art. 8.4, so the repository holds the values and
+nothing that produces them: no formula, no weights, no script. Each profile in `data/roster.json`
+carries an integer from 0 to 100; the server reads it and passes it to the screens; the matcher, the
+fit level, the price check and the prompts do not read it. The score carries no "example" tag of its
+own, because the profiles already say "Example. Fictional profile.", and no screen says it is being
+calculated live.
