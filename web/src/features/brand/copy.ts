@@ -55,6 +55,11 @@ export const copy = {
   // The score is supplied with the profile data. The line says what it means, not how it is made.
   authority: 'Authority',
   // The shortlist's order: the matcher's, or by the Authority score, highest first. Not stored.
+  // "50 for the price of one": the strip above the cards. Plain arithmetic on the shortlist's own numbers.
+  fiftyTitle: '50 for the price of one',
+  fiftyOne: (name: string, followers: string) => `This budget books ${name}, ${followers} followers`,
+  fiftyMany: (k: number, followers: string) => `or ${k} creators, ${followers} followers together`,
+  fiftyPick: (k: number) => `Pick these ${k}`,
   sortLabel: 'Sort',
   sortFit: 'Best fit',
   authorityLine: "How much this creator's audience acts on what they post. Followers alone do not show it.",
