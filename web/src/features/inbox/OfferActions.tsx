@@ -26,10 +26,13 @@ type Decision = Pick<OfferActionRequest, 'type' | 'priceCents' | 'note'>;
 
 const NOTE_MAX = 280;
 
+/** In a short two-column window (the stage at 125%) the bar is 48 px and lines up with the tighter panel. */
+const SHORT_BAR = 'lg:[@media(max-height:640px)]:min-h-[48px] lg:[@media(max-height:640px)]:px-4 lg:[@media(max-height:640px)]:py-2';
+
 /**
  * The bar at the foot of the offer: Accept, Counter and Decline for the manager. Which buttons
  * exist comes from the shared state machine; once none is allowed, the status line takes their
- * place. "Counter" turns the bar into a tray with the amount and an optional note.
+ * place. "Counter" turns the same bar into one row: the amount, an optional note, the buttons.
  */
 export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillCents, signed = false, className }: OfferActionsProps) {
   const action = useOfferAction();
@@ -64,6 +67,28 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
     }
     wasOpen.current = counterOpen;
   }, [counterOpen]);
+
+  // When the answer is given the buttons go away, and keyboard focus with them: it moves to the
+  // status line that takes their place, so the next Tab reaches "Content plan". Focus that is
+  // somewhere else (a row of the list) is left alone. Checked again once a closing dialog has
+  // handed focus back to a button that is gone.
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  const hadActions = useRef(allowed.length > 0);
+  useEffect(() => {
+    if (allowed.length > 0) {
+      hadActions.current = true;
+      return;
+    }
+    if (!hadActions.current) return;
+    hadActions.current = false;
+    const take = () => {
+      const active = document.activeElement;
+      if (active === null || active === document.body) statusRef.current?.focus({ preventScroll: true });
+    };
+    take();
+    const t = setTimeout(take, 320);
+    return () => clearTimeout(t);
+  }, [allowed.length]);
 
   // "Add a note" moves focus into the field it reveals.
   useEffect(() => {
@@ -105,7 +130,7 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
           : null;
     if (line === null) return null;
     return (
-      <div className={cn('relative flex min-h-[56px] flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3', className)}>
+      <div className={cn('relative flex min-h-[56px] flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3', SHORT_BAR, className)}>
         {signed ? <span aria-hidden="true" className="sign" /> : null}
         <span
           aria-hidden="true"
@@ -126,7 +151,7 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
             <ArrowLeftRight size={12} strokeWidth={2.2} />
           )}
         </span>
-        <p role="status" className="rise m-0 min-w-[12rem] flex-1 text-body text-fg-1">
+        <p ref={statusRef} role="status" tabIndex={-1} className="rise m-0 min-w-[12rem] flex-1 rounded-sm text-body text-fg-1 outline-offset-4">
           {line}
         </p>
         {/* The next step rises in once the offer is accepted; after the sweep when that happened on screen. */}
@@ -153,30 +178,36 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
       ) : null}
 
       {counterOpen ? (
-        // The bar grows into a tray: the amount and, when asked for, the note beside it; the buttons below.
-        <form ref={formRef} onSubmit={submitCounter} className="rise flex flex-col gap-3 px-5 pb-3 pt-3.5">
-          <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
-            <div className="flex flex-col gap-1.5">
-              <span aria-hidden="true" className="text-micro text-fg-3">
-                {copy.actions.counterLabel}
-              </span>
-              <Stepper value={draftCents} onChange={onDraftChange} label={copy.actions.counterLabel} disabled={action.isPending} />
-            </div>
-            {noteOpen ? (
+        // The bar keeps its height: the amount, the note when asked for, then the buttons, on one row.
+        // So the money column above stays whole while the amount moves. The row wraps on a narrow screen.
+        <form ref={formRef} onSubmit={submitCounter} className={cn('rise flex min-h-[56px] flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3', SHORT_BAR)}>
+          <Stepper value={draftCents} onChange={onDraftChange} label={copy.actions.counterLabel} disabled={action.isPending} />
+          {noteOpen ? (
+            <div className="rise flex min-w-[180px] flex-1 items-center gap-2">
+              {/* The label is the field's name and its placeholder; the count sits beside the field, not under it. */}
               <TextArea
                 ref={noteRef}
                 value={note}
                 onChange={setNote}
                 label={copy.actions.noteLabel}
+                placeholder={copy.actions.noteLabel}
+                hideLabel
+                hideCounter
                 maxLength={NOTE_MAX}
                 rows={1}
                 onSubmit={sendCounter}
                 disabled={action.isPending}
-                className="rise min-w-[220px] flex-1 [&>label]:text-micro"
+                // Three lines at most (two in a short window), then the field scrolls: the bar must not grow over the money.
+                className="min-w-0 flex-1 [&>textarea]:!max-h-[74px] [&>textarea]:py-[7px] lg:[@media(max-height:640px)]:[&>textarea]:!max-h-[54px]"
               />
-            ) : null}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+              <span className={cn('figure shrink-0 text-[12px] font-[480] leading-4', note.length >= NOTE_MAX ? 'text-fg-1' : 'text-fg-3')}>
+                {note.length} / {NOTE_MAX}
+              </span>
+            </div>
+          ) : (
+            <span aria-hidden="true" className="flex-1" />
+          )}
+          <div className="flex items-center gap-2">
             <Button type="submit" loading={pending === 'counter'} disabled={draftCents === offer.currentPriceCents || action.isPending}>
               {copy.actions.sendCounter}
             </Button>
@@ -199,7 +230,7 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
           </div>
         </form>
       ) : (
-        <div className="flex min-h-[56px] flex-wrap items-center gap-2 px-5 py-3">
+        <div className={cn('flex min-h-[56px] flex-wrap items-center gap-2 px-5 py-3', SHORT_BAR)}>
           {allowed.includes('accept') ? (
             <Button loading={pending === 'accept'} disabled={action.isPending} onClick={() => run({ type: 'accept' })}>
               {copy.actions.accept}
