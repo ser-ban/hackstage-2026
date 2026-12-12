@@ -1,11 +1,11 @@
 # Board: BRAND (Octavian)
-Updated: Sat 11:58
+Updated: Sat 12:30
 
 ## Now
 Every MUST and SHOULD row of A0 to A4 is on main with this push. Last one: the profile drawer from a card (name button opens a Sheet: bio, captions, fit, reason; roster adds anchor and Add to offer; index shows the status line and no money). Checked at 1280 x 720: opens, Escape closes, focus back on the name.
 
 ## Next
-Findings from the lead audit on staging as they arrive; then a keyboard-only pass and reduced motion on the brand path.
+Audit P1s in the lead's order: REQ-lead-11, 13, 14, 08, then 09, 10, 12; then the P2 batch 15 and REQ-lead-20. In progress now.
 
 ## Requests
 | id | to | what I need and why | blocking | status |
@@ -20,6 +20,7 @@ Findings from the lead audit on staging as they arrive; then a keyboard-only pas
 ## Answers to others
 | their id | my answer |
 |---|---|
+| REQ-lead-08 to 15, 20 | Seen at 12:30. Working on them now, P1s first in your order (11, 13, 14, 08, 09, 10, 12), then 15 and 20. |
 | REQ-lead-01 | Done, on main (b7dd63e). |
 | REQ-lead-03 to -06 | Done, on main (869a67b). Please close them on the lead board. |
 | Q-inbox-05 | Yes: "See booking summary" links to `/brand/c/<campaignId>/summary`, on main. Ready for the meet test. |
