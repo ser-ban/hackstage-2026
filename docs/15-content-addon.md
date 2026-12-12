@@ -165,3 +165,33 @@ a juror only after the lead has seen it succeed three times on the demo URL.
 manager approves one. Nothing is posted without the manager." If layer 2 is live: "and here is a
 generated preview: faceless, labelled, a fictional example." Never: that concepts come from trend
 data, that a real artist took part, or that the clip is final content.
+
+## 9. Decisions recorded while building layer 1 (12 Dec)
+
+1. **The JSON example in section 3 is shortened.** It shows one concept; the schema requires
+   exactly three with three different formats and the ids `k1`, `k2`, `k3`. The contract test
+   parses the example concept as written and the plan once it holds three.
+2. **The brand never approves.** `actor: "brand"` answers 409 `not_your_turn` before and after
+   the manager has approved; a second approve by the manager answers 409 `invalid_transition`.
+   Every 409 of the actions endpoint carries the current plan in `details.plan`. An unknown offer
+   answers 404 `not_found` on all three endpoints.
+3. **The quoted brief leaves out the sentences that name money.** Briefs usually end with the
+   budget ("12.000 EUR."), and rule 5 allows no amount on this screen. Code:
+   `web/src/features/content/brief.ts`. If nothing is left, the brief title is quoted.
+4. **Reset.** The plans live in the content routes' own store; the content routes watch for a
+   successful `POST /api/admin/reset` and clear them, so the admin route and the offers store are
+   unchanged.
+5. **The seam for model call 3** is `generateConcepts(input)` in `server/content/generate.ts`.
+   Today it returns the templates, so every plan is `source: "fallback"`. The guards of section 4
+   are `guardConcepts()` in `server/content/guards.ts`, written and tested, not yet called.
+6. **Templates.** Five formats in Romanian and English in `server/content/templates.ts`; the three
+   of a plan are chosen from a hash of the offer id (the same offer always gets the same three).
+   Captions are quoted in `whyItFits` as the profile wrote them. A brand name, creator name or
+   caption that carries a banned word is not inserted.
+7. **Screen.** The approve button sits under the card title so it is visible without scrolling at
+   1280 x 720. A quiet link leads back ("Back to the campaign" for the brand, "Back to the offer"
+   for the manager). `useContentPlan(offerId, { enabled })` takes an optional second argument so
+   the page does not poll before the offer is accepted. `ContentEntry` reads the shared offers
+   poll (`useOffers()`), so many entries on one screen cost one request.
+8. **Layer 2 is not built.** The preview endpoint answers 409 `preview_unavailable`,
+   `preview.status` stays `none`, and the web renders no preview button.
