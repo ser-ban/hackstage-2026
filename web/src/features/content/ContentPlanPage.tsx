@@ -255,7 +255,8 @@ export function ContentPlanPage() {
     strip = (
       <Surface level={1} padding="none" className="flex flex-col">
         <div className="flex flex-wrap items-start gap-x-8 gap-y-4 p-4">
-          <Quote attribution={offer.brand.name} clamp={2} className="min-w-0 flex-1 basis-[420px]">
+          {/* Two lines of the brief; on a very wide window a line stops at a readable length. */}
+          <Quote attribution={offer.brand.name} clamp={2} className="min-w-0 flex-1 basis-[420px] [&>blockquote]:max-w-[80ch]">
             {briefWithoutMoney(offer.brief.text) || offer.brief.title}
           </Quote>
           {inputs.length > 0 ? (
