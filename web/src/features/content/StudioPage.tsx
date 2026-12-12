@@ -6,7 +6,7 @@ import { STUDIO_LIMITS, STUDIO_PRESET, type BriefTemplate, type ConceptId, type 
 import { compactFollowers } from '@shared/format';
 import { briefPrefillPath } from '@/app/brief-prefill';
 import { useMeta, useStudioPlan, useStudioPlanById, useStudioPreview, useStudioPreviewAvailable, useStudioRosterFits } from '@/lib';
-import { Avatar, Banner, Button, Chip, EmptyState, ErrorState, LightCard, Meter, Overline, PageShell, PlatformIcon, Segmented, Sheen, Skeleton, Stagger, Surface, TextArea, toast } from '@/ui';
+import { Avatar, Banner, Button, Chip, EmptyState, ErrorState, LightCard, Overline, PageShell, PlatformIcon, Segmented, Sheen, Skeleton, Stagger, Surface, TextArea, toast } from '@/ui';
 import { ConceptCard } from './ConceptCard';
 import { ConsentedClip } from './ConsentedClip';
 import { previewCopy, studioCopy as copy } from './copy';
@@ -180,7 +180,8 @@ function RosterFits({ mood, manager, action }: { mood: string; manager: string |
               </div>
               <div className="flex items-center gap-3">
                 <Overline as="span">{copy.fit}</Overline>
-                <Meter label={copy.fit} valueText={copy.fitPlace(i + 1, list.length)} value={list.length - i * 0.6} max={list.length} tone="match" className="flex-1" />
+                {/* The endpoint returns an order, not a score, so the card shows the place and draws no bar. */}
+                <span className="figure flex-1 text-label text-fg-1">{copy.fitPlace(i + 1, list.length)}</span>
                 <span className="flex shrink-0 items-center gap-2 whitespace-nowrap text-label text-fg-2">
                   <PlatformIcon platform={creator.platform} size={16} withLabel />
                   <span aria-hidden="true" className="text-fg-4">
