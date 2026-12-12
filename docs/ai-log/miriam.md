@@ -88,4 +88,7 @@ Human changes: none yet
 
 Sat 17:16 | Claude Code (Fable 5.2) | generated
 Branch preview/field-globe only (worktree hackstage2026-field-globe, from frontend-reference), at Miriam's request: web/src/viz/globe-layout.ts and globe-layout.test.ts (new), web/src/viz/field-renderer.ts, FieldCanvas.tsx, MatchField.tsx, docs/19-frontend-reference.md section 6: level 3 of the match visual, a globe of profile dots with a search lens. lyren.io and scoutnext.io were looked at in a browser for the look only; no code, text, image or data was taken, and the Lyren repository was not opened
+
+Sat 17:20 | Claude Code (Fable 5.2) | generated
+Branch frontend-reference only: web/src/app/EntryDoors.tsx, entry.css, RoleEntry.tsx, docs/19-frontend-reference.md: on the entry page, the match visual at rest beside the headline and a brief search that hands the text to the composer, as Miriam asked
 Human changes: none yet
