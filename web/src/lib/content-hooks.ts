@@ -1,6 +1,6 @@
-// The two hooks of the content plan (docs/15-content-addon.md section 3).
+// The hooks of the content plan (docs/15-content-addon.md section 3) and of the song studio (section 10).
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from '@tanstack/react-query';
-import type { ContentPlan, ContentPlanActionRequest } from '@shared/contracts';
+import type { ContentPlan, ContentPlanActionRequest, StudioPlan, StudioPlanRequest } from '@shared/contracts';
 import { api, type ClientError } from './client';
 
 export const CONTENT_POLL_MS = 2_000;
@@ -36,5 +36,12 @@ export function useContentPlanAction(): UseMutationResult<ContentPlan, ClientErr
       // A 409 means the plan moved on (already approved): show what the server has.
       void qc.invalidateQueries({ queryKey: contentPlanKey(vars.offerId) });
     },
+  });
+}
+
+/** The song studio: a song and a mood in, three concepts for creators out. */
+export function useStudioPlan(): UseMutationResult<StudioPlan, ClientError, StudioPlanRequest> {
+  return useMutation<StudioPlan, ClientError, StudioPlanRequest>({
+    mutationFn: (vars) => api<StudioPlan>('/api/studio/plan', { method: 'POST', body: vars }),
   });
 }

@@ -3,3 +3,4 @@
 export * from './example-brand';
 export * from './providers';
 export * from './ContentEntry';
+export * from './brief-prefill';
