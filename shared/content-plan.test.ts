@@ -39,13 +39,17 @@ const three = [k1, { ...k1, id: "k2", format: "product_in_hand" }, { ...k1, id: 
 
 describe("content plan contract (docs/15-content-addon.md section 3)", () => {
   it("the example concept parses unchanged", () => {
-    expect(ConceptSchema.parse(k1)).toEqual(k1);
+    // `previewable` is worked out from the format: a point-of-view concept is faceless.
+    expect(ConceptSchema.parse(k1)).toEqual({ ...k1, previewable: true });
+    expect(ConceptSchema.parse({ ...k1, format: "dance" }).previewable).toBe(false);
+    expect(ConceptSchema.parse({ ...k1, format: "get_ready", previewable: true }).previewable).toBe(false);
+    for (const format of ["transition", "talk_to_camera", "day_in_life"]) expect(ConceptSchema.safeParse({ ...k1, format }).success).toBe(true);
   });
 
   it("the example plan parses once it holds its three concepts", () => {
     const plan = planOf(three);
     // The example predates the media policy: a plan without one is strategy only.
-    expect(ContentPlanSchema.parse(plan)).toEqual({ ...plan, mediaPolicy: "strategy_only" });
+    expect(ContentPlanSchema.parse(plan)).toEqual({ ...plan, mediaPolicy: "strategy_only", concepts: three.map((concept) => ({ ...concept, previewable: true })) });
     expect(ContentPlanSchema.parse({ ...plan, mediaPolicy: "preview_allowed" }).mediaPolicy).toBe("preview_allowed");
     expect(ContentPlanSchema.safeParse({ ...plan, mediaPolicy: "anything" }).success).toBe(false);
   });

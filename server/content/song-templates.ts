@@ -1,11 +1,21 @@
 // The template fallback of the song studio (docs/15-content-addon.md section 10): five formats a
-// creator can film with the song, in Romanian and English. No concept shows the artist, and no
-// text names them. `sound` is a direction (which part of the song), never a title.
-import { CONCEPT_IDS, CONCEPT_LIMITS, type Concept, type ConceptFormat, type ConceptId } from "../../shared/contracts";
+// creator can film with the song (two of them with the creator on camera), in Romanian and
+// English. No concept shows the artist, and no text names them. `sound` is a direction (which part of the song), never a title.
+import { CONCEPT_IDS, CONCEPT_LIMITS, isPreviewableFormat, type Concept, type ConceptFormat, type ConceptId } from "../../shared/contracts";
 import type { SongInput } from "./input";
-import { clamp, formatsFor, safe } from "./templates";
+import { clamp, safe } from "./templates";
 
 type Lang = "ro" | "en";
+
+/** The three slots of a song plan and the formats that fill each. */
+export const SONG_GROUPS = {
+  movement: ["dance", "transition"],
+  routine: ["get_ready", "day_in_life"],
+  faceless: ["pov", "text_overlay"],
+} as const satisfies Record<string, readonly ConceptFormat[]>;
+
+export const SONG_TEMPLATE_FORMATS = ["transition", "get_ready", "day_in_life", "pov", "text_overlay"] as const;
+type SongTemplateFormat = (typeof SONG_TEMPLATE_FORMATS)[number];
 
 interface Vars {
   /** The song title, at most 40 characters. */
@@ -23,7 +33,7 @@ interface SongTemplate {
   fit: string;
 }
 
-const TEMPLATES: Record<Lang, Record<ConceptFormat, SongTemplate>> = {
+const TEMPLATES: Record<Lang, Record<SongTemplateFormat, SongTemplate>> = {
   ro: {
     pov: {
       title: "Prima ascultare",
@@ -39,19 +49,31 @@ const TEMPLATES: Record<Lang, Record<ConceptFormat, SongTemplate>> = {
       sound: "piesa, de la prima bătaie a refrenului",
       fit: "O primă ascultare filmată subiectiv îl lasă pe privitor să o audă la fel.",
     },
-    product_in_hand: {
-      title: "Telefonul în mână",
-      hook: (v) => `Un telefon în mână, cu ${v.song} pe ecran.`,
+    transition: {
+      title: "Tranziție pe refren",
+      hook: () => "Stai în fața camerei, în haine de casă.",
       beats: [
-        "Mâna ține telefonul, piesa pe ecran, fundal simplu",
-        "Degetul apasă play; mâna se mișcă pe ritm",
-        "La refren apare a doua mână, cu o mișcare simplă",
-        "Telefonul se întoarce spre cameră: titlul piesei, pe tot ecranul",
+        "Te miști ușor pe strofă, în haine de casă",
+        "Pe prima bătaie a refrenului acoperi obiectivul cu palma",
+        "Ridici palma și ești în același loc, în ținuta de ieșit în oraș",
       ],
-      onScreenText: (v) => [v.song, "încearcă mișcarea"],
-      caption: (v) => `O mișcare pentru refrenul de la ${v.song}. Încearc-o.`,
-      sound: "refrenul piesei, cam 15 secunde",
-      fit: "Un telefon în mână și o mișcare simplă țin piesa în prim-plan.",
+      onScreenText: (v) => [v.song, "așteaptă refrenul"],
+      caption: (v) => `Am schimbat ținuta pe refrenul de la ${v.song}.`,
+      sound: "ultimul vers din strofă, apoi refrenul",
+      fit: "Schimbarea de ținută pe refren îi dă stării un singur moment clar.",
+    },
+    get_ready: {
+      title: "Mă pregătesc cu piesa",
+      hook: () => "Sprijini telefonul de oglindă și dai play.",
+      beats: [
+        "Te pregătești de ieșit, cu piesa pornită din prima secundă",
+        "Fiecare gest cade pe ritm, întâi geaca, apoi pantofii și cheile",
+        "Când începe refrenul iei telefonul și ieși pe ușă",
+      ],
+      onScreenText: (v) => ["mă pregătesc", v.song],
+      caption: (v) => `Mă pregătesc de ieșit cu ${v.song} pe fundal.`,
+      sound: "piesa, din strofă în refren, cam 20 de secunde",
+      fit: "Pregătirea de ieșit, tăiată pe ritm, arată cum sună piesa într-o seară obișnuită.",
     },
     day_in_life: {
       title: "O zi cu piesa",
@@ -66,20 +88,6 @@ const TEMPLATES: Record<Lang, Record<ConceptFormat, SongTemplate>> = {
       caption: (v) => `Ziua mea, cu ${v.song} pe fundal.`,
       sound: "piesa, din strofă în refren, cam 20 de secunde",
       fit: "O zi obișnuită cu piesa pe fundal arată unde își are locul.",
-    },
-    before_after: {
-      title: "Înainte și după refren",
-      hook: () => "Aceeași cameră înainte și după refren, cu altă stare.",
-      beats: [
-        "Cadru fix: o cameră liniștită, înainte de refren",
-        "Palma acoperă obiectivul pe ultima bătaie din strofă",
-        "Începe refrenul: același cadru, alte lumini, altă ținută",
-        "Text pe ecran cu titlul piesei",
-      ],
-      onScreenText: (v) => ["înainte de refren", "după", v.song],
-      caption: (v) => `Aceeași cameră, înainte și după refrenul de la ${v.song}.`,
-      sound: "ultimul vers din strofă, apoi refrenul",
-      fit: "Tăietura pe refren îi dă stării un singur moment clar.",
     },
     text_overlay: {
       title: "Un vers pe ecran",
@@ -111,19 +119,31 @@ const TEMPLATES: Record<Lang, Record<ConceptFormat, SongTemplate>> = {
       sound: "the song itself, from the first beat of the chorus",
       fit: "A first listen filmed point-of-view lets the viewer hear it the same way.",
     },
-    product_in_hand: {
-      title: "Phone in hand",
-      hook: (v) => `A phone in one hand, with ${v.song} on the screen.`,
+    transition: {
+      title: "Outfit change on the chorus",
+      hook: () => "You stand facing the camera in house clothes.",
       beats: [
-        "A hand holds the phone, the song on the screen, plain background",
-        "A thumb presses play; the hand moves with the beat",
-        "A second hand joins on the chorus with one simple move",
-        "The phone turns to the camera: the song title, full screen",
+        "You move a little to the verse, in house clothes",
+        "On the first beat of the chorus your palm covers the lens",
+        "The palm lifts and you stand in the same spot in a going-out outfit",
       ],
-      onScreenText: (v) => [v.song, "try the move"],
-      caption: (v) => `One move for the chorus of ${v.song}. Try it.`,
-      sound: "the chorus of the song, about 15 seconds",
-      fit: "A phone in hand and one simple move keep the song in front.",
+      onScreenText: (v) => [v.song, "wait for the chorus"],
+      caption: (v) => `I changed outfits on the chorus of ${v.song}.`,
+      sound: "the last line of the verse, then the chorus",
+      fit: "The outfit change on the chorus gives that mood one clear moment.",
+    },
+    get_ready: {
+      title: "Getting ready with the song",
+      hook: () => "You lean the phone on the mirror and press play.",
+      beats: [
+        "You get ready to go out, the song on from the first second",
+        "Each move lands on the beat, first the jacket, then the shoes and the keys",
+        "When the chorus starts you pick up the phone and walk out",
+      ],
+      onScreenText: (v) => ["getting ready", v.song],
+      caption: (v) => `I am getting ready to go out with ${v.song} on.`,
+      sound: "the song, verse into chorus, about 20 seconds",
+      fit: "Getting ready, cut on the beat, shows how the song sounds on an ordinary evening.",
     },
     day_in_life: {
       title: "A day with the song",
@@ -138,20 +158,6 @@ const TEMPLATES: Record<Lang, Record<ConceptFormat, SongTemplate>> = {
       caption: (v) => `My day, with ${v.song} under it.`,
       sound: "the song, verse into chorus, about 20 seconds",
       fit: "An ordinary day with the song under it shows where it belongs.",
-    },
-    before_after: {
-      title: "Before and after the chorus",
-      hook: () => "The same room before and after the chorus, in a different mood.",
-      beats: [
-        "Fixed shot of a quiet room, before the chorus",
-        "A palm covers the lens on the last beat of the verse",
-        "The chorus starts: the same shot, other lights, another outfit",
-        "Text on screen with the song title",
-      ],
-      onScreenText: (v) => ["before the chorus", "after", v.song],
-      caption: (v) => `The same room, before and after the chorus of ${v.song}.`,
-      sound: "the last line of the verse, then the chorus",
-      fit: "The cut on the chorus gives that mood one clear moment.",
     },
     text_overlay: {
       title: "One line on screen",
@@ -170,21 +176,39 @@ const TEMPLATES: Record<Lang, Record<ConceptFormat, SongTemplate>> = {
   },
 };
 
-/** The formats of one song, chosen from its title alone. */
+/**
+ * The formats of one song, chosen from its title alone. A song plan is always one movement
+ * format, one routine format and one faceless format (docs/15-content-addon.md section 10).
+ */
 export function songFormatsFor(song: string, count = 3): ConceptFormat[] {
-  return formatsFor(`song:${song.trim().toLowerCase()}`, count);
+  let h = 0x811c9dc5;
+  for (const char of `song:${song.trim().toLowerCase()}`) {
+    h ^= char.charCodeAt(0);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  const routine = SONG_GROUPS.routine[h % 2] === "get_ready" ? (["get_ready", "day_in_life"] as const) : (["day_in_life", "get_ready"] as const);
+  const faceless = (h >>> 4) % 2 === 0 ? (["pov", "text_overlay"] as const) : (["text_overlay", "pov"] as const);
+  const ordered: ConceptFormat[] = ["transition", routine[0], faceless[0], routine[1], faceless[1]];
+  return ordered.slice(0, Math.min(count, ordered.length));
 }
 
 /** One concept from the song template of `format`. `whyItFits` rests on the mood line. */
 export function songTemplateConcept(format: ConceptFormat, id: ConceptId, input: SongInput): Concept {
   const ro = input.lang === "ro";
-  const template = TEMPLATES[input.lang][format];
+  // A format without a song template is answered with the nearest one of its slot.
+  const known: SongTemplateFormat = (SONG_TEMPLATE_FORMATS as readonly string[]).includes(format)
+    ? (format as SongTemplateFormat)
+    : format === "dance"
+      ? "transition"
+      : "pov";
+  const template = TEMPLATES[input.lang][known];
   const v: Vars = { song: safe(input.song, ro ? "piesa nouă" : "the new song", 40) };
   const mood = safe(input.mood, "", 70);
   const why = mood === "" ? template.fit : ro ? `Starea piesei: „${mood}”. ${template.fit}` : `The mood is "${mood}". ${template.fit}`;
   return {
     id,
-    format,
+    format: known,
+    previewable: isPreviewableFormat(known),
     title: clamp(template.title, CONCEPT_LIMITS.title),
     hook: clamp(template.hook(v), CONCEPT_LIMITS.hook),
     beats: template.beats.map((beat) => clamp(beat, CONCEPT_LIMITS.beat)),

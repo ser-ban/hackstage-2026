@@ -1,63 +1,66 @@
 {
   "key": "off_demo_tavo",
-  "promptVersion": "2026-12-12.c1",
+  "promptVersion": "2026-12-12.c2",
   "inputHash": "c9949f61bc60bf0e6cbfc9c0dd69b10a",
-  "savedAt": "2026-12-12T09:01:53.771Z",
+  "savedAt": "2026-12-12T09:14:31.722Z",
   "source": "ai",
   "concepts": [
     {
       "id": "k1",
       "format": "pov",
-      "title": "Pregătire pentru repetiții",
-      "hook": "O doză rece de ZMEU Energy lângă lista setului",
+      "title": "Pregătiri pentru repetiție",
+      "hook": "TAVO deschide doza înainte să pornească repetiția.",
       "beats": [
-        "Mâna așază ZMEU Energy lângă lista setului",
-        "Degetul bifează primul rând al listei",
-        "Doza deschisă stă lângă foaia cu versuri"
+        "Mâna lui TAVO așază telefonul lângă setlist",
+        "TAVO deschide ZMEU Energy și ia o înghițitură",
+        "Degetele lui TAVO bat ritmul pe setlist"
       ],
       "onScreenText": [
-        "fără zahăr",
-        "setul începe aici"
+        "înainte de repetiție",
+        "fără zahăr"
       ],
-      "caption": "Îmi pregătesc setul nou cu ZMEU Energy, băutura energizantă fără zahăr. #ad",
-      "sound": "trap instrumental, tempo mediu, ritm de repetiție",
-      "whyItFits": "TAVO scrie că repetă pentru sezonul de festivaluri, iar brief-ul cere lansarea unei băuturi fără zahăr."
+      "caption": "Îmi iau ZMEU Energy înainte de repetiția pentru sezonul de festivaluri. #ad",
+      "sound": "trap instrumental lent, cu sunetul dozei deschise",
+      "whyItFits": "TAVO spune într-o postare că repetă pentru sezonul de festivaluri și pregătește un set nou.",
+      "previewable": true
     },
     {
       "id": "k2",
-      "format": "product_in_hand",
-      "title": "Doza în mâini, înainte de set",
-      "hook": "Mâinile rotesc doza ZMEU Energy pe o ladă de echipament",
+      "format": "day_in_life",
+      "title": "Pauză în culise",
+      "hook": "TAVO își ridică doza în culisele concertului.",
       "beats": [
-        "Mâinile țin doza ZMEU Energy în fața echipamentului",
-        "Degetul deschide doza, cu capacul în prim-plan",
-        "Doza rămâne în mâini lângă cablul de microfon"
+        "TAVO își pune căștile și verifică lista pieselor",
+        "TAVO bea ZMEU Energy lângă geanta de concert",
+        "TAVO își potrivește geaca înainte să urce pe scenă"
       ],
       "onScreenText": [
-        "fără zahăr",
-        "înainte de set"
+        "în culisele concertului",
+        "pauză înainte de scenă"
       ],
-      "caption": "Țin ZMEU Energy aproape înainte de set, băutura energizantă fără zahăr. #ad",
-      "sound": "trap instrumental, tempo lent, bas discret",
-      "whyItFits": "TAVO se descrie ca artist trap cu concerte pe scene de festival, iar brief-ul cere un creator care folosește produsul."
+      "caption": "În culise, beau ZMEU Energy înainte să urc pe scenă. #ad",
+      "sound": "trap cu tempo mediu și zgomot discret de culise",
+      "whyItFits": "TAVO a postat despre backstage la concertul din Cluj și despre concertele sale.",
+      "previewable": false
     },
     {
       "id": "k3",
-      "format": "text_overlay",
-      "title": "Versuri și doză",
-      "hook": "Pe ecran apare: „versuri noi, doză rece”",
+      "format": "get_ready",
+      "title": "Înregistrare pentru piesa nouă",
+      "hook": "TAVO își potrivește căștile în timp ce pornește camera.",
       "beats": [
-        "O doză ZMEU Energy stă lângă foaia cu versuri",
-        "Mâna întoarce foaia și lasă la vedere un rând",
-        "Degetul atinge cuvântul subliniat lângă doză"
+        "TAVO își așază microfonul pentru o înregistrare acasă",
+        "TAVO deschide ZMEU Energy și bea între duble",
+        "TAVO ascultă în căști fragmentul înregistrat"
       ],
       "onScreenText": [
-        "versuri noi",
+        "piesă nouă în lucru",
         "fără zahăr"
       ],
-      "caption": "Scriu versuri noi lângă ZMEU Energy, băutura energizantă fără zahăr. #ad",
-      "sound": "trap instrumental, tempo mediu, atmosferă de studio",
-      "whyItFits": "TAVO anunță piese noi în fiecare lună, iar brief-ul prezintă ZMEU Energy ca băutură energizantă fără zahăr."
+      "caption": "Înregistrez piesa nouă cu ZMEU Energy la îndemână. #ad",
+      "sound": "trap lent, cu ambianță de studio și voce în fundal",
+      "whyItFits": "TAVO anunță într-o postare că piesa nouă iese vineri și publică fragmente din muzică.",
+      "previewable": false
     }
   ]
 }

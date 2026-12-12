@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { CONCEPT_FORMATS, CONCEPT_IDS, CONCEPT_LIMITS, ConceptSchema, type Concept } from "../../shared/contracts";
+import { CONCEPT_IDS, CONCEPT_LIMITS, ConceptSchema, isPreviewableFormat, type Concept } from "../../shared/contracts";
 import { loadDataset } from "../store/dataset";
 import { generateConcepts } from "./generate";
 import { BANNED_WORDS, conceptTexts, guardConcepts, hasBannedWord } from "./guards";
 import type { ContentInput } from "./input";
-import { clamp, fallbackConcepts, formatsFor, templateConcept } from "./templates";
+import { clamp, DEAL_TEMPLATE_FORMATS, fallbackConcepts, formatsFor, templateConcept } from "./templates";
 
 const tavo: ContentInput = {
   offerId: "off_demo_tavo",
@@ -59,7 +59,7 @@ const everyInput = (): ContentInput[] => {
 };
 
 const allTemplateConcepts = (input: ContentInput): Concept[] =>
-  CONCEPT_FORMATS.map((format, i) => templateConcept(format, CONCEPT_IDS[i % 3], input, i));
+  DEAL_TEMPLATE_FORMATS.map((format, i) => templateConcept(format, CONCEPT_IDS[i % 3], input, i));
 
 describe("format choice", () => {
   it("three distinct formats, the same for the same offer id", () => {
@@ -70,6 +70,15 @@ describe("format choice", () => {
       expect(new Set(formatsFor(id, 5)).size).toBe(5);
       expect(formatsFor(id, 5).slice(0, 3)).toEqual(formats);
     }
+  });
+
+  it("every fallback plan mixes a faceless format with one that has the creator on camera", () => {
+    for (let i = 0; i < 200; i += 1) {
+      const kinds = formatsFor(`off_mix${i}`).map(isPreviewableFormat);
+      expect(kinds).toContain(true);
+      expect(kinds).toContain(false);
+    }
+    for (const concept of fallbackConcepts(tavo)) expect(concept.previewable).toBe(isPreviewableFormat(concept.format));
   });
 
   it("different offers do not all get the same three", () => {
@@ -157,7 +166,7 @@ describe("the seam and the guards", () => {
   });
 
   it("a clean answer is kept as ai", () => {
-    const answer = [ai("k1", "pov"), ai("k2", "before_after"), ai("k3", "text_overlay")];
+    const answer = [ai("k1", "pov"), ai("k2", "day_in_life"), ai("k3", "text_overlay")];
     expect(guardConcepts(answer, tavo)).toEqual({ source: "ai", concepts: answer });
   });
 

@@ -1,63 +1,66 @@
 {
   "key": "studio_en_morenito",
-  "promptVersion": "2026-12-12.c1",
+  "promptVersion": "2026-12-12.c2",
   "inputHash": "49a67984142fc5c9bf0466c46cf75fa2",
-  "savedAt": "2026-12-12T09:02:01.348Z",
+  "savedAt": "2026-12-12T09:14:38.756Z",
   "source": "ai",
   "concepts": [
     {
       "id": "k1",
-      "format": "pov",
-      "title": "Cold glass on the balcony",
-      "hook": "A hand sets a glass of iced water on a sunlit balcony rail.",
+      "format": "dance",
+      "title": "Side-step chorus",
+      "hook": "You step into frame and start a small side-step.",
       "beats": [
-        "Fingers tap the glass as the beat starts",
-        "A hand turns the glass when the chorus begins",
-        "The glass leaves a wet ring on the rail"
+        "You sway your shoulders on the first beat of the chorus",
+        "You tap right, then left, as the chorus continues",
+        "You turn once when the chorus ends and face the camera"
       ],
       "onScreenText": [
-        "Morenito",
-        "summer in a glass"
+        "summer steps",
+        "Morenito"
       ],
-      "caption": "I’m playing Morenito beside a cold glass in the summer sun. #ad",
+      "caption": "I tried these steps to Morenito. #ad",
       "sound": "the chorus, first 15 seconds",
-      "whyItFits": "The Latin pop and summer mood suits a sunlit balcony, cold water and a glass turning on the chorus."
+      "whyItFits": "The Latin pop rhythm and summer mood suit a simple side-step and shoulder sway.",
+      "previewable": false
     },
     {
       "id": "k2",
-      "format": "product_in_hand",
-      "title": "A fan in the garden",
-      "hook": "Two hands open a paper fan against a garden backdrop.",
+      "format": "get_ready",
+      "title": "Ready in three cuts",
+      "hook": "You hold up a shirt beside your face.",
       "beats": [
-        "Hands spread the fan on the first beat",
-        "The fan folds shut as the chorus starts",
-        "Fingers trace its paper ribs in time"
+        "You smooth your hair as the first verse begins",
+        "You pull on the shirt when the pre-chorus starts",
+        "You check your look in the mirror on the first beat of the chorus"
       ],
       "onScreenText": [
-        "Morenito",
-        "garden breeze"
+        "getting ready",
+        "Morenito"
       ],
-      "caption": "I’m opening a paper fan to Morenito in the garden. #ad",
-      "sound": "the chorus, first 15 seconds",
-      "whyItFits": "The Latin pop, summer mood fits a paper fan opening and closing in a garden."
+      "caption": "I got ready to Morenito. #ad",
+      "sound": "the first verse through the chorus, 20 seconds",
+      "whyItFits": "The bright Latin pop sound and summer mood fit a quick getting-ready routine.",
+      "previewable": false
     },
     {
       "id": "k3",
-      "format": "before_after",
-      "title": "A bright table setting",
-      "hook": "A bare kitchen table sits in a square of afternoon light.",
+      "format": "pov",
+      "title": "Steps on the pavement",
+      "hook": "You point the camera down at your shoes.",
       "beats": [
-        "A hand places a yellow cloth on the table",
-        "A bowl of sliced citrus lands on the beat",
-        "The same frame shows the finished setting"
+        "You walk forward as the verse begins, filming your feet from above",
+        "You tap each toe on the first beat of the chorus",
+        "You take three quick steps as the chorus continues"
       ],
       "onScreenText": [
-        "Morenito",
-        "afternoon table"
+        "steps on the beat",
+        "Morenito"
       ],
-      "caption": "I’m setting the kitchen table to Morenito in the afternoon light. #ad",
-      "sound": "the chorus, first 15 seconds",
-      "whyItFits": "The summer mood fits afternoon light, a yellow cloth and sliced citrus on a kitchen table."
+      "caption": "I walked to Morenito and filmed my steps. #ad",
+      "sound": "the verse into the chorus, 15 seconds",
+      "whyItFits": "The Latin pop beat and summer mood pair with a light walk and toe taps.",
+      "previewable": true
     }
   ]
 }

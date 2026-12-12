@@ -9,3 +9,7 @@ Human changes: none yet
 Sat 11:03 | Claude Code | generated
 Model call 3: server/content/prompt.ts (the prompt text and the JSON schema), generate.ts, guards.ts, saved-runs.ts, warm.ts, model.test.ts; two additive lines in server/ai/types.ts and server/ai/runtime.ts (tasks content_plan and studio_plan, AI_CONTENT_MODEL). The four saved runs under data/cache/content/ are model output (OpenAI, the model set in AI_RERANK_MODEL at the time), written by warm.ts and not edited. Deal and song templates reworded after .claude/skills/no-ai-slop (SKILL.md and eval.md applied by hand: the skill cannot be invoked from this session); its banned word list added to server/content/banned.ts
 Human changes: none yet
+
+Sat 11:14 | Claude Code | generated
+On-camera formats and previewable: shared/contracts.ts (four formats, Concept.previewable), server/content/prompt.ts (prompt rewritten), guards.ts (format mix, song moment, name guard), templates.ts and song-templates.ts (new on-camera templates in Romanian and English), server/routes/content.ts (not_previewable), web/src/features/content/preview.ts, tests; docs/15-content-addon.md section 9 item 14. The four saved runs under data/cache/content/ were generated again (model output, not edited) and read against docs/16-copy-rules.md and the no-ai-slop SKILL.md
+Human changes: none yet

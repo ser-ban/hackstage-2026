@@ -35,7 +35,9 @@ const tavo: ContentInput = {
 };
 const song: SongInput = { kind: "song", lang: "en", artist: STUDIO_PRESET.artist, label: STUDIO_PRESET.label, song: STUDIO_PRESET.song, mood: STUDIO_PRESET.mood };
 
-type Raw = Omit<Concept, "id">;
+type Raw = Omit<Concept, "id" | "previewable">;
+const FACELESS = ["pov", "product_in_hand", "before_after", "text_overlay"];
+const asConcept = (concept: Raw, i: number): Concept => ({ id: (["k1", "k2", "k3"] as const)[i], ...concept, previewable: FACELESS.includes(concept.format) });
 /** What a model returns: no ids. Three formats, Romanian, inside every limit. */
 const good: Raw[] = [
   {
@@ -49,10 +51,10 @@ const good: Raw[] = [
     whyItFits: "TAVO scrie despre repetiții pentru sezonul de festivaluri și este artist trap din București.",
   },
   {
-    format: "product_in_hand",
-    title: "Doza în mâini, înainte de set",
-    hook: "Mâinile rotesc doza ZMEU Energy în lumina din culise",
-    beats: ["Mâinile țin doza în fața unei perdele de culise", "Degetul deschide capacul dozei", "Mâinile așază doza pe o ladă de echipament"],
+    format: "get_ready",
+    title: "Pregătire pentru concert",
+    hook: "TAVO își leagă șireturile înainte să plece la concert",
+    beats: ["TAVO își pune hanoracul în fața camerei", "Deschide doza ZMEU Energy și bea înainte să iasă", "Își ia geaca de pe spătarul scaunului"],
     onScreenText: ["ZMEU Energy", "înainte de set"],
     caption: "Țin ZMEU Energy aproape înainte să urc pe scenă. #ad",
     sound: "trap instrumental, tempo lent, sunet de sală în fundal",
@@ -119,7 +121,8 @@ describe("generateConcepts with a model", () => {
     const { ai, adapter } = liveAi([answer(good)]);
     const result = await generateConcepts(tavo, { ai });
     expect(result.source).toBe("ai");
-    expect(result.concepts).toEqual(good.map((concept, i) => ({ id: ["k1", "k2", "k3"][i], ...concept })));
+    expect(result.concepts).toEqual(good.map(asConcept));
+    expect(result.concepts.map((concept) => concept.previewable)).toEqual([true, false, true]);
     expect(adapter.requests).toHaveLength(1);
   });
 
@@ -142,9 +145,11 @@ describe("generateConcepts with a model", () => {
       const { ai } = liveAi([answer(concepts)]);
       const result = await generateConcepts(tavo, { ai });
       expect(result.source).toBe("ai");
-      expect(result.concepts[0]).toEqual({ id: "k1", ...good[0] });
-      expect(result.concepts[2]).toEqual({ id: "k3", ...good[2] });
-      const spare = formatOrderFor(tavo).filter((format) => format !== "pov" && format !== "text_overlay")[0];
+      expect(result.concepts[0]).toEqual(asConcept(good[0], 0));
+      expect(result.concepts[2]).toEqual(asConcept(good[2], 2));
+      // The two kept concepts are faceless, so the replacement puts the creator on camera.
+      const spare = formatOrderFor(tavo).filter((format) => !FACELESS.includes(format))[0];
+      expect(result.concepts[1].previewable).toBe(false);
       expect(result.concepts[1].id).toBe("k2");
       expect(result.concepts[1].format).toBe(spare);
       expect(result.concepts[1].title).not.toBe(good[1].title);
@@ -152,6 +157,25 @@ describe("generateConcepts with a model", () => {
       for (const concept of result.concepts) expect(conceptProblem(concept, tavo), JSON.stringify(concept)).toBeNull();
     });
   }
+
+  it("three faceless formats, or three with the creator on camera: the third is replaced to restore the mix", async () => {
+    const allFaceless = withSlot(1, { format: "before_after" });
+    const first = await generateConcepts(tavo, { ai: liveAi([answer(allFaceless)]).ai });
+    expect(first.source).toBe("ai");
+    expect(first.concepts.map((concept) => concept.previewable)).toEqual([true, true, false]);
+    expect(first.concepts[1].title).toBe(good[1].title);
+
+    const allOnCamera = good.map((concept, i) => ({ ...concept, format: (["day_in_life", "get_ready", "talk_to_camera"] as const)[i] }));
+    const second = await generateConcepts(tavo, { ai: liveAi([answer(allOnCamera)]).ai });
+    expect(second.source).toBe("ai");
+    expect(second.concepts.map((concept) => concept.previewable)).toEqual([false, false, true]);
+  });
+
+  it("previewable comes from the format, whatever the model says", async () => {
+    const lying = good.map((concept) => ({ ...concept, previewable: concept.format === "get_ready" }));
+    const result = await generateConcepts(tavo, { ai: liveAi([answer(lying)]).ai });
+    expect(result.concepts.map((concept) => [concept.format, concept.previewable])).toEqual([["pov", true], ["get_ready", false], ["text_overlay", true]]);
+  });
 
   it("two failed concepts give the whole template plan", async () => {
     const { ai } = liveAi([answer(withSlot(0, { sound: "Blinding Lights" }).map((c, i) => (i === 2 ? { ...c, title: "x".repeat(70) } : c)))]);
@@ -204,33 +228,33 @@ describe("the studio through the same call", () => {
   const songGood: Raw[] = [
     {
       format: "pov",
-      title: "Cold glass, warm light",
-      hook: "A hand sets a cold glass on a sunlit table",
-      beats: ["Fingers trace a ring of water on the table", "A hand turns the glass as the chorus begins", "The glass catches a patch of afternoon light"],
-      onScreenText: ["Morenito", "summer afternoon"],
-      caption: "I filmed a cold glass in the afternoon with Morenito playing. #ad",
+      title: "Window on the chorus",
+      hook: "Your hands pull the curtains open",
+      beats: ["Your hands open the curtains on the first beat of the chorus", "You set a cup on the sill as the chorus goes on", "Your hands rest on the sill when the chorus ends"],
+      onScreenText: ["Morenito", "sun through the window"],
+      caption: "I let the summer light in with Morenito playing. #ad",
       sound: "the chorus, first 15 seconds",
-      whyItFits: "The sunlit glass and the warm afternoon suit the Latin pop, summer mood.",
+      whyItFits: "The sunlit window suits the Latin pop, summer mood.",
     },
     {
-      format: "product_in_hand",
-      title: "A paper fan",
-      hook: "A folded paper fan fills the frame",
-      beats: ["Hands open the fan on the first beat", "The fan turns from side to side with the rhythm", "Fingers fold it closed as the chorus starts"],
-      onScreenText: ["Morenito", "open on the beat"],
-      caption: "I opened and closed a paper fan to Morenito. #ad",
-      sound: "the first 15 seconds, including the chorus",
-      whyItFits: "The quick movement of the fan suits the Latin pop, summer mood.",
+      format: "dance",
+      title: "Two steps on the patio",
+      hook: "You step into frame and start a two-step",
+      beats: ["You tap right, then left, on the first beat of the chorus", "You roll both shoulders as the chorus goes on", "You clap once when the chorus ends"],
+      onScreenText: ["Morenito", "summer steps"],
+      caption: "I am dancing to Morenito in the summer sun. #ad",
+      sound: "the chorus, first 15 seconds",
+      whyItFits: "A simple two-step in the sun suits the Latin pop, summer mood.",
     },
     {
-      format: "before_after",
-      title: "A sunlit windowsill",
-      hook: "A bare windowsill sits in a square of sunlight",
-      beats: ["A hand places a small plant on the sill", "The same frame holds while the leaves move", "A hand turns the pot toward the light"],
-      onScreenText: ["Morenito", "turned toward the sun"],
-      caption: "I turned a small plant toward the sun with Morenito playing. #ad",
-      sound: "the chorus, first 15 seconds",
-      whyItFits: "The sunlight and the slow movement suit the summer mood of the song.",
+      format: "get_ready",
+      title: "Getting ready to go out",
+      hook: "You lift a shirt toward the phone",
+      beats: ["You button the shirt when the verse ends", "You fix your hair on the first beat of the chorus", "You turn to the mirror as the chorus goes on"],
+      onScreenText: ["Morenito", "ready for the evening"],
+      caption: "I am getting ready with Morenito playing. #ad",
+      sound: "the end of the verse and the chorus, about 20 seconds",
+      whyItFits: "Getting ready for a warm evening suits the summer mood of the song.",
     },
   ];
   const songSlot = (over: Partial<Raw>): Raw[] => songGood.map((concept, i) => (i === 1 ? { ...concept, ...over } : concept));
@@ -251,6 +275,26 @@ describe("the studio through the same call", () => {
       expect(JSON.stringify(result.concepts)).not.toMatch(/inna|global records/i);
       expect(result.concepts[1].title).not.toBe(songGood[1].title);
     }
+  });
+
+  it("a song plan is one movement, one routine and one faceless format", async () => {
+    // A second movement format in place of the routine one: replaced by a routine template.
+    const twoMoves = songGood.map((concept, i) => (i === 2 ? { ...concept, format: "transition" as const } : concept));
+    const first = await generateConcepts(song, { ai: liveAi([answer(twoMoves)]).ai });
+    expect(first.source).toBe("ai");
+    expect(["get_ready", "day_in_life"]).toContain(first.concepts[2].format);
+    // A format that is not a song format is replaced too.
+    const offList = songGood.map((concept, i) => (i === 0 ? { ...concept, format: "product_in_hand" as const } : concept));
+    const second = await generateConcepts(song, { ai: liveAi([answer(offList)]).ai });
+    expect(["pov", "text_overlay"]).toContain(second.concepts[0].format);
+  });
+
+  it("a song concept that never says where in the song it lands is replaced", async () => {
+    const silent = songSlot({ hook: "You step into frame", beats: ["You tap right, then left", "You roll both shoulders", "You clap once"] });
+    const result = await generateConcepts(song, { ai: liveAi([answer(silent)]).ai });
+    expect(result.source).toBe("ai");
+    expect(result.concepts[1].title).not.toBe(songGood[1].title);
+    expect(["dance", "transition"]).toContain(result.concepts[1].format);
   });
 
   it("a sound that writes the song title is replaced", async () => {
@@ -288,12 +332,18 @@ describe("guard helpers", () => {
     expect(foreignName(["Culisele Clujului și scena Constanței"], tavo)).toBeNull();
     expect(foreignName(["Doza stă lângă biletele de la Untold"], tavo)).toBe("Untold");
     expect(foreignName(["O doză de Red Bull pe masă"], tavo)).toBe("Red");
-    expect(foreignName(["Text pe ecran: Fără zahăr. Apoi doza."], tavo)).toBeNull();
+    expect(foreignName(["Text pe ecran: fără zahăr. Apoi doza."], tavo)).toBeNull();
+    // A colon does not hide a name, and neither does the start of a sentence when the word is
+    // shaped like one.
+    expect(foreignName(["Pe masă: Fanta și o doză"], tavo)).toBe("Fanta");
+    expect(foreignName(["ZARA pe umeraș, apoi doza"], tavo)).toBe("ZARA");
+    expect(foreignName(["CapCut deschis pe telefon"], tavo)).toBe("CapCut");
+    expect(foreignName(["Doza stă pe masă. Culisele sunt goale."], tavo)).toBeNull();
   });
 });
 
 describe("saved runs", () => {
-  const concepts = good.map((concept, i) => ({ id: (["k1", "k2", "k3"] as const)[i], ...concept }));
+  const concepts = good.map(asConcept);
 
   it("a saved run answers for exactly its input, in every mode, as ai", async () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), "saved-runs-"));

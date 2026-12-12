@@ -1,14 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
-import { CONCEPT_FORMATS, CONCEPT_IDS, ConceptSchema, STUDIO_PRESET, StudioPlanSchema, type Concept } from "../../shared/contracts";
+import { CONCEPT_IDS, ConceptSchema, STUDIO_PRESET, StudioPlanSchema, type Concept } from "../../shared/contracts";
 import { buildApp } from "../app";
 import { generateConcepts } from "./generate";
 import { conceptTexts, guardConcepts, hasBannedWord } from "./guards";
 import type { SongInput } from "./input";
-import { songFallbackConcepts, songFormatsFor, songTemplateConcept } from "./song-templates";
+import { SONG_GROUPS, SONG_TEMPLATE_FORMATS, songFallbackConcepts, songFormatsFor, songTemplateConcept } from "./song-templates";
 
 const preset: SongInput = { kind: "song", lang: "en", artist: STUDIO_PRESET.artist, label: STUDIO_PRESET.label, song: STUDIO_PRESET.song, mood: STUDIO_PRESET.mood };
-const all = (input: SongInput): Concept[] => CONCEPT_FORMATS.map((format, i) => songTemplateConcept(format, CONCEPT_IDS[i % 3], input));
+const all = (input: SongInput): Concept[] => SONG_TEMPLATE_FORMATS.map((format, i) => songTemplateConcept(format, CONCEPT_IDS[i % 3], input));
 
 describe("song templates", () => {
   it("three distinct formats, the same for the same song", () => {
@@ -17,6 +17,14 @@ describe("song templates", () => {
     const concepts = songFallbackConcepts(preset);
     expect(concepts.map((concept) => concept.id)).toEqual(["k1", "k2", "k3"]);
     expect(songFallbackConcepts(preset)).toEqual(concepts);
+  });
+
+  it("a fallback song plan is one movement, one routine and one faceless format", () => {
+    for (const title of ["Morenito", "Altă piesă", "x", "Summer Song 2", "a b c"]) {
+      const formats = songFormatsFor(title);
+      for (const group of Object.values(SONG_GROUPS)) expect(formats.filter((format) => (group as readonly string[]).includes(format))).toHaveLength(1);
+      expect(new Set(songFormatsFor(title, 5)).size).toBe(5);
+    }
   });
 
   it("every template fits the contract, in both languages, also with the longest values", () => {

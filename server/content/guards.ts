@@ -1,17 +1,19 @@
 // The guards of docs/15-content-addon.md section 4, in code, run on every model answer:
 //   1. the schema and its lengths (after trimming, cutting extra items and fixing the "#ad" ending);
-//   2. three distinct formats;
+//   2. three distinct formats in the right mix: a deal has at least one faceless format and one
+//      with the creator on camera; a song has one movement, one routine and one faceless format;
 //   3. the banned words (rule 1, items 2 and 10 of docs/16-copy-rules.md, the no-ai-slop list);
 //   4. no exclamation mark, question mark, emoji, em dash or "not just X" contrast; no money;
 //   5. `sound` is a direction, never a title or an artist;
 //   6. no name from outside the input (rule 2); in the studio, never the artist or the label.
 // A concept that fails is replaced by the template of a format not yet used; with two failures
 // the whole plan is the fallback.
-import { CONCEPT_IDS, CONCEPT_LIMITS, ConceptSchema, type Concept, type ConceptFormat } from "../../shared/contracts";
+import { CONCEPT_IDS, CONCEPT_LIMITS, ConceptSchema, isPreviewableFormat, type Concept, type ConceptFormat } from "../../shared/contracts";
 import { normalizeText } from "../../shared/format";
 import { hasBannedWord } from "./banned";
 import { fallbackFor, formatOrderFor, templateFor } from "./fallback";
 import { isSongInput, type ConceptInput } from "./input";
+import { SONG_GROUPS } from "./song-templates";
 
 export { BANNED_WORDS, hasBannedWord } from "./banned";
 
@@ -40,6 +42,8 @@ export function normaliseConcept(candidate: unknown, id: Concept["id"]): unknown
   return {
     id,
     format: raw.format,
+    // Set by code from the format, never taken from the model.
+    previewable: typeof raw.format === "string" && isPreviewableFormat(raw.format),
     title: tidy(raw.title),
     hook: tidy(raw.hook),
     beats: tidyList(raw.beats, CONCEPT_LIMITS.beatsMax),
@@ -64,6 +68,9 @@ export function soundNamesATitle(sound: string): boolean {
   // Two capitalised words in a row ("Blinding Lights", a first name and a surname).
   return /(?:^|[\s(])\p{Lu}[\p{L}'’]+\s+\p{Lu}[\p{L}'’]+/u.test(sound);
 }
+
+// A song concept says where in the song a shot lands: "the first beat of the chorus".
+const SONG_MOMENT = /\b(chorus|verse|beat|beats|intro|drop|bridge|refren\w*|strof\w*|batai\w*|bataie|ritm\w*|beatul\w*)\b/;
 
 const plainToken = (text: string): string => normalizeText(text).replace(/[^a-z0-9]/g, "");
 
@@ -122,8 +129,9 @@ function inflectedName(token: string, names: string[]): boolean {
 
 /**
  * Rule 2: a capitalised word in the middle of a sentence is a name, and a name must come from the
- * input. Returns the first one that does not, or null. Words that open a text, a sentence or a
- * quotation, or follow a colon, are not judged.
+ * input. Returns the first one that does not, or null. A word that opens a text, a sentence or a
+ * quotation is judged only by its shape (all capitals, or a capital inside the word); an ordinary
+ * capitalised word in that position cannot be told from the start of a sentence.
  */
 export function foreignName(texts: string[], input: ConceptInput): string | null {
   const words = inputWords(input);
@@ -133,12 +141,17 @@ export function foreignName(texts: string[], input: ConceptInput): string | null
       if (raw === "") continue;
       const startsQuote = /^[("“„«'‘]/.test(raw);
       const core = raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").replace(/['’]s$/i, "");
-      const judged = !opening && !startsQuote && /^\p{Lu}/u.test(core) && core.length > 1;
+      const capital = /^\p{Lu}/u.test(core) && core.length > 1;
+      // A word that opens a sentence is judged only when its shape says "name": all capitals
+      // ("ZARA") or a capital inside the word ("iPhone", "CapCut").
+      const shapedLikeAName = /^\p{Lu}{2,}$/u.test(core) || /\p{Ll}\p{Lu}/u.test(core);
+      const judged = core.length > 1 && !startsQuote && ((capital && !opening) || shapedLikeAName);
       if (judged) {
         const token = plainToken(core);
         if (token !== "" && !words.all.has(token) && !COMMON_CAPITALS.has(token) && !inflectedName(token, words.names)) return core;
       }
-      opening = core === "" ? opening : /[.!?:…]["”»’)]?$/.test(raw);
+      // A colon does not open a sentence: the prompt asks for lower case after it.
+      opening = core === "" ? opening : /[.!?…]["”»’)]?$/.test(raw);
     }
   }
   return null;
@@ -173,6 +186,7 @@ export function conceptProblem(candidate: unknown, input: ConceptInput): string 
       }
     }
     if (plainToken(concept.sound).includes(plainToken(input.song)) && plainToken(input.song).length > 2) return "sound names the song title";
+    if (!SONG_MOMENT.test(normalizeText([concept.hook, ...concept.beats].join(" ")))) return "no shot names the moment of the song it is cut to";
   }
   const name = foreignName(texts, input);
   if (name) return `a name from outside the input: "${name}"`;
@@ -223,12 +237,50 @@ export function inspectConcepts(candidates: unknown, input: ConceptInput): Guard
     used.add(concept.format);
     return concept;
   });
+  // The mix of formats. A deal: at least one faceless and one with the creator on camera. A
+  // song: one movement format, one routine format, one faceless. A concept that breaks the mix
+  // is treated like any other failed concept.
+  let wanted: (format: ConceptFormat) => boolean = () => true;
+  if (isSongInput(input)) {
+    const taken = new Set<string>();
+    kept.forEach((concept, i) => {
+      if (!concept) return;
+      const group = songGroupOf(concept.format);
+      if (group === null || taken.has(group)) {
+        problems.push(`${CONCEPT_IDS[i]}: ${group === null ? `the format ${concept.format} is not a song format` : `a second ${group} format`}`);
+        used.delete(concept.format);
+        kept[i] = null;
+      } else taken.add(group);
+    });
+    wanted = (format) => {
+      const group = songGroupOf(format);
+      return group !== null && !taken.has(group);
+    };
+  } else {
+    const kinds = kept.map((concept) => (concept ? isPreviewableFormat(concept.format) : null));
+    const present = kinds.filter((kind) => kind !== null);
+    if (present.length === 3 && present.every((kind) => kind === present[0])) {
+      problems.push(`k3: ${present[0] ? "no format with the creator on camera" : "no faceless format"}`);
+      used.delete((kept[2] as Concept).format);
+      kept[2] = null;
+    }
+    const left = kept.filter((concept): concept is Concept => concept !== null).map((concept) => isPreviewableFormat(concept.format));
+    if (left.length === 2 && left[0] === left[1]) wanted = (format) => isPreviewableFormat(format) !== left[0];
+  }
   if (problems.length >= 2) return fallback(problems);
 
   // The spare formats, in this input's own order, so the replacement is stable.
-  const spare = formatOrderFor(input).filter((format) => !used.has(format));
+  const spare = formatOrderFor(input).filter((format) => !used.has(format) && wanted(format));
+  if (kept.some((concept) => concept === null) && spare.length === 0) return fallback(problems);
   const concepts = kept.map((concept, i) => concept ?? templateFor(spare.shift() as ConceptFormat, CONCEPT_IDS[i], input, i));
   return { concepts, source: "ai", problems };
+}
+
+function songGroupOf(format: ConceptFormat): keyof typeof SONG_GROUPS | null {
+  for (const [group, formats] of Object.entries(SONG_GROUPS)) {
+    if ((formats as readonly string[]).includes(format)) return group as keyof typeof SONG_GROUPS;
+  }
+  return null;
 }
 
 export function guardConcepts(candidates: unknown, input: ConceptInput): GuardedConcepts {
