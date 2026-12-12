@@ -1,46 +1,46 @@
 {
  "src": "demo.mp4",
  "poster": "demo-poster.jpg",
- "durationS": 120.5,
+ "durationS": 113.97,
  "chapters": [
   {
    "t": 0,
    "title": "The brief"
   },
   {
-   "t": 11.39,
+   "t": 10.14,
    "title": "The match"
   },
   {
-   "t": 22.57,
+   "t": 20.71,
    "title": "The offer"
   },
   {
-   "t": 34.05,
+   "t": 28.77,
    "title": "The inbox"
   },
   {
-   "t": 40.76,
+   "t": 34.7,
    "title": "The counter"
   },
   {
-   "t": 52.77,
+   "t": 45.05,
    "title": "The content plan"
   },
   {
-   "t": 64.27,
+   "t": 54.89,
    "title": "Try before you buy"
   },
   {
-   "t": 80.51,
+   "t": 68.06,
    "title": "The booking"
   },
   {
-   "t": 95.53,
+   "t": 79.64,
    "title": "The studio"
   },
   {
-   "t": 110.55,
+   "t": 99.71,
    "title": "The creator's view"
   }
  ]
