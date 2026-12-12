@@ -41,6 +41,8 @@ export interface AppOptions {
   env?: Record<string, string | undefined>;
   /** Provider adapters that are ready to call. None is registered until a key exists. */
   adapters?: ProviderAdapter[];
+  /** Read data/cache/ at boot. Default true; tests of the matcher turn it off. */
+  committedCache?: boolean;
   /** Timeouts of the two model calls. Tests shorten them. */
   timeouts?: CallTimeouts;
 }
@@ -61,7 +63,7 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   const matcher = new Matcher(dataset);
   const ai = new AiRuntime({ env, adapters: options.adapters, now: options.now });
   const cache = new ResultCache({ dataVersion: dataset.dataVersion, promptVersion: PROMPT_VERSION });
-  cache.loadCommitted(path.join(dataDir, "cache"));
+  if (options.committedCache ?? true) cache.loadCommitted(path.join(dataDir, "cache"));
   const ctx: AppContext = {
     dataset,
     matcher,
