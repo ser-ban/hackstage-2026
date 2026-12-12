@@ -122,8 +122,10 @@ function EmptyLine({ children }: { children: ReactNode }) {
  * table, the one deduction, then what is left. The arithmetic is the inbox's (`breakdownModel`);
  * the words are the creator's. The only gold amount is the last one.
  */
-function Receipt({ model, manager }: { model: BreakdownModel; manager: string | null }) {
+function Receipt({ model, manager, status }: { model: BreakdownModel; manager: string | null; status: Offer['status'] }) {
   const { muted } = model;
+  // Only an accepted offer is money the creator receives; before that it is what they would, and after a decline what they would have.
+  const netLabel = status === 'accepted' ? copy.youReceive : status === 'declined' ? copy.youWouldHaveReceived : copy.youWouldReceive;
   const deduction = model.deduction.kind === 'commission' ? copy.commission(manager ?? '', MANAGER_COMMISSION_BPS / 100).trim() : copy.tax(WITHHOLDING_BPS / 100);
   return (
     <section aria-labelledby="creator-money" className="flex flex-col gap-2.5" data-receipt="">
@@ -149,7 +151,7 @@ function Receipt({ model, manager }: { model: BreakdownModel; manager: string | 
             </div>
           </div>
           <div className={muted ? 'flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-rule-1 px-4 pb-3.5 pt-3' : 'flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-money-rule px-4 pb-3.5 pt-3'}>
-            <dt className={muted ? 'pb-[3px] text-label text-fg-3' : 'pb-[3px] text-label text-fg-1'}>{copy.youReceive}</dt>
+            <dt className={muted ? 'pb-[3px] text-label text-fg-3' : 'pb-[3px] text-label text-fg-1'}>{netLabel}</dt>
             <dd className="m-0 ml-auto text-right">
               <Money cents={model.netCents} size="xl" tone={muted ? 'muted' : 'gold'} />
             </dd>
@@ -204,7 +206,7 @@ function Offers({ offers, manager }: { offers: Offer[]; manager: string | null }
       </Surface>
       {shown ? (
         <div className="flex flex-col gap-3" data-money-of={shown.id}>
-          <Receipt model={breakdownModel(shown)} manager={manager} />
+          <Receipt model={breakdownModel(shown)} manager={manager} status={shown.status} />
           <Button asChild variant="ghost" size="sm" iconRight={<ArrowRight aria-hidden="true" />} className="self-start">
             <Link to={inboxOfferPath(shown)}>{copy.openInInbox}</Link>
           </Button>

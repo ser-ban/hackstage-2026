@@ -85,6 +85,17 @@ describe('the creator page', () => {
     expect(html).not.toContain('TAVO receives');
   });
 
+  it('says "You receive" only of an accepted offer', () => {
+    const receiptOf = (html: string) => /data-receipt=""[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+    const declined = receiptOf(page([{ ...tavo, status: 'declined', awaiting: null, agreedPriceCents: null }], '/creator?who=tiktok%3Atavo'));
+    expect(declined).toContain(copy.youWouldHaveReceived);
+    const open = receiptOf(page([{ ...tavo, status: 'sent', awaiting: 'manager', agreedPriceCents: null }], '/creator?who=tiktok%3Atavo'));
+    expect(open).toContain(copy.youWouldReceive);
+    expect(open).not.toContain(copy.youWouldHaveReceived);
+    const accepted = receiptOf(page([tavo], '/creator?who=tiktok%3Atavo'));
+    expect(accepted).toContain(`>${copy.youReceive}<`);
+  });
+
   it('a creator with a manager reads the commission in their own words', () => {
     const html = page([tavo, ada], '/creator?who=tiktok%3Atavo');
     expect(html).toContain('>TAVO</h1>');

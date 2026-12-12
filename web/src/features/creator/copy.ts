@@ -9,6 +9,9 @@ export const copy = {
   offers: 'Your offers',
   offersEmpty: 'No offers yet.',
   youReceive: 'You receive',
+  // Under the receipt of an offer nobody has agreed to, or that was declined: the amount is not money on its way.
+  youWouldReceive: 'You would receive',
+  youWouldHaveReceived: 'You would have received',
   // The lines of the receipt, in the creator's own voice (the inbox's is the manager's).
   money: 'The money',
   amount: { brand_offers: 'Brand offers', brand_offered: 'Brand offered', your_counter: 'Counter', agreed: 'Agreed' },
