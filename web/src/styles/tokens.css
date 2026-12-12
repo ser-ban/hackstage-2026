@@ -1,0 +1,123 @@
+/* Tokens: docs/07-design.md section 2. One custom property per row; the Tailwind theme points at these. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --surface-0: #000000;
+  --surface-1: #0b0b0d;
+  --surface-2: #141417;
+  --surface-3: #1c1c20;
+  --fg-1: #f4f3f7;
+  --fg-2: #c9c7d1;
+  --fg-3: #9a98a6;
+  --fg-4: #7d7b88;
+  --rule-1: rgba(255, 255, 255, 0.08);
+  --rule-2: rgba(255, 255, 255, 0.14);
+  --rule-3: rgba(255, 255, 255, 0.28);
+  --focus: #f4f3f7;
+  --scrim: rgba(0, 0, 0, 0.72);
+
+  --match: #7c6af7;
+  --match-fg: #a99fff;
+  --match-wash: rgba(124, 106, 247, 0.14);
+  --match-rule: rgba(124, 106, 247, 0.45);
+
+  --money: #e8b84c;
+  --money-wash: rgba(232, 184, 76, 0.14);
+  --money-rule: rgba(232, 184, 76, 0.4);
+
+  --state-ok: #4ccb8f;
+  --state-ok-wash: rgba(76, 203, 143, 0.14);
+  --state-no: #f2766b;
+  --state-no-wash: rgba(242, 118, 107, 0.14);
+
+  --doc: #f5f4f0;
+  --doc-fg: #16161a;
+  --doc-fg-2: #55545c;
+  --doc-rule: rgba(22, 22, 26, 0.14);
+  --doc-band: #eae8e1;
+  --doc-money: #8a6410;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 999px;
+  --radius-doc: 3px;
+
+  --lift-1-shadow: 0 0 0 1px var(--rule-1), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --lift-2-shadow: 0 0 0 1px var(--rule-2), inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 18px 40px -24px rgba(0, 0, 0, 0.9);
+  --lift-3-shadow: 0 0 0 1px var(--rule-2), inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 40px 80px -30px rgba(0, 0, 0, 0.95);
+
+  --ease-stage: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-press: 150ms;
+  --dur-move: 400ms;
+  --dur-travel: 900ms;
+
+  --layer-sticky: 10;
+  --layer-fly: 20;
+  --layer-scrim: 40;
+  --layer-sheet: 50;
+  --layer-dialog: 60;
+  --layer-toast: 70;
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--surface-0);
+    color: var(--fg-1);
+    font-family: 'Mona Sans Variable', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 420;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Figures: slightly condensed, tabular lining digits (07-design.md section 3). */
+  .figure {
+    font-stretch: 88%;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .display-wide {
+    font-stretch: 110%;
+  }
+}
+
+@keyframes ui-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
