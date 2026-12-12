@@ -96,6 +96,16 @@ export function ContentPlanPage() {
       <div className="flex flex-col gap-4">
         {planQuery.isError ? <ErrorState compact title={copy.refetchError} onRetry={() => void planQuery.refetch()} /> : null}
         {plan.source === 'fallback' ? <Banner tone="info">{copy.fallbackBanner}</Banner> : null}
+        {plan.productPhotoUrl ? (
+          <div className="flex items-center gap-4" data-inputs="">
+            <span className="text-label text-fg-3">{copy.inputs}</span>
+            <img src={plan.productPhotoUrl} alt="" className="h-16 w-11 rounded-sm object-cover" />
+            <div className="flex flex-col">
+              <span className="text-body text-fg-2">{copy.productPhoto(offer.brand.name)}</span>
+              {plan.preview.voice === 'cloned' ? <span className="text-body text-fg-2">{copy.voiceSample(offer.creator.name)}</span> : null}
+            </div>
+          </div>
+        ) : null}
         {viewer === 'manager' ? (
           <div className="flex flex-col gap-1" data-media-policy={plan.mediaPolicy}>
             <Switch

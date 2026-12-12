@@ -1,8 +1,8 @@
 {
   "key": "studio_ro_morenito",
-  "promptVersion": "2026-12-12.c3",
+  "promptVersion": "2026-12-12.c4",
   "inputHash": "17c59c2b0f4249f8004bb8bd0f33157b",
-  "savedAt": "2026-12-12T09:33:48.716Z",
+  "savedAt": "2026-12-12T09:49:37.447Z",
   "source": "ai",
   "concepts": [
     {
@@ -11,41 +11,43 @@
       "title": "Pași de vară",
       "hook": "Intri în cadru și bați din palme pe ritm.",
       "beats": [
-        "Îți miști șoldurile stânga și dreapta pe primul refren",
-        "Ridici brațele deasupra capului când se termină versul",
-        "Bați din palme de două ori pe ultimul beat al refrenului"
+        "Te legăni stânga-dreapta pe primul refren",
+        "Ridici brațele când începe refrenul",
+        "Bați din palme de două ori la finalul refrenului"
       ],
       "onScreenText": [
-        "Morenito",
-        "pași de vară"
+        "pași de vară",
+        "Morenito"
       ],
-      "caption": "Dansez pe Morenito în sufragerie. #ad",
-      "sound": "primul refren, primele 15 secunde",
-      "whyItFits": "Pașii laterali și palmele se potrivesc cu atmosfera de pop latino și vară.",
+      "caption": "Dansez pe Morenito în lumina de pe terasă. #ad",
+      "sound": "refrenul, primele 15 secunde",
+      "whyItFits": "Ritmul de pop latino și atmosfera de vară se potrivesc cu pașii simpli pe terasă.",
       "voiceover": [
-        "Încerc pașii ăștia până la capăt."
+        "Sunt pe terasă și încerc câțiva pași.",
+        "Las muzica să pornească."
       ],
       "previewable": false
     },
     {
       "id": "k2",
       "format": "get_ready",
-      "title": "Pregătire pentru o ieșire",
-      "hook": "Îți prinzi părul în timp ce te privești în oglindă.",
+      "title": "Pregătire pentru o plimbare",
+      "hook": "Îți prinzi părul în fața oglinzii.",
       "beats": [
-        "Îți alegi cămașa când începe primul vers",
-        "Îți pui cerceii pe primul beat al refrenului",
-        "Îți închei nasturii când se termină refrenul"
+        "Îți alegi o cămașă și o așezi pe pat",
+        "Îți pui cămașa când începe strofa",
+        "Îți închei nasturii pe primul beat al refrenului"
       ],
       "onScreenText": [
-        "Morenito",
-        "gata de ieșit"
+        "gata de ieșit",
+        "Morenito"
       ],
-      "caption": "Mă pregătesc de ieșire pe Morenito. #ad",
-      "sound": "primul vers și primul refren, 20 de secunde",
-      "whyItFits": "Ritmul de pop latino și atmosfera de vară însoțesc o pregătire lejeră.",
+      "caption": "Mă pregătesc de plimbare cu Morenito pe fundal. #ad",
+      "sound": "strofa și primul refren, 20 de secunde",
+      "whyItFits": "Starea caldă de vară se potrivește cu o pregătire lejeră înainte de plimbare.",
       "voiceover": [
-        "Mă pregătesc să ies și aleg ceva lejer."
+        "Mă pregătesc să ies la plimbare.",
+        "Aleg ceva lejer pentru ziua asta."
       ],
       "previewable": false
     },
@@ -53,21 +55,22 @@
       "id": "k3",
       "format": "pov",
       "title": "Pași pe ritm",
-      "hook": "Îți filmezi pantofii de sus în timp ce pășești.",
+      "hook": "Îți filmezi pantofii mergând pe alee.",
       "beats": [
-        "Filmezi de sus cum pășești pe alee când începe primul vers",
-        "Bați ritmul cu vârful pantofului pe primul beat al refrenului",
-        "Continui mersul până se termină refrenul"
+        "Filmezi de sus cum pașii ating aleea",
+        "Îți miști mâinile pe ritm când începe refrenul",
+        "Îți grăbești pașii pe ultimul beat al refrenului"
       ],
       "onScreenText": [
-        "Morenito",
-        "mers pe ritm"
+        "mers pe ritm",
+        "Morenito"
       ],
-      "caption": "Îmi potrivesc pașii cu Morenito. #ad",
-      "sound": "primul vers și primul refren, 20 de secunde",
-      "whyItFits": "Mersul pe ritm se potrivește cu atmosfera însorită de pop latino.",
+      "caption": "Îmi potrivesc pașii cu Morenito pe alee. #ad",
+      "sound": "refrenul, primele 15 secunde",
+      "whyItFits": "Atmosfera de vară și ritmul latino însoțesc mersul filmat din perspectiva ta.",
       "voiceover": [
-        "Îmi potrivesc pașii cu ritmul."
+        "Sunt pe alee și merg puțin.",
+        "Am pus muzica și țin ritmul din pași."
       ],
       "previewable": true
     }

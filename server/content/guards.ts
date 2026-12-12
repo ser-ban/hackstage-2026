@@ -3,7 +3,8 @@
 //   2. three distinct formats in the right mix: a deal has at least one faceless format and one
 //      with the creator on camera; a song has one movement, one routine and one faceless format;
 //   3. the banned words (rule 1, items 2 and 10 of docs/16-copy-rules.md, the no-ai-slop list);
-//   4. no exclamation mark, question mark, emoji, em dash or "not just X" contrast; no money;
+//   4. no exclamation mark (outside a spoken line), question mark, emoji, em dash or "not just
+//      X" contrast; no money; spoken lines of at most 12 words each and 30 together;
 //   5. `sound` is a direction, never a title or an artist;
 //   6. no name from outside the input (rule 2); in the studio, never the artist or the label.
 // A concept that fails is replaced by the template of a format not yet used; with two failures
@@ -55,6 +56,9 @@ export function normaliseConcept(candidate: unknown, id: Concept["id"]): unknown
     whyItFits: tidy(raw.whyItFits),
   };
 }
+
+export const VOICEOVER_WORDS_PER_LINE = 12;
+export const VOICEOVER_WORDS_TOTAL = 30;
 
 const MONEY = /€|\$|\b(?:eur|euro|euros|ron|lei|leu|usd|dolari|dollars?)\b/i;
 const SHOUT_OR_EMOJI = /[!?\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u;
@@ -168,9 +172,15 @@ export function conceptProblem(candidate: unknown, input: ConceptInput): string 
   }
   const concept = parsed.data;
   const texts = conceptTexts(concept);
+  // Spoken lines are short: at most 12 words each and 30 together, about six seconds out loud.
+  const words = (line: string) => line.split(/\s+/).filter(Boolean).length;
+  if (concept.voiceover.some((line) => words(line) > VOICEOVER_WORDS_PER_LINE)) return `a spoken line of more than ${VOICEOVER_WORDS_PER_LINE} words`;
+  if (concept.voiceover.reduce((sum, line) => sum + words(line), 0) > VOICEOVER_WORDS_TOTAL) return `spoken lines of more than ${VOICEOVER_WORDS_TOTAL} words together`;
   const banned = texts.find(hasBannedWord);
   if (banned) return `banned word in "${banned}"`;
-  const loud = texts.find((text) => SHOUT_OR_EMOJI.test(text));
+  // An exclamation mark is allowed only in a spoken line, where it is how a person talks.
+  const written = texts.filter((text) => !concept.voiceover.includes(text));
+  const loud = written.find((text) => SHOUT_OR_EMOJI.test(text)) ?? concept.voiceover.find((line) => SHOUT_OR_EMOJI.test(line.replace(/!/g, "")));
   if (loud) return `exclamation mark, question mark or emoji in "${loud}"`;
   const dash = texts.find((text) => DASH.test(text));
   if (dash) return `em or en dash in "${dash}"`;

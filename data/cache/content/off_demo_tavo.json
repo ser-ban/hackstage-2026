@@ -1,76 +1,79 @@
 {
   "key": "off_demo_tavo",
-  "promptVersion": "2026-12-12.c3",
+  "promptVersion": "2026-12-12.c4",
   "inputHash": "c9949f61bc60bf0e6cbfc9c0dd69b10a",
-  "savedAt": "2026-12-12T09:33:35.500Z",
+  "savedAt": "2026-12-12T09:49:23.821Z",
   "source": "ai",
   "concepts": [
     {
       "id": "k1",
       "format": "pov",
       "title": "Pauză între repetiții",
-      "hook": "TAVO deschide doza lângă notițele setului.",
+      "hook": "TAVO deschide doza lângă notițele pentru set.",
       "beats": [
-        "TAVO răsfoiește notițele setului cu o mână",
-        "TAVO bea din doză, cu foaia în cadru",
-        "TAVO încercuiește următoarea piesă"
+        "TAVO răsfoiește notițele setului pe podea",
+        "Mâinile lui deschid doza lângă notițe",
+        "TAVO bate ritmul cu degetele pe marginea foii"
       ],
       "onScreenText": [
-        "pauză de repetiții",
-        "ordinea setului"
+        "setul nou",
+        "ZMEU Energy"
       ],
-      "caption": "Îmi verific setul și beau ZMEU Energy între repetiții. #ad",
-      "sound": "trap instrumental lent, cu foșnet de hârtie",
-      "whyItFits": "TAVO spune că repetă pentru sezonul de festivaluri și pregătește un set nou.",
+      "caption": "Îmi pregătesc setul nou cu ZMEU Energy lângă notițe. #ad",
+      "sound": "trap instrumental lent, cu ritm discret",
+      "whyItFits": "TAVO spune în descriere că repetă pentru sezonul de festivaluri și pregătește un set nou.",
       "voiceover": [
-        "Am luat ZMEU Energy în pauza dintre repetiții.",
-        "Acum verific ordinea pieselor."
+        "Mai trec o dată prin setul nou!",
+        "ZMEU Energy, fără zahăr.",
+        "O iau cu mine la repetiții."
       ],
       "previewable": true
     },
     {
       "id": "k2",
       "format": "day_in_life",
-      "title": "În drum spre concert",
-      "hook": "TAVO își pune geaca înainte să plece la concert.",
+      "title": "Înainte de concert",
+      "hook": "TAVO își pune geaca înainte să iasă la concert.",
       "beats": [
-        "TAVO își leagă șireturile lângă geacă",
-        "TAVO bea din doză, filmat din față",
-        "TAVO își pune geaca și iese din cadru"
+        "TAVO își trage fermoarul gecii în fața telefonului",
+        "Ridică doza și bea o gură",
+        "Își ia geaca de pe spătar și iese din cadru"
       ],
       "onScreenText": [
         "înainte de concert",
-        "geaca e gata"
+        "ZMEU Energy"
       ],
-      "caption": "Îmi iau geaca și ZMEU Energy înainte de concert. #ad",
-      "sound": "trap cu tempo mediu, ritm calm",
-      "whyItFits": "TAVO se descrie ca artist cu concerte în cluburi și pe scene de festival.",
+      "caption": "Înainte de concert, beau ZMEU Energy și îmi iau geaca. #ad",
+      "sound": "trap cu tempo mediu și bas domol",
+      "whyItFits": "TAVO este artist trap din București și menționează concertele în cluburi și pe scenele de festival.",
       "voiceover": [
-        "Îmi iau ZMEU Energy înainte să plec.",
-        "Am concert în seara asta."
+        "Gata, plec spre concert!",
+        "ZMEU Energy, fără zahăr.",
+        "O beau înainte să urc pe scenă."
       ],
       "previewable": false
     },
     {
       "id": "k3",
-      "format": "get_ready",
-      "title": "Pregătire pentru studio",
-      "hook": "TAVO își așază căștile pe cap în fața telefonului.",
+      "format": "talk_to_camera",
+      "title": "Primele secunde din piesă",
+      "hook": "TAVO pornește o mostră din piesa nouă la telefon.",
       "beats": [
-        "TAVO își potrivește căștile în fața telefonului",
-        "TAVO deschide doza și ia o înghițitură",
-        "TAVO apasă butonul de înregistrare"
+        "TAVO ține telefonul aproape și pornește fragmentul piesei",
+        "Lasă telefonul jos și deschide doza",
+        "Ascultă fragmentul, cu doza în mână"
       ],
       "onScreenText": [
-        "pregătire de studio",
-        "trag piesa nouă"
+        "piesă nouă",
+        "ZMEU Energy"
       ],
-      "caption": "Îmi pregătesc căștile și beau ZMEU Energy înainte de înregistrare. #ad",
-      "sound": "trap instrumental, tempo lent și atmosferă concentrată",
-      "whyItFits": "TAVO anunță piese noi în fiecare lună și spune că una nouă iese vineri.",
+      "caption": "Lucrez la piesa nouă cu ZMEU Energy lângă mine. #ad",
+      "sound": "trap instrumental cu tempo lent și atmosferă de studio",
+      "whyItFits": "TAVO anunță în descriere că piesa nouă iese vineri și invită publicul să asculte primele secunde.",
       "voiceover": [
-        "Deschid ZMEU Energy înainte să trag piesa.",
-        "Îmi potrivesc căștile și pornesc înregistrarea."
+        "Am o piesă nouă, ascultați fragmentul!",
+        "ZMEU Energy, fără zahăr.",
+        "O deschid când lucrez la muzică."
       ],
       "previewable": false
     }

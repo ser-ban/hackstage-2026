@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ContentPreview } from '@shared/contracts';
 import { previewOffered, previewShown } from './preview';
 
-const preview = (over: Partial<ContentPreview> = {}): ContentPreview => ({ status: 'none', kind: null, url: null, posterUrl: null, saved: false, available: true, ...over });
+const preview = (over: Partial<ContentPreview> = {}): ContentPreview => ({ status: 'none', kind: null, url: null, posterUrl: null, saved: false, available: true, audioUrl: null, voice: null, ...over });
 const plan = (over: Partial<ContentPreview> = {}) => ({ mediaPolicy: 'preview_allowed', approvedConceptId: 'k2', preview: preview(over) }) as const;
 
 describe('previewOffered', () => {

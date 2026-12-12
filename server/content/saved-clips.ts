@@ -12,7 +12,7 @@ import { SCENE_PROMPT_VERSION } from "./preview-scene";
 
 export const MEDIA_FOLDER = "media";
 export const MEDIA_MANIFEST = "manifest.json";
-const FILE_NAME = /^[A-Za-z0-9_-]{1,80}\.(mp4|jpg)$/;
+const FILE_NAME = /^[A-Za-z0-9_-]{1,80}\.(mp4|jpg|mp3)$/;
 
 export const SavedClipSchema = z.object({
   /** The plan: an offer id, or the studio key (`studio_en_morenito`). */
@@ -24,6 +24,9 @@ export const SavedClipSchema = z.object({
   scenePromptVersion: z.string(),
   file: z.string().regex(FILE_NAME),
   poster: z.string().regex(FILE_NAME).nullable(),
+  /** The spoken lines as mp3, and what kind of voice made them. */
+  audio: z.string().regex(FILE_NAME).nullable().default(null),
+  voice: z.enum(["cloned", "placeholder"]).nullable().default(null),
   savedAt: z.string(),
   madeWith: z.string(),
 });
@@ -79,6 +82,6 @@ export class SavedClips {
   }
 
   has(file: string): boolean {
-    return this.clips.some((clip) => clip.file === file || clip.poster === file);
+    return this.clips.some((clip) => clip.file === file || clip.poster === file || clip.audio === file);
   }
 }

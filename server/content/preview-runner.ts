@@ -15,6 +15,7 @@ import type { AiRuntime } from "../ai/runtime";
 import type { ImageAdapter, VideoAdapter } from "./preview-adapters";
 import { describeScene, type SceneContext } from "./preview-scene";
 import type { SavedClips } from "./saved-clips";
+import { spokenText, type Pronunciation, type VoiceAdapter } from "./voice";
 
 export const PREVIEW_POLL_MS = 3_000;
 export const PREVIEW_CAP_MS = 180_000;
@@ -23,13 +24,16 @@ const STILL_TIMEOUT_MS = 60_000;
 
 export const MEDIA_ROUTE = "/api/media/preview";
 
-export const NO_PREVIEW: ContentPreview = { status: "none", kind: null, url: null, posterUrl: null, saved: false, available: false };
+export const NO_PREVIEW: ContentPreview = { status: "none", kind: null, url: null, posterUrl: null, saved: false, available: false, audioUrl: null, voice: null };
 
 export interface PreviewRunnerOptions {
   ai: AiRuntime;
   image: ImageAdapter | null;
   video: VideoAdapter | null;
   saved: SavedClips;
+  /** The spoken lines as audio. Null: no voice is made. */
+  voice?: VoiceAdapter | null;
+  pronunciation?: Pronunciation;
   /** Where live clips are written. */
   runtimeDir: string;
   pollMs?: number;
@@ -44,6 +48,10 @@ export interface PreviewTarget {
   savedKey: string;
   concept: Concept;
   context: SceneContext;
+  /** The brand's product photo: the still is made from it. */
+  productReference?: Buffer | null;
+  /** Set for a deal: the lines are also made as audio. Never set for the studio. */
+  speak?: { lang: "ro" | "en" } | null;
   /** Writes the new state to the plan. Returns false when the plan is gone or no longer wants it. */
   update: (preview: ContentPreview) => boolean;
 }
@@ -78,6 +86,8 @@ export class PreviewRunner {
       posterUrl: clip.poster ? `${MEDIA_ROUTE}/${clip.poster}` : null,
       saved: true,
       available: false,
+      audioUrl: clip.audio ? `${MEDIA_ROUTE}/${clip.audio}` : null,
+      voice: clip.audio ? clip.voice : null,
     };
   }
 
@@ -112,7 +122,7 @@ export class PreviewRunner {
     // The shared breaker and call ceiling of the text model apply to the first step.
     if (!this.options.ai.shouldCallModel()) return { ok: false, reason: "switched_off" };
 
-    const queued: ContentPreview = { status: "queued", kind: "video", url: null, posterUrl: null, saved: false, available: false };
+    const queued: ContentPreview = { ...NO_PREVIEW, status: "queued", kind: "video" };
     this.liveJobs += 1;
     this.running.add(target.planKey);
     target.update(queued);
@@ -130,7 +140,7 @@ export class PreviewRunner {
     const name = `${target.planKey.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 40)}-${target.concept.id}-${nanoid(8).replace(/[^A-Za-z0-9]/g, "x")}`;
     const fail = (why: string) => {
       console.warn(`[content] preview ${target.planKey} ${target.concept.id}: failed after ${Date.now() - started} ms: ${why}`);
-      target.update({ status: "failed", kind: "video", url: null, posterUrl: null, saved: false, available: false });
+      target.update({ ...NO_PREVIEW, status: "failed", kind: "video" });
     };
 
     try {
@@ -141,13 +151,30 @@ export class PreviewRunner {
       const stillTimer = setTimeout(() => controller.abort(), STILL_TIMEOUT_MS);
       let still: Buffer;
       try {
-        still = await image.generate({ prompt: scene.still, signal: controller.signal });
+        still = await image.generate({ prompt: scene.still, reference: target.productReference ?? null, signal: controller.signal });
       } finally {
         clearTimeout(stillTimer);
       }
       mkdirSync(runtimeDir, { recursive: true });
       writeFileSync(path.join(runtimeDir, `${name}.jpg`), still);
       const posterUrl = `${MEDIA_ROUTE}/${name}.jpg`;
+
+      // The spoken lines, once per preview, while the clip renders. A failed voice costs the
+      // audio, never the clip.
+      const voice = this.options.voice ?? null;
+      const voiceJob: Promise<VoiceAdapter["kind"] | null> =
+        voice && target.speak
+          ? voice
+              .synthesize({ text: spokenText(target.concept.voiceover, this.options.pronunciation), lang: target.speak.lang, signal: controller.signal })
+              .then((audio) => {
+                writeFileSync(path.join(runtimeDir, `${name}.mp3`), audio);
+                return voice.kind;
+              })
+              .catch((error: unknown) => {
+                console.warn(`[content] preview ${target.planKey} ${target.concept.id}: no voice: ${error instanceof Error ? error.message.slice(0, 200) : "the call failed"}`);
+                return null;
+              })
+          : Promise.resolve(null);
 
       // 3. The motion: submitted, then polled.
       // The cap counts from here: the scene has its own 8 s and the still its own 60 s.
@@ -156,7 +183,7 @@ export class PreviewRunner {
       const job = await video.submit({ prompt: scene.motion, still, signal: controller.signal });
       console.log(`[content] preview ${target.planKey} ${target.concept.id}: submitted as ${job.requestId} after ${Date.now() - started} ms`);
       let shown: "queued" | "rendering" = "queued";
-      if (!target.update({ status: "queued", kind: "video", url: null, posterUrl, saved: false, available: false })) return;
+      if (!target.update({ ...NO_PREVIEW, status: "queued", kind: "video", posterUrl })) return;
 
       for (;;) {
         await new Promise<void>((resolve) => setTimeout(resolve, this.pollMs));
@@ -165,14 +192,23 @@ export class PreviewRunner {
         if (state === "failed") return fail("the video provider reported a failure");
         if (state === "rendering" && shown !== "rendering") {
           shown = "rendering";
-          if (!target.update({ status: "rendering", kind: "video", url: null, posterUrl, saved: false, available: false })) return;
+          if (!target.update({ ...NO_PREVIEW, status: "rendering", kind: "video", posterUrl })) return;
         }
         if (state === "completed") break;
       }
 
       const clip = await video.download(job, controller.signal);
       writeFileSync(path.join(runtimeDir, `${name}.mp4`), clip);
-      target.update({ status: "ready", kind: "video", url: `${MEDIA_ROUTE}/${name}.mp4`, posterUrl, saved: false, available: false });
+      const spoken = await voiceJob;
+      target.update({
+        ...NO_PREVIEW,
+        status: "ready",
+        kind: "video",
+        url: `${MEDIA_ROUTE}/${name}.mp4`,
+        posterUrl,
+        audioUrl: spoken ? `${MEDIA_ROUTE}/${name}.mp3` : null,
+        voice: spoken,
+      });
       console.log(`[content] preview ${target.planKey} ${target.concept.id}: ready after ${Date.now() - started} ms, ${clip.length} bytes`);
     } catch (error) {
       fail(controller.signal.aborted ? "the still or the clip did not arrive in time" : error instanceof Error ? error.message.slice(0, 200) : "the job failed");

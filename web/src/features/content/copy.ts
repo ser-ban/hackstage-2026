@@ -15,6 +15,9 @@ export const copy = {
   mediaStrategyOnly: 'Strategy only. The manager has not allowed generated media.',
   mediaPreviewAllowed: 'The manager allows a generated preview.',
   mediaError: 'The setting could not be saved.',
+  inputs: 'Inputs',
+  productPhoto: (brand: string) => `Product photo from ${brand}.`,
+  voiceSample: (creator: string) => `Voice sample from ${creator}, given with consent.`,
   notAccepted: 'The content plan opens when the offer is accepted.',
   notFound: 'This offer could not be found.',
   loadError: 'The content plan could not be loaded.',
@@ -75,4 +78,8 @@ export const previewCopy = {
   failed: 'Preview failed.',
   retry: 'Try again',
   startError: 'The preview could not be started.',
+  soundOn: 'Sound on',
+  soundOff: 'Sound off',
+  voiceCloned: 'Voice cloned from a sample given with consent.',
+  voicePlaceholder: 'AI voice placeholder. The creator records the real one.',
 } as const;

@@ -1,26 +1,3 @@
 {
-  "clips": [
-    {
-      "key": "off_demo_tavo",
-      "conceptId": "k1",
-      "conceptHash": "4c27cb6262cb36eb53e589cd7ef7788b",
-      "contentPromptVersion": "2026-12-12.c3",
-      "scenePromptVersion": "2026-12-12.p1",
-      "file": "off_demo_tavo-k1.mp4",
-      "poster": "off_demo_tavo-k1.jpg",
-      "savedAt": "2026-12-12T09:37:42.405Z",
-      "madeWith": "A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds, no sound."
-    },
-    {
-      "key": "studio_en_morenito",
-      "conceptId": "k3",
-      "conceptHash": "b8f8bd1659fb7e87bed06775c17b8885",
-      "contentPromptVersion": "2026-12-12.c3",
-      "scenePromptVersion": "2026-12-12.p1",
-      "file": "studio_en_morenito-k3.mp4",
-      "poster": "studio_en_morenito-k3.jpg",
-      "savedAt": "2026-12-12T09:37:47.542Z",
-      "madeWith": "A still from the OpenAI image API, then image-to-video on fal. Faceless, five seconds, no sound."
-    }
-  ]
+  "clips": []
 }

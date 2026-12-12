@@ -164,7 +164,7 @@ export function StudioPage() {
                         />
                       ) : canStart ? (
                         <PreviewPanel
-                          preview={{ status: 'none', kind: null, url: null, posterUrl: null, saved: false, available: true }}
+                          preview={{ status: 'none', kind: null, url: null, posterUrl: null, saved: false, available: true, audioUrl: null, voice: null }}
                           onScreenText={concept.onScreenText}
                           canStart
                           onStart={() => startPreview(concept.id)}
