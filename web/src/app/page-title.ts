@@ -10,6 +10,7 @@ const SCREENS: ReadonlyArray<readonly [RegExp, string]> = [
   [/^\/inbox\/?$/, 'Inbox'],
   [/^\/deal\/[^/]+\/content\/?$/, 'Content plan'],
   [/^\/studio\/?$/, 'AI studio'],
+  [/^\/creator\/?$/, 'Creator'],
   [/^\/ops\/?$/, 'Ops'],
   [/^\/lab\/matchfield\/?$/, 'Match field lab'],
   [/^\/lab\/ui\/?$/, 'Primitives'],
