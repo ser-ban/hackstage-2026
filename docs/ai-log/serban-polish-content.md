@@ -9,3 +9,7 @@ Human changes: none yet
 Sat 20:40 | Claude Code | generated
 web/src/features/content/ (StudioPage, ClipWall.tsx, gallery.ts, one-clip.ts, LikenessSheet, PreviewPanel, ClipPlayer, content.css, copy.ts, gallery.test.tsx), web/src/features/creator/ (new: CreatorPage, creator.ts, consent.ts, copy.ts, creator.css, routes, creator.test.tsx), one line each in web/src/app/router.tsx and page-title.ts: the studio says what it is, a wall of the saved clips from the gallery, the saved strategy on arrival; a creator's own page at /creator from what the product already holds. New strings in studioCopy (statement, three section names), wallCopy and creator/copy.ts, read against docs/16-copy-rules.md. Checked in a browser at 1024 x 576 (125 %), 1152 x 720 and 1440 x 900 with the real gallery
 Human changes: none yet
+
+Sat 22:55 | Claude Code | generated
+server/posting/ (new: input, prompt, guards, fallback, saved, generate, warm, posting.test), server/routes/posting.ts, data/cache/posting/ (17 samples, each the app's own model answer, read before it was kept), shared/contracts.ts (PostingTimes, additive), one line each in server/ai/types.ts, server/ai/runtime.ts and server/app.ts, web/src/lib/posting-hooks.ts, web/src/features/content/ (new: PostingTimes.tsx; ContentPlanPage, copy.ts, gallery.ts, gallery.test.tsx), web/src/features/creator/ (CreatorPage, creator.ts, copy.ts, creator.test.tsx), docs/15-content-addon.md section 22: when to post, formats used most, and the creator promises of the DNA named on the creator page.
+Human changes: none yet

@@ -1,27 +1,27 @@
 {
   "key": "off_seed_zmeu_stefan",
-  "promptVersion": "2026-12-13.p1",
+  "promptVersion": "2026-12-13.p2",
   "inputHash": "84f737e4ae7934f85f82e380e678a860",
-  "savedAt": "2026-12-12T20:38:06.224Z",
+  "savedAt": "2026-12-12T20:51:55.222Z",
   "source": "ai",
   "windows": [
     {
       "day": "mon",
       "from": "18:00",
       "to": "20:00",
-      "why": "Vlog zilnic din sală și băieții de 18-25 se potrivesc cu seara de luni, după antrenament și cină."
+      "why": "Băieții de 18-25 de ani ies din ziua de lucru, iar vlogul din sală se potrivește seara."
     },
     {
-      "day": "thu",
-      "from": "19:00",
-      "to": "21:00",
-      "why": "Natural bodybuilding din Constanța merge bine joi seara, când urmează încă o zi de sală."
+      "day": "wed",
+      "from": "12:00",
+      "to": "14:00",
+      "why": "Constanța și „ziua completă de mâncare” cer un slot de prânz, când pauza e firească."
     },
     {
-      "day": "sun",
-      "from": "11:00",
-      "to": "13:00",
-      "why": "Ziua 47 de masă și o zi completă de mâncare se leagă de duminica de planificat mesele."
+      "day": "sat",
+      "from": "10:00",
+      "to": "12:00",
+      "why": "Publicul 18-24 de pe TikTok are timp sâmbăta, iar „ce mănânc” merge natural dimineața."
     }
   ]
 }

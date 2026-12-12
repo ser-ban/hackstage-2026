@@ -1,27 +1,27 @@
 {
   "key": "off_seed_fuguta_radu",
-  "promptVersion": "2026-12-13.p1",
+  "promptVersion": "2026-12-13.p2",
   "inputHash": "ad1c0674388dc72394a00f84e61c8944",
-  "savedAt": "2026-12-12T20:38:01.563Z",
+  "savedAt": "2026-12-12T20:51:49.669Z",
   "source": "ai",
   "windows": [
     {
-      "day": "tue",
-      "from": "12:00",
-      "to": "14:00",
-      "why": "„prețuri de student” și „Hai la Piața Nicolina cu 50 de lei” merg bine la prânz, când studenții comandă"
-    },
-    {
-      "day": "thu",
+      "day": "mon",
       "from": "18:00",
       "to": "20:00",
-      "why": "„Shaorma de la 11 noaptea” arată pofta de seară, iar joi prinde bine înainte de cină"
+      "why": "Studenții din Iași comandă după cursuri, iar clipul se potrivește seara, lângă mâncare."
+    },
+    {
+      "day": "wed",
+      "from": "12:00",
+      "to": "14:00",
+      "why": "„Hai la Piața Nicolina cu 50 de lei” arată prânzul ieftin, bun pentru pauza de la mijlocul săptămânii."
     },
     {
       "day": "sun",
-      "from": "11:00",
-      "to": "13:00",
-      "why": "Street food din Iași și Moldova se potrivește duminica la prânz, când lumea stă și se uită la mâncare"
+      "from": "19:00",
+      "to": "21:00",
+      "why": "„Shaorma de la 11 noaptea” arată pofta de seară, când un clip de livrare stă firesc pe TikTok."
     }
   ]
 }

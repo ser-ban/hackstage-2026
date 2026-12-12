@@ -1497,3 +1497,160 @@ silence detection):
   passes the new guards, and their pictures were looked at again.
 - `data/cache/s01.json` to `s06.json` are shortlists: they hold no clip and no shot list.
 
+## 21. A talking clip that sounds and moves like one person talking (12 Dec, 22:50)
+
+The lead's verdict on the test clips: the voice has "hard stops, robotic cadence", and the body is
+stiff with one hand beating in time with the speech. A separate study measured both against the
+take he had approved by ear and wrote a recipe
+(`/tmp/claude-0/s/033233516142/scratchpad/natural/SPEC.md` on the day); this section is what of
+it is built. Nobody has listened to or watched the results yet.
+
+**What was wrong.** The voice read short pieces as sentences: four fragments of four syllables,
+each ending on a full fall of the voice. The cause was the text (a comma inside a short opening
+sentence, sentences of a few syllables) and chance (one request gives very different phrasing from
+seed to seed). The settings of the voice did not matter and are unchanged. The stiffness came
+from our own motion prompt ("small natural head movement ... The hand holding the can stays
+still"): the talking model does what the prompt says.
+
+**The spoken line** (`server/content/spoken-line.ts`, `syllables.ts`; Romanian only, nothing was
+measured for English):
+
+1. The opening sentence is one clause with no comma, 8 to 16 syllables.
+2. No sentence under 8 syllables, none of one or two words. "Brand, one fact!" is the shortest
+   allowed and keeps its comma.
+3. At most one comma in a sentence, never one that leaves under 5 syllables at either end.
+4. Two or three sentences; the brand carried inside a flowing sentence in preference to three
+   short statements.
+5. No sentence much past 20 syllables (the guard allows 22).
+
+- The plan prompt asks for this in words a model can count (4 to 8 words, no stray two or three
+  words after a comma). Measured on 16 on-camera concepts of 8 fresh plans: 8 followed every
+  rule as written, 15 after the comma repair below.
+- The repair (`withoutBreakingCommas`, applied in `talkSpokenText` when the line is sent to the
+  voice): every comma of the opening sentence is taken out, and so is any comma that leaves a
+  fragment or is one too many. The card keeps the line as it was written. The study proved the
+  repair for the opening sentence; using it for the other commas is our extension of the same idea.
+- The guard (`talkingLineProblems`, in `inspectConcepts`, so for what a model has just written
+  and not for saved runs): a concept with the creator on camera whose lines no comma repair can
+  save (an opening outside 8 to 16 syllables, a sentence that is a fragment, one too long) is
+  replaced by a template. Four Romanian template lines were rewritten as full sentences so the
+  templates pass too.
+
+**The voice** (`server/content/take-pick.ts`, `preview-runner.ts`): the request is unchanged. It
+is sent 8 times with seeds 47, 11, 12, 7, 3, 21, 33 and 58, three at a time (the provider allows
+three calls at once), and each take is measured with ffmpeg's `silencedetect` at -35 dB and 0.12
+s. A take passes when the longest pause is at most 0.45 s, the pauses are at most 14% of the
+voiced span, no more than two stretches under 0.9 s follow each other, there are no more
+stretches than sentences plus commas, and the rate is 5.5 to 6.8 syllables a second. The lowest
+score among the passing takes is used; with none, eight more are made once, then the lowest
+score of all, and the log says so. The log names the seed and the numbers of every clip.
+
+- `ELEVENLABS_TALK_TAKES` sets the number of takes in a round (default 8; 1 switches the picking
+  off). Eight takes cost eight times the characters of the line.
+- A runtime without ffmpeg, a measure that fails, or a picker that gives nothing: one plain take,
+  as before. The picker never fails a preview.
+- The picked take has its trailing silence cut and 0.5 s added before the talking model gets it.
+- Left out: the pitch at the end of a stretch (the study's own script, with a pitch tracker; the
+  five checks do not need it) and the optional check that the brand word is recognised by a
+  speech-to-text service (unproven in the study).
+
+**The picture** (`server/content/talk-scene.ts`, version `t5`):
+
+- The still shows what should move: the person stands at middle distance, seen from the knees
+  up, the head about a tenth of the frame's height, the product in one hand at the lower chest
+  and the other arm hanging, both hands in frame. It is made at 1152 x 2048. A chest-up selfie
+  left the model no free hand and no stance, and it invented a hand in a third of the study's
+  takes.
+- The motion prompt asks for a body mostly at rest with one or two real gestures: the product
+  raised once when it is named, one open-palm gesture of the free hand, the weight shifted two
+  or three times, small head movements, nothing repeated, no turning away. A voice under six
+  seconds gets the shorter wording (one raise, one shift). It is written for the length of the
+  voice, after the voice is made.
+- `DEFAULT_TALK_MOTION` in `talk-scene.ts` is the one line that chooses the style, and
+  `FAL_TALK_MOTION` overrides it: `gestures` (the default above), `raise` and `palm` (the exact
+  wordings of the two candidates the lead was shown), `still` (the wording before the study).
+- Never ask for a head turn: "his head turns a little to one side" gave a full turn away.
+
+**Not built from the study:** putting the creator into a real scene video (its section 7: a
+matte, a composite that follows the camera), the Kling route with a lip-sync pass, the cheaper
+tier of the talking model, the automatic check of hand movement against loudness (the study does
+not propose it as a gate), and cutting a scene video to the voice's length. The product makes
+its talking clip from a generated still, so none of these has a place in it yet.
+
+**The saved talking clips** (five, and the consented one) were made with the earlier recipe:
+chest-up, the old motion prompt, one take. They are filed against `t5` so the stage still has
+them; they are not what a live preview looks like now.
+
+**Proof, live** (a local server, real providers, a new deal for TAVO, the plan written on the
+spot): lines "Azi am emoții înainte să urc. / Mi-am luat ZMEU Energy pentru drumul spre scenă. /
+După concert vă spun ce piesă a prins!". Eight takes, two passed, seed 33 picked: stretches of
+1.50, 2.38 and 1.68 s, pauses of 0.29 and 0.29 s (10% of the line), 5.54 syllables a second.
+The voice step took 2.3 s. Clip 6.57 s at 1080 x 1920, the voice ends 0.43 s before the cut,
+the whole job 57 s. In six frames: seen from the thighs up, both hands in frame, the can raised
+once, one open-palm gesture, the face the same throughout. The can came out shorter than the
+product photo's.
+
+## 22. When to post, formats used most, and the creator's side of the DNA (12 Dec, 22:55)
+
+Section 21 is the content branch's (the talking clip). This section is the work of
+`lead/creator-gaps`, set against `docs/18-dna.md`.
+
+**When to post.** `GET /api/offers/:id/posting-times` answers for an accepted offer with
+`PostingTimes` (`shared/contracts.ts`): `{ offerId, source, lang, platform, windows }`, one to
+three windows of a week, each `{ day, from, to, why }` in Romanian time. 404 for an unknown offer,
+409 `not_accepted` before the offer is accepted. Web: `usePostingTimes` (`web/src/lib/posting-hooks.ts`)
+and the panel `PostingTimes` (`web/src/features/content/PostingTimes.tsx`), shown under the
+concepts of a deal's content plan for both viewers and under the concepts of each deal in the
+creator's view.
+
+It is a suggestion, never a measurement: the build has no audience data. The order of sources
+(`server/posting/generate.ts`):
+
+1. A saved sample for this offer (`data/cache/posting/<offerId>.json`), used only when its prompt
+   version and its input hash match. `source: "ai"`.
+2. One small text call (`posting_times`, the content model, 8 s). The model is given the platform,
+   the deliverable, the profile's niches, city, bio and recent captions, and the brief, and is told
+   it has no audience data. `source: "ai"`.
+3. A fixed rule of thumb per platform (`server/posting/fallback.ts`), the same for every creator.
+   `source: "fallback"`.
+
+The guards (`server/posting/guards.ts`) judge each window on its own: two hours give or take one,
+a reason of 12 to 140 characters, no banned word, no `!`, `?`, `#` or emoji, nothing that reads
+as a measurement (data, statistics, studies, an algorithm, peak hours, percentages, "most
+active", engagement), and nothing that speaks as the creator or to the reader outside quotation
+marks. A bad or repeated window is dropped; fewer than two good ones and the rule of thumb answers.
+
+What the screen says. Under a model answer each reason carries the AI mark and the note reads
+"Suggested by AI from the profile and the brief. Not measured: this demo has no audience data."
+Under the rule of thumb there is no AI mark and the note reads "A general rule of thumb for
+{platform}, the same for every creator. Not measured: this demo has no audience data."
+
+The samples. 17 files, one per accepted offer of the seed, written by `server/posting/warm.ts`
+from the app's own model call. A sample is written only when the answer passed the guards whole;
+nothing in a sample is hand-written or repaired. Every result was read before it was kept and
+one was made again. An offer accepted on the stage has no sample: with the model live it gets a
+call, in cache mode it gets the rule of thumb.
+
+**Formats used most.** The DNA promises "trending ideas and templates". The build has no trend
+data, so the word is not used. The creator's view lists the formats of the studio's shared clips
+by how many clips use each (`formatCounts`, `web/src/features/content/gallery.ts`), and each row
+opens one clip of that format. The note reads "Counted from the {n} example clips made in the
+studio. Not market data."
+
+**The creator's view (`/creator`).** Each section names what a creator gets in the DNA's words,
+as a chip on its heading: Speed, Education, Recurring revenue, Control, Ideas and templates, and
+Less revisions on each deal's ideas.
+
+- Speed: each offer row says "Answered in {time}" or "Not answered yet". The time runs from the
+  offer being sent to the first counter, acceptance or decline by the creator or the manager, read
+  from the offer's own events. In the seed those times are example data.
+- Education: one line under the receipt says why the deduction is what it is (6% is 10% of 60%,
+  decision B7; or why a managed creator has no tax line), and one line under the numbers says what
+  Authority is. No course, no article.
+- Recurring revenue: "What you have earned" sums what the creator receives from accepted deals, in
+  total and per brand, and counts the brands with more than one deal. Nothing is projected. The
+  note reads "Recurring revenue is the same brand booking you again. This demo has single deals
+  only, no series deal."
+- Less revisions: "One concept is approved before anyone films."
+
+Not built, on purpose: live audience data, a trend feed, a series deal or retainer, a course.

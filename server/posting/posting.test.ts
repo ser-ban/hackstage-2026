@@ -52,6 +52,25 @@ describe("the guards of a posting-time answer", () => {
     }
   });
 
+  it("refuses a reason that speaks as the creator or to the reader, and leaves quoted words alone", () => {
+    for (const why of [
+      "Dimineața mea de duminică, fără telefon; duminica la prânz merge un reel filmat fără grabă.",
+      "Vara mă găsiți pe la festivaluri; sâmbăta la prânz sună natural pentru planuri de festival.",
+      "Serile cu prietenii cer timp liber, iar joia se leagă bine de umorul tău de după muncă.",
+      "Honest prices and what you order fit a Sunday evening reel, when people save ideas.",
+      "After work I would post this, since her audience is free on Thursday evenings.",
+    ]) {
+      expect(windowProblem(window({ why })), why).toBe("the reason speaks as the creator or to the reader");
+    }
+    for (const why of [
+      "„Dimineața mea de duminică” arată un ritm lent, iar duminica la prânz se potrivește cu el.",
+      "Piese noi în fiecare lună și concertul din Cluj se leagă de duminică seara, înainte de o nouă săptămână.",
+      "TAVO spune că repetă seara, deci joi seara i se potrivește un clip din sala de repetiții.",
+    ]) {
+      expect(windowProblem(window({ why })), why).toBeNull();
+    }
+  });
+
   it("refuses a window that is too short or too long, a banned word, and marks that do not belong", () => {
     expect(windowProblem(window({ to: "18:30" }))).toMatch(/minutes long/);
     expect(windowProblem(window({ from: "10:00", to: "20:00" }))).toMatch(/minutes long/);

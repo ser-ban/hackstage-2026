@@ -1009,7 +1009,7 @@ export const LikenessPatchRequestSchema = z
 export type LikenessPatchRequest = z.infer<typeof LikenessPatchRequestSchema>;
 
 // ---------------------------------------------------------------------------
-// Posting times (docs/15-content-addon.md section 18). Additions only.
+// Posting times (docs/15-content-addon.md section 22). Additions only.
 // ---------------------------------------------------------------------------
 
 export const POSTING_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;

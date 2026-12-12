@@ -39,7 +39,9 @@ import { clipSeconds, previewAdaptersFromEnv, publicBaseUrl, type ImageAdapter, 
 import { MEDIA_ROUTE, NO_PREVIEW, PreviewRunner, SONG_ROUTE, type StartResult } from "../content/preview-runner";
 import { SONGS_FOLDER } from "./songs";
 import { soundAdapterFromEnv, type SoundAdapter } from "../content/sound";
-import { clipTranscoder, type ClipTranscoder } from "../content/transcode";
+import { clipTranscoder, ffmpegAvailable, type ClipTranscoder } from "../content/transcode";
+import { measureTake, type TakeMeasure } from "../content/take-pick";
+import { talkMotionStyle } from "../content/talk-scene";
 import type { SceneContext } from "../content/preview-scene";
 import { isMediaFileName, SavedClips } from "../content/saved-clips";
 import { ProductReferences, type ProductReference } from "../content/product-refs";
@@ -84,6 +86,8 @@ export interface ContentRouteOptions {
     sound?: SoundAdapter | null;
     /** What ffmpeg does to a downloaded clip. Tests run without it unless they give one. */
     transcode?: ClipTranscoder | null;
+    /** Measures a take of the talking voice, so the best of eight is picked. Tests run with one take unless they give it. */
+    takes?: ((mp3: Buffer) => TakeMeasure | null) | null;
     publicBaseUrl?: string | null;
     /** False: no creator has a face reference, whatever data/media/people/ holds. */
     faces?: boolean;
@@ -210,6 +214,12 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
     sound: options.preview?.sound !== undefined ? options.preview.sound : soundAdapterFromEnv(options.env ?? {}),
     // A lighter clip and the camera drift, only where the runtime has ffmpeg; without it, as before.
     transcode: options.preview ? (options.preview.transcode ?? null) : clipTranscoder(),
+    // The voice of a talking clip is picked among eight takes where they can be measured (ffmpeg).
+    takes: options.preview ? (options.preview.takes ?? null) : ffmpegAvailable() ? measureTake : null,
+    // ELEVENLABS_TALK_TAKES: how many takes a round makes (default 8; 1 switches the picking off).
+    takeCount: /^\d{1,2}$/.test(options.env?.ELEVENLABS_TALK_TAKES ?? "") ? Number(options.env?.ELEVENLABS_TALK_TAKES) : undefined,
+    // FAL_TALK_MOTION: gestures (default), raise, palm or still.
+    talkMotion: talkMotionStyle(options.env?.FAL_TALK_MOTION),
     clipSeconds: clipSeconds(options.env?.FAL_VIDEO_SECONDS),
     // The longest clip the video model is asked for when the voice needs it (FAL_VIDEO_MAX_SECONDS, default 10).
     maxClipSeconds: options.env?.FAL_VIDEO_MAX_SECONDS ? clipSeconds(options.env.FAL_VIDEO_MAX_SECONDS) : undefined,
@@ -492,7 +502,7 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, opt
         context: dealScene(input, approved, products.find(input.brandName)),
         productReference: products.find(input.brandName)?.image ?? null,
         // The creator's own stock voice (data/voices.json); without a row the voice of the environment speaks.
-        speak: { lang: input.lang, voice: personas.stockVoice(offer.creator.id) },
+        speak: { lang: input.lang, voice: personas.stockVoice(offer.creator.id), brand: input.brandName },
         face,
         makeFace: !face && makeable ? faceMaker(offer.creator.id) : null,
         update: (preview) => plans.setPreview(id, plan.createdAt, preview),

@@ -1,27 +1,27 @@
 {
   "key": "off_seed_zmeu_matei",
-  "promptVersion": "2026-12-13.p1",
+  "promptVersion": "2026-12-13.p2",
   "inputHash": "d9d46f57c58b6e248560bfca08418159",
-  "savedAt": "2026-12-12T20:38:22.497Z",
+  "savedAt": "2026-12-12T20:51:52.528Z",
   "source": "ai",
   "windows": [
     {
       "day": "thu",
-      "from": "18:00",
-      "to": "20:00",
-      "why": "Publicul 18-24 iese după cursuri, iar sketch-urile lui Matei merg bine seara, când ai chef de un clip scurt."
+      "from": "12:00",
+      "to": "14:00",
+      "why": "Publicul 18-24 e între cursuri și joburi de vară, iar joi prinde bine un sketch scurt la prânz."
     },
     {
       "day": "sat",
-      "from": "11:00",
-      "to": "13:00",
-      "why": "București, Cluj și Constanța prind planuri de festival sâmbăta, iar un video despre energie fără zahăr stă natural atunci."
+      "from": "18:00",
+      "to": "20:00",
+      "why": "București, Cluj și Constanța ies spre festivaluri, iar sâmbăta se potrivește cu energia de seară."
     },
     {
       "day": "sun",
-      "from": "19:00",
-      "to": "21:00",
-      "why": "Prima zi de job de vară și viața de student se leagă de duminica de pregătit săptămâna, bună pentru un TikTok scurt."
+      "from": "20:00",
+      "to": "22:00",
+      "why": "„Prima zi la primul job de vară” cere un slot de duminică seara, când se pregătește săptămâna."
     }
   ]
 }

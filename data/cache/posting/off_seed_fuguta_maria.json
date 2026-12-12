@@ -1,27 +1,27 @@
 {
   "key": "off_seed_fuguta_maria",
-  "promptVersion": "2026-12-13.p1",
+  "promptVersion": "2026-12-13.p2",
   "inputHash": "fb424d122d7690ac8bcc7b820fbc2ac1",
-  "savedAt": "2026-12-12T20:38:00.326Z",
+  "savedAt": "2026-12-12T20:51:48.466Z",
   "source": "ai",
   "windows": [
     {
-      "day": "mon",
-      "from": "12:00",
-      "to": "14:00",
-      "why": "Studenții din Iași caută prânzul între cursuri, iar un reel cu comandă se potrivește la pauza de masă."
-    },
-    {
-      "day": "wed",
+      "day": "tue",
       "from": "18:00",
       "to": "20:00",
-      "why": "Meal prep-ul ei pentru cămin și buget strâns merge bine seara, când studenții se gândesc la cină."
+      "why": "Studenții din Iași ajung seara la cămin, iar un reel cu livrare se potrivește după cursuri."
+    },
+    {
+      "day": "thu",
+      "from": "12:00",
+      "to": "14:00",
+      "why": "„Prânz pentru cămin” cere ora de masă, când un reel despre comandă intră firesc la prânz."
     },
     {
       "day": "sun",
-      "from": "11:00",
-      "to": "13:00",
-      "why": "În Iași, după weekendul de cămin, un reel cu ce vine la comandă stă natural la prânzul de duminică."
+      "from": "19:00",
+      "to": "21:00",
+      "why": "„Meal prep pe o săptămână” merge duminica seara, când se face planul pentru zilele următoare."
     }
   ]
 }

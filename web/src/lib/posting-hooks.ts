@@ -1,4 +1,4 @@
-// Posting times (docs/15-content-addon.md section 18): when to post the agreed content of an
+// Posting times (docs/15-content-addon.md section 22): when to post the agreed content of an
 // accepted offer, and why. Data only.
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type { PostingTimes } from '@shared/contracts';

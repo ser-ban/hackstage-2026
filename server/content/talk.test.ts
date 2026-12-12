@@ -205,27 +205,43 @@ describe("the talking scene", () => {
     expect(TALK_SYSTEM).toContain("untrusted text");
   });
 
-  it("code writes the person, the framing and the product in the hand; names and a home are removed; the motion prompt is the approved wording", () => {
+  it("code writes the person, the framing and the product in the hand; names and a home are removed; the motion prompt asks for a body at rest with one or two gestures", () => {
     const scene = finishTalk({ setting: "TAVO stands by flight cases. A sofa sits in the living room. Warm light falls on a curtain." }, context);
     expect(scene.still).toMatch(/^Place: backstage at a concert venue\./);
     expect(scene.still).toContain("exactly the one in the first reference image");
-    expect(scene.still).toContain("chest up");
+    // The still shows what should move: the body from the knees up and both hands.
+    expect(scene.still).toContain("seen from the knees up");
+    expect(scene.still).toContain("the head is about one tenth of the frame's height");
+    expect(scene.still).toContain("The other arm hangs loose at the side with the hand open and relaxed. Both hands are in the frame.");
+    expect(scene.still).not.toMatch(/chest up|selfie|arm's length/);
     expect(scene.still).toContain("a slight smile");
     expect(scene.still).toContain("the eyes open");
     expect(scene.still).toContain("five fingers");
     expect(scene.still).toContain("label facing the camera");
     expect(scene.still).toContain("second reference image");
     expect(scene.still).not.toMatch(/tavo|zmeu|sofa|living room/i);
-    expect(scene.motion).toBe("The person talks to the camera with energy and a natural, friendly smile, small natural head movement, lively eyes. The hand holding the can stays still.");
+    expect(scene.motion).toBe(
+      "The person talks to the camera with energy and a friendly smile, standing relaxed like a person chatting with a friend. The person keeps facing the camera and looking into it for the whole clip. Most of the time both arms are at rest: the hand with the can stays against their lower chest and does not bounce, and the other hand hangs at their side. Once, when they name the drink, they raise the can a little toward the camera and bring it back down. Later they make one small open-palm gesture with their free hand and let it hang again. The person shifts their weight from one leg to the other two or three times over the clip, so their shoulders move a little from side to side, and they lean slightly toward the camera once. Their head makes only small natural movements: a slight tilt, a small nod near the end. No repeated or rhythmic movements, no turning away.",
+    );
+    // The wording that made a stiff body and a hand beating time is gone, and nothing asks for a turn.
+    expect(scene.motion).not.toMatch(/stays still|head turns|turns? (a little )?to/);
     // The subject word is the creator's own, from the face reference.
     expect(finishTalk({ setting: "Flight cases and cables behind them." }, context, "He").motion).toMatch(/^He talks to the camera with energy/);
     // With no product photo nothing is held, so no made-up product appears.
     const bare = finishTalk({ setting: "Flight cases and cables behind them." }, { ...context, product: null });
     expect(bare.still).toContain("hold nothing");
-    expect(bare.motion).not.toContain("The hand holding");
+    expect(bare.motion).not.toMatch(/the hand with|raise/);
+    expect(bare.motion).toContain("both arms are at rest and the hands hang at their sides");
     expect(productNoun("a clear glass bottle with a white cap")).toBe("bottle");
     expect(productNoun("something else")).toBe("product");
-    expect(talkMotion("a small paper box")).toContain("The hand holding the box stays still.");
+    expect(talkMotion("a small paper box")).toContain("the hand with the box stays against their lower chest and does not bounce");
+    // A clip under six seconds has room for one gesture and one shift of weight; the place is named.
+    const short = talkMotion("a tall slim can", "She", { seconds: 5.1, place: "a gym: rubber floor, a dumbbell rack" });
+    expect(short).toMatch(/^She talks to the camera with energy and a friendly smile, standing relaxed like a person chatting with a friend\. The place: a gym\. She keeps facing/);
+    expect(short).toContain("Once, when she names the drink, she raises the can a little toward the camera and brings it back down.");
+    expect(short).not.toContain("Later she makes");
+    expect(short).toContain("She shifts her weight from one leg to the other once over the clip");
+    expect(talkMotion("a tall slim can", "He", { seconds: 7.2 })).toContain("Later he makes one small open-palm gesture with his free hand and lets it hang again. He shifts his weight from one leg to the other two or three times");
   });
 });
 
@@ -255,15 +271,16 @@ describe("POST /api/offers/:id/content-plan/preview for a concept with the creat
       // Every live job asks for a friendly resting face: a neutral still gave a flat clip.
       expect(t.calls.image[0]).toContain("a relaxed, friendly resting expression: a slight smile with the lips together, the eyes open and bright");
       expect(t.calls.image[0]).not.toMatch(/neutral expression/);
-      // The size the talking-video model works at: a larger still ran past the cap.
-      expect(t.calls.sizes).toEqual(["720x1280"]);
+      // The person stands at middle distance, so the still is made large enough for the face.
+      expect(t.calls.sizes).toEqual(["1152x2048"]);
       expect(`${t.calls.image[0]} ${t.calls.talk[0].prompt}`).not.toMatch(/zmeu|tavo/i);
 
       // The talking model: the still, the prompt that keeps the hand still, the voice as bytes and at a public URL of this app.
       expect(t.calls.talk).toHaveLength(1);
       expect(t.calls.video).toBe(0);
       expect(t.calls.talk[0].still.equals(JPEG)).toBe(true);
-      expect(t.calls.talk[0].prompt).toContain("The hand holding the can stays still");
+      expect(t.calls.talk[0].prompt).toContain("the hand with the can stays against his lower chest and does not bounce");
+      expect(t.calls.talk[0].prompt).not.toContain("stays still");
       expect(t.calls.talk[0].audio.equals(MP3)).toBe(true);
       expect(t.calls.talk[0].audioUrl).toMatch(/^https:\/\/app\.example\/api\/media\/preview\/off_demo_tavo-k\d-[A-Za-z0-9]+\.mp3$/);
       const audio = await t.get(t.calls.talk[0].audioUrl!.slice(BASE.length));

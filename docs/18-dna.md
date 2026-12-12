@@ -44,22 +44,25 @@ The hero carries it as three beats: "Connecting brands" / "To their real communi
 - AI UGC, for creators.
 - AI influencers, for restricted brands (cigarettes, gambling, alcohol and the like).
 
-## 5. Where the build stands (lead's reading, 12 Dec 16:50; Authority rows updated after Serban's decision)
+## 5. Where the build stands (12 Dec 22:55, after a walk of the product and the creator-side work of `lead/creator-gaps`; Authority rows as decided by Serban)
 
 | DNA item | In the product today | Gap |
 |---|---|---|
-| Access to real communities | A brief returns a shortlist with a reason and quoted evidence per creator; fit levels now separate candidates | Nothing shows the community itself (who follows, where) beyond the bio line |
-| Try before you buy | A generated preview of the approved concept, shared by the manager before anyone films | Present, not named this way anywhere |
-| 50 for the price of one | A budget, rate cards from nano to macro, "in budget" labels | No screen makes the comparison: one large creator against many small ones for the same money |
-| Based on data, not opinions | Followers, engagement, Authority, city, niches, quoted posts, a rate card check | The Authority values are supplied as data, not computed here |
-| Followers, engagement | Shown per profile | Static example data, not live |
-| Authority | Shown per profile as a ring with the number: on shortlist cards beside the follower count, on the profile with one line of explanation, in the inbox offer and on the studio's roster cards. Supplied as data, not computed here | No screen sorts or filters by it; the order stays the matcher's |
+| Access to real communities | A brief returns a shortlist with a fit level, a reason and quoted posts per creator; the profile adds city, bio and recent captions | Nothing shows the community itself (who follows, their ages, where) beyond what the profile says |
+| Try before you buy | A generated preview of the approved concept, shared by the talent side before anyone films, in a panel titled "Try before you buy" | Present and named. A preview exists for a saved clip or with a live provider |
+| 50 for the price of one | A strip above the shortlist with this title: the budget books one named creator, or k creators with their followers together | Present. The number is the budget's own k, shown as k |
+| Based on data, not opinions | Followers, engagement, Authority, city, niches, quoted posts, a rate card check on every offer | The data is example data, marked as example. The Authority values are supplied, not computed here |
+| Followers, engagement | Shown per profile | Static example data, not live; no trend over time |
+| Authority | Shown per profile as a ring with the number: on shortlist cards, on the profile, in the inbox offer, on the studio's roster cards and on the creator's page with one line of explanation. The shortlist can be sorted by it. Supplied as data, not computed here | None on the demo path |
 | Invoicing, briefs | Booking summary, invoice and contract previews, brief templates, sample briefs | Present |
-| Templates and ideas for creators | Three concepts per deal, song concepts in the studio | "Trending" is not backed by any data; posting times are not built |
-| Creators: control, less revisions | Consent level per creator, release before the brand sees a preview, concept approved before filming | Present. There is no creator-side screen: the manager acts for them |
-| Creators: education, recurring revenue, speed | | Not built |
-| Management: less effort, visibility of new brands | One inbox, money broken down, one-click accept or counter | Present |
-| AI UGC | Faceless and talking previews, captions, sound, song studio | Present |
+| Templates and ideas for creators | Three concepts per deal, song concepts in the studio. The creator's page lists the formats used most in the studio's example clips, by count, each with one clip to open, and says "Not market data" | "Trending" is still backed by no data: the page does not use the word. The landing page keeps the DNA's phrase |
+| Posting times | "When to post" on a deal's content plan and on the creator's page: up to three windows of a week, each with a reason. Written by the model from the profile and the brief, with the AI mark and the line "Not measured: this demo has no audience data."; a fixed rule of thumb, with no AI mark, when the model does not answer | A suggestion, not a measurement: there is no audience activity data |
+| Creators: control, less revisions | The creator's page names both: "Control" on the likeness and consent record (level, what is on file, excluded categories, end date), "Less revisions" on each deal's ideas (one concept is approved before anyone films). The talent side releases a preview before the brand sees it | An independent creator's consent record cannot be read back from the server before their first change |
+| Creators: education | One line where a number stands on the creator's page: why 6% is withheld (or why there is no tax line), and what Authority is | Explanations only. No course |
+| Creators: recurring revenue | "What you have earned" on the creator's page: the total a creator receives from accepted deals, per brand, and how many brands came back | Single deals only. No series deal or retainer exists in the contract; nothing is projected |
+| Creators: speed | Each offer on the creator's page says how long it took to answer, read from the offer's own events | In the seed those times are example data |
+| Management: less effort, visibility of new brands | One inbox, money broken down, one-click accept or counter | Present. No view of brands as such |
+| AI UGC | Faceless and talking previews, captions, sound, song studio, a wall of clips | Present |
 | AI influencers for restricted brands | Not built. The consent record lets a real creator exclude alcohol, gambling and tobacco, which is the other half of the same idea | Pitch only. Check the law on tobacco and gambling advertising before naming them on a slide |
 
 **The Authority decision.** Serban decided: Authority is shown, supplied as data, not computed here.

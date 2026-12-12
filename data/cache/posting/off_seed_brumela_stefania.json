@@ -1,27 +1,27 @@
 {
   "key": "off_seed_brumela_stefania",
-  "promptVersion": "2026-12-13.p1",
+  "promptVersion": "2026-12-13.p2",
   "inputHash": "f17b735731ec9501937fc61138b40d00",
-  "savedAt": "2026-12-12T20:38:08.341Z",
+  "savedAt": "2026-12-12T20:51:57.485Z",
   "source": "ai",
   "windows": [
     {
       "day": "tue",
       "from": "19:00",
       "to": "21:00",
-      "why": "Women 22-35 in Bucharest and Cluj unwind after work, so a Tuesday evening fits a skincare reel."
+      "why": "Women 22-35 in Bucharest and Cluj unwind after work, so a skincare reel fits Tuesday evening."
     },
     {
       "day": "thu",
-      "from": "18:30",
-      "to": "20:30",
-      "why": "Her fashion weeks and event looks suit a Thursday slot when people plan a calm night in."
+      "from": "20:00",
+      "to": "22:00",
+      "why": "Her fashion weeks and event looks suit a Thursday night reel beside a calm skincare routine."
     },
     {
       "day": "sun",
-      "from": "11:00",
-      "to": "13:00",
-      "why": "Her autumn wardrobe post shows a lifestyle feed, and Sunday late morning suits a routine reel."
+      "from": "10:00",
+      "to": "12:00",
+      "why": "\"Garderoba mea de toamnă\" shows a home routine, so Sunday morning feels natural for skincare."
     }
   ]
 }

@@ -195,7 +195,15 @@ describe("a faceless concept asks only for what hands and a product can show", (
   const dataset = loadDataset();
   const offer = new OfferStore(dataset, loadSeedRows(DEFAULT_DATA_DIR), { bootId: "test" }).get("off_demo_tavo")!;
   const input = contentInputFor(offer, dataset);
-  const saved = (JSON.parse(readFileSync(path.join(DEFAULT_DATA_DIR, "cache", "content", "off_demo_tavo.json"), "utf8")) as { concepts: Array<Record<string, unknown> & { id: string; format: string; beats: string[]; voiceover: string[] }> }).concepts;
+  // The saved plan of the stage deal, as if the model had just written it. Its on-camera lines were recorded before
+  // the rules for lines spoken in one take existed, so here they are two sets that follow them.
+  const FLOWING = [
+    ["Iar plec în ultima clipă.", "Măcar am ZMEU Energy în geacă.", "Hai că ajung la timp de data asta!"],
+    ["Vreau doar cinci minute de pauză.", "Cu ZMEU Energy lângă mine, în studio.", "Voi ce faceți în pauza dintre probe?"],
+  ];
+  const saved = (JSON.parse(readFileSync(path.join(DEFAULT_DATA_DIR, "cache", "content", "off_demo_tavo.json"), "utf8")) as { concepts: Array<Record<string, unknown> & { id: string; format: string; beats: string[]; voiceover: string[] }> }).concepts.map(
+    (concept, i) => (concept.format === "pov" ? concept : { ...concept, voiceover: FLOWING[i % 2] }),
+  );
 
   it("the case of the demo: the shot list asked for a sip in a point-of-view clip. The plan is repaired, and what cannot be repaired is replaced", () => {
     const pov = saved.find((concept) => concept.format === "pov")!;

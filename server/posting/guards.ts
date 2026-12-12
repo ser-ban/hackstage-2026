@@ -36,6 +36,20 @@ const MEASUREMENT_PATTERNS = [
   /\bmeasured\b/,
 ];
 
+// A reason is written about the creator and the audience, like "why it fits" on a concept: never
+// as the creator ("my Sunday morning") and never to the reader ("your humour"). Words quoted from
+// a caption are left alone. Checked on the normalised text, so the Romanian forms are plain.
+const QUOTED = /[„“"«][^„“”"»]*[”"»]/g;
+const PERSON_PATTERNS = [/\b(eu|ma|mea|meu|mei|mele|imi|mine)\b/, /\b(tu|ta|tau|tai|tale|tine|iti)\b/, /\b(my|me|we|our|you|your|yours)\b/];
+const ENGLISH_I = /(^|[^\p{L}])I([^\p{L}]|$)/u;
+
+/** True when a reason speaks as "I" or to "you" outside quotation marks. */
+export function speaksInPerson(why: string): boolean {
+  const own = why.replace(QUOTED, " ");
+  const plain = normalizeText(own);
+  return ENGLISH_I.test(own) || PERSON_PATTERNS.some((pattern) => pattern.test(plain));
+}
+
 const minutes = (clock: string) => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5));
 
 /** Why one window cannot be shown, or null. */
@@ -48,6 +62,7 @@ export function windowProblem(window: PostingWindow): string | null {
   if (hasBannedWord(why)) return "the reason carries a banned word";
   const plain = normalizeText(why);
   if (MEASUREMENT_PATTERNS.some((pattern) => pattern.test(plain))) return "the reason reads as a measurement";
+  if (speaksInPerson(why)) return "the reason speaks as the creator or to the reader";
   return null;
 }
 

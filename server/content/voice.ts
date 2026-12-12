@@ -10,6 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { fetchWithRetry } from "./preview-adapters";
+import { sentencesForVoice } from "./spoken-line";
 
 export type VoiceKind = "cloned" | "placeholder";
 
@@ -78,8 +79,11 @@ export function spokenText(lines: string[], table: Pronunciation = NO_PRONUNCIAT
  * first sentence ends with a full stop. With "!" the pitch rises at the end of the first line and
  * the hand-off to the next line sounds rushed. Later sentences keep their "!".
  */
-export function talkSpokenText(lines: string[], table: Pronunciation = NO_PRONUNCIATION): string {
-  const sentences = (spokenText(lines, table).match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) ?? []).map((sentence) => sentence.trim()).filter(Boolean);
+export function talkSpokenText(lines: string[], table: Pronunciation = NO_PRONUNCIATION, options: { lang?: "ro" | "en"; brand?: string } = {}): string {
+  const written = (spokenText(lines, table).match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) ?? []).map((sentence) => sentence.trim()).filter(Boolean);
+  // A comma that would make the voice stop and start is taken out of what is sent (spoken-line.ts):
+  // every comma of the opening sentence, and any that leaves a fragment. Measured for Romanian only.
+  const sentences = options.lang ? sentencesForVoice(written, options.lang, spokenText([options.brand ?? ""], table)) : written;
   if (sentences[0]) sentences[0] = sentences[0].replace(/!+$/, ".");
   return sentences.join("\n\n");
 }

@@ -1,27 +1,27 @@
 {
   "key": "off_demo_ada",
-  "promptVersion": "2026-12-13.p1",
+  "promptVersion": "2026-12-13.p2",
   "inputHash": "04599b1f3e172169a6cf61561c43f737",
-  "savedAt": "2026-12-12T20:37:54.292Z",
+  "savedAt": "2026-12-12T20:51:43.135Z",
   "source": "ai",
   "windows": [
     {
       "day": "mon",
-      "from": "06:00",
-      "to": "08:00",
-      "why": "Studentă la Cluj, cafea și sală la 6 dimineața; luni dimineața se potrivește cu rutina ei."
+      "from": "07:00",
+      "to": "09:00",
+      "why": "Studenta la Cluj și „6 dimineața” cer un slot de început de zi, când rutina ei se potrivește natural."
     },
     {
       "day": "wed",
       "from": "18:00",
       "to": "20:00",
-      "why": "Public 18-24; miercuri seara prinde pauza dintre cursuri și ieșirile de după."
+      "why": "Publicul 18-24 din Cluj iese din cursuri seara, iar un clip TikTok prinde firesc după ziua de facultate."
     },
     {
       "day": "sat",
       "from": "11:00",
       "to": "13:00",
-      "why": "Vara mă găsiți pe la festivaluri; sâmbăta la prânz sună natural pentru planuri de festival."
+      "why": "„Ce pun în rucsac pentru trei zile de festival” leagă vara de festivaluri, iar sâmbăta e bună pentru planuri."
     }
   ]
 }

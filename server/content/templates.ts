@@ -134,7 +134,7 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
       onScreenText: () => ["pov: lucrul fără de care nu pleci", "tu ce iei mereu cu tine?"],
       caption: () => "am un obicei: nu plec fără asta. voi ce luați mereu cu voi?",
       sound: "instrumental calm, ritm rar, fără voce",
-      voiceover: (v) => ["Recunosc, nu plec nicăieri fără un lucru.", `Ăsta e, ${v.brand}.`, "Voi ce aveți mereu la voi?"],
+      voiceover: (v) => ["Recunosc, nu plec nicăieri fără un lucru.", `Ăsta e ${v.brand} și vine cu mine peste tot.`, "Voi ce aveți mereu la voi?"],
       fit: (v) => `Un ${v.deliverable} filmat subiectiv păstrează același ton.`,
     },
     product_in_hand: {
@@ -163,7 +163,7 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
       onScreenText: () => ["pentru zilele lungi", "tu când iei pauză?"],
       caption: () => "pentru zilele în care nu mă opresc deloc: o pauză, măcar una.",
       sound: "instrumental lo-fi, cald, tempo lent",
-      voiceover: (v) => ["Zilele lungi au nevoie de o pauză.", `A mea e cu ${v.brand}.`, "Voi când vă opriți?"],
+      voiceover: (v) => ["Zilele lungi au nevoie de o pauză.", `Pauza mea de azi e cu ${v.brand}.`, "Voi când vă opriți într-o zi plină?"],
       fit: (v) => `Un ${v.deliverable} despre o zi obișnuită continuă aceeași poveste.`,
     },
     get_ready: {
@@ -177,7 +177,7 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
       onScreenText: () => ["pov: iar ești în întârziere", "ce nu uit niciodată"],
       caption: () => "mereu plec în ultima clipă, dar geanta e făcută de aseară.",
       sound: "beat lejer, tempo mediu, fără voce",
-      voiceover: (v) => ["Iar plec în ultima clipă.", `Măcar ${v.brand} e deja în geantă.`, "Restul, pe drum!"],
+      voiceover: (v) => ["Iar plec în ultima clipă.", `Măcar ${v.brand} e deja în geantă.`, "Restul îl rezolv pe drum, ca de obicei!"],
       fit: (v) => `Un ${v.deliverable} filmat la pregătire arată produsul în rutina de zi cu zi.`,
     },
     talk_to_camera: {
@@ -191,7 +191,7 @@ const TEMPLATES: Record<Lang, Record<DealTemplateFormat, Template>> = {
       onScreenText: () => ["la ce nu renunți?", "spune-mi în comentarii"],
       caption: () => "eu am zis la ce nu renunț. acum voi.",
       sound: "fără muzică, doar vocea și sunetul camerei",
-      voiceover: (v) => ["Am o întrebare pentru voi.", `Eu țin ${v.brand} aproape în fiecare zi.`, "Voi la ce nu renunțați?"],
+      voiceover: (v) => ["Am o întrebare pentru voi.", `Eu țin ${v.brand} aproape în fiecare zi.`, "Voi la ce nu renunțați niciodată?"],
       fit: (v) => `Un ${v.deliverable} vorbit la cameră sună ca restul postărilor de pe pagină.`,
     },
     before_after: {
