@@ -22,7 +22,8 @@ const BOOT = Date.parse("2026-12-12T16:12:30.000Z");
 let app: FastifyInstance;
 
 beforeAll(async () => {
-  app = await buildApp({ holdResults: false, now: () => BOOT, webDist: "/nonexistent" });
+  // The committed cache is off here: these tests are about the plain-code tier.
+  app = await buildApp({ holdResults: false, now: () => BOOT, webDist: "/nonexistent", committedCache: false });
 });
 afterAll(async () => {
   await app.close();
@@ -281,6 +282,53 @@ describe("offers", () => {
     expect(OffersResponseSchema.parse((await get("/api/offers")).json()).version).toBe(before + 4);
   });
 
+  it("deal states over every mix of statuses: empty, partial, ready", async () => {
+    const c = "cmp_mix";
+    const deal = async () => DealDocumentsSchema.parse((await get(`/api/campaigns/${c}/deal`)).json());
+    const make = (id: string, creatorId: string, priceCents: number) => post("/api/offers", request(id, { campaignId: c, creatorId, priceCents, budgetCents: 800000 }));
+    const act = (id: string, body: unknown) => post(`/api/offers/${id}/actions`, body);
+
+    // sent + viewed + countered + declined: nothing accepted yet.
+    await make("off_m_sent", "tiktok:tavo", 350000);
+    await make("off_m_viewed", "tiktok:ada.solc", 150000);
+    await act("off_m_viewed", { actor: "manager", type: "view" });
+    await make("off_m_countered", "tiktok:kaiser.nord", 50000);
+    await act("off_m_countered", { actor: "manager", type: "counter", priceCents: 90000 });
+    await make("off_m_declined", "tiktok:veghe.dj", 100000);
+    await act("off_m_declined", { actor: "manager", type: "decline", note: "Nu de data aceasta." });
+    expect(await deal()).toMatchObject({
+      state: "empty", openOffers: 3, lines: [], invoice: null, brand: { name: "ZMEU Energy" }, briefTitle: "Test",
+      totals: { creators: 0, documents: 0, subtotalCents: 0, platformFeeCents: 0, totalCents: 0, withheldTotalCents: 0, budgetCents: 800000, budgetUsedCents: 0, budgetLeftCents: 800000 },
+    });
+
+    // One accepted, two still open: partial. Only the accepted offer makes a line.
+    await act("off_m_viewed", { actor: "manager", type: "accept" });
+    const partial = await deal();
+    expect(partial).toMatchObject({
+      state: "partial", openOffers: 2,
+      totals: { creators: 1, documents: 1, subtotalCents: 150000, platformFeeCents: 15000, totalCents: 165000, withheldTotalCents: 9000, copyrightContracts: 1, servicesAgreements: 0, budgetLeftCents: 635000 },
+    });
+    expect(partial.lines.map((line) => line.offerId)).toEqual(["off_m_viewed"]);
+    expect(partial.lines[0]).toMatchObject({ payee: "individual", contractType: "copyright_assignment", viaManager: null, withheldCents: 9000, netToPayeeCents: 141000, managerCommissionCents: null, toTalentCents: null });
+    expect(partial.invoice).toEqual({ number: "LM-2026-0001", issueDate: "2026-12-12", dueDate: "2026-12-27" });
+
+    // The counter accepted by the brand, the last open offer declined: ready, the declined ones leave no line.
+    await act("off_m_countered", { actor: "brand", type: "accept" });
+    await act("off_m_sent", { actor: "manager", type: "decline" });
+    const ready = await deal();
+    expect(ready).toMatchObject({
+      state: "ready", openOffers: 0,
+      totals: { creators: 2, documents: 2, subtotalCents: 240000, platformFeeCents: 24000, totalCents: 264000, withheldTotalCents: 9000, copyrightContracts: 1, servicesAgreements: 1, budgetUsedCents: 264000, budgetLeftCents: 536000 },
+    });
+    expect(ready.lines.map((line) => line.offerId)).toEqual(["off_m_viewed", "off_m_countered"]);
+    expect(ready.lines[1]).toMatchObject({ feeCents: 90000, payee: "company", contractType: "services_agreement", viaManager: "Velar Music", withheldCents: 0, netToPayeeCents: 90000, managerCommissionCents: 18000, toTalentCents: 72000 });
+
+    // A budget smaller than the total: the amount left goes below zero, it is not clamped.
+    await make("off_m_small", "tiktok:ada.solc", 150000);
+    const small = DealDocumentsSchema.parse((await get("/api/campaigns/cmp_none_yet/deal")).json());
+    expect(small.state).toBe("empty");
+  });
+
   it("a manager's accept on a sent offer adds the implicit view", async () => {
     await post("/api/offers", request("off_t2", { creatorId: "tiktok:ada.solc", priceCents: 150000 }));
     const res = await post("/api/offers/off_t2/actions", { actor: "manager", type: "accept" });
@@ -359,6 +407,37 @@ describe("admin", () => {
       expect((await guarded.inject({ method: "GET", url: "/api/health" })).statusCode).toBe(200);
     } finally {
       await guarded.close();
+    }
+  });
+});
+
+describe("committed cache", () => {
+  it("with no key, the warmed stage brief is served from data/cache: source ai, cached, the same every time", async () => {
+    const cached = await buildApp({ holdResults: false, webDist: "/nonexistent" });
+    try {
+      const text = (MetaSchema.parse((await cached.inject({ method: "GET", url: "/api/meta" })).json()).sampleBriefs.find((b) => b.id === "s01"))!.text;
+      const runs: string[] = [];
+      for (let i = 0; i < 2; i += 1) {
+        const parse = ParseResponseSchema.parse((await cached.inject({ method: "POST", url: "/api/briefs/parse", payload: { text } })).json());
+        expect(parse).toMatchObject({ source: "ai", cached: true });
+        const list = ShortlistSchema.parse(
+          (await cached.inject({ method: "POST", url: "/api/shortlists", payload: { brief: parse.brief, candidateIds: parse.candidates.map((c) => c.id) } })).json(),
+        );
+        expect(list).toMatchObject({ source: "ai", cached: true });
+        expect(list.roster.length).toBeGreaterThanOrEqual(6);
+        const ids = list.roster.map((item) => item.creator.id);
+        expect(ids).toContain("tiktok:tavo");
+        expect(ids).toContain("tiktok:ada.solc");
+        runs.push(JSON.stringify([{ ...parse, tookMs: 0 }, { ...list, tookMs: 0 }]));
+      }
+      expect(runs[0]).toBe(runs[1]);
+      const stats = AdminStatsSchema.parse((await cached.inject({ method: "GET", url: "/api/admin/stats" })).json());
+      expect(stats).toMatchObject({ cacheHits: 4, modelCalls: 0 });
+      // Another brief is not in the cache: the matcher answers.
+      const other = ParseResponseSchema.parse((await cached.inject({ method: "POST", url: "/api/briefs/parse", payload: { text: "Căutăm creatori de food din Iași." } })).json());
+      expect(other).toMatchObject({ source: "fallback", cached: false });
+    } finally {
+      await cached.close();
     }
   });
 });

@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -50,6 +50,40 @@ describe("static serving of the built web app", () => {
 });
 
 describe("write-through persistence (DATA_DIR)", () => {
+  it("writes atomically and falls back to the seed when the file cannot be read", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "offers-"));
+    try {
+      writeFileSync(path.join(dir, "offers.json"), "{not json");
+      const app = await buildApp({ holdResults: false, webDist: "/nonexistent", persistDir: dir, committedCache: false });
+      const before = (await app.inject({ method: "GET", url: "/api/offers" })).json();
+      expect(before.offers).toHaveLength(9);
+      await app.inject({ method: "POST", url: "/api/offers/off_seed_veda/actions", payload: { actor: "manager", type: "view" } });
+      await app.close();
+      const written = JSON.parse(readFileSync(path.join(dir, "offers.json"), "utf8"));
+      expect(written).toHaveLength(9);
+      expect(written.find((offer: { id: string }) => offer.id === "off_seed_veda").status).toBe("viewed");
+      expect(existsSync(path.join(dir, "offers.json.tmp"))).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("an unwritable DATA_DIR keeps the offers in memory and the server answering", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "offers-"));
+    try {
+      const blocked = path.join(dir, "a-file");
+      writeFileSync(blocked, "x");
+      const app = await buildApp({ holdResults: false, webDist: "/nonexistent", persistDir: path.join(blocked, "nested"), committedCache: false });
+      const res = await app.inject({ method: "POST", url: "/api/offers/off_seed_veda/actions", payload: { actor: "manager", type: "view" } });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().status).toBe("viewed");
+      expect((await app.inject({ method: "GET", url: "/api/offers/off_seed_veda" })).json().status).toBe("viewed");
+      await app.close();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("reloads the offers of the previous process instead of the seed", async () => {
     const dir = mkdtempSync(path.join(tmpdir(), "offers-"));
     try {

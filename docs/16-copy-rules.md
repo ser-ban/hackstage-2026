@@ -3,13 +3,17 @@
 Applies to every string a person reads: UI copy, brief templates and sample briefs, seed texts,
 the requirements and examples inside model prompts, the demo script, the write-up.
 
-**The gate.** Before you commit copy, run it through the `no-ai-slop` skill if your tool has it
-(in Claude Code: `/no-ai-slop`). The lead's decision is that all copy in this repository passes
-it. If the skill is not installed in your session, apply the checklist below and write
-"no-ai-slop not installed; checklist applied" in your report. The checklist is an interim
-stand-in written by the lead's side, not the skill itself.
+**The gate.** Before you commit copy, run it through the `no-ai-slop` skill. It is in this
+repository at `.claude/skills/no-ai-slop/` (third-party, MIT, source in `SOURCE.md` there), so
+Claude Code loads it by itself: use `/no-ai-slop`, or the detect job to audit strings without
+rewriting them. With any other tool, read `.claude/skills/no-ai-slop/SKILL.md` and `eval.md` and
+apply them. The lead's decision is that all copy in this repository passes it. Say in your
+report which strings you ran through it.
 
-Checklist:
+The skill is written for prose drafts. For product copy the points below apply as well; where
+they are stricter than the skill, they win.
+
+Product copy checklist:
 
 1. Say the thing in plain words a brand manager or a label manager would use. One idea per sentence.
 2. No hype: not "seamless", "effortless", "powerful", "unlock", "elevate", "supercharge",

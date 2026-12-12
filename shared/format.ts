@@ -64,3 +64,16 @@ export function normalizeText(text: string): string {
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase();
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * A calendar date for display: "2027-01-20" or a full ISO timestamp gives "20 Jan 2027".
+ * Read in UTC, so the day never shifts with the viewer's time zone. Returns the input
+ * unchanged when it is not a date.
+ */
+export function formatDate(iso: string): string {
+  const d = new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}

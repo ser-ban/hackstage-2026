@@ -1,6 +1,6 @@
 // Content plans, in memory, one per accepted offer. They live beside the offers: created on the
 // first read, approved once, cleared whenever the offers are reset.
-import { ContentPlanSchema, type ConceptId, type ContentPlan } from "../../shared/contracts";
+import { ContentPlanSchema, type ConceptId, type ContentPlan, type MediaPolicy } from "../../shared/contracts";
 import { generateConcepts } from "./generate";
 import type { ContentInput } from "./input";
 import { fallbackConcepts } from "./templates";
@@ -51,6 +51,7 @@ export class ContentPlanStore {
       lang: input.lang,
       approvedConceptId: null,
       approvedAt: null,
+      mediaPolicy: "strategy_only" as const,
       preview: { status: "none" as const, kind: null, url: null, posterUrl: null, saved: false },
       createdAt: new Date(this.now()).toISOString(),
     };
@@ -75,6 +76,16 @@ export class ContentPlanStore {
     const next: ContentPlan = { ...plan, approvedConceptId: conceptId, approvedAt: new Date(this.now()).toISOString() };
     this.plans.set(offerId, next);
     return { ok: true, plan: next };
+  }
+
+  /** The opt-in switch for a generated preview. The manager may turn it on and off again. */
+  setMediaPolicy(offerId: string, mediaPolicy: MediaPolicy): ContentPlan | null {
+    const plan = this.plans.get(offerId);
+    if (!plan) return null;
+    if (plan.mediaPolicy === mediaPolicy) return plan;
+    const next: ContentPlan = { ...plan, mediaPolicy };
+    this.plans.set(offerId, next);
+    return next;
   }
 
   clear(): void {

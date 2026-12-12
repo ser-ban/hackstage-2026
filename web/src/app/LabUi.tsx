@@ -122,6 +122,16 @@ export function LabUi() {
           <AiMark>Films early gym sessions for students, the audience this launch is aimed at.</AiMark>
         </p>
         <EvidenceChips evidence={EVIDENCE} />
+        <p
+          data-clamp=""
+          className="m-0 w-[264px] text-body-lg text-fg-2"
+          style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+        >
+          <AiMark>
+            Films early gym sessions for students, the audience this launch is aimed at, and posts from Cluj every week of the
+            festival season with a steady, engaged following.
+          </AiMark>
+        </p>
         <div className="w-[264px]">
           <EvidenceChips evidence={EVIDENCE} max={2} />
         </div>

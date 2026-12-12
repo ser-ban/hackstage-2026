@@ -421,6 +421,15 @@ export const SampleBriefSchema = z.object({
 });
 export type SampleBrief = z.infer<typeof SampleBriefSchema>;
 
+/** A brief to start from: `text` holds placeholders in square brackets, never sent as they are. */
+export const BriefTemplateSchema = z.object({
+  id: z.string().regex(/^t_[a-z0-9_]{1,30}$/),
+  label: z.string().min(1).max(24),
+  lang: langSchema,
+  text: z.string().min(1).max(2000),
+});
+export type BriefTemplate = z.infer<typeof BriefTemplateSchema>;
+
 export const MetaSchema = z.object({
   appName: z.string(),
   niches: z.array(z.string()),
@@ -436,6 +445,8 @@ export const MetaSchema = z.object({
   }),
   managers: z.array(ManagerSchema),
   sampleBriefs: z.array(SampleBriefSchema),
+  // Additive: a server that predates the templates is read as having none.
+  briefTemplates: z.array(BriefTemplateSchema).default([]),
   rosterSize: count,
   indexSize: count,
 });
@@ -573,6 +584,10 @@ export const ContentPreviewSchema = z.object({
 });
 export type ContentPreview = z.infer<typeof ContentPreviewSchema>;
 
+export const MEDIA_POLICIES = ["strategy_only", "preview_allowed"] as const;
+export const MediaPolicySchema = z.enum(MEDIA_POLICIES);
+export type MediaPolicy = z.infer<typeof MediaPolicySchema>;
+
 export const ContentPlanSchema = z
   .object({
     offerId: offerId,
@@ -581,6 +596,8 @@ export const ContentPlanSchema = z
     concepts: z.array(ConceptSchema).length(3),
     approvedConceptId: ConceptIdSchema.nullable(),
     approvedAt: isoDateTime.nullable(),
+    // Generation is opt-in per deal: strategy only until the manager allows a preview.
+    mediaPolicy: MediaPolicySchema.default("strategy_only"),
     preview: ContentPreviewSchema,
     createdAt: isoDateTime,
   })
@@ -594,12 +611,14 @@ export const ContentPlanSchema = z
   });
 export type ContentPlan = z.infer<typeof ContentPlanSchema>;
 
-/** `POST /api/offers/:id/content-plan/actions`. Only the manager approves; the brand answers 409. */
-export const ContentPlanActionRequestSchema = z.object({
-  actor: ActorSchema,
-  type: z.literal("approve"),
-  conceptId: ConceptIdSchema,
-});
+/**
+ * `POST /api/offers/:id/content-plan/actions`. Only the manager acts; the brand answers 409.
+ * `approve` sets the approved concept once; `set_media_policy` is the opt-in switch for a preview.
+ */
+export const ContentPlanActionRequestSchema = z.discriminatedUnion("type", [
+  z.object({ actor: ActorSchema, type: z.literal("approve"), conceptId: ConceptIdSchema }),
+  z.object({ actor: ActorSchema, type: z.literal("set_media_policy"), mediaPolicy: MediaPolicySchema }),
+]);
 export type ContentPlanActionRequest = z.infer<typeof ContentPlanActionRequestSchema>;
 
 /** `POST /api/offers/:id/content-plan/preview` (layer 2). */
@@ -607,3 +626,46 @@ export const ContentPreviewRequestSchema = z.object({
   actor: ActorSchema,
 });
 export type ContentPreviewRequest = z.infer<typeof ContentPreviewRequestSchema>;
+
+// ---------------------------------------------------------------------------
+// Song studio (docs/15-content-addon.md section 10). Additions only.
+// ---------------------------------------------------------------------------
+
+/** The one preset of the studio. The artist and the label are fixed; song and mood are editable. */
+export const STUDIO_PRESET = {
+  artist: "INNA",
+  label: "Global Records",
+  song: "Morenito",
+  mood: "Latin pop, summer",
+} as const;
+
+export const STUDIO_LIMITS = { song: 80, mood: 120 } as const;
+
+/** `POST /api/studio/plan`. */
+export const StudioPlanRequestSchema = z.object({
+  song: z.string().trim().min(1).max(STUDIO_LIMITS.song),
+  mood: z.string().trim().min(1).max(STUDIO_LIMITS.mood),
+  lang: langSchema,
+});
+export type StudioPlanRequest = z.infer<typeof StudioPlanRequestSchema>;
+
+/** Three concepts a creator can film with the song. No deal, no offer, no price. */
+export const StudioPlanSchema = z
+  .object({
+    artist: z.string().min(1),
+    label: z.string().min(1),
+    song: z.string().min(1).max(STUDIO_LIMITS.song),
+    mood: z.string().min(1).max(STUDIO_LIMITS.mood),
+    source: sourceSchema,
+    lang: langSchema,
+    concepts: z.array(ConceptSchema).length(3),
+  })
+  .superRefine((plan, ctx) => {
+    if (new Set(plan.concepts.map((concept) => concept.id)).size !== plan.concepts.length) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["concepts"], message: "concept ids are distinct" });
+    }
+    if (new Set(plan.concepts.map((concept) => concept.format)).size !== plan.concepts.length) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["concepts"], message: "three different formats" });
+    }
+  });
+export type StudioPlan = z.infer<typeof StudioPlanSchema>;

@@ -1,4 +1,66 @@
 {
+  "templates": [
+    {
+      "id": "t_launch_ro",
+      "lang": "ro",
+      "label": "Lansare produs",
+      "text": "Lansăm [produs] în [lună]. Public [vârstă], pe [platformă], în [oraș]. Căutăm creatori care chiar ar folosi produsul. Buget [sumă] EUR."
+    },
+    {
+      "id": "t_launch_en",
+      "lang": "en",
+      "label": "Product launch",
+      "text": "We are launching [product] in [month]. Audience [age range], on [platform], in [city]. We want creators who would use the product themselves. Budget [amount] EUR."
+    },
+    {
+      "id": "t_event_ro",
+      "lang": "ro",
+      "label": "Eveniment",
+      "text": "Organizăm [eveniment] în [oraș], pe [dată]. Vrem creatori care vin acolo și postează pe [platformă]. Public [vârstă]. Buget [sumă] EUR."
+    },
+    {
+      "id": "t_event_en",
+      "lang": "en",
+      "label": "Event",
+      "text": "We are holding [event] in [city] on [date]. We want creators who come in person and post on [platform]. Audience [age range]. Budget [amount] EUR."
+    },
+    {
+      "id": "t_app_ro",
+      "lang": "ro",
+      "label": "Aplicație",
+      "text": "Promovăm aplicația [nume], cu care poți [ce face]. Public [vârstă], pe [platformă]. Vrem clipuri în care creatorul o folosește pe telefon. Buget [sumă] EUR."
+    },
+    {
+      "id": "t_app_en",
+      "lang": "en",
+      "label": "App",
+      "text": "We are promoting the app [name], which lets you [what it does]. Audience [age range], on [platform]. We want clips where the creator uses it on their phone. Budget [amount] EUR."
+    },
+    {
+      "id": "t_song_ro",
+      "lang": "ro",
+      "label": "Lansare piesă",
+      "text": "[artist] lansează piesa [piesă] pe [dată]. Căutăm creatori care fac clipuri cu piesa pe [platformă]. Public [vârstă]. Buget [sumă] EUR."
+    },
+    {
+      "id": "t_song_en",
+      "lang": "en",
+      "label": "Song release",
+      "text": "[artist] releases the song [song] on [date]. We want creators who make clips with the song on [platform]. Audience [age range]. Budget [amount] EUR."
+    },
+    {
+      "id": "t_ambassador_ro",
+      "lang": "ro",
+      "label": "Ambasador de brand",
+      "text": "Căutăm un ambasador pentru [brand], pe [număr] luni. Public [vârstă], pe [platformă], în [oraș]. Vrem pe cineva care postează deja despre [domeniu]. Buget [sumă] EUR pe lună."
+    },
+    {
+      "id": "t_ambassador_en",
+      "lang": "en",
+      "label": "Brand ambassador",
+      "text": "We need an ambassador for [brand] for [number] months. Audience [age range], on [platform], in [city]. We want someone who already posts about [topic]. Budget [amount] EUR a month."
+    }
+  ],
   "samples": [
     {
       "id": "s01",

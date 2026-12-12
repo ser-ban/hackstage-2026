@@ -1,14 +1,18 @@
 // The content plan of an accepted offer (docs/15-content-addon.md section 3): read (created on
-// the first call), approve (the manager, once), preview (layer 2, not built: always unavailable).
+// the first call), the manager's actions (approve once, the media policy), preview (layer 2, not
+// built: refused or unavailable). And the song studio of section 10: POST /api/studio/plan.
 import type { FastifyInstance } from "fastify";
 import {
   ContentPlanActionRequestSchema,
   ContentPlanSchema,
   ContentPreviewRequestSchema,
+  StudioPlanRequestSchema,
+  StudioPlanSchema,
   type Offer,
 } from "../../shared/contracts";
 import { contentInputFor } from "../content/input";
 import { ContentPlanStore } from "../content/plans";
+import { clearStudioCache, studioPlan } from "../content/studio";
 import { checked, HttpError, parseBody, type AppContext } from "../context";
 
 const RESET_PATH = "/api/admin/reset";
@@ -27,7 +31,10 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, pla
   // Reset clears the plans with the offers. The plans live in this file's store, so the reset
   // is observed here rather than in the admin route.
   app.addHook("onResponse", async (request, reply) => {
-    if (request.method === "POST" && request.url.split("?")[0] === RESET_PATH && reply.statusCode === 200) plans.clear();
+    if (request.method === "POST" && request.url.split("?")[0] === RESET_PATH && reply.statusCode === 200) {
+      plans.clear();
+      clearStudioCache();
+    }
   });
 
   app.get("/api/offers/:id/content-plan", async (request) => {
@@ -42,9 +49,15 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, pla
     const body = parseBody(ContentPlanActionRequestSchema, request.body);
     const offer = acceptedOffer(id);
     const current = await plans.getOrCreate(contentInputFor(offer, ctx.dataset));
-    // The brand never approves, before or after the manager has.
+    // The brand never acts on the plan, before or after the manager has.
     if (body.actor !== "manager") {
-      throw new HttpError(409, "not_your_turn", "Only the manager approves a concept.", { plan: current });
+      const message = body.type === "approve" ? "Only the manager approves a concept." : "Only the manager allows a generated preview.";
+      throw new HttpError(409, "not_your_turn", message, { plan: current });
+    }
+    if (body.type === "set_media_policy") {
+      const plan = plans.setMediaPolicy(id, body.mediaPolicy);
+      if (plan === null) throw new HttpError(409, "invalid_transition", "The content plan was reset. Open it again.");
+      return checked(ctx, ContentPlanSchema, plan, "POST /api/offers/:id/content-plan/actions", true);
     }
     const result = plans.approve(id, body.conceptId);
     if (result === null) throw new HttpError(409, "invalid_transition", "The content plan was reset. Open it again.");
@@ -52,11 +65,26 @@ export function registerContentRoutes(app: FastifyInstance, ctx: AppContext, pla
     return checked(ctx, ContentPlanSchema, result.plan, "POST /api/offers/:id/content-plan/actions", true);
   });
 
-  // Layer 2 is not built: no provider, no saved clip. The web renders no button for it.
+  // Layer 2. Generation is opt-in: the endpoint refuses until the manager has allowed a preview.
+  // After that it needs an approved concept, and then a provider or a saved clip, which do not
+  // exist yet, so the last answer is always "unavailable" and the web renders no button.
   app.post("/api/offers/:id/content-plan/preview", async (request) => {
     const { id } = request.params as { id: string };
     parseBody(ContentPreviewRequestSchema, request.body);
-    acceptedOffer(id);
-    throw new HttpError(409, "preview_unavailable", "No preview is available for this content plan.");
+    const offer = acceptedOffer(id);
+    const plan = await plans.getOrCreate(contentInputFor(offer, ctx.dataset));
+    if (plan.mediaPolicy !== "preview_allowed") {
+      throw new HttpError(409, "preview_not_allowed", "The manager has not allowed generated media for this deal.", { plan });
+    }
+    if (plan.approvedConceptId === null) {
+      throw new HttpError(409, "not_approved", "A preview needs an approved concept.", { plan });
+    }
+    throw new HttpError(409, "preview_unavailable", "No preview is available for this content plan.", { plan });
+  });
+
+  // The song studio (section 10): a song in, three concepts for creators out. No offer involved.
+  app.post("/api/studio/plan", async (request) => {
+    const body = parseBody(StudioPlanRequestSchema, request.body);
+    return checked(ctx, StudioPlanSchema, await studioPlan(body), "POST /api/studio/plan", true);
   });
 }

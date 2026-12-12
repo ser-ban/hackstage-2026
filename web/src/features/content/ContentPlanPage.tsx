@@ -4,6 +4,7 @@ import { deliverableLabel } from '@shared/format';
 import { useContentPlan, useContentPlanAction, useOffer } from '@/lib';
 import { Banner, Button, EmptyState, ErrorState, PageShell, Quote, Skeleton, Surface, toast } from '@/ui';
 import { briefWithoutMoney } from './brief';
+import { Switch } from './_local/Switch';
 import { ConceptCard } from './ConceptCard';
 import { copy } from './copy';
 
@@ -60,6 +61,14 @@ export function ContentPlanPage() {
     );
   };
 
+  const setMediaPolicy = (allowed: boolean) => {
+    action.mutate(
+      { offerId, actor: 'manager', type: 'set_media_policy', mediaPolicy: allowed ? 'preview_allowed' : 'strategy_only' },
+      { onError: () => toast({ title: copy.mediaError, tone: 'error' }) },
+    );
+  };
+  const approvingId = action.isPending && action.variables?.type === 'approve' ? action.variables.conceptId : null;
+
   let body;
   if (offer === undefined) {
     body = offerQuery.isError ? (
@@ -81,6 +90,21 @@ export function ContentPlanPage() {
       <div className="flex flex-col gap-4">
         {planQuery.isError ? <ErrorState compact title={copy.refetchError} onRetry={() => void planQuery.refetch()} /> : null}
         {plan.source === 'fallback' ? <Banner tone="info">{copy.fallbackBanner}</Banner> : null}
+        {viewer === 'manager' ? (
+          <div className="flex flex-col gap-1" data-media-policy={plan.mediaPolicy}>
+            <Switch
+              checked={plan.mediaPolicy === 'preview_allowed'}
+              onChange={setMediaPolicy}
+              label={copy.mediaSwitch}
+              disabled={action.isPending}
+            />
+            <p className="m-0 text-body text-fg-3">{copy.mediaSwitchNote}</p>
+          </div>
+        ) : (
+          <p className="m-0 text-body-lg text-fg-2" data-media-policy={plan.mediaPolicy}>
+            {plan.mediaPolicy === 'preview_allowed' ? copy.mediaPreviewAllowed : copy.mediaStrategyOnly}
+          </p>
+        )}
         <div className="grid items-start gap-5 lg:grid-cols-3">
           {plan.concepts.map((concept) => (
             <ConceptCard
@@ -90,7 +114,7 @@ export function ContentPlanPage() {
               state={approvedId === null ? 'open' : approvedId === concept.id ? 'approved' : 'dimmed'}
               approvedBy={managerSide(offer)}
               onApprove={viewer === 'manager' && approvedId === null ? () => approve(concept.id) : undefined}
-              approving={action.isPending && action.variables?.conceptId === concept.id}
+              approving={approvingId === concept.id}
               disabled={action.isPending}
             />
           ))}

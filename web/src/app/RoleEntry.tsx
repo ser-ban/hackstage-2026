@@ -10,9 +10,10 @@ const copy = {
   inboxTitle: 'Inbox',
   inboxBody: 'Receive offers, check the price, answer.',
   inboxAction: 'Open the inbox',
+  studioAction: 'For labels: song studio',
 } as const;
 
-/** `/`: the role entry, two choices. */
+/** `/`: the role entry, two choices, and the link to the song studio. */
 export function RoleEntry() {
   return (
     <PageShell area="neutral" width="narrow">
@@ -34,6 +35,9 @@ export function RoleEntry() {
           </Button>
         </Surface>
       </div>
+      <Button asChild variant="quiet" className="mt-6 self-start">
+        <Link to="/studio">{copy.studioAction}</Link>
+      </Button>
     </PageShell>
   );
 }

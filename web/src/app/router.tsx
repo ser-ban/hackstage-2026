@@ -6,7 +6,7 @@ import { inboxRoutes } from '@/features/inbox/routes';
 import { LabMatchField } from '@/viz';
 import { LabUi } from './LabUi';
 import { NotFound } from './NotFound';
-import { OpsPlaceholder } from './OpsPlaceholder';
+import { OpsPage } from './ops';
 import { RoleEntry } from './RoleEntry';
 
 // Builders edit only their own feature's routes.tsx; this file stays as it is.
@@ -16,7 +16,7 @@ export const router = createBrowserRouter([
   ...dealRoutes,
   ...contentRoutes,
   ...inboxRoutes,
-  { path: '/ops', element: <OpsPlaceholder /> },
+  { path: '/ops', element: <OpsPage /> },
   { path: '/lab/matchfield', element: <LabMatchField /> },
   { path: '/lab/ui', element: <LabUi /> },
   { path: '*', element: <NotFound /> },

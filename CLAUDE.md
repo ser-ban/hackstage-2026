@@ -37,7 +37,8 @@ event's rules. `docs/00-decisions.md` is the source of truth when documents disa
     least hourly. Merge to `main` only with `pnpm verify` green.
 15. **Copy.** Every string a person reads (UI copy, templates, sample and seed texts, prompt
     requirements, pitch lines) passes `docs/16-copy-rules.md` before it is committed: the
-    `no-ai-slop` skill if your tool has it (`/no-ai-slop`), else the checklist in that file.
+    `no-ai-slop` skill in `.claude/skills/no-ai-slop/` (`/no-ai-slop` in Claude Code) and the
+    product copy checklist in that file.
 14. **Secrets.** Never write a key into any file. Builders need no keys: with none present the
     server answers from the plain-code matcher.
 

@@ -3,8 +3,8 @@
 // yet used; with two failures the whole plan is the fallback.
 import { CONCEPT_IDS, ConceptSchema, type Concept, type ConceptFormat } from "../../shared/contracts";
 import { hasBannedWord } from "./banned";
-import type { ContentInput } from "./input";
-import { fallbackConcepts, formatsFor, templateConcept } from "./templates";
+import { fallbackFor, formatOrderFor, templateFor } from "./fallback";
+import type { ConceptInput } from "./input";
 
 export { BANNED_WORDS, hasBannedWord } from "./banned";
 
@@ -29,8 +29,8 @@ export interface GuardedConcepts {
  * concepts. Zero failures: the answer, as `ai`. One failure: that slot gets a template, still
  * `ai`. Two or more, or not three items: the template fallback.
  */
-export function guardConcepts(candidates: unknown, input: ContentInput): GuardedConcepts {
-  const fallback: GuardedConcepts = { concepts: fallbackConcepts(input), source: "fallback" };
+export function guardConcepts(candidates: unknown, input: ConceptInput): GuardedConcepts {
+  const fallback: GuardedConcepts = { concepts: fallbackFor(input), source: "fallback" };
   if (!Array.isArray(candidates) || candidates.length !== 3) return fallback;
 
   const used = new Set<ConceptFormat>();
@@ -42,12 +42,12 @@ export function guardConcepts(candidates: unknown, input: ContentInput): Guarded
   const failures = kept.filter((concept) => concept === null).length;
   if (failures >= 2) return fallback;
 
-  // The spare formats, in this offer's own order, so the replacement is stable.
-  const spare = formatsFor(input.offerId, 5).filter((format) => !used.has(format));
+  // The spare formats, in this input's own order, so the replacement is stable.
+  const spare = formatOrderFor(input).filter((format) => !used.has(format));
   const concepts = kept.map((concept, i) => {
     const id = CONCEPT_IDS[i];
     if (concept) return { ...concept, id };
-    return templateConcept(spare.shift() as ConceptFormat, id, input, i);
+    return templateFor(spare.shift() as ConceptFormat, id, input, i);
   });
   return { concepts, source: "ai" };
 }

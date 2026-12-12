@@ -1,0 +1,893 @@
+{
+  "dataVersion": "roster-2026-12-12",
+  "promptVersion": "2026-12-12.4",
+  "sampleId": "s01",
+  "text": "Lansăm o băutură energizantă fără zahăr înainte de sezonul de festivaluri. Public 18-24, TikTok întâi, București, Cluj și Constanța. Vrem creatori care chiar ar folosi produsul și un artist care urcă pe scenă vara asta. 12.000 EUR.",
+  "warmedAt": "2026-12-12T08:55:27.989Z",
+  "parse": {
+    "brief": {
+      "kind": "brief",
+      "lang": "ro",
+      "title": "Băutură energizantă fără zahăr",
+      "summary": "Lansarea unei băuturi energizante fără zahăr înainte de sezonul de festivaluri, pentru public 18-24, cu creatori și un artist pe scenă vara asta.",
+      "product": "băutură energizantă fără zahăr",
+      "niches": [
+        "music",
+        "nutrition",
+        "lifestyle"
+      ],
+      "platforms": [
+        "tiktok"
+      ],
+      "platformStrict": false,
+      "cities": [
+        "București",
+        "Cluj",
+        "Constanța"
+      ],
+      "audience": "18-24",
+      "budgetCents": 1200000,
+      "creatorCount": null,
+      "tiers": [],
+      "talent": "any",
+      "keywords": [
+        "energizant",
+        "fara zahar",
+        "festival",
+        "vara",
+        "scena"
+      ],
+      "outOfScope": null
+    },
+    "coverage": {
+      "level": "good",
+      "strictMatches": 27,
+      "considered": 24,
+      "rosterSize": 302,
+      "indexSize": 0,
+      "relaxed": [],
+      "message": ""
+    },
+    "candidates": [
+      {
+        "id": "tiktok:tavo",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "tavo",
+        "name": "TAVO",
+        "kind": "artist",
+        "followers": 1187400,
+        "tier": "macro",
+        "niches": [
+          "music"
+        ],
+        "city": "București",
+        "engagementPct": 3.5,
+        "manager": {
+          "id": "mgr_label",
+          "name": "Velar Music",
+          "type": "label"
+        }
+      },
+      {
+        "id": "tiktok:kaiser.nord",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "kaiser.nord",
+        "name": "Kaiser Nord",
+        "kind": "artist",
+        "followers": 71900,
+        "tier": "micro",
+        "niches": [
+          "music"
+        ],
+        "city": "București",
+        "engagementPct": 7.4,
+        "manager": {
+          "id": "mgr_label",
+          "name": "Velar Music",
+          "type": "label"
+        }
+      },
+      {
+        "id": "tiktok:proteina.pe.buget",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "proteina.pe.buget",
+        "name": "Cătălin Ilea",
+        "kind": "creator",
+        "followers": 19600,
+        "tier": "nano",
+        "niches": [
+          "nutrition"
+        ],
+        "city": "Constanța",
+        "engagementPct": 9.3,
+        "manager": null
+      },
+      {
+        "id": "tiktok:student.in.cluj",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "student.in.cluj",
+        "name": "Teodor Marinescu",
+        "kind": "creator",
+        "followers": 19400,
+        "tier": "nano",
+        "niches": [
+          "lifestyle"
+        ],
+        "city": "Cluj",
+        "engagementPct": 9,
+        "manager": null
+      },
+      {
+        "id": "tiktok:o.zi.cu.mine.buc",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "o.zi.cu.mine.buc",
+        "name": "Andreea Lăcătuș",
+        "kind": "creator",
+        "followers": 58300,
+        "tier": "micro",
+        "niches": [
+          "lifestyle"
+        ],
+        "city": "București",
+        "engagementPct": 5.5,
+        "manager": null
+      },
+      {
+        "id": "tiktok:veghe.dj",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "veghe.dj",
+        "name": "DJ Veghe",
+        "kind": "artist",
+        "followers": 84454,
+        "tier": "micro",
+        "niches": [
+          "music"
+        ],
+        "city": "Timișoara",
+        "engagementPct": 6.6,
+        "manager": {
+          "id": "mgr_label",
+          "name": "Velar Music",
+          "type": "label"
+        }
+      },
+      {
+        "id": "tiktok:zeno.parlog",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "zeno.parlog",
+        "name": "Zeno Pârlog",
+        "kind": "artist",
+        "followers": 2401179,
+        "tier": "macro",
+        "niches": [
+          "music",
+          "fashion"
+        ],
+        "city": "București",
+        "engagementPct": 1.9,
+        "manager": {
+          "id": "mgr_label",
+          "name": "Velar Music",
+          "type": "label"
+        }
+      },
+      {
+        "id": "tiktok:calorii.pe.bune",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "calorii.pe.bune",
+        "name": "Denisa Lupu",
+        "kind": "creator",
+        "followers": 318505,
+        "tier": "mid",
+        "niches": [
+          "nutrition",
+          "comedy"
+        ],
+        "city": "Cluj",
+        "engagementPct": 3.7,
+        "manager": null
+      },
+      {
+        "id": "tiktok:rutina.de.dimineata.ro",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "rutina.de.dimineata.ro",
+        "name": "Paul Frunză",
+        "kind": "creator",
+        "followers": 27934,
+        "tier": "micro",
+        "niches": [
+          "lifestyle",
+          "business"
+        ],
+        "city": "București",
+        "engagementPct": 8.2,
+        "manager": null
+      },
+      {
+        "id": "tiktok:sandu.ceapraz",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "sandu.ceapraz",
+        "name": "Sandu Ceaprază",
+        "kind": "artist",
+        "followers": 428594,
+        "tier": "mid",
+        "niches": [
+          "music",
+          "comedy"
+        ],
+        "city": "Brăila",
+        "engagementPct": 4.6,
+        "manager": {
+          "id": "mgr_label",
+          "name": "Velar Music",
+          "type": "label"
+        }
+      },
+      {
+        "id": "tiktok:ada.solc",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "ada.solc",
+        "name": "Ada Solc",
+        "kind": "creator",
+        "followers": 205300,
+        "tier": "mid",
+        "niches": [
+          "fitness",
+          "lifestyle"
+        ],
+        "city": "Cluj",
+        "engagementPct": 4.1,
+        "manager": null
+      },
+      {
+        "id": "tiktok:ardeleanu.de.serviciu",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "ardeleanu.de.serviciu",
+        "name": "Vasile Filip",
+        "kind": "creator",
+        "followers": 23800,
+        "tier": "nano",
+        "niches": [
+          "comedy",
+          "lifestyle"
+        ],
+        "city": "Cluj",
+        "engagementPct": 9.6,
+        "manager": null
+      },
+      {
+        "id": "tiktok:gustari.cu.eli",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "gustari.cu.eli",
+        "name": "Eli Costea",
+        "kind": "creator",
+        "followers": 74200,
+        "tier": "micro",
+        "niches": [
+          "nutrition"
+        ],
+        "city": "Brașov",
+        "engagementPct": 6.4,
+        "manager": null
+      },
+      {
+        "id": "tiktok:gen.z.in.romania",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "gen.z.in.romania",
+        "name": "Matei Costache",
+        "kind": "creator",
+        "followers": 229097,
+        "tier": "mid",
+        "niches": [
+          "lifestyle"
+        ],
+        "city": null,
+        "engagementPct": 4.1,
+        "manager": {
+          "id": "mgr_agency",
+          "name": "Vireo Talent",
+          "type": "agency"
+        }
+      },
+      {
+        "id": "tiktok:vegan.la.tara",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "vegan.la.tara",
+        "name": "Sorin Bălan",
+        "kind": "creator",
+        "followers": 11745,
+        "tier": "nano",
+        "niches": [
+          "nutrition",
+          "food"
+        ],
+        "city": "Baia Mare",
+        "engagementPct": 9.6,
+        "manager": null
+      },
+      {
+        "id": "tiktok:umor.de.zi.cu.zi",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "umor.de.zi.cu.zi",
+        "name": "Cosmin Ghergu",
+        "kind": "creator",
+        "followers": 289189,
+        "tier": "mid",
+        "niches": [
+          "comedy",
+          "lifestyle"
+        ],
+        "city": "București",
+        "engagementPct": 4.4,
+        "manager": {
+          "id": "mgr_agency",
+          "name": "Vireo Talent",
+          "type": "agency"
+        }
+      },
+      {
+        "id": "tiktok:tehnici.de.invatat",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "tehnici.de.invatat",
+        "name": "Medeea Sandu",
+        "kind": "creator",
+        "followers": 14602,
+        "tier": "nano",
+        "niches": [
+          "education",
+          "lifestyle"
+        ],
+        "city": "Cluj",
+        "engagementPct": 9.7,
+        "manager": null
+      },
+      {
+        "id": "tiktok:zilele.mele.cu.irina",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "zilele.mele.cu.irina",
+        "name": "Irina Voicu",
+        "kind": "creator",
+        "followers": 1211134,
+        "tier": "macro",
+        "niches": [
+          "lifestyle",
+          "beauty"
+        ],
+        "city": "Ploiești",
+        "engagementPct": 2.2,
+        "manager": null
+      },
+      {
+        "id": "tiktok:stil.de.birou.cu.ema",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "stil.de.birou.cu.ema",
+        "name": "Ema Cojocaru",
+        "kind": "creator",
+        "followers": 344189,
+        "tier": "mid",
+        "niches": [
+          "fashion",
+          "business",
+          "lifestyle"
+        ],
+        "city": "București",
+        "engagementPct": 3.3,
+        "manager": null
+      },
+      {
+        "id": "tiktok:street.food.iasi",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "street.food.iasi",
+        "name": "Radu Feraru",
+        "kind": "creator",
+        "followers": 24600,
+        "tier": "nano",
+        "niches": [
+          "food",
+          "travel",
+          "lifestyle"
+        ],
+        "city": "Iași",
+        "engagementPct": 9.3,
+        "manager": null
+      },
+      {
+        "id": "tiktok:par.ondulat.timis",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "par.ondulat.timis",
+        "name": "Cristina Mocanu",
+        "kind": "creator",
+        "followers": 21100,
+        "tier": "nano",
+        "niches": [
+          "beauty",
+          "lifestyle"
+        ],
+        "city": "Timișoara",
+        "engagementPct": 9.7,
+        "manager": null
+      },
+      {
+        "id": "tiktok:cozy.gamer.ro",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "cozy.gamer.ro",
+        "name": "Lidia Ciocan",
+        "kind": "creator",
+        "followers": 23700,
+        "tier": "nano",
+        "niches": [
+          "gaming",
+          "lifestyle",
+          "art"
+        ],
+        "city": "Iași",
+        "engagementPct": 8.9,
+        "manager": null
+      },
+      {
+        "id": "tiktok:ceramica.cu.sufletul",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "ceramica.cu.sufletul",
+        "name": "Adela Pintilie",
+        "kind": "creator",
+        "followers": 20300,
+        "tier": "nano",
+        "niches": [
+          "art",
+          "lifestyle"
+        ],
+        "city": null,
+        "engagementPct": 9,
+        "manager": null
+      },
+      {
+        "id": "tiktok:soacra.si.nora",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "soacra.si.nora",
+        "name": "Rodica și Anca",
+        "kind": "creator",
+        "followers": 97400,
+        "tier": "micro",
+        "niches": [
+          "comedy",
+          "lifestyle"
+        ],
+        "city": "Târgu Mureș",
+        "engagementPct": 6.5,
+        "manager": {
+          "id": "mgr_agency",
+          "name": "Vireo Talent",
+          "type": "agency"
+        }
+      }
+    ],
+    "source": "ai",
+    "provider": "openai",
+    "cached": false,
+    "tookMs": 1845
+  },
+  "shortlist": {
+    "roster": [
+      {
+        "rank": 1,
+        "fitLevel": "strong",
+        "reason": "Artistul cântă pe scene de festival, are public 18-24 și postează pe TikTok.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Artist trap din București. Piese noi în fiecare lună…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Repetiții pentru sezonul de festivaluri, setul nou e gata\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:tavo",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "tavo",
+          "name": "TAVO",
+          "kind": "artist",
+          "followers": 1187400,
+          "tier": "macro",
+          "niches": [
+            "music"
+          ],
+          "city": "București",
+          "engagementPct": 3.5,
+          "manager": {
+            "id": "mgr_label",
+            "name": "Velar Music",
+            "type": "label"
+          }
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 340000,
+          "midCents": 400000,
+          "highCents": 480000
+        },
+        "anchorCents": 400000,
+        "anchorKind": "rate_card",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 2,
+        "fitLevel": "strong",
+        "reason": "Conținutul despre sală și festivaluri se potrivește publicului tânăr și sezonului de vară.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Antrenamente scurte înainte de cursuri. Studentă la Cluj…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Ce pun în rucsac pentru trei zile de festival\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:ada.solc",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "ada.solc",
+          "name": "Ada Solc",
+          "kind": "creator",
+          "followers": 205300,
+          "tier": "mid",
+          "niches": [
+            "fitness",
+            "lifestyle"
+          ],
+          "city": "Cluj",
+          "engagementPct": 4.1,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 130000,
+          "midCents": 150000,
+          "highCents": 180000
+        },
+        "anchorCents": 150000,
+        "anchorKind": "rate_card",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 3,
+        "fitLevel": "strong",
+        "reason": "Seturile de house și techno și aparițiile la festivaluri aduc muzică de scenă pe TikTok.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"DJ și producător din Timișoara. House și techno, seturi de…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Aterizare la festivalul de vară, backstage\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:veghe.dj",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "veghe.dj",
+          "name": "DJ Veghe",
+          "kind": "artist",
+          "followers": 84454,
+          "tier": "micro",
+          "niches": [
+            "music"
+          ],
+          "city": "Timișoara",
+          "engagementPct": 6.6,
+          "manager": {
+            "id": "mgr_label",
+            "name": "Velar Music",
+            "type": "label"
+          }
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 75000,
+          "midCents": 90000,
+          "highCents": 110000
+        },
+        "anchorCents": 100000,
+        "anchorKind": "rate_card",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 4,
+        "fitLevel": "strong",
+        "reason": "Freestyle-urile și rapul în română oferă conținut muzical pentru lansarea pe TikTok.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Trap din București. EP-ul 'Beton și lumină' pe roster-ul…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Freestyle de 30 de secunde pe un bit nou\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:kaiser.nord",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "kaiser.nord",
+          "name": "Kaiser Nord",
+          "kind": "artist",
+          "followers": 71900,
+          "tier": "micro",
+          "niches": [
+            "music"
+          ],
+          "city": "București",
+          "engagementPct": 7.4,
+          "manager": {
+            "id": "mgr_label",
+            "name": "Velar Music",
+            "type": "label"
+          }
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 70000,
+          "midCents": 80000,
+          "highCents": 95000
+        },
+        "anchorCents": 90000,
+        "anchorKind": "rate_card",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 5,
+        "fitLevel": "strong",
+        "reason": "Sketch-urile despre generația Z, examene și joburi de vară se adresează publicului tânăr.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Viața generației Z în România: examene, joburi de vară…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Prima zi la primul job de vară\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:gen.z.in.romania",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "gen.z.in.romania",
+          "name": "Matei Costache",
+          "kind": "creator",
+          "followers": 229097,
+          "tier": "mid",
+          "niches": [
+            "lifestyle"
+          ],
+          "city": null,
+          "engagementPct": 4.1,
+          "manager": {
+            "id": "mgr_agency",
+            "name": "Vireo Talent",
+            "type": "agency"
+          }
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 135000,
+          "midCents": 160000,
+          "highCents": 190000
+        },
+        "anchorCents": 180000,
+        "anchorKind": "rate_card",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 6,
+        "fitLevel": "strong",
+        "reason": "Vlogurile despre viața de student în Cluj se potrivesc publicului tânăr dintr-un oraș vizat.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Viața de student în Cluj-Napoca: cămin, examene, cafenele…\""
+          },
+          {
+            "kind": "city",
+            "label": "Cluj"
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:student.in.cluj",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "student.in.cluj",
+          "name": "Teodor Marinescu",
+          "kind": "creator",
+          "followers": 19400,
+          "tier": "nano",
+          "niches": [
+            "lifestyle"
+          ],
+          "city": "Cluj",
+          "engagementPct": 9,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 30000,
+          "midCents": 35000,
+          "highCents": 40000
+        },
+        "anchorCents": 35000,
+        "anchorKind": "estimate",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 7,
+        "fitLevel": "strong",
+        "reason": "Rețetele simple și conținutul despre sală se leagă de nutriție și de publicul activ.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"30 g de proteină sub 10 lei. Rețete simple pentru cei care…\""
+          },
+          {
+            "kind": "niche",
+            "label": "nutrition"
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:proteina.pe.buget",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "proteina.pe.buget",
+          "name": "Cătălin Ilea",
+          "kind": "creator",
+          "followers": 19600,
+          "tier": "nano",
+          "niches": [
+            "nutrition"
+          ],
+          "city": "Constanța",
+          "engagementPct": 9.3,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 30000,
+          "midCents": 35000,
+          "highCents": 40000
+        },
+        "anchorCents": 35000,
+        "anchorKind": "estimate",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 8,
+        "fitLevel": "strong",
+        "reason": "Sketch-urile din București vizează publicul 18-35 și pot susține o lansare pe TikTok.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Umor cotidian din București. Cumpărături, trafic, relații…\""
+          },
+          {
+            "kind": "city",
+            "label": "București"
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:umor.de.zi.cu.zi",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "umor.de.zi.cu.zi",
+          "name": "Cosmin Ghergu",
+          "kind": "creator",
+          "followers": 289189,
+          "tier": "mid",
+          "niches": [
+            "comedy",
+            "lifestyle"
+          ],
+          "city": "București",
+          "engagementPct": 4.4,
+          "manager": {
+            "id": "mgr_agency",
+            "name": "Vireo Talent",
+            "type": "agency"
+          }
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 170000,
+          "midCents": 200000,
+          "highCents": 240000
+        },
+        "anchorCents": 220000,
+        "anchorKind": "rate_card",
+        "inBudgetPick": false
+      }
+    ],
+    "index": [],
+    "coverage": {
+      "level": "good",
+      "strictMatches": 27,
+      "considered": 24,
+      "rosterSize": 302,
+      "indexSize": 0,
+      "relaxed": [],
+      "message": ""
+    },
+    "source": "ai",
+    "provider": "openai",
+    "tookMs": 4437,
+    "cached": false
+  }
+}
