@@ -421,6 +421,15 @@ export const SampleBriefSchema = z.object({
 });
 export type SampleBrief = z.infer<typeof SampleBriefSchema>;
 
+/** A brief to start from: `text` holds placeholders in square brackets, never sent as they are. */
+export const BriefTemplateSchema = z.object({
+  id: z.string().regex(/^t_[a-z0-9_]{1,30}$/),
+  label: z.string().min(1).max(24),
+  lang: langSchema,
+  text: z.string().min(1).max(2000),
+});
+export type BriefTemplate = z.infer<typeof BriefTemplateSchema>;
+
 export const MetaSchema = z.object({
   appName: z.string(),
   niches: z.array(z.string()),
@@ -436,6 +445,8 @@ export const MetaSchema = z.object({
   }),
   managers: z.array(ManagerSchema),
   sampleBriefs: z.array(SampleBriefSchema),
+  // Additive: a server that predates the templates is read as having none.
+  briefTemplates: z.array(BriefTemplateSchema).default([]),
   rosterSize: count,
   indexSize: count,
 });
