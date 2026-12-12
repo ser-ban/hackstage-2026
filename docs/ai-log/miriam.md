@@ -65,3 +65,7 @@ Human changes: none yet
 Sat 14:53 | Claude Code (Fable 5.2) | generated
 docs/board/inbox.md: REQ-lead-23 and the list scroller fix checked in a browser on localhost by the agent; no source change
 Human changes: none yet
+
+Sat 15:13 | Claude Code (Fable 5.2) | generated
+web/src/features/inbox/OfferRow.tsx, OfferRow.test.tsx: the time since the offer was sent as the row link's title (Q-inbox-07), with a render test
+Human changes: none yet

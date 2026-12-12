@@ -50,6 +50,8 @@ export function OfferRow({ offer, fresh = false, changedTo, selected = false, se
     >
       <Link
         to={offerPath(offer.id)}
+        // From 900 px the pane has no room for the time, so the row carries it as its title (02, B0).
+        title={time}
         aria-current={selected ? 'page' : undefined}
         data-selected={selected || undefined}
         className={cn(
