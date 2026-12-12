@@ -414,7 +414,7 @@ export function CreatorPage() {
   const clips = gallery.data ? clipsBy<GalleryClip>(gallery.data.items, creator.id) : undefined;
 
   return (
-    <PageShell area="neutral" identity={{ name: creator.name, detail: manager ? copy.managedBy(manager) : copy.independent }} className="[@media(max-height:640px)]:pt-4">
+    <PageShell area="neutral" identity={{ id: creator.id, name: creator.name, detail: manager ? copy.managedBy(manager) : copy.independent }} className="[@media(max-height:640px)]:pt-4">
       <Stagger className="flex flex-col gap-8 [@media(max-height:640px)]:gap-5" key={creator.id}>
         <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
           <div className="flex min-w-0 items-center gap-4">
