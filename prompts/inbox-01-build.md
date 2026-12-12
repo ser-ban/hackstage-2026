@@ -26,8 +26,8 @@ offer comes from the shared state machine, never from your own conditions.
 ## You may write
 
 `web/src/features/inbox/` only for now (plus your plan and your AI log). Need a primitive, hook or
-field that does not exist? Build it under `web/src/features/inbox/_local/`, send the lead the line
-`SHARED: need <what> because <why>`, keep going.
+field that does not exist? Build it under `web/src/features/inbox/_local/`, write a request to the lead on your board
+(`docs/board/inbox.md`, see `docs/board/README.md`), keep going.
 
 ## Checkpoints you are measured against
 
@@ -61,5 +61,5 @@ Choose the simplest thing that keeps the demo path working, note it in your repo
 
 ## Report after each session
 
-Screens and states done against the "done when" lists; what you verified by hand; open `SHARED:`
+Screens and states done against the "done when" lists; what you verified by hand; open board
 requests; what you would cut first if time runs out.

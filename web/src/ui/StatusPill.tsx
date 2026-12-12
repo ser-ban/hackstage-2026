@@ -24,7 +24,7 @@ const words: Record<Status, { brand: string; manager: string }> = {
 };
 
 const looks: Record<Status, string> = {
-  sent: 'text-fg-2 border border-rule-2',
+  sent: 'text-fg-2 border-rule-2',
   viewed: 'text-fg-2 bg-surface-3',
   countered: 'text-black bg-fg-1',
   accepted: 'text-state-ok bg-state-ok-wash',
@@ -44,7 +44,7 @@ export function StatusPill({ status, awaiting, viewer, live = false, size = 'md'
       data-status={status}
       title={size === 'sm' && turn ? full : undefined}
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full',
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent transition-colors duration-press ease-stage',
         size === 'sm' ? 'h-6 px-2.5 text-label' : 'h-8 px-3 text-body',
         looks[status],
         className,
@@ -54,9 +54,7 @@ export function StatusPill({ status, awaiting, viewer, live = false, size = 'md'
         <span className={cn('inline-flex items-center gap-1.5', status === 'countered' ? 'text-black' : 'text-match-fg')}>
           <span
             aria-hidden="true"
-            className="h-1.5 w-1.5 rounded-full bg-match"
-            style={{ animation: 'ui-pulse 900ms var(--ease-stage) 2' }}
-          />
+            className="anim-pulse-twice h-1.5 w-1.5 rounded-full bg-match" />
           Live
         </span>
       ) : null}

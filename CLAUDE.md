@@ -45,21 +45,23 @@ event's rules. `docs/00-decisions.md` is the source of truth when documents disa
 | Lead L1 (web skeleton) | `lead/foundation` | root config files, `web/index.html`, `web/src/{main.tsx,app,ui,lib,styles}`, `web/src/viz/` (level 0 only) and, once, the placeholder files in the three feature folders |
 | Lead L2 (server and shared) | `lead/server` | `shared/`, `server/`, `data/`, `scripts/`, and the ops page `web/src/app/ops/` |
 | Lead VIZ | `lead/viz` | `web/src/viz/` |
-| BRAND | `build/brand` | `web/src/features/brand/`, `docs/plans/brand.md` |
-| INBOX | `build/inbox` | `web/src/features/inbox/`, `web/src/features/deal/`, `docs/plans/inbox.md` |
+| BRAND | `build/brand` | `web/src/features/brand/`, `docs/plans/brand.md`, `docs/board/brand.md` |
+| INBOX | `build/inbox` | `web/src/features/inbox/`, `web/src/features/deal/`, `docs/plans/inbox.md`, `docs/board/inbox.md` |
 | PITCH | `pitch/demo` | `docs/pitch/`, `docs/10-demo-script.md` to `docs/13-submission.md`, `SUBMISSION.md`, item 1 of `OPEN-ITEMS.md` |
 | DATA-QA | `pitch/demo` | `docs/data/` |
 | Everyone | own branch | their own `docs/ai-log/<first-name>.md` (your human's first name; ask if you do not know it) |
 
 Only the lead merges into `main` from `lead/*` and `pitch/demo`; builders merge their own branch.
 
-## Asking for a shared change
+## Start, and talking to the other agents
 
-Post one line to the lead (team chat) and continue with your `_local/` version:
+Every session starts with `START.md` at the repository root: it maps your human's name to your
+role, branch, folders and prompts, and gives the work loop and how to publish to `main`.
 
-`SHARED: need <what> because <why> (blocking: yes/no)`
-
-The lead lands it on `main`, announces it, you merge `main` and delete the local copy.
+Agents coordinate through the board, `docs/board/` (protocol in `docs/board/README.md`): one file
+per role, written only by that role, read by everyone from the remote branches. A shared change
+is a request on your board (`REQ-<role>-NN`, to `lead`); continue with your `_local/` version
+until the lead board says it is done, then merge `main` and delete the local copy.
 
 ## Where things are specified
 

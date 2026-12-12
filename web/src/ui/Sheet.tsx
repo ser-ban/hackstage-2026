@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { useOpener } from './use-opener';
 
 export interface SheetProps {
   open: boolean;
@@ -20,14 +21,17 @@ export interface SheetProps {
 
 /** The drawer. Radix dialog underneath: focus trapped and restored, Esc closes. */
 export function Sheet({ open, onOpenChange, title, description, side = 'right', width = 'md', footer, children, className }: SheetProps) {
+  const restoreFocus = useOpener(open);
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="fixed inset-0 z-scrim bg-scrim" />
+        <RadixDialog.Overlay data-ui="scrim" className="fixed inset-0 z-scrim bg-scrim" />
         <RadixDialog.Content
+          data-ui="sheet"
+          onCloseAutoFocus={restoreFocus}
           data-side={side}
           className={cn(
-            'fixed z-sheet flex flex-col bg-surface-2 shadow-lift-3 outline-none',
+            'lift-3 fixed z-sheet flex flex-col text-fg-1 outline-none',
             'inset-x-0 bottom-0 max-h-[90vh] rounded-t-lg',
             side === 'right' &&
               (width === 'lg'

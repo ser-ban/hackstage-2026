@@ -11,13 +11,10 @@ export interface SurfaceProps extends HTMLAttributes<HTMLElement> {
   as?: keyof JSX.IntrinsicElements;
 }
 
-const levels = {
-  1: 'bg-surface-1 shadow-lift-1',
-  2: 'bg-surface-2 shadow-lift-2',
-  3: 'bg-surface-2 shadow-lift-3',
-} as const;
+const levels = { 1: 'lift-1', 2: 'lift-2', 3: 'lift-3' } as const;
 
-const paddings = { none: 'p-0', sm: 'p-3', md: 'p-5', lg: 'p-8' } as const;
+// Card padding is 20 px, 24 px from 1440 wide.
+const paddings = { none: 'p-0', sm: 'p-3', md: 'p-5 xl:p-6', lg: 'p-8' } as const;
 
 export const Surface = forwardRef<HTMLElement, SurfaceProps>(function Surface(
   { level = 1, padding = 'md', interactive = false, selected = false, as = 'div', className, style, ...rest },
@@ -28,11 +25,12 @@ export const Surface = forwardRef<HTMLElement, SurfaceProps>(function Surface(
     'data-level': level,
     'data-selected': selected || undefined,
     className: cn(
-      'rounded-md transition-shadow duration-press ease-stage',
+      'rounded-md text-fg-1 transition-shadow duration-press ease-stage',
       levels[level],
       paddings[padding],
-      interactive && 'cursor-pointer hover:ring-1 hover:ring-rule-3',
-      selected && 'ring-1 ring-match-rule',
+      interactive && 'cursor-pointer',
+      interactive && !selected && 'hover:[--lift-ring:var(--rule-3)]',
+      selected && '[--lift-ring:var(--match-rule)]',
       className,
     ),
     style: selected ? { backgroundImage: 'linear-gradient(var(--match-wash), var(--match-wash))', ...style } : style,
