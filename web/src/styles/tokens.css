@@ -1,4 +1,6 @@
-/* Tokens: docs/07-design.md section 2. One custom property per row; the Tailwind theme points at these. */
+/* Tokens and the shared look. docs/17-design-v2.md (second pass) over docs/07-design.md section 2.
+   One custom property per token; the Tailwind theme points at these. What each class is for and how
+   to use it: docs/17-design-v2.md section 9. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -15,6 +17,10 @@
   --rule-1: rgba(255, 255, 255, 0.08);
   --rule-2: rgba(255, 255, 255, 0.14);
   --rule-3: rgba(255, 255, 255, 0.28);
+  /* Translucent fills: hover is one step up, pressed or active two. */
+  --tint-1: rgba(255, 255, 255, 0.04);
+  --tint-2: rgba(255, 255, 255, 0.07);
+  --tint-3: rgba(255, 255, 255, 0.11);
   --focus: #f4f3f7;
   --scrim: rgba(0, 0, 0, 0.72);
 
@@ -29,8 +35,10 @@
 
   --state-ok: #4ccb8f;
   --state-ok-wash: rgba(76, 203, 143, 0.14);
+  --state-ok-rule: rgba(76, 203, 143, 0.36);
   --state-no: #f2766b;
   --state-no-wash: rgba(242, 118, 107, 0.14);
+  --state-no-rule: rgba(242, 118, 107, 0.4);
 
   --doc: #f5f4f0;
   --doc-fg: #16161a;
@@ -39,9 +47,9 @@
   --doc-band: #eae8e1;
   --doc-money: #8a6410;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-full: 999px;
   --radius-doc: 3px;
 
@@ -49,15 +57,20 @@
   --lift-2-shadow: 0 0 0 1px var(--rule-2), inset 0 1px 0 rgba(255, 255, 255, 0.06),
     0 18px 40px -24px rgba(0, 0, 0, 0.9);
   --lift-3-shadow: 0 0 0 1px var(--rule-2), inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 40px 80px -30px rgba(0, 0, 0, 0.95);
+    0 40px 80px -30px rgba(0, 0, 0, 0.95), 0 24px 60px -40px rgba(124, 106, 247, 0.35);
+
+  /* The two fixed light sources (17, section 4). Stage pages double them. */
+  --light-violet: rgba(124, 106, 247, 0.1);
+  --light-gold: rgba(232, 184, 76, 0.05);
 
   --ease-stage: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-press: 150ms;
-  --dur-move: 400ms;
+  --dur-move: 320ms;
   --dur-travel: 900ms;
 
   --layer-sticky: 10;
   --layer-fly: 20;
+  --layer-grain: 30;
   --layer-scrim: 40;
   --layer-sheet: 50;
   --layer-dialog: 60;
@@ -77,44 +90,58 @@
     background: var(--surface-0);
     color: var(--fg-1);
     font-family: 'Mona Sans Variable', system-ui, sans-serif;
-    font-size: 16px;
-    line-height: 24px;
+    font-size: 14px;
+    line-height: 20px;
     font-weight: 420;
+    font-variant-numeric: lining-nums;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
+  ::selection {
+    background: rgba(124, 106, 247, 0.4);
+    color: #fff;
+  }
+  /* Thin scrollbars that sit on black. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-2) transparent;
+  }
 }
 
 @layer utilities {
-  /* Figures: slightly condensed, tabular lining digits (07-design.md section 3). */
-  /* The bundled Mona Sans draws its tabular zero slashed, and has no feature that changes it: of zero,
-     salt, ss01 to ss20 and cv01 to cv12, none alters the tabular digits (checked by rendering, 5.3.1). */
+  /* Figures: condensed, proportional lining digits. No tabular-nums anywhere: the bundled tabular
+     zero is slashed and no feature removes it. Columns of amounts are right-aligned instead. */
   .figure {
-    font-stretch: 88%;
-    font-variant-numeric: tabular-nums lining-nums;
+    font-stretch: 87%;
+    font-variant-numeric: lining-nums;
   }
+  /* Kept for the pages that use it: now proportional lining figures, like everything else. */
   .tabular {
-    font-variant-numeric: tabular-nums lining-nums;
+    font-variant-numeric: lining-nums;
   }
   .display-wide {
-    font-stretch: 110%;
+    font-stretch: 112%;
   }
 }
 
-/* Elevation as classes: the ring colour is a variable so Surface can raise or select it. */
+/* Elevation as classes: the ring colour is a variable so Surface can raise or select it. A faint
+   sheet of light falls from the top edge of every panel. */
 @layer components {
   .lift-1 {
     background-color: var(--surface-1);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0) 96px);
     box-shadow:
       0 0 0 1px var(--lift-ring, var(--rule-1)),
       inset 0 1px 0 rgba(255, 255, 255, 0.04);
   }
   .lift-2 {
     background-color: var(--surface-2);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0) 96px);
     box-shadow:
       0 0 0 1px var(--lift-ring, var(--rule-2)),
       inset 0 1px 0 rgba(255, 255, 255, 0.06),
@@ -122,16 +149,17 @@
   }
   .lift-3 {
     background-color: var(--surface-2);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 120px);
     box-shadow:
       0 0 0 1px var(--lift-ring, var(--rule-2)),
       inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      0 40px 80px -30px rgba(0, 0, 0, 0.95);
+      0 40px 80px -30px rgba(0, 0, 0, 0.95),
+      0 24px 60px -40px rgba(124, 106, 247, 0.35);
   }
 }
 
-/* Every control can be hit in a 44 x 44 px area (07-design.md section 5) whatever its drawn size:
-   an invisible box centred on the control takes the pointer. In the components layer, so a
-   positioning utility on the control still wins. */
+/* Every control can be hit in a 44 x 44 px area whatever its drawn size: an invisible box centred
+   on the control takes the pointer. In the components layer, so a positioning utility still wins. */
 @layer components {
   .hit-44 {
     position: relative;
@@ -155,14 +183,292 @@
   }
 }
 
-/* Motion: one easing, three durations; opacity and transform only (07-design.md section 5). */
+/* Controls (17, section 3). In the components layer: a utility passed in className still wins. */
+@layer components {
+  /* Button fills. Sizes and radius are set by the component. */
+  .btn-ink {
+    color: #000;
+    background-color: var(--fg-1);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+      0 1px 2px rgba(0, 0, 0, 0.8),
+      0 6px 18px -8px rgba(244, 243, 247, 0.22);
+  }
+  .btn-ink:hover {
+    background-color: #fff;
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+      0 1px 2px rgba(0, 0, 0, 0.8),
+      0 8px 22px -8px rgba(244, 243, 247, 0.4);
+  }
+  .btn-ghost {
+    color: var(--fg-1);
+    background-color: var(--tint-1);
+    box-shadow:
+      inset 0 0 0 1px var(--rule-2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .btn-ghost:hover {
+    background-color: var(--tint-2);
+    box-shadow:
+      inset 0 0 0 1px var(--rule-3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .btn-quiet {
+    color: var(--fg-2);
+    background-color: transparent;
+  }
+  .btn-quiet:hover {
+    color: var(--fg-1);
+    background-color: var(--tint-2);
+  }
+  .btn-danger {
+    color: var(--state-no);
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--state-no-rule);
+  }
+  .btn-danger:hover {
+    background-color: var(--state-no-wash);
+    box-shadow: inset 0 0 0 1px var(--state-no);
+  }
+  .btn-ink:disabled,
+  .btn-ghost:disabled,
+  .btn-quiet:disabled,
+  .btn-danger:disabled {
+    color: var(--fg-4);
+    background-color: var(--tint-1);
+    background-image: none;
+    box-shadow: inset 0 0 0 1px var(--rule-1);
+    pointer-events: none;
+  }
+  .btn-quiet:disabled {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  /* A single-line input, select or the text area: fill surface-2, ring rule-2, violet ring and halo on focus. */
+  .field {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-md);
+    border: 0;
+    background-color: var(--surface-2);
+    color: var(--fg-1);
+    font: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    outline: none;
+    box-shadow:
+      inset 0 0 0 1px var(--rule-2),
+      inset 0 1px 2px rgba(0, 0, 0, 0.35);
+    transition:
+      box-shadow var(--dur-press) var(--ease-stage),
+      background-color var(--dur-press) var(--ease-stage);
+  }
+  .field::placeholder {
+    color: var(--fg-3);
+  }
+  .field:hover {
+    box-shadow:
+      inset 0 0 0 1px var(--rule-3),
+      inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+  .field:focus,
+  .field:focus-within {
+    outline: none;
+    box-shadow:
+      inset 0 0 0 1px var(--match-rule),
+      0 0 0 3px var(--match-wash);
+  }
+  .field:disabled {
+    color: var(--fg-4);
+    cursor: not-allowed;
+    box-shadow: inset 0 0 0 1px var(--rule-1);
+  }
+  .field[aria-invalid='true'] {
+    box-shadow: inset 0 0 0 1px var(--state-no);
+  }
+  /* The same look for a multi-line field. */
+  .field-area {
+    height: auto;
+    padding: 10px 12px;
+  }
+
+  /* The top bar: translucent black with blur, hairline below. */
+  .topbar {
+    background-color: rgba(0, 0, 0, 0.72);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: inset 0 -1px 0 var(--rule-1);
+  }
+
+  /* A segmented control's track and its sliding thumb (Segmented, the top-bar navigation). */
+  .seg-track {
+    background-color: var(--tint-1);
+    box-shadow: inset 0 0 0 1px var(--rule-1);
+  }
+  .seg-thumb {
+    background-color: var(--surface-3);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 100%);
+    box-shadow:
+      inset 0 0 0 1px var(--rule-2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Texture (17, section 4)
+   --------------------------------------------------------------------------------------------- */
+
+/* Grain: one fixed layer over the page, under the scrim. Pointer-transparent. White specks of
+   feTurbulence noise at 4.5%. Not blended as an overlay: on true black an overlay shows nothing. */
+.tex-grain {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-grain);
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.4 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+/* Light: two fixed radial sources behind the content. Each is its own box so the stage drift is a
+   transform. Put one <div class="tex-light"> behind the page; data-register="stage" doubles it. */
+.tex-light {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tex-light::before,
+.tex-light::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+.tex-light::before {
+  left: -700px;
+  top: -700px;
+  width: 1400px;
+  height: 1400px;
+  background: radial-gradient(closest-side, var(--light-violet), transparent);
+}
+.tex-light::after {
+  right: -600px;
+  top: -600px;
+  width: 1200px;
+  height: 1200px;
+  background: radial-gradient(closest-side, var(--light-gold), transparent);
+}
+.tex-light[data-register='stage'] {
+  --light-violet: rgba(124, 106, 247, 0.2);
+  --light-gold: rgba(232, 184, 76, 0.1);
+}
+.tex-light[data-register='stage']::before {
+  animation: ui-drift-a 40s ease-in-out infinite;
+}
+.tex-light[data-register='stage']::after {
+  animation: ui-drift-b 40s ease-in-out infinite;
+}
+@keyframes ui-drift-a {
+  50% {
+    transform: translate(90px, 50px) scale(1.08);
+  }
+}
+@keyframes ui-drift-b {
+  50% {
+    transform: translate(-80px, 60px) scale(1.1);
+  }
+}
+
+/* Dot grid for stage pages: 1 px dots on a 24 px pitch, fading out before the edges. */
+.tex-dots {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle at 1px 1px, var(--rule-2) 1px, transparent 1.5px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 32%, #000 12%, transparent 72%);
+  mask-image: radial-gradient(ellipse 62% 58% at 50% 32%, #000 12%, transparent 72%);
+}
+
+/* A section divider that fades out at both ends. Use on an <hr> or an empty div. */
+.rule-fade {
+  height: 1px;
+  border: 0;
+  margin: 0;
+  flex: none;
+  background: linear-gradient(90deg, transparent, var(--rule-2) 18%, var(--rule-2) 82%, transparent);
+}
+/* The same, starting solid at the left: for an overline that carries its own rule. */
+.rule-fade-right {
+  height: 1px;
+  border: 0;
+  margin: 0;
+  background: linear-gradient(90deg, var(--rule-2), transparent);
+}
+
+/* Pointer light: a soft wash and a lit edge that follow the pointer. usePointerLight() sets
+   --px and --py; one pseudo-element draws both (the edge at full strength, the inside at 12%). */
+.light-card {
+  position: relative;
+  --px: 50%;
+  --py: 0%;
+}
+.light-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms var(--ease-stage);
+  background: radial-gradient(260px circle at var(--px) var(--py), rgba(255, 255, 255, 0.55), transparent 72%);
+  -webkit-mask:
+    linear-gradient(rgba(0, 0, 0, 0.88) 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(rgba(0, 0, 0, 0.88) 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.light-card:hover::after,
+.light-card:focus-visible::after,
+.light-card:focus-within::after {
+  opacity: 1;
+}
+
+/* An arrow or chevron that moves 2 px when its row, card or button is hovered. */
+.nudge {
+  transition: translate var(--dur-press) var(--ease-stage);
+}
+.group:hover .nudge,
+.group:focus-visible .nudge,
+a:hover > .nudge,
+button:hover > .nudge {
+  translate: 2px 0;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Motion (17, section 5). One vocabulary; transform and opacity only. Entrances use the
+   translate and scale properties, so an element's own transform utilities keep working, and they
+   never fill forwards (a kept transform would trap fixed descendants).
+   --------------------------------------------------------------------------------------------- */
+
 @keyframes ui-pulse {
   0%,
   100% {
     opacity: 1;
   }
   50% {
-    opacity: 0.6;
+    opacity: 0.45;
   }
 }
 @keyframes ui-fade-in {
@@ -178,23 +484,24 @@
 @keyframes ui-rise-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    translate: 0 8px;
   }
 }
 @keyframes ui-sink-out {
   to {
     opacity: 0;
-    transform: translateY(8px);
+    translate: 0 8px;
   }
 }
+/* The drawer floats 8 px inside the window, so it travels its width and that margin. */
 @keyframes ui-from-right {
   from {
-    transform: translateX(100%);
+    transform: translateX(calc(100% + 16px));
   }
 }
 @keyframes ui-to-right {
   to {
-    transform: translateX(100%);
+    transform: translateX(calc(100% + 16px));
   }
 }
 @keyframes ui-from-bottom {
@@ -207,9 +514,98 @@
     transform: translateY(100%);
   }
 }
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.98;
+  }
+}
+@keyframes ui-dialog-out {
+  to {
+    opacity: 0;
+    translate: 0 6px;
+    scale: 0.98;
+  }
+}
+@keyframes ui-settle {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@keyframes ui-settle-solid {
+  from {
+    translate: 0 6px;
+  }
+}
+@keyframes ui-pop {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+@keyframes ui-route {
+  from {
+    opacity: 0.6;
+    translate: 0 8px;
+  }
+}
+@keyframes ui-row-in {
+  0%,
+  36% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ui-meter {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes ui-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes ui-sheen-band {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@keyframes ui-sheen-copy {
+  from {
+    transform: translateX(40%);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes ui-sign {
+  from {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(320%) skewX(-18deg);
+  }
+}
+@keyframes ui-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
 
+/* First-pass names, kept. */
 .anim-pulse {
-  animation: ui-pulse 900ms ease-in-out infinite;
+  animation: ui-pulse 1100ms ease-in-out infinite;
 }
 .anim-pulse-twice {
   animation: ui-pulse 900ms ease-in-out 2;
@@ -221,32 +617,201 @@
   animation: ui-fade-out var(--dur-press) var(--ease-stage) both;
 }
 .anim-rise-in {
-  animation: ui-rise-in var(--dur-move) var(--ease-stage);
+  animation: ui-rise-in 220ms var(--ease-stage) backwards;
 }
 .anim-sink-out {
-  animation: ui-sink-out var(--dur-move) var(--ease-stage) both;
+  animation: ui-sink-out 220ms var(--ease-stage) both;
+}
+
+/* settle: the children of a page or list ease into place in order (40 ms apart, 8 steps at most).
+   Put the class on the parent. data-solid: transform only, for content that replaces a skeleton. */
+.settle > * {
+  animation: ui-settle 320ms var(--ease-stage) backwards;
+  animation-delay: calc(min(var(--i, 0), 7) * 40ms);
+}
+.settle[data-solid] > * {
+  animation-name: ui-settle-solid;
+}
+.settle > :nth-child(2) {
+  --i: 1;
+}
+.settle > :nth-child(3) {
+  --i: 2;
+}
+.settle > :nth-child(4) {
+  --i: 3;
+}
+.settle > :nth-child(5) {
+  --i: 4;
+}
+.settle > :nth-child(6) {
+  --i: 5;
+}
+.settle > :nth-child(7) {
+  --i: 6;
+}
+.settle > :nth-child(n + 8) {
+  --i: 7;
+}
+/* One settling element on its own; set its place with style="--i: 3". */
+.settle-item {
+  animation: ui-settle 320ms var(--ease-stage) backwards;
+  animation-delay: calc(min(var(--i, 0), 7) * 40ms);
+}
+
+/* rise: something new on a page that was already there. */
+.rise {
+  animation: ui-rise-in 220ms var(--ease-stage) backwards;
+}
+/* pop: pills, badges, a tick. */
+.pop {
+  animation: ui-pop 180ms var(--ease-stage) backwards;
+}
+/* route: the incoming page. On <main>, set by PageShell. */
+.route-in {
+  animation: ui-route 220ms var(--ease-stage) backwards;
+}
+
+/* row-in: a row that arrived or changed while you watched. A violet wash held 500 ms, then gone in 900 ms. */
+.row-in {
+  position: relative;
+}
+.row-in::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--match-wash);
+  animation: ui-row-in 1400ms cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+
+/* press: every button and clickable card gives under the pointer. Also carries the hover transitions. */
+.press {
+  transition:
+    scale var(--dur-press) var(--ease-stage),
+    background-color var(--dur-press) var(--ease-stage),
+    border-color var(--dur-press) var(--ease-stage),
+    color var(--dur-press) var(--ease-stage),
+    box-shadow var(--dur-press) var(--ease-stage),
+    opacity var(--dur-press) var(--ease-stage);
+}
+.press:active {
+  scale: 0.97;
+  transition-duration: 75ms;
+}
+
+/* meter: a track and its fill. The Meter component sets --meter (0 to 1). */
+.meter {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--rule-2);
+}
+.meter-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform: translateX(calc((var(--meter, 0) - 1) * 100%));
+  transition: transform 700ms var(--ease-stage);
+  animation: ui-meter 700ms var(--ease-stage) 120ms backwards;
+}
+
+/* shimmer: the skeleton fill. A low-contrast band crosses every 2.8 s. */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.055);
+}
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07) 50%, transparent);
+  animation: ui-shimmer 2.8s linear infinite;
+}
+
+/* sheen: words that describe work in progress. Structure from the Sheen component: a band slides
+   across while a bright copy of the text slides back by the same amount, so the copy stays put
+   and only the lit part shows. */
+.sheen {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--fg-3);
+}
+.sheen-band {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 40%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 50%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 50%, transparent);
+  animation: ui-sheen-band 1.8s linear infinite;
+}
+.sheen-copy {
+  display: block;
+  width: 250%;
+  color: var(--fg-1);
+  animation: ui-sheen-copy 1.8s linear infinite;
+}
+
+/* sign: the moment an offer is accepted. An empty overlay inside a `relative` row; a gold band
+   crosses it once. Pair with <SignTick>. */
+.sign {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.sign::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, rgba(232, 184, 76, 0.28) 50%, transparent);
+  animation: ui-sign 900ms cubic-bezier(0.4, 0, 0.2, 1) 80ms both;
+}
+/* The tick that draws itself: an svg path with pathLength="1". */
+.tick-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ui-draw 380ms var(--ease-stage) 160ms forwards;
 }
 
 /* Scrim, Sheet and Dialog: Radix keeps the node mounted until the exit animation ends. */
+[data-ui='scrim'] {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
 [data-ui='scrim'][data-state='open'] {
   animation: ui-fade-in var(--dur-move) var(--ease-stage);
 }
 [data-ui='scrim'][data-state='closed'] {
-  animation: ui-fade-out var(--dur-move) var(--ease-stage) both;
+  animation: ui-fade-out 200ms var(--ease-stage) both;
 }
 /* Enter animations do not fill forwards: a filling transform would make the panel the containing
    block of fixed descendants (the printed Paper). */
 [data-ui='dialog'][data-state='open'] {
-  animation: ui-rise-in var(--dur-move) var(--ease-stage);
+  animation: ui-dialog-in 260ms var(--ease-stage);
 }
 [data-ui='dialog'][data-state='closed'] {
-  animation: ui-sink-out var(--dur-move) var(--ease-stage) both;
+  animation: ui-dialog-out 180ms var(--ease-stage) both;
 }
 [data-ui='sheet'][data-state='open'] {
   animation: ui-from-bottom var(--dur-move) var(--ease-stage);
 }
 [data-ui='sheet'][data-state='closed'] {
-  animation: ui-to-bottom var(--dur-move) var(--ease-stage) both;
+  animation: ui-to-bottom 240ms var(--ease-stage) both;
 }
 @media (min-width: 560px) {
   [data-ui='sheet'][data-side='right'][data-state='open'] {
@@ -338,13 +903,43 @@
   }
 }
 
-/* Reduced motion: no travel, no pulse; everything cross-fades in dur-press. */
+/* Reduced motion: instant, no delays, nothing loops. Sheet and Dialog cross-fade in dur-press. */
 @media (prefers-reduced-motion: reduce) {
   .anim-pulse,
-  .anim-pulse-twice {
+  .anim-pulse-twice,
+  .anim-rise-in,
+  .settle > *,
+  .settle-item,
+  .rise,
+  .pop,
+  .route-in,
+  .meter-fill,
+  .shimmer::after,
+  .tick-draw,
+  .tex-light[data-register='stage']::before,
+  .tex-light[data-register='stage']::after {
     animation: none;
   }
-  .anim-rise-in,
+  .tick-draw {
+    stroke-dashoffset: 0;
+  }
+  .row-in::before,
+  .sign::before,
+  .sheen-band {
+    display: none;
+  }
+  .sheen {
+    color: var(--fg-2);
+  }
+  .meter-fill,
+  .press,
+  .nudge,
+  .light-card::after {
+    transition: none;
+  }
+  .press:active {
+    scale: none;
+  }
   [data-ui='scrim'][data-state='open'],
   [data-ui='dialog'][data-state='open'],
   [data-ui='sheet'][data-state='open'],

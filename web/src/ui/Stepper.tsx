@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { figureCh } from './CountUp';
 import { Money } from './Money';
 import { readEntry, showValue, type StepperRange } from './stepper-parse';
 
@@ -78,14 +79,13 @@ export function Stepper({ value, onChange, unit = 'eur', step, min, max, anchorC
   // The track spans the anchor plus or minus half of it (at least four steps), so the tick sits in the middle.
   const reach = anchored ? Math.max(anchorCents / 2, 4 * s) : 1;
   const at = anchored ? Math.min(1, Math.max(0, (value - (anchorCents - reach)) / (2 * reach))) : 0;
-  const btn =
-    'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-rule-3 text-fg-1 hover:bg-surface-2 disabled:border-transparent disabled:bg-surface-3 disabled:text-fg-4';
+  const btn = 'hit-44 press btn-ghost inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md';
 
   return (
     <div className={cn('inline-flex flex-col gap-1', disabled && 'text-fg-4', className)} data-invalid={invalid || undefined}>
-      <div className="inline-flex items-center gap-3">
+      <div className="inline-flex items-center gap-2">
         <button type="button" aria-label={`Decrease ${label}`} disabled={disabled || value <= lo} onClick={() => moveTo(value - s)} className={btn}>
-          <Minus aria-hidden="true" size={18} />
+          <Minus aria-hidden="true" size={15} />
         </button>
         <span className={cn('figure inline-flex items-baseline', disabled ? 'text-fg-4' : 'text-fg-1', eur ? 'text-figure-lg' : 'text-figure-md')}>
           {eur ? <span aria-hidden="true">{'€'}</span> : null}
@@ -118,27 +118,30 @@ export function Stepper({ value, onChange, unit = 'eur', step, min, max, anchorC
             onKeyDown={onKeyDown}
             size={Math.max(2, text.length)}
             className={cn(
-              'figure rounded-sm border bg-transparent px-0 text-center text-inherit outline-offset-2',
-              invalid ? 'border-state-no' : 'border-transparent hover:border-rule-3 focus:border-rule-3',
+              'figure rounded-sm border bg-transparent px-0 text-center text-inherit outline-offset-2 transition-colors duration-press ease-stage',
+              invalid ? 'border-state-no' : 'border-transparent hover:border-rule-2 hover:bg-tint-1 focus:border-rule-3',
             )}
-            style={{ font: 'inherit', letterSpacing: 'inherit', width: `${Math.max(2, text.length) + 0.6}ch` }}
+            style={{ font: 'inherit', letterSpacing: 'inherit', width: `${Math.max(1.4, figureCh(text)) + 0.5}ch` }}
           />
         </span>
         <button type="button" aria-label={`Increase ${label}`} disabled={disabled || value >= hi} onClick={() => moveTo(value + s)} className={btn}>
-          <Plus aria-hidden="true" size={18} />
+          <Plus aria-hidden="true" size={15} />
         </button>
       </div>
       {anchored ? (
-        <div aria-hidden="true" className="relative mt-1 h-9 w-full min-w-[200px]">
-          <span className="absolute inset-x-0 top-1 h-px bg-rule-2" />
+        <div aria-hidden="true" className="relative mt-1.5 h-8 w-full min-w-[180px] overflow-hidden">
+          <span className="absolute inset-x-1 top-[3px] h-[2px] rounded-full bg-rule-2" />
           <span className="absolute top-0 h-2 w-px bg-fg-3" style={{ left: '50%' }} />
-          <span className="absolute top-3 -translate-x-1/2 text-label text-fg-3" style={{ left: '50%' }}>
+          <span className="absolute top-3 -translate-x-1/2 text-[11px] font-[480] leading-4 text-fg-3" style={{ left: '50%' }}>
             anchor
           </span>
-          <span className="absolute top-0 h-2 w-2 -translate-x-1/2 rounded-full bg-fg-1" style={{ left: `${at * 100}%` }} />
+          {/* The dot rides a full-width rail that is moved by a transform, so a step slides instead of jumping. */}
+          <span className="absolute inset-x-1 top-0 h-2 transition-transform duration-move ease-stage" style={{ transform: `translateX(${at * 100}%)` }}>
+            <span className="absolute left-0 top-0 h-2 w-2 -translate-x-1/2 rounded-full bg-fg-1" />
+          </span>
         </div>
       ) : null}
-      {hint ? <span className="text-label text-fg-3">{hint}</span> : null}
+      {hint ? <span className="text-[12px] font-[480] leading-4 text-fg-3">{hint}</span> : null}
       {limited ? (
         <span id={hintId} role="status" className="inline-flex items-baseline gap-1 text-label text-fg-2">
           {limited === 'max' ? (eur ? 'The highest amount here is' : 'The highest number here is') : eur ? 'The lowest amount here is' : 'The lowest number here is'}

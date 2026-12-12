@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { ArrowLeftRight, ArrowUpRight, Check, Eye, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
@@ -9,6 +10,7 @@ export interface StatusPillProps {
   viewer: 'manager' | 'brand';
   /** A violet dot and the word "Live" before the status word. */
   live?: boolean;
+  /** 20 px or 24 px high, 12 px text. */
   size?: 'sm' | 'md';
   className?: string;
 }
@@ -25,10 +27,10 @@ const words: Record<Status, { brand: string; manager: string }> = {
 
 const looks: Record<Status, string> = {
   sent: 'text-fg-2 border-rule-2',
-  viewed: 'text-fg-2 bg-surface-3',
+  viewed: 'text-fg-2 bg-tint-2 border-rule-1',
   countered: 'text-black bg-fg-1',
-  accepted: 'text-state-ok bg-state-ok-wash',
-  declined: 'text-state-no bg-state-no-wash',
+  accepted: 'text-state-ok bg-state-ok-wash border-state-ok-rule',
+  declined: 'text-state-no bg-state-no-wash border-state-no-rule',
 };
 
 const glyphs = { sent: ArrowUpRight, viewed: Eye, countered: ArrowLeftRight, accepted: Check, declined: X } as const;
@@ -39,26 +41,34 @@ export function StatusPill({ status, awaiting, viewer, live = false, size = 'md'
   const turn =
     awaiting === null ? null : awaiting === viewer ? 'Waiting for you' : awaiting === 'manager' ? 'Waiting for the manager' : 'Waiting for the brand';
   const full = turn ? `${word} · ${turn}` : word;
+  // A status that changes while the pill is on screen pops in; the first one is simply there.
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+  }, []);
   return (
     <span
+      key={status}
       data-status={status}
       title={size === 'sm' && turn ? full : undefined}
       className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent transition-colors duration-press ease-stage',
-        size === 'sm' ? 'h-6 px-2.5 text-label' : 'h-8 px-3 text-body',
+        'inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-transparent text-[12px] font-[520] leading-4 transition-colors duration-press ease-stage',
+        size === 'sm' ? 'h-5 px-2' : 'h-6 px-2.5',
         looks[status],
+        mounted.current && 'pop',
         className,
       )}
     >
       {live ? (
-        <span className={cn('inline-flex items-center gap-1.5', status === 'countered' ? 'text-black' : 'text-match-fg')}>
-          <span
-            aria-hidden="true"
-            className="anim-pulse-twice h-1.5 w-1.5 rounded-full bg-match" />
+        <span className={cn('inline-flex items-center gap-1.5 pr-0.5', status === 'countered' ? 'text-black' : 'text-match-fg')}>
+          <span aria-hidden="true" className="relative inline-flex h-1.5 w-1.5">
+            <span className="anim-pulse-twice absolute -inset-[3px] rounded-full bg-match-wash" />
+            <span className="relative h-1.5 w-1.5 rounded-full bg-match" />
+          </span>
           Live
         </span>
       ) : null}
-      <Glyph aria-hidden="true" size={size === 'sm' ? 14 : 16} />
+      <Glyph aria-hidden="true" size={12} strokeWidth={2.2} />
       <span>{size === 'sm' ? word : full}</span>
     </span>
   );

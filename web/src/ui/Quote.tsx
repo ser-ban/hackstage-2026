@@ -14,7 +14,9 @@ export interface QuoteProps {
 /** The brief quote block. The brand's text, never model text. */
 export function Quote({ children, attribution, clamp = 4, className }: QuoteProps) {
   return (
-    <figure className={cn('m-0 self-start border-l-2 border-rule-3 pl-4', className)}>
+    <figure className={cn('relative m-0 self-start pl-3.5', className)}>
+      {/* The rule on the left fades out towards the foot of the quote. */}
+      <span aria-hidden="true" className="absolute inset-y-0.5 left-0 w-[2px] rounded-full bg-gradient-to-b from-rule-3 via-rule-3 to-rule-1" />
       <blockquote
         className="m-0 text-body-lg text-fg-1"
         title={typeof children === 'string' ? children : undefined}
@@ -26,7 +28,7 @@ export function Quote({ children, attribution, clamp = 4, className }: QuoteProp
       >
         {children}
       </blockquote>
-      {attribution ? <figcaption className="mt-1 text-label text-fg-3">{attribution}</figcaption> : null}
+      {attribution ? <figcaption className="mt-1.5 text-label text-fg-3">{attribution}</figcaption> : null}
     </figure>
   );
 }

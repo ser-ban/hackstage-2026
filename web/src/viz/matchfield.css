@@ -128,7 +128,8 @@
   line-height: 24px;
   font-weight: 420;
   color: var(--fg-2);
-  font-variant-numeric: tabular-nums lining-nums;
+  /* Proportional lining figures: the tabular zero of this typeface is slashed (docs/17-design-v2.md section 2). */
+  font-variant-numeric: lining-nums;
 }
 @media (prefers-reduced-motion: reduce) {
   .mf-core[data-thinking='true'] .mf-core-dot,
