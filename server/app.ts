@@ -70,7 +70,9 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   });
   // Likeness and consent. What is on file comes from data/media/: the face references, and the
   // saved clips that were made with a voice cloned from a sample (off with the saved runs).
-  const faces = new FaceReferences(options.preview?.faces === false ? null : dataDir);
+  // One set of face references for the whole app: the ones of the repository, and the portraits
+  // made on demand for fictional creators, kept under DATA_DIR when there is one.
+  const faces = new FaceReferences(options.preview?.faces === false ? null : dataDir, options.persistDir ? path.join(options.persistDir, "people") : null);
   const withVoice = voiceCreators(new SavedClips((options.committedCache ?? true) ? dataDir : null).clonedVoiceKeys(), seedOffers);
   const likeness = new LikenessStore(dataset, loadLikenessSeed(dataDir), {
     persistDir: options.persistDir,
@@ -142,7 +144,7 @@ export async function buildApp(options: AppOptions = {}): Promise<FastifyInstanc
   registerBriefRoutes(app, ctx);
   registerCreatorRoutes(app, ctx);
   registerOfferRoutes(app, ctx);
-  registerContentRoutes(app, ctx, { dataDir, savedRuns: options.committedCache, env, persistDir: options.persistDir, preview: options.preview });
+  registerContentRoutes(app, ctx, { dataDir, savedRuns: options.committedCache, env, persistDir: options.persistDir, preview: options.preview, faces });
   registerStudioRosterRoutes(app, ctx);
   registerLikenessRoutes(app, ctx);
   registerSongRoutes(app, ctx, { persistDir: options.persistDir });

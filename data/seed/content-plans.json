@@ -1,0 +1,16 @@
+[
+  {"offerId": "off_seed_zmeu_stefan", "conceptId": "k3"},
+  {"offerId": "off_seed_zmeu_kaiser", "conceptId": "k2"},
+  {"offerId": "off_seed_zmeu_matei", "conceptId": "k1"},
+  {"offerId": "off_seed_zmeu_radu", "conceptId": "k1"},
+  {"offerId": "off_seed_brumela_maria", "conceptId": "k2"},
+  {"offerId": "off_seed_brumela_stefania", "conceptId": "k2"},
+  {"offerId": "off_seed_brumela_lucian", "conceptId": "k2"},
+  {"offerId": "off_seed_fuguta_radu", "conceptId": "k1"},
+  {"offerId": "off_seed_fuguta_maria", "conceptId": "k3"},
+  {"offerId": "off_seed_fuguta_cristina", "conceptId": "k3"},
+  {"offerId": "off_seed_fuguta_mirabela", "conceptId": "k1"},
+  {"offerId": "off_seed_larma_vlad", "conceptId": "k1"},
+  {"offerId": "off_seed_larma_rares", "conceptId": "k1"},
+  {"offerId": "off_seed_miau_gabriel", "conceptId": "k2"}
+]

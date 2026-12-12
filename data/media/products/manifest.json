@@ -5,6 +5,30 @@
       "file": "zmeu-energy.jpg",
       "description": "a tall slim matte black 500 ml drink can with the word ZMEU in plain white capitals and one thin violet ring around it",
       "madeWith": "Generated with the OpenAI image API for the example brand. In the product the brand uploads this photo."
+    },
+    {
+      "brand": "Brumela",
+      "file": "brumela.jpg",
+      "description": "a small amber glass dropper bottle of face serum with a white dropper top and a plain cream label with one small orange dot",
+      "madeWith": "Generated with the OpenAI image API for the example brand. In the product the brand uploads this photo."
+    },
+    {
+      "brand": "Fuguța",
+      "file": "fuguta.jpg",
+      "description": "a brown kraft paper delivery bag with twisted paper handles and one round green sticker with a white winged-shoe icon on its front",
+      "madeWith": "Generated with the OpenAI image API for the example brand. In the product the brand uploads this photo."
+    },
+    {
+      "brand": "Miau Bun",
+      "file": "miau-bun.jpg",
+      "description": "a matte teal stand-up pouch of dry cat food with the word MIAU in plain white capitals and a white outline of a cat's head",
+      "madeWith": "Generated with the OpenAI image API for the example brand. In the product the brand uploads this photo."
+    },
+    {
+      "brand": "Larma Fest",
+      "file": "larma-fest.jpg",
+      "description": "a woven fabric festival wristband with coral and teal stripes and a small black plastic clasp",
+      "madeWith": "Generated with the OpenAI image API for the example brand. In the product the brand uploads this photo."
     }
   ]
 }

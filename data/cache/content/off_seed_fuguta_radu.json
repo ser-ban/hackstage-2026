@@ -1,0 +1,82 @@
+{
+  "key": "off_seed_fuguta_radu",
+  "promptVersion": "2026-12-12.c6",
+  "inputHash": "c94921dd2cbd77928700fa99ecd08ec1",
+  "savedAt": "2026-12-12T17:41:41.609Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "pov",
+      "title": "Comanda de seară",
+      "hook": "Radu Feraru deschide ușa și ia punga de pe prag.",
+      "beats": [
+        "Mâna lui Radu Feraru deschide ușa apartamentului",
+        "Ridică punga de hârtie de pe prag",
+        "O aduce înăuntru și îi desface gura"
+      ],
+      "onScreenText": [
+        "cina s-a rezolvat",
+        "pauză de foame"
+      ],
+      "caption": "Când mă prinde foamea între planuri, mă bucur că am o variantă simplă. #Fuguta #ad",
+      "sound": "lo-fi lent, beat cald, sunet discret de ambalaj",
+      "whyItFits": "Radu Feraru vorbește despre street food din Iași și testează mâncarea; aici își filmează comanda de seară.",
+      "voiceover": [
+        "Am uitat să-mi fac planul de cină.",
+        "Am comandat prin Fuguța, fix cât să-mi potolesc foamea.",
+        "Acum pot să mă întorc la ce făceam."
+      ],
+      "previewable": true
+    },
+    {
+      "id": "k2",
+      "format": "day_in_life",
+      "title": "Prânz între drumuri",
+      "hook": "Radu Feraru se filmează alegând prânzul pe telefon.",
+      "beats": [
+        "Radu Feraru răsfoiește opțiunile pe telefon, în mers",
+        "Se așază la masă și deschide pachetul primit",
+        "Gustă, apoi notează impresia în telefon"
+      ],
+      "onScreenText": [
+        "prânz fără plan",
+        "ce-aș alege azi"
+      ],
+      "caption": "Azi am ales din mers și mi-am păstrat pauza pentru mâncare. #Fuguta #ad",
+      "sound": "indie pop lejer, tempo mediu, ritm luminos",
+      "whyItFits": "Bio-ul lui Radu Feraru spune că testează street food din Iași, iar postările lui sunt despre mâncare și ieșiri.",
+      "voiceover": [
+        "Mi-am zis că azi nu mai improvizez prânzul.",
+        "Cu Fuguța, aleg ceva bun fără să-mi întrerup ziua.",
+        "Tu ce-ai comanda acum?"
+      ],
+      "previewable": false
+    },
+    {
+      "id": "k3",
+      "format": "get_ready",
+      "title": "Cină după o zi plină",
+      "hook": "Radu Feraru își lasă geaca și verifică telefonul.",
+      "beats": [
+        "Radu Feraru își schimbă tricoul înainte să se așeze la masă",
+        "Își pune mâncarea în farfurie și gustă prima îmbucătură",
+        "Se sprijină de blat și zâmbește după gust"
+      ],
+      "onScreenText": [
+        "am uitat de cină",
+        "seara mea, înapoi"
+      ],
+      "caption": "Recunosc, uneori îmi amintesc de cină abia când mi-e foame. #Fuguta #ad",
+      "sound": "r&b domol, tempo lent, atmosferă relaxată",
+      "whyItFits": "Radu Feraru are nișe de food și lifestyle, iar descrierea lui despre shaorma de la 11 noaptea arată că filmează mese târzii.",
+      "voiceover": [
+        "Sunt genul care uită că trebuie să mănânce.",
+        "Mi-am luat cina prin Fuguța și gata, seara e a mea.",
+        "Fără negocieri cu frigiderul."
+      ],
+      "previewable": false
+    }
+  ],
+  "note": "The hook, beats of k1 were edited by hand to describe what the saved clip shows. Its spoken lines, on-screen texts and caption are the model's."
+}

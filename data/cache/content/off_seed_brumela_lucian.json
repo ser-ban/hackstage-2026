@@ -1,0 +1,81 @@
+{
+  "key": "off_seed_brumela_lucian",
+  "promptVersion": "2026-12-12.c6",
+  "inputHash": "d34596deebbbfeaad0bb7c7146760b57",
+  "savedAt": "2026-12-12T18:19:55.526Z",
+  "source": "ai",
+  "concepts": [
+    {
+      "id": "k1",
+      "format": "get_ready",
+      "title": "Serum before the scent",
+      "hook": "Lucian Zamfirescu smooths serum onto his cheek before getting ready.",
+      "beats": [
+        "He checks his face in the mirror",
+        "He applies the serum, then reaches for a fragrance",
+        "He sprays fragrance onto his wrist and gets ready"
+      ],
+      "onScreenText": [
+        "my routine, before perfume",
+        "one step I used to skip"
+      ],
+      "caption": "I’m giving my morning routine one more step before choosing a scent. #Brumela #ad",
+      "sound": "soft r&b, slow tempo, relaxed feel",
+      "whyItFits": "Lucian Zamfirescu reviews fragrances and how they wear, so a serum step before choosing a scent fits his beauty posts.",
+      "voiceover": [
+        "I used to skip this step.",
+        "Brumela fits into my morning before I pick a scent.",
+        "My skin gets its own routine now."
+      ],
+      "previewable": false
+    },
+    {
+      "id": "k2",
+      "format": "product_in_hand",
+      "title": "A routine between reviews",
+      "hook": "Lucian Zamfirescu opens the serum beside his fragrance notes.",
+      "beats": [
+        "His hands turn a fragrance bottle beside handwritten notes",
+        "He opens the serum and applies it to the back of his hand",
+        "He writes a new line in his fragrance notes"
+      ],
+      "onScreenText": [
+        "pov: your routine gets a reset",
+        "a little care before the day"
+      ],
+      "caption": "I’m making skincare part of how I get ready, not an afterthought. #Brumela #ad",
+      "sound": "light electronic, mid tempo, curious feel",
+      "whyItFits": "Lucian Zamfirescu writes about fragrance notes and wear time, so this pairs his review habit with a skincare routine.",
+      "voiceover": [
+        "I thought my morning routine was already full.",
+        "Now I make room for vitamin C before choosing a scent.",
+        "Turns out, I like having a little ritual."
+      ],
+      "previewable": true
+    },
+    {
+      "id": "k3",
+      "format": "day_in_life",
+      "title": "Getting ready for a fragrance review",
+      "hook": "Lucian Zamfirescu applies serum before setting up his fragrance review.",
+      "beats": [
+        "He props his phone up beside a fragrance bottle",
+        "He applies serum, then checks his reflection",
+        "He picks up the bottle and starts his review"
+      ],
+      "onScreenText": [
+        "my pre-review ritual",
+        "I overthink every note"
+      ],
+      "caption": "I’m adding a skincare step to the ritual before I talk fragrance. #Brumela #ad",
+      "sound": "warm acoustic, slow tempo, easy feel",
+      "whyItFits": "Lucian Zamfirescu’s bio focuses on fragrance notes and wear, making a getting-ready routine before a review a natural fit.",
+      "voiceover": [
+        "I overthink every fragrance note.",
+        "Brumela gives my getting-ready routine a skincare step.",
+        "What’s your pre-review ritual?"
+      ],
+      "previewable": false
+    }
+  ]
+}

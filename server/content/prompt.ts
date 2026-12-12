@@ -240,6 +240,8 @@ function dealUser(input: ContentInput): string {
       p.city ? `city: ${p.city}` : "",
       p.bio ? `bio: ${p.bio}` : "",
       ...p.captions.map((caption, i) => `caption ${i + 1}: ${caption}`),
+      // A note on how this creator talks (data/voices.json): the words written in their name follow it.
+      input.persona ? `how they talk (write their spoken lines, on-screen texts and caption in this manner): ${input.persona}` : "",
     ]),
   ].join("\n");
 }
