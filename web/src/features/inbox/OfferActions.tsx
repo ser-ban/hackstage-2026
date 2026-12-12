@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowLeftRight, X } from 'lucide-react';
 import type { Offer, OfferActionRequest } from '@shared/contracts';
 import { allowedActions } from '@shared/offer-machine';
 import { ContentEntry } from '@/app';
 import { cn, useOfferAction } from '@/lib';
-import { Button, Dialog, ErrorState, Stepper, TextArea } from '@/ui';
+import { Button, Dialog, ErrorState, SignTick, Stepper, TextArea } from '@/ui';
 import { declinedBy } from './breakdown';
 import { copy } from './copy';
 
@@ -15,6 +16,9 @@ export interface OfferActionsProps {
   onDraftChange: (cents: number | null) => void;
   /** The counter field's prefill: the suggested counter, or the current price. */
   counterPrefillCents: number;
+  /** The offer was accepted while the viewer watched: a gold band crosses the bar once. */
+  signed?: boolean;
+  /** The bar's own frame (the hairline above it, its fill); not rendered when there is nothing to show. */
   className?: string;
 }
 
@@ -23,10 +27,11 @@ type Decision = Pick<OfferActionRequest, 'type' | 'priceCents' | 'note'>;
 const NOTE_MAX = 280;
 
 /**
- * Accept, Counter and Decline for the manager. Which buttons exist comes from the shared state
- * machine; once none is allowed, the status line takes their place.
+ * The bar at the foot of the offer: Accept, Counter and Decline for the manager. Which buttons
+ * exist comes from the shared state machine; once none is allowed, the status line takes their
+ * place. "Counter" turns the bar into a tray with the amount and an optional note.
  */
-export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillCents, className }: OfferActionsProps) {
+export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillCents, signed = false, className }: OfferActionsProps) {
   const action = useOfferAction();
   const [confirmDecline, setConfirmDecline] = useState(false);
   const [last, setLast] = useState<Decision | null>(null);
@@ -100,11 +105,32 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
           : null;
     if (line === null) return null;
     return (
-      <div className={cn('flex flex-col items-start gap-3', className)}>
-        <p role="status" className="m-0 text-body-lg text-fg-1">
+      <div className={cn('relative flex min-h-[56px] flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3', className)}>
+        {signed ? <span aria-hidden="true" className="sign" /> : null}
+        <span
+          aria-hidden="true"
+          className={cn(
+            'pop inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full',
+            offer.status === 'accepted'
+              ? 'bg-state-ok-wash text-state-ok shadow-[inset_0_0_0_1px_var(--state-ok-rule)]'
+              : offer.status === 'declined'
+                ? 'bg-state-no-wash text-state-no shadow-[inset_0_0_0_1px_var(--state-no-rule)]'
+                : 'bg-tint-2 text-fg-2 shadow-[inset_0_0_0_1px_var(--rule-2)]',
+          )}
+        >
+          {offer.status === 'accepted' ? (
+            <SignTick size={14} />
+          ) : offer.status === 'declined' ? (
+            <X size={13} strokeWidth={2.2} />
+          ) : (
+            <ArrowLeftRight size={12} strokeWidth={2.2} />
+          )}
+        </span>
+        <p role="status" className="m-0 min-w-[12rem] flex-1 text-body text-fg-1">
           {line}
         </p>
-        <ContentEntry offerId={offer.id} viewer="manager" />
+        {/* The next step rises in once the offer is accepted; after the sweep when that happened on screen. */}
+        <ContentEntry offerId={offer.id} viewer="manager" className={cn('rise', signed && '![animation-delay:520ms]')} />
       </div>
     );
   }
@@ -119,27 +145,38 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
   };
 
   return (
-    <div className={cn('flex flex-col gap-4', className)}>
-      {failed ? <ErrorState compact title={copy.actionFailed} onRetry={() => last && run(last)} /> : null}
+    <div className={cn('flex flex-col', className)}>
+      {failed ? (
+        <div className="px-5 pt-3">
+          <ErrorState compact title={copy.actionFailed} onRetry={() => last && run(last)} />
+        </div>
+      ) : null}
 
       {counterOpen ? (
-        // One row when it fits; an open note takes a full row between the amount and the buttons.
-        <form ref={formRef} onSubmit={submitCounter} className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Stepper value={draftCents} onChange={onDraftChange} label={copy.actions.counterLabel} disabled={action.isPending} />
-          {noteOpen ? (
-            <TextArea
-              ref={noteRef}
-              value={note}
-              onChange={setNote}
-              label={copy.actions.noteLabel}
-              maxLength={NOTE_MAX}
-              rows={1}
-              onSubmit={sendCounter}
-              disabled={action.isPending}
-              className="basis-full"
-            />
-          ) : null}
-          <div className="flex flex-wrap items-center gap-3">
+        // The bar grows into a tray: the amount and, when asked for, the note beside it; the buttons below.
+        <form ref={formRef} onSubmit={submitCounter} className="rise flex flex-col gap-3 px-5 pb-3 pt-3.5">
+          <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
+            <div className="flex flex-col gap-1.5">
+              <span aria-hidden="true" className="text-micro text-fg-3">
+                {copy.actions.counterLabel}
+              </span>
+              <Stepper value={draftCents} onChange={onDraftChange} label={copy.actions.counterLabel} disabled={action.isPending} />
+            </div>
+            {noteOpen ? (
+              <TextArea
+                ref={noteRef}
+                value={note}
+                onChange={setNote}
+                label={copy.actions.noteLabel}
+                maxLength={NOTE_MAX}
+                rows={1}
+                onSubmit={sendCounter}
+                disabled={action.isPending}
+                className="rise min-w-[220px] flex-1 [&>label]:text-micro"
+              />
+            ) : null}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" loading={pending === 'counter'} disabled={draftCents === offer.currentPriceCents || action.isPending}>
               {copy.actions.sendCounter}
             </Button>
@@ -162,7 +199,7 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
           </div>
         </form>
       ) : (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex min-h-[56px] flex-wrap items-center gap-2 px-5 py-3">
           {allowed.includes('accept') ? (
             <Button loading={pending === 'accept'} disabled={action.isPending} onClick={() => run({ type: 'accept' })}>
               {copy.actions.accept}
@@ -174,7 +211,7 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
             </Button>
           ) : null}
           {allowed.includes('decline') ? (
-            <Button variant="danger" disabled={action.isPending} onClick={() => setConfirmDecline(true)}>
+            <Button variant="danger" disabled={action.isPending} onClick={() => setConfirmDecline(true)} className="ml-auto">
               {copy.actions.decline}
             </Button>
           ) : null}
@@ -191,7 +228,7 @@ export function OfferActions({ offer, draftCents, onDraftChange, counterPrefillC
         title={copy.declineDialog.title}
         description={copy.declineDialog.body}
         footer={
-          <div className="flex flex-wrap justify-end gap-3">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button
               variant="ghost"
               disabled={action.isPending}

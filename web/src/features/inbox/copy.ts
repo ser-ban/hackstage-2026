@@ -24,6 +24,8 @@ export const copy = {
   } satisfies Record<GroupKey, string>,
   empty: 'No offers yet. They appear here the moment a brand sends one.',
   unread: 'Unread',
+  /** The detail pane while no offer is open. */
+  noSelection: 'Select an offer to read it.',
 
   // B1, the offer detail
   back: 'Back to the inbox',
