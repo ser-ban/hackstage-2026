@@ -1,4 +1,4 @@
-// POST /api/briefs/parse and POST /api/shortlists, answered by the plain-code matcher.
+// POST /api/briefs/parse and POST /api/shortlists: the model step when it is live, else the plain-code matcher.
 // Neither endpoint ever answers 5xx: any failure degrades to a result with source "fallback".
 import type { FastifyInstance } from "fastify";
 import {
@@ -41,7 +41,7 @@ export function registerBriefRoutes(app: FastifyInstance, ctx: AppContext): void
     const body = parseBody(ParseRequestSchema, request.body);
     let result: ParseResponse;
     try {
-      result = ctx.matcher.parse(body.text, startedAt);
+      result = await ctx.pipeline.parse(body.text, startedAt);
     } catch (error) {
       console.error("[match] parse failed; answering an empty fallback.", error);
       result = { brief: EMPTY_BRIEF, coverage: emptyCoverage(), candidates: [], source: "fallback", provider: null, cached: false, tookMs: 0 };
@@ -56,7 +56,7 @@ export function registerBriefRoutes(app: FastifyInstance, ctx: AppContext): void
     const body = parseBody(ShortlistRequestSchema, request.body);
     let result: Shortlist;
     try {
-      result = ctx.matcher.shortlist(body.brief, body.candidateIds, startedAt);
+      result = await ctx.pipeline.shortlist(body.brief, body.candidateIds, startedAt);
     } catch (error) {
       console.error("[match] shortlist failed; answering an empty fallback.", error);
       result = { roster: [], index: [], coverage: emptyCoverage(), source: "fallback", provider: null, tookMs: 0, cached: false };

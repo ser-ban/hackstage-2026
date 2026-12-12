@@ -266,70 +266,100 @@ export class Matcher {
     return { roster: lane("roster"), index: lane("index") };
   }
 
+  /** Coverage for a shortlist request: recomputed for the brief; `considered` is what was compared. */
+  coverageFor(brief: ParsedBrief, considered: number): Coverage {
+    return { ...this.match(brief).coverage, considered };
+  }
+
+  /** How many items each lane of a shortlist may hold. */
+  listSizes(): { roster: number; index: number } {
+    const hasIndex = this.dataset.index.length > 0;
+    return { roster: hasIndex ? LIST_MAX.roster : LIST_MAX.rosterOnly, index: hasIndex ? LIST_MAX.index : 0 };
+  }
+
   /** Response of POST /api/shortlists in the plain-code tier: naive order, template reasons. */
   shortlist(brief: ParsedBrief, candidateIds: string[], startedAt: number): Shortlist {
-    const { coverage: base } = this.match(brief);
     const { roster, index } = this.judgeCandidates(brief, candidateIds);
-    const coverage: Coverage = { ...base, considered: roster.length + index.length };
-    if (brief.kind === "not_a_brief") {
-      return { roster: [], index: [], coverage, source: "fallback", provider: null, tookMs: Math.max(0, Date.now() - startedAt), cached: false };
-    }
+    const coverage = this.coverageFor(brief, roster.length + index.length);
+    const sizes = this.listSizes();
+    const picks = brief.kind === "not_a_brief"
+      ? { roster: [], index: [] }
+      : { roster: applyMix(roster, roster.slice(0, sizes.roster)).map((v) => ({ v })), index: index.slice(0, sizes.index).map((v) => ({ v })) };
+    return this.assemble(brief, coverage, picks, { source: "fallback", provider: null, startedAt });
+  }
 
-    const hasIndex = this.dataset.index.length > 0;
-    const rosterList = applyMix(roster, roster.slice(0, hasIndex ? LIST_MAX.roster : LIST_MAX.rosterOnly));
-    const indexList = hasIndex ? index.slice(0, LIST_MAX.index) : [];
+  /**
+   * Builds the Shortlist from ranked picks. Name, handle, followers, city, manager, estimate and
+   * anchor are always read from the loaded data; the fit level is always set here, by code.
+   * A pick without model words gets the template reason, evidence and caveat.
+   */
+  assemble(
+    brief: ParsedBrief,
+    coverage: Coverage,
+    picks: { roster: Pick[]; index: Pick[] },
+    meta: { source: Shortlist["source"]; provider: Shortlist["provider"]; startedAt: number },
+  ): Shortlist {
+    const words = (pick: Pick) => {
+      const template = templateCaveat(pick.v, brief, coverage);
+      const caveat = pick.ai ? (pick.ai.caveat ?? template) : template;
+      return {
+        fitLevel: fitLevelOf(coverage.level, pick.v.violations.length, caveat),
+        reason: pick.ai ? pick.ai.reason : templateReason(pick.v, brief),
+        reasonSource: pick.ai ? ("ai" as const) : ("template" as const),
+        evidence: pick.ai && pick.ai.evidence.length > 0 ? pick.ai.evidence.slice(0, 3) : templateEvidence(pick.v),
+        caveat,
+      };
+    };
 
     let budgetLeft = brief.budgetCents;
-    let picks = 0;
-    const rosterItems: RosterItem[] = rosterList.map((v, i) => {
-      const { card, unit } = v.entry.profile;
-      if (unit === null) throw new Error(`Roster profile ${card.id} has no anchor`);
-      let inBudgetPick = false;
-      if (budgetLeft !== null && unit.anchorCents <= budgetLeft && (brief.creatorCount === null || picks < brief.creatorCount)) {
-        inBudgetPick = true;
-        budgetLeft -= unit.anchorCents;
-        picks += 1;
-      }
-      return {
+    let chosen = 0;
+    const roster: RosterItem[] = picks.roster
+      .filter((pick) => pick.v.entry.profile.unit !== null)
+      .map((pick, i) => {
+        const { card } = pick.v.entry.profile;
+        const unit = pick.v.entry.profile.unit!;
+        let inBudgetPick = false;
+        if (budgetLeft !== null && unit.anchorCents <= budgetLeft && (brief.creatorCount === null || chosen < brief.creatorCount)) {
+          inBudgetPick = true;
+          budgetLeft -= unit.anchorCents;
+          chosen += 1;
+        }
+        return {
+          rank: i + 1,
+          creator: { ...card, lane: "roster" as const },
+          ...words(pick),
+          deliverable: deliverableFor(card.platform, 1),
+          estimate: unit.estimate,
+          anchorCents: unit.anchorCents,
+          anchorKind: unit.anchorKind,
+          inBudgetPick,
+        };
+      });
+    const index: IndexItem[] = picks.index
+      .filter((pick) => pick.v.entry.profile.unit === null)
+      .map((pick, i) => ({
         rank: i + 1,
-        creator: { ...card, lane: "roster" },
-        ...this.words(v, brief, coverage),
-        deliverable: deliverableFor(card.platform, 1),
-        estimate: unit.estimate,
-        anchorCents: unit.anchorCents,
-        anchorKind: unit.anchorKind,
-        inBudgetPick,
-      };
-    });
-    const indexItems: IndexItem[] = indexList.map((v, i) => ({
-      rank: i + 1,
-      creator: { ...v.entry.profile.card, lane: "index", manager: null },
-      ...this.words(v, brief, coverage),
-      status: INDEX_STATUS,
-    }));
+        creator: { ...pick.v.entry.profile.card, lane: "index" as const, manager: null },
+        ...words(pick),
+        status: INDEX_STATUS,
+      }));
 
     return {
-      roster: rosterItems,
-      index: indexItems,
+      roster,
+      index,
       coverage,
-      source: "fallback",
-      provider: null,
-      tookMs: Math.max(0, Date.now() - startedAt),
+      source: meta.source,
+      provider: meta.provider,
+      tookMs: Math.max(0, Date.now() - meta.startedAt),
       cached: false,
     };
   }
+}
 
-  /** Reason, evidence, caveat and fit level of one item, all built from data fields. */
-  private words(v: Verdict, brief: ParsedBrief, coverage: Coverage) {
-    const caveat = templateCaveat(v, brief, coverage);
-    return {
-      fitLevel: fitLevelOf(coverage.level, v.violations.length, caveat),
-      reason: templateReason(v, brief),
-      reasonSource: "template" as const,
-      evidence: templateEvidence(v),
-      caveat,
-    };
-  }
+/** One ranked item: the filter's verdict and, when the model wrote them, its words after the guards. */
+export interface Pick {
+  v: Verdict;
+  ai?: { reason: string; evidence: Evidence[]; caveat: string | null };
 }
 
 /** The fit level rule of docs/04-contracts.md section 4; the same in the AI tier and the fallback tier. */

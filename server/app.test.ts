@@ -14,6 +14,7 @@ import {
   type CreateOfferRequest,
 } from "../shared/contracts";
 import { demoDeal } from "../shared/fixtures.test-data";
+import { FAKE_ENV, fakeAdapter } from "./ai/testing";
 import { buildApp } from "./app";
 
 // The clock is frozen at boot so the cmp_demo deal can be compared exactly.
@@ -322,12 +323,28 @@ describe("admin", () => {
     expect(DealDocumentsSchema.parse((await get("/api/campaigns/cmp_demo/deal")).json())).toEqual(demoDeal);
   });
 
-  it("ai-mode and stats", async () => {
-    expect((await post("/api/admin/ai-mode", { mode: "live" })).json()).toEqual({ mode: "live" });
-    expect(HealthSchema.parse((await get("/api/health")).json()).aiMode).toBe("live");
+  it("ai-mode and stats: with no key the server stays in cache_only", async () => {
+    expect((await post("/api/admin/ai-mode", { mode: "live" })).json()).toEqual({ mode: "cache_only" });
+    expect(HealthSchema.parse((await get("/api/health")).json())).toMatchObject({ aiMode: "cache_only", provider: null });
     expect((await post("/api/admin/ai-mode", { mode: "cache_only" })).json()).toEqual({ mode: "cache_only" });
     expect((await post("/api/admin/ai-mode", { mode: "off" })).statusCode).toBe(400);
     expect(AdminStatsSchema.parse((await get("/api/admin/stats")).json())).toEqual({ calls: [], breaker: "closed", cacheHits: 0, modelCalls: 0 });
+  });
+
+  it("ai-mode switches at run time when a provider is configured, and health reports it", async () => {
+    const live = await buildApp({ holdResults: false, webDist: "/nonexistent", env: FAKE_ENV, adapters: [fakeAdapter([{ kind: "hang" }])] });
+    try {
+      const health = async () => HealthSchema.parse((await live.inject({ method: "GET", url: "/api/health" })).json());
+      expect(await health()).toMatchObject({ aiMode: "live", provider: "openai" });
+      const off = await live.inject({ method: "POST", url: "/api/admin/ai-mode", payload: { mode: "cache_only" } });
+      expect(off.json()).toEqual({ mode: "cache_only" });
+      expect((await health()).aiMode).toBe("cache_only");
+      const on = await live.inject({ method: "POST", url: "/api/admin/ai-mode", payload: { mode: "live" } });
+      expect(on.json()).toEqual({ mode: "live" });
+      expect((await health()).aiMode).toBe("live");
+    } finally {
+      await live.close();
+    }
   });
 
   it("with ADMIN_TOKEN set the header must match", async () => {

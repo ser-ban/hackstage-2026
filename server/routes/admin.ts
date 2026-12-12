@@ -25,17 +25,11 @@ export function registerAdminRoutes(app: FastifyInstance, ctx: AppContext): void
 
   app.post("/api/admin/ai-mode", { preHandler: guard }, async (request) => {
     const body = parseBody(AiModeRequestSchema, request.body);
-    ctx.ai.mode = body.mode;
-    return checked(ctx, AiModeResponseSchema, { mode: ctx.ai.mode }, "POST /api/admin/ai-mode");
+    // `live` only takes effect when a provider is configured; the answer is the mode now in force.
+    return checked(ctx, AiModeResponseSchema, { mode: ctx.ai.setMode(body.mode) }, "POST /api/admin/ai-mode");
   });
 
-  // No model call exists yet: the counters are real and empty.
   app.get("/api/admin/stats", { preHandler: guard }, async () =>
-    checked(
-      ctx,
-      AdminStatsSchema,
-      { calls: [], breaker: "closed" as const, cacheHits: 0, modelCalls: 0 },
-      "GET /api/admin/stats",
-    ),
+    checked(ctx, AdminStatsSchema, ctx.ai.stats(), "GET /api/admin/stats"),
   );
 }
