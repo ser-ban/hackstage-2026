@@ -1,0 +1,770 @@
+{
+  "dataVersion": "roster-2026-12-12.2",
+  "promptVersion": "2026-12-12.5",
+  "sampleId": "s06",
+  "text": "Lansăm Miau Bun, o hrană uscată pentru pisici. Vrem doar YouTube, clipuri lungi cu pisica de acasă, nu reclame de 15 secunde. Buget 3.000 EUR.",
+  "warmedAt": "2026-12-12T10:06:48.732Z",
+  "parse": {
+    "brief": {
+      "kind": "brief",
+      "lang": "ro",
+      "title": "Lansare Miau Bun pentru pisici",
+      "summary": "Lansarea Miau Bun, hrană uscată pentru pisici, în clipuri lungi pe YouTube cu pisica de acasă.",
+      "product": "hrană uscată pentru pisici",
+      "niches": [
+        "pets",
+        "food"
+      ],
+      "platforms": [
+        "youtube"
+      ],
+      "platformStrict": true,
+      "cities": [],
+      "audience": null,
+      "budgetCents": 300000,
+      "creatorCount": null,
+      "tiers": [],
+      "talent": "creators",
+      "keywords": [
+        "pisici",
+        "hrana",
+        "uscata",
+        "animal",
+        "video"
+      ],
+      "outOfScope": null
+    },
+    "coverage": {
+      "level": "thin",
+      "strictMatches": 5,
+      "considered": 19,
+      "rosterSize": 302,
+      "indexSize": 0,
+      "relaxed": [
+        "budget",
+        "niche"
+      ],
+      "message": "Thin coverage for this brief. These are the closest matches, not good ones."
+    },
+    "candidates": [
+      {
+        "id": "youtube:hrana.pt.caini.review",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "hrana.pt.caini.review",
+        "name": "Gabriel Hanganu",
+        "kind": "creator",
+        "followers": 119775,
+        "tier": "mid",
+        "niches": [
+          "pets"
+        ],
+        "city": "București",
+        "engagementPct": 2.7,
+        "manager": null
+      },
+      {
+        "id": "youtube:doi.labradori.si.eu",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "doi.labradori.si.eu",
+        "name": "Vasile Neagoe",
+        "kind": "creator",
+        "followers": 45900,
+        "tier": "micro",
+        "niches": [
+          "pets"
+        ],
+        "city": "Sibiu",
+        "engagementPct": 3.5,
+        "manager": null
+      },
+      {
+        "id": "youtube:gratar.cu.nea.gigi",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "gratar.cu.nea.gigi",
+        "name": "Gigi Păunescu",
+        "kind": "creator",
+        "followers": 18700,
+        "tier": "nano",
+        "niches": [
+          "food"
+        ],
+        "city": "Craiova",
+        "engagementPct": 4.5,
+        "manager": null
+      },
+      {
+        "id": "youtube:bucataria.anei.v",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "bucataria.anei.v",
+        "name": "Ana Vlădescu",
+        "kind": "creator",
+        "followers": 67900,
+        "tier": "micro",
+        "niches": [
+          "food",
+          "parenting"
+        ],
+        "city": "Bacău",
+        "engagementPct": 3.4,
+        "manager": null
+      },
+      {
+        "id": "youtube:retete.cu.mihaela.p",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "retete.cu.mihaela.p",
+        "name": "Mihaela Predescu",
+        "kind": "creator",
+        "followers": 210837,
+        "tier": "mid",
+        "niches": [
+          "food",
+          "home"
+        ],
+        "city": null,
+        "engagementPct": 2.2,
+        "manager": null
+      },
+      {
+        "id": "youtube:bucatarul.fit",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "bucatarul.fit",
+        "name": "Mihnea Tătaru",
+        "kind": "creator",
+        "followers": 753923,
+        "tier": "macro",
+        "niches": [
+          "nutrition",
+          "food",
+          "fitness"
+        ],
+        "city": "Ploiești",
+        "engagementPct": 1.9,
+        "manager": null
+      },
+      {
+        "id": "youtube:supliment.sau.nu",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "supliment.sau.nu",
+        "name": "Alin Roșca",
+        "kind": "creator",
+        "followers": 91664,
+        "tier": "micro",
+        "niches": [
+          "nutrition"
+        ],
+        "city": "București",
+        "engagementPct": 3.1,
+        "manager": null
+      },
+      {
+        "id": "youtube:stilist.de.cartier",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "stilist.de.cartier",
+        "name": "Gabi Nistor",
+        "kind": "creator",
+        "followers": 19100,
+        "tier": "nano",
+        "niches": [
+          "fashion",
+          "lifestyle"
+        ],
+        "city": "Craiova",
+        "engagementPct": 3.9,
+        "manager": null
+      },
+      {
+        "id": "youtube:renovam.casa.de.la.sat",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "renovam.casa.de.la.sat",
+        "name": "Ion și Elena Bălan",
+        "kind": "creator",
+        "followers": 61800,
+        "tier": "micro",
+        "niches": [
+          "home",
+          "lifestyle"
+        ],
+        "city": null,
+        "engagementPct": 3.5,
+        "manager": null
+      },
+      {
+        "id": "youtube:offroad.in.carpati",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "offroad.in.carpati",
+        "name": "Bogdan Rusu",
+        "kind": "creator",
+        "followers": 67400,
+        "tier": "micro",
+        "niches": [
+          "automotive",
+          "travel"
+        ],
+        "city": "Brașov",
+        "engagementPct": 3,
+        "manager": null
+      },
+      {
+        "id": "youtube:romanca.in.londra",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "romanca.in.londra",
+        "name": "Simona Dinulescu",
+        "kind": "creator",
+        "followers": 14700,
+        "tier": "nano",
+        "niches": [
+          "lifestyle",
+          "travel"
+        ],
+        "city": null,
+        "engagementPct": 4.5,
+        "manager": null
+      },
+      {
+        "id": "youtube:pe.biciclete.prin.delta",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "pe.biciclete.prin.delta",
+        "name": "Mircea Leontin",
+        "kind": "creator",
+        "followers": 58400,
+        "tier": "micro",
+        "niches": [
+          "travel",
+          "sports"
+        ],
+        "city": "Tulcea",
+        "engagementPct": 3,
+        "manager": null
+      },
+      {
+        "id": "youtube:panouri.solare.acasa",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "panouri.solare.acasa",
+        "name": "Adrian Pop",
+        "kind": "creator",
+        "followers": 13600,
+        "tier": "nano",
+        "niches": [
+          "environment",
+          "home"
+        ],
+        "city": "Oradea",
+        "engagementPct": 4.4,
+        "manager": null
+      },
+      {
+        "id": "youtube:bunicii.sanatosi",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "bunicii.sanatosi",
+        "name": "Doina Petrișor",
+        "kind": "creator",
+        "followers": 42600,
+        "tier": "micro",
+        "niches": [
+          "health",
+          "lifestyle"
+        ],
+        "city": "Craiova",
+        "engagementPct": 3.3,
+        "manager": null
+      },
+      {
+        "id": "youtube:doi.in.fiecare.zi",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "doi.in.fiecare.zi",
+        "name": "Alexandru și Ioana",
+        "kind": "creator",
+        "followers": 41700,
+        "tier": "micro",
+        "niches": [
+          "lifestyle",
+          "travel",
+          "photography"
+        ],
+        "city": "Oradea",
+        "engagementPct": 3.9,
+        "manager": null
+      },
+      {
+        "id": "youtube:amenajari.cu.sufletul",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "amenajari.cu.sufletul",
+        "name": "Corina Mitroi",
+        "kind": "creator",
+        "followers": 251505,
+        "tier": "mid",
+        "niches": [
+          "home"
+        ],
+        "city": "București",
+        "engagementPct": 2.2,
+        "manager": null
+      },
+      {
+        "id": "youtube:tati.de.fete",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "tati.de.fete",
+        "name": "Cosmin Barbu",
+        "kind": "creator",
+        "followers": 35600,
+        "tier": "micro",
+        "niches": [
+          "parenting",
+          "lifestyle",
+          "comedy"
+        ],
+        "city": "București",
+        "engagementPct": 3.8,
+        "manager": null
+      },
+      {
+        "id": "youtube:explorator.de.cuib",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "explorator.de.cuib",
+        "name": "Teofil Bogdănescu",
+        "kind": "creator",
+        "followers": 1494123,
+        "tier": "macro",
+        "niches": [
+          "travel",
+          "photography",
+          "science"
+        ],
+        "city": "București",
+        "engagementPct": 1.6,
+        "manager": null
+      },
+      {
+        "id": "youtube:familia.dobrin",
+        "lane": "roster",
+        "platform": "youtube",
+        "handle": "familia.dobrin",
+        "name": "Familia Dobrin",
+        "kind": "creator",
+        "followers": 881246,
+        "tier": "macro",
+        "niches": [
+          "parenting",
+          "lifestyle",
+          "home"
+        ],
+        "city": null,
+        "engagementPct": 1.6,
+        "manager": null
+      }
+    ],
+    "source": "ai",
+    "provider": "openai",
+    "cached": false,
+    "tookMs": 1155
+  },
+  "shortlist": {
+    "roster": [
+      {
+        "rank": 1,
+        "fitLevel": "strong",
+        "reason": "Compară hrana uscată pentru animale și explică etichetele hranei pentru pisici în clipuri YouTube.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Recenzii de mâncare pentru câini și pisici, citind…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Am comparat 6 mărci de hrană uscată pentru câini\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Cum citești eticheta unei hrane pentru pisici\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "youtube:hrana.pt.caini.review",
+          "lane": "roster",
+          "platform": "youtube",
+          "handle": "hrana.pt.caini.review",
+          "name": "Gabriel Hanganu",
+          "kind": "creator",
+          "followers": 119775,
+          "tier": "mid",
+          "niches": [
+            "pets"
+          ],
+          "city": "București",
+          "engagementPct": 2.7,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "yt_integration",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 95000,
+          "midCents": 110000,
+          "highCents": 130000
+        },
+        "anchorCents": 110000,
+        "anchorKind": "estimate",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 2,
+        "fitLevel": "partial",
+        "reason": "Vlogurile YouTube despre câini includ hrană și rutina de hrănire, potrivite pentru conținut cu animale de companie.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Doi labradori, un lac și multe drumeții. Vlog din Sibiu cu…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Cum le dau de mâncare la ora fixă\""
+          }
+        ],
+        "caveat": "Conținutul este despre câini, nu despre pisici.",
+        "creator": {
+          "id": "youtube:doi.labradori.si.eu",
+          "lane": "roster",
+          "platform": "youtube",
+          "handle": "doi.labradori.si.eu",
+          "name": "Vasile Neagoe",
+          "kind": "creator",
+          "followers": 45900,
+          "tier": "micro",
+          "niches": [
+            "pets"
+          ],
+          "city": "Sibiu",
+          "engagementPct": 3.5,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "yt_integration",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 65000,
+          "midCents": 75000,
+          "highCents": 90000
+        },
+        "anchorCents": 75000,
+        "anchorKind": "estimate",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 3,
+        "fitLevel": "partial",
+        "reason": "Publică vloguri YouTube despre gătit pentru familie și copii, cu episoade lungi de rețete și mese.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Gătit de familie pentru zile aglomerate. Rețete de seară în…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Cina de marți în 30 de minute pentru patru persoane\""
+          }
+        ],
+        "caveat": "Nu menționează animale de companie sau pisici.",
+        "creator": {
+          "id": "youtube:bucataria.anei.v",
+          "lane": "roster",
+          "platform": "youtube",
+          "handle": "bucataria.anei.v",
+          "name": "Ana Vlădescu",
+          "kind": "creator",
+          "followers": 67900,
+          "tier": "micro",
+          "niches": [
+            "food",
+            "parenting"
+          ],
+          "city": "Bacău",
+          "engagementPct": 3.4,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "yt_integration",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 80000,
+          "midCents": 95000,
+          "highCents": 115000
+        },
+        "anchorCents": 95000,
+        "anchorKind": "estimate",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 4,
+        "fitLevel": "partial",
+        "reason": "Publică rețete românești de casă în clipuri YouTube, cu episoade detaliate despre prepararea alimentelor.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Rețete românești de casă și conserve, filmate în bucătăria…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Murături pentru iarnă: rețeta clasică, borcan cu borcan\""
+          }
+        ],
+        "caveat": "Conținutul este despre mâncare pentru oameni, nu hrană pentru pisici.",
+        "creator": {
+          "id": "youtube:retete.cu.mihaela.p",
+          "lane": "roster",
+          "platform": "youtube",
+          "handle": "retete.cu.mihaela.p",
+          "name": "Mihaela Predescu",
+          "kind": "creator",
+          "followers": 210837,
+          "tier": "mid",
+          "niches": [
+            "food",
+            "home"
+          ],
+          "city": null,
+          "engagementPct": 2.2,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "yt_integration",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 135000,
+          "midCents": 160000,
+          "highCents": 190000
+        },
+        "anchorCents": 160000,
+        "anchorKind": "estimate",
+        "inBudgetPick": false
+      },
+      {
+        "rank": 5,
+        "fitLevel": "partial",
+        "reason": "Filmează rețete YouTube pentru familii active și mese pentru copii, într-un format potrivit pentru clipuri lungi.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Gătit cu proteină multă pentru familii active. Rețete de 20…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Cum gătesc pentru 5 persoane în 30 de minute\""
+          }
+        ],
+        "caveat": "Conținutul este despre mâncare pentru oameni, nu hrană pentru pisici.",
+        "creator": {
+          "id": "youtube:bucatarul.fit",
+          "lane": "roster",
+          "platform": "youtube",
+          "handle": "bucatarul.fit",
+          "name": "Mihnea Tătaru",
+          "kind": "creator",
+          "followers": 753923,
+          "tier": "macro",
+          "niches": [
+            "nutrition",
+            "food",
+            "fitness"
+          ],
+          "city": "Ploiești",
+          "engagementPct": 1.9,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "yt_integration",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 315000,
+          "midCents": 370000,
+          "highCents": 445000
+        },
+        "anchorCents": 370000,
+        "anchorKind": "estimate",
+        "inBudgetPick": false
+      },
+      {
+        "rank": 6,
+        "fitLevel": "partial",
+        "reason": "Publică clipuri YouTube detaliate despre prepararea mâncării, inclusiv rețete și tehnici de gătit.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Grătar și afumătoare, Craiova. Mici, cârnați, coaste…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Mici de casă după rețeta mea: ce ai nevoie\""
+          }
+        ],
+        "caveat": "Conținutul este despre grătar, nu despre pisici sau hrană pentru animale.",
+        "creator": {
+          "id": "youtube:gratar.cu.nea.gigi",
+          "lane": "roster",
+          "platform": "youtube",
+          "handle": "gratar.cu.nea.gigi",
+          "name": "Gigi Păunescu",
+          "kind": "creator",
+          "followers": 18700,
+          "tier": "nano",
+          "niches": [
+            "food"
+          ],
+          "city": "Craiova",
+          "engagementPct": 4.5,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "yt_integration",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 45000,
+          "midCents": 50000,
+          "highCents": 60000
+        },
+        "anchorCents": 50000,
+        "anchorKind": "estimate",
+        "inBudgetPick": false
+      },
+      {
+        "rank": 7,
+        "fitLevel": "partial",
+        "reason": "Explică etichetele produselor în clipuri YouTube, cu comparații și analize concrete ale ingredientelor.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Citesc etichetele de suplimente și spun ce conține fiecare…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Am citit eticheta la 6 proteine din comerț și iată diferențele\""
+          }
+        ],
+        "caveat": "Analizează suplimente, nu hrană pentru pisici.",
+        "creator": {
+          "id": "youtube:supliment.sau.nu",
+          "lane": "roster",
+          "platform": "youtube",
+          "handle": "supliment.sau.nu",
+          "name": "Alin Roșca",
+          "kind": "creator",
+          "followers": 91664,
+          "tier": "micro",
+          "niches": [
+            "nutrition"
+          ],
+          "city": "București",
+          "engagementPct": 3.1,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "yt_integration",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 90000,
+          "midCents": 105000,
+          "highCents": 125000
+        },
+        "anchorCents": 105000,
+        "anchorKind": "estimate",
+        "inBudgetPick": false
+      },
+      {
+        "rank": 8,
+        "fitLevel": "loose",
+        "reason": "Publică vloguri YouTube de familie despre viața de acasă și cumpărături, cu episoade despre rutina zilnică.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Vlog zilnic al unei familii cu patru copii din Ilfov. Casa…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"O zi de școală acasă cu patru copii\""
+          }
+        ],
+        "caveat": "Nu menționează pisici sau hrană pentru animale.",
+        "creator": {
+          "id": "youtube:familia.dobrin",
+          "lane": "roster",
+          "platform": "youtube",
+          "handle": "familia.dobrin",
+          "name": "Familia Dobrin",
+          "kind": "creator",
+          "followers": 881246,
+          "tier": "macro",
+          "niches": [
+            "parenting",
+            "lifestyle",
+            "home"
+          ],
+          "city": null,
+          "engagementPct": 1.6,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "yt_integration",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 350000,
+          "midCents": 410000,
+          "highCents": 490000
+        },
+        "anchorCents": 410000,
+        "anchorKind": "estimate",
+        "inBudgetPick": false
+      }
+    ],
+    "index": [],
+    "coverage": {
+      "level": "thin",
+      "strictMatches": 5,
+      "considered": 19,
+      "rosterSize": 302,
+      "indexSize": 0,
+      "relaxed": [
+        "budget",
+        "niche"
+      ],
+      "message": "Thin coverage for this brief. These are the closest matches, not good ones."
+    },
+    "source": "ai",
+    "provider": "openai",
+    "tookMs": 3236,
+    "cached": false
+  }
+}

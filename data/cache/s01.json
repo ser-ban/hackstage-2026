@@ -1,9 +1,9 @@
 {
   "dataVersion": "roster-2026-12-12.2",
-  "promptVersion": "2026-12-12.4",
+  "promptVersion": "2026-12-12.5",
   "sampleId": "s01",
   "text": "Lansăm o băutură energizantă fără zahăr înainte de sezonul de festivaluri. Public 18-24, TikTok întâi, București, Cluj și Constanța. Vrem creatori care chiar ar folosi produsul și un artist care urcă pe scenă vara asta. 12.000 EUR.",
-  "warmedAt": "2026-12-12T09:52:46.655Z",
+  "warmedAt": "2026-12-12T10:06:28.190Z",
   "parse": {
     "brief": {
       "kind": "brief",
@@ -499,23 +499,19 @@
     "source": "ai",
     "provider": "openai",
     "cached": false,
-    "tookMs": 1306
+    "tookMs": 1909
   },
   "shortlist": {
     "roster": [
       {
         "rank": 1,
         "fitLevel": "strong",
-        "reason": "Artistul din București pregătește seturi pentru festivaluri și are public de 18-24 de ani.",
+        "reason": "Artistul cântă pe scene de festival, iar publicul său are 18-24 de ani.",
         "reasonSource": "ai",
         "evidence": [
           {
             "kind": "bio",
             "label": "\"Artist trap din București. Piese noi în fiecare lună…\""
-          },
-          {
-            "kind": "caption",
-            "label": "\"Repetiții pentru sezonul de festivaluri, setul nou e gata\""
           }
         ],
         "caveat": null,
@@ -555,7 +551,7 @@
       {
         "rank": 2,
         "fitLevel": "strong",
-        "reason": "Creatoarea din Cluj combină fitnessul cu viața de studentă și filmează ce ia în rucsac la festival.",
+        "reason": "Studentă la Cluj, combină fitnessul cu viața de festival și conținutul pentru public tânăr.",
         "reasonSource": "ai",
         "evidence": [
           {
@@ -600,8 +596,8 @@
       },
       {
         "rank": 3,
-        "fitLevel": "partial",
-        "reason": "DJ-ul și producătorul publică seturi de festival și conținut din culise.",
+        "fitLevel": "strong",
+        "reason": "DJ-ul publică seturi de festival și conținut din backstage, potrivit pentru o activare muzicală de vară.",
         "reasonSource": "ai",
         "evidence": [
           {
@@ -610,10 +606,10 @@
           },
           {
             "kind": "caption",
-            "label": "\"Setul de ieri, 3 minute din cabină\""
+            "label": "\"Aterizare la festivalul de vară, backstage\""
           }
         ],
-        "caveat": "Este din Timișoara, în afara orașelor vizate.",
+        "caveat": null,
         "creator": {
           "id": "tiktok:veghe.dj",
           "lane": "roster",
@@ -649,8 +645,8 @@
       },
       {
         "rank": 4,
-        "fitLevel": "partial",
-        "reason": "Conținutul zilnic de bodybuilding din Constanța se potrivește nișei de fitness.",
+        "fitLevel": "strong",
+        "reason": "Conținutul zilnic de bodybuilding și antrenamentele din Constanța se potrivesc nișei de fitness.",
         "reasonSource": "ai",
         "evidence": [
           {
@@ -658,11 +654,11 @@
             "label": "\"Natural bodybuilding din Constanța. Vlog zilnic din sală…\""
           },
           {
-            "kind": "city",
-            "label": "Constanța"
+            "kind": "caption",
+            "label": "\"Antrenament de piept care m-a lăsat fără aer\""
           }
         ],
-        "caveat": "Nu apar festivaluri sau public de 18-24 de ani în profil.",
+        "caveat": null,
         "creator": {
           "id": "tiktok:stefan.zilnic.sala",
           "lane": "roster",
@@ -698,8 +694,8 @@
       },
       {
         "rank": 5,
-        "fitLevel": "partial",
-        "reason": "Artistul din București publică freestyle-uri și conținut din culisele concertelor.",
+        "fitLevel": "strong",
+        "reason": "Artistul de trap din București publică freestyle-uri și conținut din concerte.",
         "reasonSource": "ai",
         "evidence": [
           {
@@ -709,9 +705,13 @@
           {
             "kind": "caption",
             "label": "\"Freestyle de 30 de secunde pe un bit nou\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Concertul din club, backstage\""
           }
         ],
-        "caveat": "Nu apar festivaluri sau public de 18-24 de ani în profil.",
+        "caveat": null,
         "creator": {
           "id": "tiktok:kaiser.nord",
           "lane": "roster",
@@ -747,8 +747,8 @@
       },
       {
         "rank": 6,
-        "fitLevel": "partial",
-        "reason": "Sketch-urile despre generația Z includ examene și joburi de vară, teme apropiate publicului tânăr.",
+        "fitLevel": "strong",
+        "reason": "Sketch-urile despre generația Z includ joburi de vară și situații familiare publicului tânăr.",
         "reasonSource": "ai",
         "evidence": [
           {
@@ -760,7 +760,7 @@
             "label": "\"Prima zi la primul job de vară\""
           }
         ],
-        "caveat": "Nu are oraș menționat și nu apar festivaluri în profil.",
+        "caveat": null,
         "creator": {
           "id": "tiktok:gen.z.in.romania",
           "lane": "roster",
@@ -796,20 +796,61 @@
       },
       {
         "rank": 7,
-        "fitLevel": "partial",
+        "fitLevel": "strong",
+        "reason": "Antrenamentele de calisthenics în parcuri vizează studenți și începători.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Calisthenics în parcurile din Timișoara. De la zero la…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Bara din parc vs. bara de acasă: ce alegi dacă ești student\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:radu.pe.bara",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "radu.pe.bara",
+          "name": "Radu Pe Bară",
+          "kind": "creator",
+          "followers": 62300,
+          "tier": "micro",
+          "niches": [
+            "fitness"
+          ],
+          "city": "Timișoara",
+          "engagementPct": 5.8,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 65000,
+          "midCents": 75000,
+          "highCents": 90000
+        },
+        "anchorCents": 75000,
+        "anchorKind": "estimate",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 8,
+        "fitLevel": "strong",
         "reason": "Umorul cotidian din București vizează publicul de 18-35 de ani.",
         "reasonSource": "ai",
         "evidence": [
           {
             "kind": "bio",
             "label": "\"Umor cotidian din București. Cumpărături, trafic, relații…\""
-          },
-          {
-            "kind": "city",
-            "label": "București"
           }
         ],
-        "caveat": "Conținutul nu menționează muzică, fitness sau festivaluri.",
+        "caveat": null,
         "creator": {
           "id": "tiktok:umor.de.zi.cu.zi",
           "lane": "roster",
@@ -843,51 +884,6 @@
         "anchorCents": 220000,
         "anchorKind": "rate_card",
         "inBudgetPick": false
-      },
-      {
-        "rank": 8,
-        "fitLevel": "partial",
-        "reason": "Conținutul de calisthenics din parcurile Timișoarei se adresează studenților și începătorilor.",
-        "reasonSource": "ai",
-        "evidence": [
-          {
-            "kind": "bio",
-            "label": "\"Calisthenics în parcurile din Timișoara. De la zero la…\""
-          },
-          {
-            "kind": "caption",
-            "label": "\"Bara din parc vs. bara de acasă: ce alegi dacă ești student\""
-          }
-        ],
-        "caveat": "Este din Timișoara, iar profilul nu menționează festivaluri.",
-        "creator": {
-          "id": "tiktok:radu.pe.bara",
-          "lane": "roster",
-          "platform": "tiktok",
-          "handle": "radu.pe.bara",
-          "name": "Radu Pe Bară",
-          "kind": "creator",
-          "followers": 62300,
-          "tier": "micro",
-          "niches": [
-            "fitness"
-          ],
-          "city": "Timișoara",
-          "engagementPct": 5.8,
-          "manager": null
-        },
-        "deliverable": {
-          "type": "tiktok_video",
-          "qty": 1
-        },
-        "estimate": {
-          "lowCents": 65000,
-          "midCents": 75000,
-          "highCents": 90000
-        },
-        "anchorCents": 75000,
-        "anchorKind": "estimate",
-        "inBudgetPick": true
       }
     ],
     "index": [],
@@ -902,7 +898,7 @@
     },
     "source": "ai",
     "provider": "openai",
-    "tookMs": 3273,
+    "tookMs": 2771,
     "cached": false
   }
 }

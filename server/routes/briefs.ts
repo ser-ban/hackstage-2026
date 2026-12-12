@@ -11,6 +11,7 @@ import {
   type Shortlist,
 } from "../../shared/contracts";
 import { checked, parseBody, sleep, type AppContext } from "../context";
+import { COVERAGE_MESSAGES } from "../match/matcher";
 import { EMPTY_BRIEF } from "../match/parser";
 
 const MODEL_ROUTE = { config: { rateLimit: { max: 20, timeWindow: 60_000 } } };
@@ -33,7 +34,7 @@ export function registerBriefRoutes(app: FastifyInstance, ctx: AppContext): void
     rosterSize: ctx.dataset.roster.length,
     indexSize: ctx.dataset.index.length,
     relaxed: [],
-    message: "The brief could not be matched right now. Try again.",
+    message: COVERAGE_MESSAGES.noCandidates,
   });
 
   app.post("/api/briefs/parse", MODEL_ROUTE, async (request) => {

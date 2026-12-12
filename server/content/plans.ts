@@ -1,5 +1,6 @@
 // Content plans, in memory, one per accepted offer. They live beside the offers: created on the
-// first read, approved once, cleared whenever the offers are reset.
+// first read, approved once, cleared whenever the offers are reset. With DATA_DIR set they are
+// also written to a file and read back at boot (server/store/plan-file.ts).
 import { ContentPlanSchema, type ConceptId, type ContentPlan, type ContentPreview, type MediaPolicy } from "../../shared/contracts";
 import { generateConcepts, type ConceptGenerator } from "./generate";
 import type { ContentInput } from "./input";
@@ -19,7 +20,15 @@ export class ContentPlanStore {
     private readonly now: () => number = Date.now,
     /** Model call 3 with its saved runs and fallback. Default: the templates. */
     private readonly generate: ConceptGenerator = (input) => generateConcepts(input),
-  ) {}
+    /** Write-through when DATA_DIR is set: the plans read at boot, and where every change goes. */
+    private readonly persistence?: { initial: ContentPlan[]; save: (plans: ContentPlan[]) => void },
+  ) {
+    for (const plan of persistence?.initial ?? []) this.plans.set(plan.offerId, plan);
+  }
+
+  private changed(): void {
+    this.persistence?.save([...this.plans.values()]);
+  }
 
   get size(): number {
     return this.plans.size;
@@ -39,7 +48,10 @@ export class ContentPlanStore {
     const epoch = this.epoch;
     const job = this.build(input)
       .then((plan) => {
-        if (epoch === this.epoch) this.plans.set(input.offerId, plan);
+        if (epoch === this.epoch) {
+          this.plans.set(input.offerId, plan);
+          this.changed();
+        }
         return plan;
       })
       .finally(() => {
@@ -80,6 +92,7 @@ export class ContentPlanStore {
     }
     const next: ContentPlan = { ...plan, approvedConceptId: conceptId, approvedAt: new Date(this.now()).toISOString() };
     this.plans.set(offerId, next);
+    this.changed();
     return { ok: true, plan: next };
   }
 
@@ -95,6 +108,7 @@ export class ContentPlanStore {
         : plan.preview;
     const next: ContentPlan = { ...plan, mediaPolicy, preview };
     this.plans.set(offerId, next);
+    this.changed();
     return next;
   }
 
@@ -106,6 +120,7 @@ export class ContentPlanStore {
     const plan = this.plans.get(offerId);
     if (!plan || plan.createdAt !== createdAt || plan.mediaPolicy !== "preview_allowed") return false;
     this.plans.set(offerId, { ...plan, preview });
+    this.changed();
     return true;
   }
 
@@ -113,5 +128,6 @@ export class ContentPlanStore {
     this.epoch += 1;
     this.plans.clear();
     this.pending.clear();
+    this.changed();
   }
 }

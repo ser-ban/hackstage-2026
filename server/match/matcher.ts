@@ -35,12 +35,15 @@ const PLATFORM_SHARE = 0.6;
 const QUOTA = { rosterOnly: 40, roster: 16, index: 24 };
 const LIST_MAX = { rosterOnly: 8, roster: 6, index: 8 };
 
-const MESSAGES = {
+// The coverage banner strings of docs/02-product.md (A2, "States"), word for word.
+export const COVERAGE_MESSAGES = {
   good: "",
-  thin: "Thin coverage for this brief. Showing the closest matches.",
-  none: "Outside what this roster covers. Showing the closest profiles.",
-  notABrief: "That does not read like a brief.",
-};
+  thin: "Thin coverage for this brief. These are the closest matches, not good ones.",
+  none: "Outside what this roster covers. These are the closest profiles by audience.",
+  notABrief: "That does not read like a brief. Tell us what you are promoting, to whom, and roughly what you can spend.",
+  noCandidates: "No profile fits this brief. Edit the brief and try again.",
+} as const;
+const MESSAGES = COVERAGE_MESSAGES;
 
 const PLATFORM_NAME: Record<Platform, string> = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube" };
 
@@ -231,7 +234,7 @@ export class Matcher {
         considered: candidates.length,
         ...sizes,
         relaxed: RELAX_ORDER.filter((step) => candidates.some((v) => v.violations.includes(step))),
-        message: MESSAGES[level],
+        message: candidates.length === 0 ? MESSAGES.noCandidates : MESSAGES[level],
       },
       candidates,
     };

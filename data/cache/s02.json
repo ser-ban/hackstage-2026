@@ -1,0 +1,719 @@
+{
+  "dataVersion": "roster-2026-12-12.2",
+  "promptVersion": "2026-12-12.5",
+  "sampleId": "s02",
+  "text": "Suntem un label și scoatem un single nou pe 20 iunie, pop cu refren de dans. Căutăm 6 creatori de TikTok, conturi mici și medii, care fac dans, lifestyle sau umor și pot filma un clip de 15 secunde pe refren. Public 16-24. Buget 5.000 EUR.",
+  "warmedAt": "2026-12-12T10:06:32.620Z",
+  "parse": {
+    "brief": {
+      "kind": "brief",
+      "lang": "ro",
+      "title": "Single pop nou pe 20 iunie",
+      "summary": "Lansarea unui single pop pe 20 iunie cu șase creatori de TikTok, conturi mici și medii, pentru clipuri de 15 secunde pe refren.",
+      "product": "single pop",
+      "niches": [
+        "music",
+        "comedy",
+        "lifestyle"
+      ],
+      "platforms": [
+        "tiktok"
+      ],
+      "platformStrict": false,
+      "cities": [],
+      "audience": "16-24",
+      "budgetCents": 500000,
+      "creatorCount": 6,
+      "tiers": [
+        "nano",
+        "micro"
+      ],
+      "talent": "creators",
+      "keywords": [
+        "dans",
+        "lifestyle",
+        "umor",
+        "refren",
+        "clip"
+      ],
+      "outOfScope": null
+    },
+    "coverage": {
+      "level": "good",
+      "strictMatches": 15,
+      "considered": 15,
+      "rosterSize": 302,
+      "indexSize": 0,
+      "relaxed": [],
+      "message": ""
+    },
+    "candidates": [
+      {
+        "id": "tiktok:ardeleanu.de.serviciu",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "ardeleanu.de.serviciu",
+        "name": "Vasile Filip",
+        "kind": "creator",
+        "followers": 23800,
+        "tier": "nano",
+        "niches": [
+          "comedy",
+          "lifestyle"
+        ],
+        "city": "Cluj",
+        "engagementPct": 9.6,
+        "manager": null
+      },
+      {
+        "id": "tiktok:student.in.cluj",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "student.in.cluj",
+        "name": "Teodor Marinescu",
+        "kind": "creator",
+        "followers": 19400,
+        "tier": "nano",
+        "niches": [
+          "lifestyle"
+        ],
+        "city": "Cluj",
+        "engagementPct": 9,
+        "manager": {
+          "id": "mgr_label",
+          "name": "Velar Music",
+          "type": "label"
+        }
+      },
+      {
+        "id": "tiktok:soacra.si.nora",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "soacra.si.nora",
+        "name": "Rodica și Anca",
+        "kind": "creator",
+        "followers": 97400,
+        "tier": "micro",
+        "niches": [
+          "comedy",
+          "lifestyle"
+        ],
+        "city": "Târgu Mureș",
+        "engagementPct": 6.5,
+        "manager": {
+          "id": "mgr_agency",
+          "name": "Vireo Talent",
+          "type": "agency"
+        }
+      },
+      {
+        "id": "tiktok:o.zi.cu.mine.buc",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "o.zi.cu.mine.buc",
+        "name": "Andreea Lăcătuș",
+        "kind": "creator",
+        "followers": 58300,
+        "tier": "micro",
+        "niches": [
+          "lifestyle"
+        ],
+        "city": "București",
+        "engagementPct": 5.5,
+        "manager": {
+          "id": "mgr_label",
+          "name": "Velar Music",
+          "type": "label"
+        }
+      },
+      {
+        "id": "tiktok:la.ghiseu.nr.3",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "la.ghiseu.nr.3",
+        "name": "Cosmin Marian",
+        "kind": "creator",
+        "followers": 28100,
+        "tier": "micro",
+        "niches": [
+          "comedy"
+        ],
+        "city": "Oradea",
+        "engagementPct": 9,
+        "manager": null
+      },
+      {
+        "id": "tiktok:rutina.de.dimineata.ro",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "rutina.de.dimineata.ro",
+        "name": "Paul Frunză",
+        "kind": "creator",
+        "followers": 27934,
+        "tier": "micro",
+        "niches": [
+          "lifestyle",
+          "business"
+        ],
+        "city": "București",
+        "engagementPct": 8.2,
+        "manager": null
+      },
+      {
+        "id": "tiktok:street.food.iasi",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "street.food.iasi",
+        "name": "Radu Feraru",
+        "kind": "creator",
+        "followers": 24600,
+        "tier": "nano",
+        "niches": [
+          "food",
+          "travel",
+          "lifestyle"
+        ],
+        "city": "Iași",
+        "engagementPct": 9.3,
+        "manager": null
+      },
+      {
+        "id": "tiktok:fizica.de.zi.cu.zi",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "fizica.de.zi.cu.zi",
+        "name": "Gheorghe Sârbu",
+        "kind": "creator",
+        "followers": 53600,
+        "tier": "micro",
+        "niches": [
+          "science",
+          "comedy"
+        ],
+        "city": "Timișoara",
+        "engagementPct": 6.6,
+        "manager": null
+      },
+      {
+        "id": "tiktok:par.ondulat.timis",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "par.ondulat.timis",
+        "name": "Cristina Mocanu",
+        "kind": "creator",
+        "followers": 21100,
+        "tier": "nano",
+        "niches": [
+          "beauty",
+          "lifestyle"
+        ],
+        "city": "Timișoara",
+        "engagementPct": 9.7,
+        "manager": null
+      },
+      {
+        "id": "tiktok:fetele.de.la.sala.cj",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "fetele.de.la.sala.cj",
+        "name": "Fetele de la sală",
+        "kind": "creator",
+        "followers": 24800,
+        "tier": "nano",
+        "niches": [
+          "fitness",
+          "comedy"
+        ],
+        "city": "Craiova",
+        "engagementPct": 9.2,
+        "manager": null
+      },
+      {
+        "id": "tiktok:cozy.gamer.ro",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "cozy.gamer.ro",
+        "name": "Lidia Ciocan",
+        "kind": "creator",
+        "followers": 23700,
+        "tier": "nano",
+        "niches": [
+          "gaming",
+          "lifestyle",
+          "art"
+        ],
+        "city": "Iași",
+        "engagementPct": 8.9,
+        "manager": null
+      },
+      {
+        "id": "tiktok:ceramica.cu.sufletul",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "ceramica.cu.sufletul",
+        "name": "Adela Pintilie",
+        "kind": "creator",
+        "followers": 20300,
+        "tier": "nano",
+        "niches": [
+          "art",
+          "lifestyle"
+        ],
+        "city": null,
+        "engagementPct": 9,
+        "manager": null
+      },
+      {
+        "id": "tiktok:tehnici.de.invatat",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "tehnici.de.invatat",
+        "name": "Medeea Sandu",
+        "kind": "creator",
+        "followers": 14602,
+        "tier": "nano",
+        "niches": [
+          "education",
+          "lifestyle"
+        ],
+        "city": "Cluj",
+        "engagementPct": 9.7,
+        "manager": null
+      },
+      {
+        "id": "tiktok:bunica.zoita.gateste",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "bunica.zoita.gateste",
+        "name": "Bunica Zoița",
+        "kind": "creator",
+        "followers": 29700,
+        "tier": "micro",
+        "niches": [
+          "food",
+          "lifestyle"
+        ],
+        "city": null,
+        "engagementPct": 9,
+        "manager": null
+      },
+      {
+        "id": "tiktok:frugal.si.fericit",
+        "lane": "roster",
+        "platform": "tiktok",
+        "handle": "frugal.si.fericit",
+        "name": "Ancuța Bădescu",
+        "kind": "creator",
+        "followers": 26900,
+        "tier": "micro",
+        "niches": [
+          "finance",
+          "lifestyle",
+          "environment"
+        ],
+        "city": "Brașov",
+        "engagementPct": 8,
+        "manager": null
+      }
+    ],
+    "source": "ai",
+    "provider": "openai",
+    "cached": false,
+    "tookMs": 1336
+  },
+  "shortlist": {
+    "roster": [
+      {
+        "rank": 1,
+        "fitLevel": "strong",
+        "reason": "Sketch-urile de umor despre viața de zi cu zi se potrivesc clipurilor scurte pe refren.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Sketch-uri cu ardeleni la serviciu, în Cluj-Napoca. Accent…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Când ardeleanul spune 'merge' și vrea să spună 'nu'\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:ardeleanu.de.serviciu",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "ardeleanu.de.serviciu",
+          "name": "Vasile Filip",
+          "kind": "creator",
+          "followers": 23800,
+          "tier": "nano",
+          "niches": [
+            "comedy",
+            "lifestyle"
+          ],
+          "city": "Cluj",
+          "engagementPct": 9.6,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 35000,
+          "midCents": 40000,
+          "highCents": 50000
+        },
+        "anchorCents": 40000,
+        "anchorKind": "estimate",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 2,
+        "fitLevel": "strong",
+        "reason": "Sketch-urile despre ghișee și cozi oferă situații comice ușor de folosit într-un clip scurt.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Sketch-uri despre birocrație la ghișeu, în Oradea. Dosare…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Ghișeul 3 se închide la ora 12\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:la.ghiseu.nr.3",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "la.ghiseu.nr.3",
+          "name": "Cosmin Marian",
+          "kind": "creator",
+          "followers": 28100,
+          "tier": "micro",
+          "niches": [
+            "comedy"
+          ],
+          "city": "Oradea",
+          "engagementPct": 9,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 40000,
+          "midCents": 45000,
+          "highCents": 55000
+        },
+        "anchorCents": 45000,
+        "anchorKind": "estimate",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 3,
+        "fitLevel": "strong",
+        "reason": "Combină glumele cu antrenamentele și viața între prietene, potrivite pentru clipuri de lifestyle pe refren.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Două prietene din Craiova, o sală de cartier și foarte…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Ce spune fiecare tip de om din sală când se ocupă aparatul\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:fetele.de.la.sala.cj",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "fetele.de.la.sala.cj",
+          "name": "Fetele de la sală",
+          "kind": "creator",
+          "followers": 24800,
+          "tier": "nano",
+          "niches": [
+            "fitness",
+            "comedy"
+          ],
+          "city": "Craiova",
+          "engagementPct": 9.2,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 35000,
+          "midCents": 40000,
+          "highCents": 50000
+        },
+        "anchorCents": 40000,
+        "anchorKind": "estimate",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 4,
+        "fitLevel": "strong",
+        "reason": "Vlogurile despre cămin, examene și viața de student se adresează liceenilor interesați de facultate.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Viața de student în Cluj-Napoca: cămin, examene, cafenele…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"O zi de student la Facultatea de Litere\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:student.in.cluj",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "student.in.cluj",
+          "name": "Teodor Marinescu",
+          "kind": "creator",
+          "followers": 19400,
+          "tier": "nano",
+          "niches": [
+            "lifestyle"
+          ],
+          "city": "Cluj",
+          "engagementPct": 9,
+          "manager": {
+            "id": "mgr_label",
+            "name": "Velar Music",
+            "type": "label"
+          }
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 30000,
+          "midCents": 35000,
+          "highCents": 40000
+        },
+        "anchorCents": 40000,
+        "anchorKind": "rate_card",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 5,
+        "fitLevel": "strong",
+        "reason": "Vlogurile scurte despre serviciu, sală și ieșiri cu prietenele se potrivesc conținutului de lifestyle.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"O zi în viața unei fete de 26 de ani din București…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Seara de vineri cu prietenele: mereu aceeași terasă\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:o.zi.cu.mine.buc",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "o.zi.cu.mine.buc",
+          "name": "Andreea Lăcătuș",
+          "kind": "creator",
+          "followers": 58300,
+          "tier": "micro",
+          "niches": [
+            "lifestyle"
+          ],
+          "city": "București",
+          "engagementPct": 5.5,
+          "manager": {
+            "id": "mgr_label",
+            "name": "Velar Music",
+            "type": "label"
+          }
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 60000,
+          "midCents": 70000,
+          "highCents": 85000
+        },
+        "anchorCents": 80000,
+        "anchorKind": "rate_card",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 6,
+        "fitLevel": "strong",
+        "reason": "Clipurile despre rutina pentru păr creț oferă conținut de lifestyle ușor de adaptat pe refren.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Păr ondulat și creț, Timișoara. Rutina curly pentru fete…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Rutina completă pentru păr creț, de la spălare la styling\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:par.ondulat.timis",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "par.ondulat.timis",
+          "name": "Cristina Mocanu",
+          "kind": "creator",
+          "followers": 21100,
+          "tier": "nano",
+          "niches": [
+            "beauty",
+            "lifestyle"
+          ],
+          "city": "Timișoara",
+          "engagementPct": 9.7,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 30000,
+          "midCents": 35000,
+          "highCents": 40000
+        },
+        "anchorCents": 35000,
+        "anchorKind": "estimate",
+        "inBudgetPick": true
+      },
+      {
+        "rank": 7,
+        "fitLevel": "strong",
+        "reason": "Sketch-urile despre soacră și noră aduc umor de familie în clipuri scurte.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Soacra și nora din Târgu Mureș, în sketch-uri vesele despre…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Soacra vine în vizită fără să anunțe\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:soacra.si.nora",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "soacra.si.nora",
+          "name": "Rodica și Anca",
+          "kind": "creator",
+          "followers": 97400,
+          "tier": "micro",
+          "niches": [
+            "comedy",
+            "lifestyle"
+          ],
+          "city": "Târgu Mureș",
+          "engagementPct": 6.5,
+          "manager": {
+            "id": "mgr_agency",
+            "name": "Vireo Talent",
+            "type": "agency"
+          }
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 85000,
+          "midCents": 100000,
+          "highCents": 120000
+        },
+        "anchorCents": 110000,
+        "anchorKind": "rate_card",
+        "inBudgetPick": false
+      },
+      {
+        "rank": 8,
+        "fitLevel": "strong",
+        "reason": "Explică fizica de zi cu zi cu umor, într-un format scurt potrivit pentru TikTok.",
+        "reasonSource": "ai",
+        "evidence": [
+          {
+            "kind": "bio",
+            "label": "\"Fizica de zi cu zi, cu umor. De ce nu curge ketchup-ul, de…\""
+          },
+          {
+            "kind": "caption",
+            "label": "\"Cum funcționează cuptorul cu microunde, pe scurt\""
+          }
+        ],
+        "caveat": null,
+        "creator": {
+          "id": "tiktok:fizica.de.zi.cu.zi",
+          "lane": "roster",
+          "platform": "tiktok",
+          "handle": "fizica.de.zi.cu.zi",
+          "name": "Gheorghe Sârbu",
+          "kind": "creator",
+          "followers": 53600,
+          "tier": "micro",
+          "niches": [
+            "science",
+            "comedy"
+          ],
+          "city": "Timișoara",
+          "engagementPct": 6.6,
+          "manager": null
+        },
+        "deliverable": {
+          "type": "tiktok_video",
+          "qty": 1
+        },
+        "estimate": {
+          "lowCents": 55000,
+          "midCents": 65000,
+          "highCents": 80000
+        },
+        "anchorCents": 65000,
+        "anchorKind": "estimate",
+        "inBudgetPick": false
+      }
+    ],
+    "index": [],
+    "coverage": {
+      "level": "good",
+      "strictMatches": 15,
+      "considered": 15,
+      "rosterSize": 302,
+      "indexSize": 0,
+      "relaxed": [],
+      "message": ""
+    },
+    "source": "ai",
+    "provider": "openai",
+    "tookMs": 3087,
+    "cached": false
+  }
+}
