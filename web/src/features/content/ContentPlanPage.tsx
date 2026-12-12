@@ -13,6 +13,7 @@ import { ConsentedClip } from './ConsentedClip';
 import { copy, likenessCopy, previewCopy, studioCopy } from './copy';
 import { consentBlocks, likenessPath, STUDIO_MANAGER } from './likeness';
 import { awaitsRelease, inputItems, previewOffered, previewShown, previewShownToBrand } from './preview';
+import { PostingTimes } from './PostingTimes';
 import { PreviewPanel } from './PreviewPanel';
 import { dealCaptions } from './captions/captions';
 
@@ -303,6 +304,9 @@ export function ContentPlanPage() {
             {rest.map(card)}
           </Stagger>
         </div>
+        {/* After what will be made, when to post it: a suggestion for whoever plans the creator's week.
+            It sits under the concepts so the first screen of the stage path keeps the approve step. */}
+        <PostingTimes offerId={offer.id} />
         <ConsentedClip className="mt-3" />
       </>
     );
