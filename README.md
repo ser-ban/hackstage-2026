@@ -21,8 +21,9 @@ rules require all code to be written during the event (`docs/01-rules.md`).
 | Ioan | PITCH: demo, questions, jury and organiser, write-up, AI disclosure | `pitch/demo` | `prompts/pitch-ioan.md` (for any chat assistant) |
 | Alejandro | DATA-QA: sample briefs, name check, seed review, test rounds, competition watch | `pitch/demo` | `prompts/data-qa-alejandro.md` |
 
-How to start an agent: check out your branch, open your coding agent in the repository root, and
-type: `Read prompts/<file>.md and follow it.` One agent session per checkout: never start a second
+How to start an agent: open your coding agent in the repository root and type:
+`I am <your first name>. Read START.md and follow it.` (`START.md` gives the branch, the setup
+commands, the prompts and the way agents coordinate through `docs/board/`.) One agent session per checkout: never start a second
 session in a folder where one is already working. Claude Code loads `CLAUDE.md` by itself; with any
 other tool, paste `CLAUDE.md` first.
 

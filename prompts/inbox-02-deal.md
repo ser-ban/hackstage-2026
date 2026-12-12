@@ -42,4 +42,4 @@ agreement); partial and empty states render; every "done when" line of A5 passes
 ## Report
 
 What passes; what you verified against `cmp_demo`; anything in the view-model you needed and did
-not find (send it as a `SHARED:` request, do not compute it yourself).
+not find (write it as a request on your board, do not compute it yourself).

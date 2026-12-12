@@ -33,8 +33,9 @@ Keep it under two pages. Run `git branch --show-current` first: if it is not `bu
 and tell your human. Commit the plan on your branch. Your AI log is `docs/ai-log/<first-name>.md`
 with your human's first name; ask if you do not know it. Then tell your human it is ready to review.
 
-## Human
+## Then
 
-Read the plan while the agent writes it. Cut anything not on the demo path. Bring the open
-questions to the 10:25 standing sync. When the lead announces the skeleton, continue with
-`prompts/inbox-01-build.md`.
+The skeleton is already on `main`, so this phase is capped at 10 minutes (`START.md` step 3). Put
+your open questions on your board (`docs/board/README.md`) instead of waiting for a meeting, and
+continue at once with the next prompt in your row of `START.md`. Your human reads the plan while
+you build and tells you what to cut.
