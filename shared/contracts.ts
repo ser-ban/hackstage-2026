@@ -516,3 +516,94 @@ export const ApiErrorSchema = z.object({
   }),
 });
 export type ApiError = z.infer<typeof ApiErrorSchema>;
+
+// ---------------------------------------------------------------------------
+// Content plan (docs/15-content-addon.md section 3). Additions only.
+// ---------------------------------------------------------------------------
+
+/** All five formats are faceless: hands, product, point of view, text on screen. */
+export const CONCEPT_FORMATS = ["pov", "product_in_hand", "day_in_life", "before_after", "text_overlay"] as const;
+export const ConceptFormatSchema = z.enum(CONCEPT_FORMATS);
+export type ConceptFormat = z.infer<typeof ConceptFormatSchema>;
+
+export const CONCEPT_IDS = ["k1", "k2", "k3"] as const;
+export const ConceptIdSchema = z.enum(CONCEPT_IDS);
+export type ConceptId = z.infer<typeof ConceptIdSchema>;
+
+/** The length limits of one concept, in characters. The guards and the templates read them. */
+export const CONCEPT_LIMITS = {
+  title: 60,
+  hook: 120,
+  beat: 110,
+  beatsMin: 3,
+  beatsMax: 5,
+  onScreenText: 40,
+  onScreenMin: 1,
+  onScreenMax: 3,
+  caption: 220,
+  sound: 80,
+  whyItFits: 180,
+} as const;
+
+export const ConceptSchema = z.object({
+  id: ConceptIdSchema,
+  format: ConceptFormatSchema,
+  title: z.string().min(1).max(CONCEPT_LIMITS.title),
+  hook: z.string().min(1).max(CONCEPT_LIMITS.hook),
+  beats: z.array(z.string().min(1).max(CONCEPT_LIMITS.beat)).min(CONCEPT_LIMITS.beatsMin).max(CONCEPT_LIMITS.beatsMax),
+  onScreenText: z
+    .array(z.string().min(1).max(CONCEPT_LIMITS.onScreenText))
+    .min(CONCEPT_LIMITS.onScreenMin)
+    .max(CONCEPT_LIMITS.onScreenMax),
+  caption: z
+    .string()
+    .max(CONCEPT_LIMITS.caption)
+    .refine((text) => text.endsWith("#ad"), 'the caption ends with "#ad"'),
+  sound: z.string().min(1).max(CONCEPT_LIMITS.sound),
+  whyItFits: z.string().min(1).max(CONCEPT_LIMITS.whyItFits),
+});
+export type Concept = z.infer<typeof ConceptSchema>;
+
+export const ContentPreviewSchema = z.object({
+  status: z.enum(["none", "queued", "rendering", "ready", "failed"]),
+  kind: z.literal("video").nullable(),
+  url: z.string().nullable(),
+  posterUrl: z.string().nullable(),
+  saved: z.boolean(),
+});
+export type ContentPreview = z.infer<typeof ContentPreviewSchema>;
+
+export const ContentPlanSchema = z
+  .object({
+    offerId: offerId,
+    source: sourceSchema,
+    lang: langSchema,
+    concepts: z.array(ConceptSchema).length(3),
+    approvedConceptId: ConceptIdSchema.nullable(),
+    approvedAt: isoDateTime.nullable(),
+    preview: ContentPreviewSchema,
+    createdAt: isoDateTime,
+  })
+  .superRefine((plan, ctx) => {
+    if (new Set(plan.concepts.map((concept) => concept.id)).size !== plan.concepts.length) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["concepts"], message: "concept ids are distinct" });
+    }
+    if (new Set(plan.concepts.map((concept) => concept.format)).size !== plan.concepts.length) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["concepts"], message: "three different formats" });
+    }
+  });
+export type ContentPlan = z.infer<typeof ContentPlanSchema>;
+
+/** `POST /api/offers/:id/content-plan/actions`. Only the manager approves; the brand answers 409. */
+export const ContentPlanActionRequestSchema = z.object({
+  actor: ActorSchema,
+  type: z.literal("approve"),
+  conceptId: ConceptIdSchema,
+});
+export type ContentPlanActionRequest = z.infer<typeof ContentPlanActionRequestSchema>;
+
+/** `POST /api/offers/:id/content-plan/preview` (layer 2). */
+export const ContentPreviewRequestSchema = z.object({
+  actor: ActorSchema,
+});
+export type ContentPreviewRequest = z.infer<typeof ContentPreviewRequestSchema>;
