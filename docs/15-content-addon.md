@@ -291,3 +291,25 @@ section 4 with a different input.
 Done when: `/studio` renders the preset, the notice is visible without scrolling at 1280 x 720,
 "Write the strategy" returns three concepts within the same budget as a content plan, the page
 shows no euro amount, and with the model off three template concepts still render.
+14. **On-camera formats and `previewable` (correction of 12 Dec, 11:10).**
+    - `ConceptSchema` works `previewable` out from the format on every parse; a value sent by a
+      model or a client is overwritten.
+    - Format mix, enforced by the guards like any other failure (one slot replaced, two give the
+      template plan). A deal: at least one faceless format and one with the creator on camera;
+      when all three are of one kind, the third is replaced. A song: one of `dance` or
+      `transition`, one of `get_ready` or `day_in_life`, one of `pov` or `text_overlay`; any
+      other format, or a second one of a kind, is replaced. A song concept must also say in its
+      hook or beats where in the song a shot lands (chorus, verse, beat).
+    - Templates: a deal has seven (the four faceless ones, `day_in_life`, `get_ready`,
+      `talk_to_camera`), a song has five (`transition`, `get_ready`, `day_in_life`, `pov`,
+      `text_overlay`). Every fallback plan mixes the kinds as above. There is no template for
+      `dance`; a replaced movement slot gets `transition`.
+    - Preview: the endpoint answers 409 `not_previewable` when the approved concept puts the
+      creator on camera (after `preview_not_allowed` and `not_approved`). On the page the future
+      control is governed by `previewOffered()` in `web/src/features/content/preview.ts`.
+    - Name guard: a word after a colon is now judged, and a word that opens a sentence is judged
+      when it is all capitals or has a capital inside ("ZARA", "CapCut"). An ordinary capitalised
+      name that opens a sentence is still not seen.
+    - Prompt voice: deal hooks and beats are in the third person and name the profile; studio
+      hooks and beats are directions in the second person. `CONTENT_PROMPT_VERSION` is
+      `2026-12-12.c2`; the four saved runs were made with it.
