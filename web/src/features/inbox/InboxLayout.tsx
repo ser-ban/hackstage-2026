@@ -60,11 +60,11 @@ export function InboxLayout() {
     else setSearch({ view: next }, { replace: true });
   };
 
-  // The window minus the bar, the page's own padding (16 + 16) and 49 px under it. Under 900 px it is a
-  // least height: the list still runs to the foot of the window, and a long offer scrolls the page. A short window
-  // (the stage at 125% is 1024 x 576) gives up 12 px of padding and 4 px of gap to the panes.
+  // The window minus the bar and the page's own padding (16 + 16): the panes run to the foot of the window, where
+  // the demo note used to stand. Under 900 px it is a least height, and a long offer scrolls the page. A short
+  // window (the stage at 125% is 1024 x 576) gives up 12 px of padding and 4 px of gap to the panes.
   const frame =
-    'flex min-h-[calc(100dvh_-_var(--nav-h)_-_81px)] flex-col gap-3 min-[900px]:h-[calc(100dvh_-_var(--nav-h)_-_81px)] min-[900px]:min-h-[440px] [@media(max-height:640px)]:gap-2 min-[900px]:[@media(max-height:640px)]:h-[calc(100dvh_-_var(--nav-h)_-_69px)]';
+    'flex min-h-[calc(100dvh_-_var(--nav-h)_-_32px)] flex-col gap-3 min-[900px]:h-[calc(100dvh_-_var(--nav-h)_-_32px)] min-[900px]:min-h-[440px] [@media(max-height:640px)]:gap-2 min-[900px]:[@media(max-height:640px)]:h-[calc(100dvh_-_var(--nav-h)_-_20px)]';
   // The list pane is 284 px while the window is under 1100 px wide, so the document and the money column both fit beside it.
   const panes =
     'flex min-h-0 flex-1 flex-col gap-3 min-[900px]:grid min-[900px]:grid-cols-[284px_minmax(0,1fr)] min-[1100px]:grid-cols-[320px_minmax(0,1fr)] min-[1184px]:grid-cols-[344px_minmax(0,1fr)]';
