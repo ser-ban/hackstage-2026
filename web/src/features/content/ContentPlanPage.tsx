@@ -7,7 +7,7 @@ import { briefWithoutMoney } from './brief';
 import { Switch } from './_local/Switch';
 import { ConceptCard } from './ConceptCard';
 import { copy, previewCopy } from './copy';
-import { previewOffered, previewShown } from './preview';
+import { inputLines, previewOffered, previewShown } from './preview';
 import { PreviewPanel } from './PreviewPanel';
 
 type Viewer = 'brand' | 'manager';
@@ -101,8 +101,11 @@ export function ContentPlanPage() {
             <span className="text-label text-fg-3">{copy.inputs}</span>
             <img src={plan.productPhotoUrl} alt="" className="h-16 w-11 rounded-sm object-cover" />
             <div className="flex flex-col">
-              <span className="text-body text-fg-2">{copy.productPhoto(offer.brand.name)}</span>
-              {plan.preview.voice === 'cloned' ? <span className="text-body text-fg-2">{copy.voiceSample(offer.creator.name)}</span> : null}
+              {inputLines(plan, offer.brand.name, offer.creator.name).map((line) => (
+                <span key={line} className="text-body text-fg-2">
+                  {line}
+                </span>
+              ))}
             </div>
           </div>
         ) : null}

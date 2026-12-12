@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { ContentPreview } from '@shared/contracts';
 import { Button, Skeleton } from '@/ui';
 import { previewCopy as copy } from './copy';
+import { voiceLabel } from './preview';
 
 export interface PreviewPanelProps {
   preview: ContentPreview;
@@ -130,7 +131,7 @@ export function PreviewPanel({ preview, onScreenText, canStart, onStart, startin
             <Button variant="ghost" size="sm" onClick={toggleSound} aria-pressed={soundOn}>
               {soundOn ? copy.soundOff : copy.soundOn}
             </Button>
-            <p className="m-0 text-body text-fg-3">{preview.voice === 'cloned' ? copy.voiceCloned : copy.voicePlaceholder}</p>
+            <p className="m-0 text-body text-fg-3">{voiceLabel(preview)}</p>
           </div>
         ) : null}
       </div>

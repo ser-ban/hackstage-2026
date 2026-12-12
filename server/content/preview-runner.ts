@@ -147,6 +147,8 @@ export class PreviewRunner {
       // 1. The scene, in English, from the beats. The outcome was promised to the breaker by start().
       const scene = await describeScene(ai, target.concept, target.context);
 
+      console.log(`[content] preview ${target.planKey} ${target.concept.id}: still: ${scene.still}\n[content] preview ${target.planKey} ${target.concept.id}: motion: ${scene.motion}`);
+
       // 2. The still: the first frame.
       const stillTimer = setTimeout(() => controller.abort(), STILL_TIMEOUT_MS);
       let still: Buffer;

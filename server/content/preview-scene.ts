@@ -98,6 +98,10 @@ const STILL_WITH_PRODUCT =
 const MOTION_RULES =
   "Handheld phone footage with slight natural camera shake, real time, one continuous take. The ground, the walls, the hands and every object keep their exact shape, pattern and markings from the first frame to the last. No face. No new text, no captions, no logos appear.";
 
+// With a product in frame the phone is held still, so the room and the product do not drift.
+const MOTION_WITH_PRODUCT =
+  "The phone is held in one place: no pan, no turn, no zoom, no cut, and the background stays the same from start to finish. The product stays in frame the right way up with its lettering towards the camera, and it keeps its lettering and its ring exactly as in the first frame.";
+
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Takes a forbidden name out of a description, whatever its case or diacritics. */
@@ -131,7 +135,7 @@ export function finishScene(output: { still: string; motion: string }, context: 
   const motion = withoutNames(inItsWorld(output.motion, context.world), context.never);
   return {
     still: `Place: ${context.world.place}. ${still} ${context.product ? STILL_WITH_PRODUCT : STILL_PLAIN} ${STILL_LOOK}`.replace(/\s+/g, " ").trim(),
-    motion: `${motion} ${MOTION_RULES}`.replace(/\s+/g, " ").trim(),
+    motion: `${motion} ${context.product ? `${MOTION_WITH_PRODUCT} ` : ""}${MOTION_RULES}`.replace(/\s+/g, " ").trim(),
   };
 }
 
