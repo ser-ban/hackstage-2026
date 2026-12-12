@@ -89,13 +89,16 @@ export function InvoicePaper({ deal, totalRef }: InvoicePaperProps) {
               <Money cents={totals.platformFeeCents} size="md" />
             </td>
           </tr>
+          {/* One cell across both columns: the amount column stays as wide as its amounts, not as the VAT note,
+              so on a narrow sheet a description keeps its room. The note goes under the amount when it must. */}
           <tr ref={totalRef} className="border-t-2 border-money-rule">
-            <td className="px-3 py-3.5 text-h3 text-money">{copy.total}</td>
-            <td className="px-3 py-3.5 text-right">
-              {/* The amount and its note stay whole: on a narrow sheet the note goes under the amount. */}
-              <span className="inline-flex flex-wrap items-baseline justify-end gap-x-3">
-                <Money cents={totals.totalCents} size="lg" tone="gold" />
-                <span className="whitespace-nowrap text-label text-fg-3">{deal.vatNote}</span>
+            <td colSpan={2} className="px-3 py-3.5">
+              <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <span className="text-h3 text-money">{copy.total}</span>
+                <span className="ml-auto inline-flex flex-wrap items-baseline justify-end gap-x-3">
+                  <Money cents={totals.totalCents} size="lg" tone="gold" />
+                  <span className="whitespace-nowrap text-label text-fg-3">{deal.vatNote}</span>
+                </span>
               </span>
             </td>
           </tr>
@@ -215,17 +218,55 @@ export interface ContractPaperProps {
   campaign?: string | null;
 }
 
-/** The contract of one line as a template on paper. */
+/**
+ * The contract of one line as a template on paper. The money comes first, directly under the
+ * parties: the fee, what is withheld and what the payee receives are in view when the dialog
+ * opens, also in a short window; the terms follow.
+ */
 export function ContractPaper({ brand, line, disclaimer, campaign }: ContractPaperProps) {
   return (
     <Paper title={copy.contractTitle[line.contractType]} watermark={copy.watermark} footnote={disclaimer}>
-      <dl className="m-0 divide-y divide-rule-1 border-y border-rule-1">
+      <dl className="m-0 divide-y divide-rule-1 border-y border-rule-1" data-contract-money="">
         <div className={ROW}>
           <dt className={TERM}>{copy.contract.parties}</dt>
           <dd className="m-0">
             {copy.contract.partiesValue(line.viaManager !== null ? copy.contract.viaFor(line.viaManager, line.creator.name) : line.creator.name)}
           </dd>
         </div>
+        <div className={ROW}>
+          <dt className={TERM}>{copy.contract.fee}</dt>
+          <dd className="m-0">
+            <Money cents={line.feeCents} size="md" />
+          </dd>
+        </div>
+        {line.payee === 'individual' ? (
+          <>
+            <div className={ROW}>
+              <dt className={TERM}>{copy.contract.withheld(WITHHOLDING_BPS / 100)}</dt>
+              <dd className="m-0">
+                <Money cents={line.withheldCents} size="md" negative />
+              </dd>
+            </div>
+            <div className={ROW}>
+              <dt className={TERM}>{copy.contract.net}</dt>
+              <dd className="m-0">
+                <Money cents={line.netToPayeeCents} size="md" />
+              </dd>
+            </div>
+          </>
+        ) : null}
+      </dl>
+      {line.payee === 'company' && line.viaManager !== null ? (
+        <p className="m-0 mt-3 text-fg-3" data-contract-note="">
+          {copy.contract.invoicedBy(line.viaManager)}
+        </p>
+      ) : null}
+      {line.payee === 'individual' ? (
+        <p className="m-0 mt-3 text-label text-fg-3" data-contract-note="">
+          {copy.contract.withheldNote}
+        </p>
+      ) : null}
+      <dl className="m-0 mt-5 divide-y divide-rule-1 border-y border-rule-1">
         {campaign ? (
           <div className={ROW}>
             <dt className={TERM}>{copy.campaign}</dt>
@@ -261,31 +302,7 @@ export function ContractPaper({ brand, line, disclaimer, campaign }: ContractPap
           <dt className={TERM}>{copy.contract.adLabel}</dt>
           <dd className="m-0">{copy.contract.adLabelTerm}</dd>
         </div>
-        <div className={ROW}>
-          <dt className={TERM}>{copy.contract.fee}</dt>
-          <dd className="m-0">
-            <Money cents={line.feeCents} size="md" />
-          </dd>
-        </div>
-        {line.payee === 'individual' ? (
-          <>
-            <div className={ROW}>
-              <dt className={TERM}>{copy.contract.withheld(WITHHOLDING_BPS / 100)}</dt>
-              <dd className="m-0">
-                <Money cents={line.withheldCents} size="md" negative />
-              </dd>
-            </div>
-            <div className={ROW}>
-              <dt className={TERM}>{copy.contract.net}</dt>
-              <dd className="m-0">
-                <Money cents={line.netToPayeeCents} size="md" />
-              </dd>
-            </div>
-          </>
-        ) : null}
       </dl>
-      {line.payee === 'company' && line.viaManager !== null ? <p className="m-0 mt-4 text-fg-3">{copy.contract.invoicedBy(line.viaManager)}</p> : null}
-      {line.payee === 'individual' ? <p className="m-0 mt-4 text-label text-fg-3">{copy.contract.withheldNote}</p> : null}
     </Paper>
   );
 }

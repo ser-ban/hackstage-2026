@@ -64,14 +64,7 @@ describe('the papers of the stage example (decision B12)', () => {
       'Contract de cesiune a drepturilor de autor (model)',
       'Parties',
       'Lyren, as payer of the fee, and Ada Solc',
-      'Beneficiary',
-      'ZMEU Energy',
-      'It receives the content and its usage rights.',
-      'Rights and uses',
-      'To be agreed by the parties. Template placeholder.',
-      'Duration and territory',
-      'Advertising label',
-      '#publicitate',
+      // The money directly under the parties, so it is in view when the dialog opens.
       'Fee',
       '€1,500',
       'Income tax withheld at source (6%)',
@@ -79,6 +72,16 @@ describe('the papers of the stage example (decision B12)', () => {
       'Net',
       '€1,410',
       'Withheld by Lyren, the payer of the fee. Social contributions not included. Calculated in lei at payment.',
+      'Beneficiary',
+      'ZMEU Energy',
+      'It receives the content and its usage rights.',
+      'Deliverable',
+      'Due date',
+      'Rights and uses',
+      'To be agreed by the parties. Template placeholder.',
+      'Duration and territory',
+      'Advertising label',
+      '#publicitate',
       deal.disclaimer,
     ]);
   });
@@ -87,8 +90,7 @@ describe('the papers of the stage example (decision B12)', () => {
     const line = deal.lines.find((l) => l.payee === 'company')!;
     const page = html(<ContractPaper brand={deal.brand} line={line} disclaimer={deal.disclaimer} />);
     expect(page).toContain('Contract de prestări servicii (model)');
-    expect(page).toContain('Lyren, as payer of the fee, and Velar Music for TAVO');
-    expect(page).toContain('Velar Music invoices Lyren. No withholding.');
+    inOrder(page, ['Lyren, as payer of the fee, and Velar Music for TAVO', 'Fee', '€4,000', 'Velar Music invoices Lyren. No withholding.', 'Deliverable', 'Rights and uses', 'Advertising label']);
     expect(page).not.toContain('withheld');
     expect(page).not.toContain('Withheld');
   });
