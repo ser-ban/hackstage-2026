@@ -9,6 +9,7 @@ import {
   orbitAngleAt,
   orbitStride,
   orbitTable,
+  resolvedRole,
   stageGeometry,
   tierRadius,
 } from './field-layout';
@@ -125,6 +126,22 @@ describe('field layout (08-match-field.md section 4)', () => {
     expect(lockDelay(2, 3)).toBe(300);
     expect(lockDelay(7, 8)).toBeCloseTo(600);
     expect(lockDelay(1, 8)).toBeCloseTo(600 / 7);
+  });
+
+  it('leaves no candidate lit that did not win: by 600 ms winners are locked and the rest are at rest', () => {
+    for (const count of [1, 3, 8]) {
+      for (let order = 0; order < count; order += 1) {
+        expect(resolvedRole(order, count, 600)).toBe('locked');
+        // from the first frame a winner is set apart, never a plain candidate dot
+        expect(['chosen', 'locked']).toContain(resolvedRole(order, count, 0));
+      }
+      expect(resolvedRole(0, count, 0)).toBe('locked');
+      if (count > 1) expect(resolvedRole(count - 1, count, 0)).toBe('chosen');
+    }
+    expect(resolvedRole(-1, 8, 0)).toBe('returning');
+    expect(resolvedRole(-1, 8, 599)).toBe('returning');
+    expect(resolvedRole(-1, 8, 600)).toBe('rest');
+    expect(resolvedRole(-1, 8, 5_000)).toBe('rest');
   });
 
   it('eases from 0 to 1', () => {

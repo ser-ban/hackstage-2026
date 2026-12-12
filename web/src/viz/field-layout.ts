@@ -218,6 +218,17 @@ export function easeStage(t: number): number {
   return 1 - Math.pow(2, -10 * t);
 }
 
+/**
+ * What a candidate is once the result is in, `sinceMs` after resolve. A winner is set apart from the
+ * first frame (`chosen`: its monogram, still neutral) and turns violet at its lock time (`locked`);
+ * everything else is on its way back (`returning`) and is an ordinary dot again after 600 ms (`rest`).
+ * No candidate that did not win stays lit.
+ */
+export function resolvedRole(order: number, count: number, sinceMs: number): 'chosen' | 'locked' | 'returning' | 'rest' {
+  if (order >= 0) return sinceMs >= lockDelay(order, count) ? 'locked' : 'chosen';
+  return sinceMs >= 600 ? 'rest' : 'returning';
+}
+
 /** Lock time of winner `i` of `count`, ms after resolve: 150 ms apart, compressed so all lock within 600 ms. */
 export function lockDelay(i: number, count: number): number {
   if (count <= 1) return 0;
