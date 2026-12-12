@@ -1,12 +1,12 @@
 import type { DealDocuments, DealLine } from '@shared/contracts';
 import { ContentEntry } from '@/app';
-import { Avatar, Button, Money, Surface } from '@/ui';
+import { Avatar, Button, Money, Stagger, Surface } from '@/ui';
 import { fill } from '../inbox/fill';
 import { copy } from './copy';
 
 function sentence(line: DealLine) {
   if (line.payee === 'company' && line.viaManager !== null) return copy.company(line.viaManager);
-  const amount = (cents: number) => <Money cents={cents} size="sm" className="text-[length:inherit]" />;
+  const amount = (cents: number) => <Money cents={cents} size="sm" className="text-fg-1" />;
   return fill(copy.individual, { tax: amount(line.withheldCents), net: amount(line.netToPayeeCents) });
 }
 
@@ -19,25 +19,27 @@ export interface ContractingRowsProps {
 /** How each accepted offer is contracted: through the manager's company, or as an individual with the tax withheld. */
 export function ContractingRows({ deal, onPreview }: ContractingRowsProps) {
   return (
-    <section aria-labelledby="deal-contracting" className="flex flex-col gap-4">
+    <section aria-labelledby="deal-contracting" className="flex flex-col gap-3">
       <h2 id="deal-contracting" className="m-0 text-h2 text-fg-1">
         {copy.contractingHeading}
       </h2>
-      <ul className="m-0 flex list-none flex-col gap-3 p-0">
-        {deal.lines.map((line) => (
-          <Surface as="li" key={line.offerId} level={1} className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <Avatar id={line.creator.id} name={line.creator.name} ring="example" />
-              <span className="min-w-0 flex-1 truncate text-h3 text-fg-1">{line.creator.name}</span>
-              <ContentEntry offerId={line.offerId} viewer="brand" />
-              <Button variant="ghost" onClick={() => onPreview(line.offerId)}>
-                {copy.previewContract}
-              </Button>
-            </div>
-            <p className="m-0 text-body-lg text-fg-1">{sentence(line)}</p>
-          </Surface>
-        ))}
-      </ul>
+      <Surface level={1} padding="none" className="overflow-hidden">
+        <Stagger as="ul" className="m-0 list-none divide-y divide-rule-1 p-0">
+          {deal.lines.map((line) => (
+            <li key={line.offerId} className="flex flex-col gap-2 px-4 py-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <Avatar id={line.creator.id} name={line.creator.name} size="sm" ring="example" />
+                <span className="min-w-0 flex-1 truncate text-h3 text-fg-1">{line.creator.name}</span>
+                <ContentEntry offerId={line.offerId} viewer="brand" />
+                <Button variant="ghost" size="sm" onClick={() => onPreview(line.offerId)}>
+                  {copy.previewContract}
+                </Button>
+              </div>
+              <p className="m-0 pl-11 text-body text-fg-2">{sentence(line)}</p>
+            </li>
+          ))}
+        </Stagger>
+      </Surface>
     </section>
   );
 }
