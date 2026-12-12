@@ -28,7 +28,7 @@
 .stage-frame {
   width: min(100%, 300px);
 }
-@media (min-width: 1150px) {
+@media (min-width: 980px) {
   .stage-frame {
     width: clamp(232px, calc((100vh - 296px) * 0.5625), 340px);
   }

@@ -10,7 +10,7 @@ const v = (name: string) => `var(--${name})`;
 export default {
   content: [here('./web/index.html'), here('./web/src/**/*.{ts,tsx}')],
   theme: {
-    screens: { sm: '560px', md: '860px', lg: '1150px', xl: '1440px' },
+    screens: { sm: '560px', md: '860px', lg: '980px', xl: '1440px' },
     colors: {
       transparent: 'transparent',
       current: 'currentColor',
