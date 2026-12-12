@@ -34,3 +34,35 @@ export async function studioPlan(request: StudioPlanRequest, generate: ConceptGe
   }
   return plan;
 }
+
+/**
+ * Layer 2: the studio keeps the plans it answered, so a preview can be asked for one of their
+ * concepts. In memory, the last 50, cleared with the offers on reset.
+ */
+export class StudioPlanStore {
+  private readonly plans = new Map<string, { plan: StudioPlan; input: SongInput }>();
+
+  constructor(private readonly max = 50) {}
+
+  add(planId: string, plan: StudioPlan, input: SongInput): StudioPlan {
+    this.plans.set(planId, { plan, input });
+    if (this.plans.size > this.max) this.plans.delete(this.plans.keys().next().value as string);
+    return plan;
+  }
+
+  get(planId: string): { plan: StudioPlan; input: SongInput } | undefined {
+    return this.plans.get(planId);
+  }
+
+  /** Writes a new state of the plan. False when the plan is gone. */
+  update(planId: string, change: Partial<StudioPlan>): boolean {
+    const entry = this.plans.get(planId);
+    if (!entry) return false;
+    this.plans.set(planId, { ...entry, plan: { ...entry.plan, ...change } });
+    return true;
+  }
+
+  clear(): void {
+    this.plans.clear();
+  }
+}

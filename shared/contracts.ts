@@ -569,6 +569,9 @@ export const CONCEPT_LIMITS = {
   caption: 220,
   sound: 80,
   whyItFits: 180,
+  voiceover: 110,
+  voiceoverMin: 1,
+  voiceoverMax: 3,
 } as const;
 
 export function isPreviewableFormat(format: string): boolean {
@@ -592,6 +595,11 @@ export const ConceptSchema = z
     .refine((text) => text.endsWith("#ad"), 'the caption ends with "#ad"'),
   sound: z.string().min(1).max(CONCEPT_LIMITS.sound),
   whyItFits: z.string().min(1).max(CONCEPT_LIMITS.whyItFits),
+    // What the creator says, for them to record in their own voice. No voice is generated.
+    voiceover: z
+      .array(z.string().min(1).max(CONCEPT_LIMITS.voiceover))
+      .min(CONCEPT_LIMITS.voiceoverMin)
+      .max(CONCEPT_LIMITS.voiceoverMax),
     // Accepted on the way in, never trusted: the value is always worked out from the format.
     previewable: z.boolean().optional(),
   })
@@ -604,6 +612,10 @@ export const ContentPreviewSchema = z.object({
   url: z.string().nullable(),
   posterUrl: z.string().nullable(),
   saved: z.boolean(),
+  // Layer 2, additive: true when the server can make or serve a preview for the approved concept
+  // right now (media policy on, the concept previewable, a saved clip or a live provider). The
+  // web renders the control "Generate preview" only then.
+  available: z.boolean().default(false),
 });
 export type ContentPreview = z.infer<typeof ContentPreviewSchema>;
 
@@ -664,11 +676,12 @@ export const STUDIO_PRESET = {
 
 export const STUDIO_LIMITS = { song: 80, mood: 120 } as const;
 
-/** `POST /api/studio/plan`. */
+/** `POST /api/studio/plan`. `output` is the label's opt-in for a generated preview; default strategy only. */
 export const StudioPlanRequestSchema = z.object({
   song: z.string().trim().min(1).max(STUDIO_LIMITS.song),
   mood: z.string().trim().min(1).max(STUDIO_LIMITS.mood),
   lang: langSchema,
+  output: MediaPolicySchema.optional(),
 });
 export type StudioPlanRequest = z.infer<typeof StudioPlanRequestSchema>;
 
@@ -682,6 +695,14 @@ export const StudioPlanSchema = z
     source: sourceSchema,
     lang: langSchema,
     concepts: z.array(ConceptSchema).length(3),
+    // Layer 2, additive. The server keeps the plan under `planId` so a preview can be asked for.
+    planId: z.string().min(1).optional(),
+    mediaPolicy: MediaPolicySchema.optional(),
+    preview: ContentPreviewSchema.optional(),
+    /** The concept the preview was made for. */
+    previewConceptId: ConceptIdSchema.nullable().optional(),
+    /** The concepts a preview can be made for right now; empty unless the label opted in. */
+    previewAvailableFor: z.array(ConceptIdSchema).optional(),
   })
   .superRefine((plan, ctx) => {
     if (new Set(plan.concepts.map((concept) => concept.id)).size !== plan.concepts.length) {
@@ -692,3 +713,11 @@ export const StudioPlanSchema = z
     }
   });
 export type StudioPlan = z.infer<typeof StudioPlanSchema>;
+
+/** `POST /api/studio/plans/:planId/preview`. */
+export const StudioPreviewRequestSchema = z.object({ conceptId: ConceptIdSchema });
+export type StudioPreviewRequest = z.infer<typeof StudioPreviewRequestSchema>;
+
+/** `GET /api/studio/preview`: whether the output choice with a preview is offered at all. */
+export const StudioPreviewAvailabilitySchema = z.object({ available: z.boolean() });
+export type StudioPreviewAvailability = z.infer<typeof StudioPreviewAvailabilitySchema>;

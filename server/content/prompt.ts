@@ -8,7 +8,7 @@ import { deliverableLabel } from "../../shared/format";
 import type { ModelRequest } from "../ai/types";
 import { isSongInput, type ConceptInput, type ContentInput, type SongInput } from "./input";
 
-export const CONTENT_PROMPT_VERSION = "2026-12-12.c2";
+export const CONTENT_PROMPT_VERSION = "2026-12-12.c3";
 export const CONTENT_TIMEOUT_MS = 8_000;
 const MAX_OUTPUT_TOKENS = 1_500;
 
@@ -25,11 +25,12 @@ export const CONCEPTS_JSON_SCHEMA: Record<string, unknown> = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["format", "title", "hook", "beats", "onScreenText", "caption", "sound", "whyItFits"],
+        required: ["format", "title", "hook", "voiceover", "beats", "onScreenText", "caption", "sound", "whyItFits"],
         properties: {
           format: { type: "string", enum: [...CONCEPT_FORMATS] },
           title: { type: "string" },
           hook: { type: "string" },
+          voiceover: { type: "array", items: { type: "string" } },
           beats: { type: "array", items: { type: "string" } },
           onScreenText: { type: "array", items: { type: "string" } },
           caption: { type: "string" },
@@ -48,6 +49,7 @@ export type ConceptsOutput = z.infer<typeof ConceptsOutputSchema>;
 // Asked for with a margin under the contract's limits, so a slightly long answer still fits.
 const LENGTHS = `- title: at most 45 characters. A label for the idea, no full stop.
 - hook: at most 90 characters. What a viewer sees in the first two seconds, written as an action in the present tense with a subject and a verb. Not a slogan and not a caption.
+- voiceover: 1 or 2 lines the creator says out loud, each at most 90 characters. First person, the way a person talks to their phone: short, everyday words. Not a slogan and not an advert. On a faceless concept the line is said off camera.
 - beats: exactly 3 shots in order, each at most 80 characters, each a thing a camera can film. The first beat does not repeat the hook.
 - onScreenText: 2 short texts shown on screen, each at most 30 characters, lower case unless a name.
 - caption: at most 140 characters, written in the first person as the creator would post it.
@@ -111,6 +113,7 @@ Mix: at least one faceless format and at least one format with the creator on ca
 Write the hook and the beats in the third person and name the profile as written in the input ("TAVO opens the can"), in all three concepts. Only the caption is in the first person.
 
 Field notes for this task:
+- voiceover: says the brand name once across the lines, and what the creator is doing with the product at that moment. No claim about the product that the brief does not make.
 - sound: a direction for the music or the ambient sound, such as a genre, a tempo and a feel. Lower case. Never a title, never an artist.
 - caption: one full sentence that names the brand; ends with a full stop and then " #ad". No other hashtag.
 - whyItFits: say what in the input makes this concept suit this profile, and quote or paraphrase it: a post, the bio, a niche or a line of the brief. Name the profile as written. In Romanian a caption is "o postare" or "o descriere", never "caption".
@@ -133,6 +136,7 @@ Write the hook and the beats in the second person, as directions to the creator:
 The faceless concept is about the song too, seen through the creator's own eyes while they move to it: feet stepping on the beat filmed from above, hands tapping the rhythm on a table or a steering wheel, a walk cut to the beat. Not a still object.
 
 Field notes for this task:
+- voiceover: what the creator says or mouths to the phone while the song plays, such as what they are about to do. Never a lyric, never a quoted line of the song, never the artist.
 - sound: which part of the song is used and for how long, such as "the chorus, first 15 seconds". Lower case. Do not write the song title or the artist in this field.
 - onScreenText: the song title or a few plain words about the moment. Never lyrics.
 - caption: one full sentence that names the song title; ends with a full stop and then " #ad". No other hashtag.

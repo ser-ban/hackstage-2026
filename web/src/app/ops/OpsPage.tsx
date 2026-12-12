@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { useAdminReset, useAdminStats, useAiMode, useHealth, type ClientError } from '@/lib';
+import { adminQueryEnabled, useAdminReset, useAdminStats, useAiMode, useHealth, type ClientError } from '@/lib';
 import { Banner, Button, Chip, ErrorState, PageShell, Skeleton, Surface, toast } from '@/ui';
 
 // Keys fixed by docs/03-architecture.md section 3 and docs/08-match-field.md section 3.
@@ -10,7 +10,9 @@ const copy = {
   title: 'Ops',
   tokenTitle: 'Admin token',
   tokenLabel: 'Admin token',
-  tokenHelp: 'Kept in this tab only. Leave it empty when the server runs without a token.',
+  tokenHelp: 'Kept in this tab only. Nothing on this page asks the admin endpoints before a token is saved. A server that runs without a token accepts any value.',
+  tokenRejected: 'Token not accepted.',
+  tokenFirst: 'Enter the admin token first.',
   tokenSave: 'Save token',
   tokenSaved: 'Token saved for this tab.',
   tokenCleared: 'Token cleared.',
@@ -102,6 +104,9 @@ export function OpsPage() {
 
   const health = useHealth();
   const stats = useAdminStats(token);
+  // No admin request goes out before a token is saved; a refused token is reported once, not retried.
+  const hasToken = adminQueryEnabled(token);
+  const rejected = hasToken && stats.error?.status === 401;
   const aiMode = useAiMode();
   const reset = useAdminReset();
 
@@ -114,6 +119,10 @@ export function OpsPage() {
   };
 
   const switchMode = (mode: 'live' | 'cache_only') => {
+    if (!hasToken) {
+      toast({ title: copy.failed, body: copy.tokenFirst, tone: 'error' });
+      return;
+    }
     aiMode.mutate(
       { token, mode },
       {
@@ -127,6 +136,7 @@ export function OpsPage() {
   };
 
   const runReset = (includeDemoCampaign: boolean) => {
+    if (!hasToken) return;
     reset.mutate(
       { token, includeDemoCampaign },
       {
@@ -165,6 +175,7 @@ export function OpsPage() {
               {copy.tokenSave}
             </Button>
           </form>
+          {rejected ? <ErrorState compact title={copy.tokenRejected} /> : null}
           <p className="m-0 text-label text-fg-3">{copy.tokenHelp}</p>
         </Section>
 
@@ -212,18 +223,19 @@ export function OpsPage() {
         <Section title={copy.resetTitle}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col items-start gap-2">
-              <Button variant="ghost" loading={resetting === true} disabled={reset.isPending} onClick={() => runReset(true)}>
+              <Button variant="ghost" loading={resetting === true} disabled={reset.isPending || !hasToken} onClick={() => runReset(true)}>
                 {copy.reset}
               </Button>
               <p className="m-0 text-label text-fg-3">{copy.resetHelp}</p>
             </div>
             <div className="flex flex-col items-start gap-2">
-              <Button variant="ghost" loading={resetting === false} disabled={reset.isPending} onClick={() => runReset(false)}>
+              <Button variant="ghost" loading={resetting === false} disabled={reset.isPending || !hasToken} onClick={() => runReset(false)}>
                 {copy.stageReset}
               </Button>
               <p className="m-0 text-label text-fg-3">{copy.stageResetHelp}</p>
             </div>
           </div>
+          {!hasToken ? <p className="m-0 text-label text-fg-3">{copy.tokenFirst}</p> : null}
         </Section>
 
         <Section title={copy.visualTitle}>
@@ -238,7 +250,11 @@ export function OpsPage() {
         </Section>
 
         <Section title={copy.callsTitle}>
-          {stats.data ? (
+          {!hasToken ? (
+            <p className="m-0 text-body text-fg-2">{copy.callsDenied}</p>
+          ) : rejected ? (
+            <p className="m-0 text-body text-fg-2">{copy.tokenRejected}</p>
+          ) : stats.data ? (
             <>
               <dl className="m-0 grid grid-cols-3 gap-x-6">
                 <Fact label="Model calls" value={stats.data.modelCalls} />
@@ -277,11 +293,7 @@ export function OpsPage() {
               )}
             </>
           ) : stats.isError ? (
-            stats.error.status === 401 ? (
-              <p className="m-0 text-body text-fg-2">{copy.callsDenied}</p>
-            ) : (
-              <ErrorState compact title={copy.healthError} onRetry={() => void stats.refetch()} />
-            )
+            <ErrorState compact title={copy.healthError} onRetry={() => void stats.refetch()} />
           ) : (
             <Skeleton lines={3} />
           )}

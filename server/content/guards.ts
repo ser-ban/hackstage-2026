@@ -18,7 +18,7 @@ import { SONG_GROUPS } from "./song-templates";
 export { BANNED_WORDS, hasBannedWord } from "./banned";
 
 export function conceptTexts(concept: Concept): string[] {
-  return [concept.title, concept.hook, ...concept.beats, ...concept.onScreenText, concept.caption, concept.sound, concept.whyItFits];
+  return [concept.title, concept.hook, ...concept.voiceover, ...concept.beats, ...concept.onScreenText, concept.caption, concept.sound, concept.whyItFits];
 }
 
 const tidy = (value: unknown): unknown => (typeof value === "string" ? value.replace(/\s+/g, " ").trim() : value);
@@ -50,6 +50,8 @@ export function normaliseConcept(candidate: unknown, id: Concept["id"]): unknown
     onScreenText: tidyList(raw.onScreenText, CONCEPT_LIMITS.onScreenMax),
     caption,
     sound: tidy(raw.sound),
+    // Spoken lines keep their punctuation.
+    voiceover: Array.isArray(raw.voiceover) ? raw.voiceover.map(tidy).filter((line) => line !== "").slice(0, CONCEPT_LIMITS.voiceoverMax) : raw.voiceover,
     whyItFits: tidy(raw.whyItFits),
   };
 }

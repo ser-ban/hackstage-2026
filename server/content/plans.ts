@@ -1,6 +1,6 @@
 // Content plans, in memory, one per accepted offer. They live beside the offers: created on the
 // first read, approved once, cleared whenever the offers are reset.
-import { ContentPlanSchema, type ConceptId, type ContentPlan, type MediaPolicy } from "../../shared/contracts";
+import { ContentPlanSchema, type ConceptId, type ContentPlan, type ContentPreview, type MediaPolicy } from "../../shared/contracts";
 import { generateConcepts, type ConceptGenerator } from "./generate";
 import type { ContentInput } from "./input";
 import { fallbackConcepts } from "./templates";
@@ -56,7 +56,7 @@ export class ContentPlanStore {
       approvedConceptId: null,
       approvedAt: null,
       mediaPolicy: "strategy_only" as const,
-      preview: { status: "none" as const, kind: null, url: null, posterUrl: null, saved: false },
+      preview: { status: "none" as const, kind: null, url: null, posterUrl: null, saved: false, available: false },
       createdAt: new Date(this.now()).toISOString(),
     };
     try {
@@ -87,9 +87,23 @@ export class ContentPlanStore {
     const plan = this.plans.get(offerId);
     if (!plan) return null;
     if (plan.mediaPolicy === mediaPolicy) return plan;
-    const next: ContentPlan = { ...plan, mediaPolicy };
+    // Switching generated media off also takes the preview away.
+    const preview: ContentPreview =
+      mediaPolicy === "strategy_only" ? { status: "none", kind: null, url: null, posterUrl: null, saved: false, available: false } : plan.preview;
+    const next: ContentPlan = { ...plan, mediaPolicy, preview };
     this.plans.set(offerId, next);
     return next;
+  }
+
+  /**
+   * Layer 2: the state of the preview, written by the job runner. Refused (false) when the plan
+   * is not the one the job was started for, or when generated media was switched off meanwhile.
+   */
+  setPreview(offerId: string, createdAt: string, preview: ContentPreview): boolean {
+    const plan = this.plans.get(offerId);
+    if (!plan || plan.createdAt !== createdAt || plan.mediaPolicy !== "preview_allowed") return false;
+    this.plans.set(offerId, { ...plan, preview });
+    return true;
   }
 
   clear(): void {

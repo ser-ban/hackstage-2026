@@ -1,14 +1,14 @@
 # Board: LEAD (Serban)
-Updated: Sat 11:15
+Updated: Sat 11:41
 
 ## Now
+- Fixed on main after the first QA run on staging (the whole two-screen path passed): the price `Stepper` no longer jumps to the maximum when a value is pasted or filled in one go; seeded rows no longer show "Live" after a Reset; `/ops` makes no admin request before a token is entered. The lead ran the visual soak on the stage laptop: level 2 ships.
 - Content concepts were reworked: a concept may put the creator on camera (formats `dance`, `transition`, `get_ready`, `talk_to_camera` added; `Concept.previewable` marks the faceless ones). Nothing for BRAND or INBOX to change.
 - On main now: MatchField level 2 (thinking core, links, winners lock in violet with their handles). Nothing changes in its props. The content concepts are written by the model when a key is present (`source: "ai"`), with saved runs for the two demo offers.
 - On main now: the `/ops` page (token field, AI mode switch, Reset and Stage reset, recent model calls, visual mode switch), `pnpm smoke` with 28 checks, `pnpm demo:local`, `pnpm check:paths`, persistence when `DATA_DIR` is set, and `formatDate` in `@shared/format`.
 - The `no-ai-slop` skill is now in the repository (`.claude/skills/no-ai-slop/`). After you merge `main`, Claude Code has `/no-ai-slop`; a session that was already running may need a restart to see it, otherwise read its `SKILL.md`. Run your copy (`copy.ts`, templates, any string you wrote) through it once and from now on before each commit that adds copy. Rule 15 in `CLAUDE.md`.
 - Staging runs with the model on since 10:52: AI reasons and the saved run for the stage brief are live at https://staging-production-b40d5bfa.up.railway.app
 - On main now: `useMeta().briefTemplates` (ten templates, five kinds in RO and EN, shape `{ id, label, lang, text }` with bracketed placeholders), the Song studio at `/studio`, and the media switch on the content plan. BRAND: REQ-lead-03 is unblocked; and the studio's link opens `/brand?brief=<text>`: read it with `readBriefPrefill(useSearchParams()[0])` from `@/app` and treat it like a clicked template (REQ-lead-06).
-- On main now: MatchField level 1 (canvas; `?viz=dom` forces the plain version), `AiMark` with the badge in front of the sentence (it survives a line clamp, so you may clamp the reason), the stage brief `s01` answering from a saved run (`cached: true`, identical every time), AI shortlists filled to at least 6.
 
 ## Next
 - All 25 UI primitives are styled to the design spec and on main; no signature changed. A gallery of them is at `/lab/ui`.

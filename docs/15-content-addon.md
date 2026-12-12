@@ -175,6 +175,25 @@ Run by DATA-QA with the lead, 30 minutes, before any code for layer 2:
    provider's app during the event, commit it under `data/media/` with a manifest row, and ship
    it as a saved run. The write-up names the tool either way.
 
+**Result of the test (12 Dec, 11:14 to 11:20) and the decision.** It passed. The chain that is
+built: one vertical still from the OpenAI image API (1152 x 2048, medium quality), then
+image-to-video on fal's queue REST API (`queue.fal.run`) with the still as the first frame, 9:16,
+720p, 5 s, no sound. A text-to-video model was slower (215 s) and drew fake markings, so it is not
+used.
+
+| Measured | Value |
+|---|---|
+| Provider test, submit to downloaded clip | 97 s and 116 s |
+| Jobs through our endpoint, start to `ready` (11:28 to 11:37) | 178 s, 127 s, 128 s |
+| Of which scene description and still, before submitting | 55 s once, then 13.5 s and 14 s |
+| Cost of one clip | about 0.51 US dollars (0.50 for 5 s at 720p, 0.011 for the still) |
+| Raw clip size | 6 MB to 25 MB; a saved clip is re-encoded to under 5 MB |
+
+Variables, all four needed for a live job: `OPENAI_API_KEY`, `AI_IMAGE_MODEL`, `FAL_KEY`,
+`FAL_VIDEO_ENDPOINT`. With any of them missing a live preview is unavailable and only saved clips
+play. The scene description uses the text model of the content plan (`AI_CONTENT_MODEL`, else
+`AI_RERANK_MODEL`). No key and no model id is in the repository.
+
 On stage the preview is always the saved run for the rehearsed example; a live job is offered to
 a juror only after the lead has seen it succeed three times on the demo URL.
 
@@ -321,3 +340,39 @@ shows no euro amount, and with the model off three template concepts still rende
     - Prompt voice: deal hooks and beats are in the third person and name the profile; studio
       hooks and beats are directions in the second person. `CONTENT_PROMPT_VERSION` is
       `2026-12-12.c2`; the four saved runs were made with it.
+15. **Voice (rule 3b).** `Concept.voiceover` holds one to three lines the creator says, at most
+    110 characters each; the prompt asks for one or two. The guards treat them like every other
+    text (lengths, banned words, names, no question or exclamation mark). The card shows them
+    under "What you say". No voice is generated anywhere in the product.
+16. **Layer 2, as built.**
+    - `POST /api/offers/:id/content-plan/preview` answers, in this order: 409
+      `preview_not_allowed`, 409 `not_approved`, 409 `not_previewable`; then a saved clip
+      (`ready`, `saved: true`), else a live job (`queued`), else 409 `preview_unavailable` (no
+      provider, the kill switch, or the ceiling of 12 live jobs per process). A second request
+      while a job runs, or after it is `ready`, returns the plan as it is.
+    - The endpoint answers `queued` at once; the scene description, the still and the submission
+      happen in the background. `rendering` is the provider's "in progress". The cap of 180 s
+      counts from the submission (the still before it has 60 s of its own): one of three real jobs
+      needed 55 s before it could submit, and a cap from the start would have failed it.
+    - `preview.available` tells the page whether the control may exist right now. Switching the
+      media policy off sets the preview back to `none`.
+    - Scene description: one call to the text model under the task `preview` (so each job is in
+      the stats) turns the beats into an English first frame and a five-second motion; code
+      removes the brand, the profile, the artist and the song from both and adds the fixed rules
+      (no face, no text, no logos, plain unmarked products). The video model has no negative
+      prompt, so the rules are part of the prompt. `server/content/preview-scene.ts`.
+    - Studio: the request takes `output` (`strategy_only` by default), the answer carries
+      `planId`, `mediaPolicy`, `preview`, `previewConceptId` and `previewAvailableFor`.
+      `GET /api/studio/preview` says whether the second output choice is offered,
+      `POST /api/studio/plans/:planId/preview` with `{ conceptId }` starts or serves the preview,
+      `GET /api/studio/plans/:planId` is polled while it renders. The last 50 plans are kept.
+    - Clips are served from `GET /api/media/preview/:file` with range support. Live clips are
+      written to `<DATA_DIR>/preview-media`, else to the OS temp folder.
+    - Saved clips: `data/media/` with `manifest.json`. A clip answers only for the concept it was
+      made from (a hash of format, hook and beats) and the prompt versions in the manifest.
+      `tsx server/content/save-clip.ts <key> <conceptId> <clip.mp4> <still.jpg>` files one. Two
+      are committed: `off_demo_tavo` k1 and `studio_en_morenito` k3. After any re-warm of the saved
+      runs the clips must be made again, because the concepts change.
+    - The page: the player is muted, loops and has no controls; the concept's on-screen texts are
+      HTML over it and never part of the clip; the fixed label is beside it. After a failure one
+      "Try again" is offered.

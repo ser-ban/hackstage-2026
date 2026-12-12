@@ -28,6 +28,7 @@ import {
   orbitAngleAt,
   orbitStride,
   orbitTable,
+  resolvedRole,
   stageGeometry,
   type FieldLayout,
   type StageGeometry,
@@ -568,14 +569,15 @@ export class FieldRenderer {
     for (let n = 0; n < this.nodes.length; n += 1) {
       const node = this.nodes[n];
       if (node === focus || node.back) continue;
+      // Once the result is in, a winner is never a plain dot: it is drawn with the winners below.
       const isWinner = resolved && node.order >= 0;
-      if (isWinner && (scene.handedOff || now >= this.resolveAt + lockDelay(node.order, winnerCount))) continue;
+      if (isWinner) continue;
       let r = node.restR + (node.nodeR - node.restR) * kIn;
       let alpha = 1;
       if (leaving) {
         r += (node.restR - r) * kLeave;
         alpha = node.fi >= 0 ? 1 + (node.restAlpha - 1) * kLeave : 1 - kLeave;
-      } else if (resolved && !isWinner) {
+      } else if (resolved) {
         r = node.nodeR + (node.restR - node.nodeR) * kOut;
         alpha = node.fi >= 0 ? 1 + (DIM_ALPHA - 1) * kOut : 1 - kOut; // not a dot of the field: it leaves
       }
@@ -637,7 +639,27 @@ export class FieldRenderer {
         const node = this.nodes[n];
         if (node.order < 0) continue;
         const since = now - (this.resolveAt + lockDelay(node.order, winnerCount));
-        if (since < 0) continue;
+        if (resolvedRole(node.order, winnerCount, now - this.resolveAt) === 'chosen') {
+          // Chosen, not yet locked: already its monogram, with a neutral ring and link. Violet comes with the lock.
+          const g = easeStage((now - this.resolveAt) / 150);
+          const rc = node.nodeR + (WINNER_R - node.nodeR) * g;
+          ctx.strokeStyle = this.colors.bright;
+          if (this.step < 2) {
+            ctx.globalAlpha = 0.4;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            this.link(cx, cy, node.x, node.y, clear);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+          this.disc(node, rc);
+          ctx.globalAlpha = 0.8;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, rc + 3, 0, TAU);
+          ctx.stroke();
+          continue;
+        }
         const bump = since < LOCK_PULSE_MS ? Math.sin((since / LOCK_PULSE_MS) * Math.PI) * 0.35 : 0;
         const r = WINNER_R * (1 + bump);
         if (this.step < 2) {
