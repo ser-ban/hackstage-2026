@@ -1,3 +1,4 @@
+import { useCallback, useRef, useState } from 'react';
 import { APP_NAME } from '@shared/constants';
 import type { DealDocuments } from '@shared/contracts';
 import { deliverableLabel, formatDate } from '@shared/format';
@@ -14,8 +15,39 @@ export interface InvoicePreviewProps {
 /** The campaign's one invoice as a template on paper. Every figure is read from the deal object; no VAT amount. */
 export function InvoicePreview({ deal, open, onClose }: InvoicePreviewProps) {
   const { totals, invoice } = deal;
+
+  // The total is the line the invoice is opened for. When the window is too short to show the paper's own
+  // total row without scrolling, the same line is pinned in the dialog's foot bar; the paper scrolls above it.
+  const [pinned, setPinned] = useState(true);
+  const watcher = useRef<IntersectionObserver | null>(null);
+  const watchTotal = useCallback((row: HTMLTableRowElement | null) => {
+    watcher.current?.disconnect();
+    watcher.current = null;
+    if (row === null || typeof IntersectionObserver === 'undefined') {
+      setPinned(true);
+      return;
+    }
+    watcher.current = new IntersectionObserver(([entry]) => setPinned(entry.intersectionRatio < 0.98), { threshold: [0, 0.5, 0.98, 1] });
+    watcher.current.observe(row);
+  }, []);
+
+  const footer = (
+    <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      {pinned ? (
+        <p className="rise m-0 flex min-w-0 flex-wrap items-baseline gap-x-3">
+          <span className="text-h3 text-fg-1">{copy.total}</span>
+          <Money cents={totals.totalCents} size="lg" tone="gold" />
+          <span className="text-label text-fg-3">{deal.vatNote}</span>
+        </p>
+      ) : (
+        <span />
+      )}
+      <PrintButton />
+    </div>
+  );
+
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && onClose()} title={copy.previewInvoice} size="md" footer={<PrintButton />}>
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()} title={copy.previewInvoice} size="md" footer={footer}>
       <Paper
         title={copy.invoiceTitle}
         watermark={copy.watermark}
@@ -79,7 +111,7 @@ export function InvoicePreview({ deal, open, onClose }: InvoicePreviewProps) {
                 <Money cents={totals.platformFeeCents} size="md" />
               </td>
             </tr>
-            <tr className="border-t-2 border-money-rule">
+            <tr ref={watchTotal} className="border-t-2 border-money-rule">
               <td className="px-3 py-3.5 text-h3 text-money">{copy.total}</td>
               <td className="px-3 py-3.5 text-right">
                 <Money cents={totals.totalCents} size="lg" tone="gold" />
