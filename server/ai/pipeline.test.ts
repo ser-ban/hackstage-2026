@@ -276,6 +276,13 @@ describe("guards on a call 2 result", () => {
 
   it("Copy: a reason or caveat with a banned hype word or claim is replaced by the template reason", () => {
     for (const word of BANNED_COPY_WORDS) expect(hasBannedCopy(`A ${word} fit for the launch.`)).toBe(true);
+    for (const text of ["Leverages a robust community", "Empowering students", "A transformative voice", "Delves into gym routines", "Harnessing festival energy", "A game changer for the launch"]) {
+      expect(hasBannedCopy(text)).toBe(true);
+    }
+    // Romanian words that only look like a banned English one stay allowed.
+    for (const text of ["Poate să utilizeze produsul în antrenamente.", "Vorbește realmente pe limba studenților.", "Publicul utilizează zilnic aplicația."]) {
+      expect(hasBannedCopy(text)).toBe(false);
+    }
     for (const text of ["Unlocks a new audience", "The BEST pick", "Elevates the brand", "game changing reach", "Magical content", "Guarantees reach"]) {
       expect(hasBannedCopy(text)).toBe(true);
     }

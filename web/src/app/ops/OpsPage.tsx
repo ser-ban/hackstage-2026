@@ -19,7 +19,9 @@ const copy = {
   modeTitle: 'AI mode',
   modeLive: 'Live',
   modeCacheOnly: 'Cache only',
-  modeHelp: 'Cache only: no model call. Rehearsed briefs come from the cache, every other brief from the plain-code matcher.',
+  modeHelp: 'In cache only the server makes no model call. Rehearsed briefs come from the cache, every other brief from the plain-code matcher.',
+  modeSetLive: 'AI mode set to live.',
+  modeSetCacheOnly: 'AI mode set to cache only.',
   modeNoKey: 'No model key on this server. Briefs are answered from the cache and the plain-code matcher.',
   modeKept: 'The server stayed in cache only. The model step is not configured.',
   resetTitle: 'Offers',
@@ -116,7 +118,7 @@ export function OpsPage() {
       { token, mode },
       {
         onSuccess: (answer) => {
-          if (answer.mode === mode) toast({ title: `AI mode: ${mode === 'live' ? copy.modeLive : copy.modeCacheOnly}.` });
+          if (answer.mode === mode) toast({ title: mode === 'live' ? copy.modeSetLive : copy.modeSetCacheOnly });
           else toast({ title: copy.modeKept, tone: 'error' });
         },
         onError: reportError,

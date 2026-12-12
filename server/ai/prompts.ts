@@ -6,7 +6,7 @@ import { compactFollowers } from "../../shared/format";
 import { LEI_PER_EUR, type Niche } from "../match/dictionary";
 import type { Verdict } from "../match/matcher";
 
-export const PROMPT_VERSION = "2026-12-12.3";
+export const PROMPT_VERSION = "2026-12-12.4";
 
 const NICHE_GLOSS: Record<Niche, string> = {
   fitness: "gym, training, workouts, sports nutrition and energy for people who train",
@@ -40,7 +40,11 @@ const NICHE_GLOSS: Record<Niche, string> = {
 const COPY_RULES = `- Plain words a brand manager or a label manager would use. One idea per sentence. If a word can be cut without losing information, cut it.
 - Concrete over abstract: name the content, the audience, the place or the number that is in front of you.
 - No hype words: seamless, effortless, powerful, unlock, elevate, supercharge, revolutionary, game-changing, cutting-edge, next-level, magic. No claims: trending, guaranteed, best, official. The same holds for their Romanian forms (garantat, oficial, cel mai bun, revoluționar).
-- No exclamation marks, no emoji, no dashes for effect, no questions.
+- None of these words either: delve, foster, leverage, utilize, facilitate, empower, streamline, robust, paradigm shift, game changer, tapestry, realm, beacon, multifaceted, meticulous, intricate, paramount, transformative, embark, harness, ever-evolving.
+- State the point directly. No contrast built for effect ("not just X but Y", "nu doar X, ci și Y").
+- No clause at the end that explains what the fact means ("highlighting...", "showcasing...", "reflecting...", "subliniind...", "evidențiind..."). End on the fact.
+- No sentence that says something is important ("plays a vital role", "marks a pivotal moment", "joacă un rol esențial"). Give the fact and let the reader judge.
+- No exclamation marks, no emoji, no em dashes, no questions.
 - Romanian is written as a Romanian writes it, with diacritics, not as translated English.`;
 
 const example = (text: string, output: Record<string, unknown>) => `Brief:\n<brief>\n${text}\n</brief>\nOutput:\n${JSON.stringify(output)}`;
