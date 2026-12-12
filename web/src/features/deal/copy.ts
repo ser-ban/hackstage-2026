@@ -21,6 +21,8 @@ export const copy = {
   // The invoice block
   invoiceHeading: 'Invoice',
   issuer: `Issuer: ${APP_NAME}`,
+  // Every campaign's model invoice carries the same example number, so the summary marks it as a model.
+  invoiceNumber: (number: string) => `${number} (model)`,
   subtotal: 'Talent subtotal',
   fee: (pct: number) => `Platform fee ${pct}%`,
   total: 'Invoice total',

@@ -19,3 +19,7 @@ Human changes: none yet
 Sat 23:15 | Claude Code | generated
 Decision B14 on the screens (Serban, 23:07: "we invoice the brand and we pay the creator"): the contract template's parties are the product and the creator or the manager's company, the brand is the beneficiary (web/src/features/deal/papers.tsx); the withholding lines name the product as payer, the manager's company invoices the product (web/src/features/deal/copy.ts, web/src/features/inbox/copy.ts, two strings in web/src/features/creator/copy.ts); docs/00 (B7, B14), 02, 04, 10, 11 and 18. No figure changed. Checked on six campaigns in a browser and as printed packs
 Human changes: the decision is Serban's
+
+Sat 23:23 | Claude Code | generated
+QA round 4, Q4-40, Q4-41, Q4-39: the contract template shows the parties and the money first and the terms after (web/src/features/deal/papers.tsx), so fee, tax and net are in view when the preview opens at 1024 x 576, 1280 x 720 and 1512 x 860 from the summary and from the inbox; the invoice paper's total row spans both columns, so a description keeps its room at 390 px; the summary marks the invoice number "(model)". docs/02 follows
+Human changes: none yet

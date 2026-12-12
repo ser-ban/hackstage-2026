@@ -23,7 +23,7 @@ export function InvoiceBlock({ deal, onPreview }: InvoiceBlockProps) {
           </h2>
           <p className="m-0 text-label text-fg-3">
             {copy.issuer}
-            {deal.invoice ? ` · ${deal.invoice.number}` : null}
+            {deal.invoice ? ` · ${copy.invoiceNumber(deal.invoice.number)}` : null}
           </p>
         </div>
         <Button variant="ghost" onClick={onPreview}>
