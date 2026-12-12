@@ -48,3 +48,30 @@ describe("static serving of the built web app", () => {
     expect(post.statusCode).toBe(404);
   });
 });
+
+describe("write-through persistence (DATA_DIR)", () => {
+  it("reloads the offers of the previous process instead of the seed", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "offers-"));
+    try {
+      const first = await buildApp({ fixtureDelays: false, webDist: "/nonexistent", persistDir: dir });
+      await first.inject({ method: "POST", url: "/api/admin/reset", payload: { includeDemoCampaign: false } });
+      const acted = await first.inject({
+        method: "POST",
+        url: "/api/offers/off_seed_veda/actions",
+        payload: { actor: "manager", type: "decline", note: "Nu de data aceasta." },
+      });
+      expect(acted.json().status).toBe("declined");
+      const before = (await first.inject({ method: "GET", url: "/api/offers" })).json();
+      await first.close();
+
+      const second = await buildApp({ fixtureDelays: false, webDist: "/nonexistent", persistDir: dir });
+      const after = (await second.inject({ method: "GET", url: "/api/offers" })).json();
+      await second.close();
+      expect(after.offers).toEqual(before.offers);
+      expect(after.offers).toHaveLength(7);
+      expect(after.bootId).not.toBe(before.bootId);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
