@@ -40,7 +40,7 @@ export function loadFaces(onReady: () => void): () => void {
     const img = new Image();
     atlas = img;
     img.decoding = 'async';
-    img.onload = () => {
+    const ready = () => {
       loaded = true;
       const callbacks = Array.from(waiting);
       waiting.clear();
@@ -51,6 +51,11 @@ export function loadFaces(onReady: () => void): () => void {
           /* a renderer that failed falls back on its own */
         }
       }
+    };
+    // Decoded before it is first drawn, so a circle is never the frame that waits for the picture.
+    img.onload = () => {
+      if (typeof img.decode === 'function') img.decode().then(ready, ready);
+      else ready();
     };
     // If the picture cannot be loaded the circles stay monograms.
     img.onerror = () => waiting.clear();

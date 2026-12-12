@@ -29,6 +29,12 @@ export interface FieldCanvasProps {
 const WINDOW = 30;
 const SLOW_MS = 20;
 const LAST_CANVAS_STEP = 3;
+// The ladder is for slowness that lasts, not for a page that is still loading. Frames in the first
+// seconds after the loop starts (a page opening, a tab coming back) are not judged, and one long
+// frame counts as this much at most: on a 60 Hz screen two dropped frames in half a second would
+// otherwise be enough to step down, and four such half seconds to leave the canvas for good.
+const WARM_MS = 3_000;
+const HITCH_MS = 50;
 
 const CORE_STATE: Record<MatchFieldStatus, { state: OrbState; paused: boolean }> = {
   idle: { state: 'breathing', paused: true },
@@ -60,6 +66,8 @@ export default function FieldCanvas({ run, field, level, reserve, onFail, chunkM
     running: false,
     visible: true,
     last: 0,
+    /** Frames before this time are drawn but not judged. */
+    warmUntil: 0,
     win: new Float32Array(WINDOW),
     n: 0,
     sum: 0,
@@ -129,10 +137,11 @@ export default function FieldCanvas({ run, field, level, reserve, onFail, chunkM
       const interval = loop.last ? now - loop.last : 0;
       loop.last = now;
       const d = debugRef.current;
-      if (interval > 0 && interval < 250) {
+      if (interval > 0 && interval < 250 && now >= loop.warmUntil) {
+        const counted = Math.min(interval, HITCH_MS);
         const slot = loop.n % WINDOW;
-        loop.sum += interval - loop.win[slot];
-        loop.win[slot] = interval;
+        loop.sum += counted - loop.win[slot];
+        loop.win[slot] = counted;
         loop.n += 1;
         // The ladder: a rolling 30-frame average over 20 ms steps down once and stays there.
         if (d?.autoDegrade !== false && loop.n >= WINDOW && loop.sum / WINDOW > SLOW_MS) {
@@ -159,6 +168,7 @@ export default function FieldCanvas({ run, field, level, reserve, onFail, chunkM
       if (dead || loop.running || !loop.visible || document.hidden) return;
       loop.running = true;
       loop.last = 0;
+      loop.warmUntil = performance.now() + WARM_MS;
       loop.raf = requestAnimationFrame(tick);
     };
 
