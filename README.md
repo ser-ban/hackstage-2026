@@ -1,71 +1,117 @@
-# Hackstage 2026: Brand Partnerships track
+<p align="center">
+  <img src="docs/readme/cover.jpg" alt="Lyren: enabling brands to connect with their real communities through creators" width="100%">
+</p>
 
-Team repository for the Hackstage hackathon (Bucharest, 12 to 13 December 2026). Working name of
-the project: **Lyren Market** (one constant, see `OPEN-ITEMS.md`).
+<h1 align="center">Lyren</h1>
 
-**What we build in 24 hours:** a brand writes a brief in plain words; the system finds who fits
-and says why; the brand sends an offer; the label or manager receives it in one inbox with the
-money broken down and answers; the contract, the invoice and the tax are worked out for both
-sides. Two laptops on stage: the offer leaves one and lands on the other.
+<p align="center">
+  <b>Enabling brands to connect with their real communities through creators.</b><br>
+  Built at <a href="https://hackstage.ai">hackstage.ai</a>, Bucharest, 12 to 13 December 2026 · Brand Partnerships track
+</p>
 
-Until Saturday 10:00 this repository contains documents only. That is deliberate: the event's
-rules require all code to be written during the event (`docs/01-rules.md`).
+<p align="center">
+  <a href="https://demo-production-38f367f6.up.railway.app"><b>Live demo</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://demo-production-38f367f6.up.railway.app/film"><b>Product film (2 min)</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://demo-production-38f367f6.up.railway.app/hero/lyren-pitch.pdf"><b>Pitch deck (PDF)</b></a>
+</p>
 
-## Start here, by person
+---
 
-| Who | Role | Branch | At 10:00 give your agent this |
-|---|---|---|---|
-| Serban | Lead. Scope, architecture, server, the model calls, merges, deploys | L1 on `lead/foundation`, L2 on `lead/server` (two separate checkouts), later `lead/viz` | Session L1: `prompts/lead-00-skeleton-web.md`. Session L2: `prompts/lead-00-skeleton-server.md` |
-| Octav (default) | BRAND: the brand flow, brief to booking summary link | `build/brand` | `prompts/brand-00-plan.md`, then `prompts/brand-01-build.md` when the skeleton lands |
-| Miriam (default) | INBOX: the manager inbox, then the booking summary documents | `build/inbox` | `prompts/inbox-00-plan.md`, then `prompts/inbox-01-build.md` |
-| Ioan | PITCH: demo, questions, jury and organiser, write-up, AI disclosure | `pitch/demo` | `prompts/pitch-ioan.md` (for any chat assistant) |
-| Alejandro | DATA-QA: sample briefs, name check, seed review, test rounds, competition watch | `pitch/demo` | `prompts/data-qa-alejandro.md` |
+## What it is
 
-How to start an agent: open your coding agent in the repository root and type:
-`I am <your first name>. Read START.md and follow it.` (`START.md` gives the branch, the setup
-commands, the prompts and the way agents coordinate through `docs/board/`.) One agent session per checkout: never start a second
-session in a folder where one is already working. Claude Code loads `CLAUDE.md` by itself; with any
-other tool, paste `CLAUDE.md` first.
+Lyren takes a brand's brief to a booked deal with a Romanian artist or creator. The brand sees who fits and why. The manager or creator gets a complete offer in one inbox and answers in one press. Before anyone films, both sides agree a content plan with an AI-generated preview. The booking gives one invoice for the whole campaign, with each creator's contract template and the income tax withheld worked out.
 
-## The first ninety minutes
+<p align="center">
+  <img src="docs/readme/flow.jpg" alt="The flow in six screens: brief, match, offer, answer, content plan, booking" width="100%">
+</p>
 
-| Time | What happens |
+## Four things it does differently
+
+| | |
 |---|---|
-| 09:30 | Everyone has the repository cloned, Node and pnpm installed, their branch checked out |
-| 10:00 | Lead's two sessions build the walking skeleton. BRAND and INBOX agents write a plan, no code. PITCH logs the organiser's answers to the check-in questions (the lead sent them before 09:30). DATA-QA starts the sample briefs and the name check |
-| 10:30 | Skeleton on `main` (10:40 at the latest). Builders merge `main`, run `pnpm install` and `pnpm dev`, start step 1 |
-| 11:30 | Standing checkpoint: each builder shows one screen on real endpoint data and merges to `main` once |
+| **Authority** | Followers are not reach. Every profile carries Authority, Lyren's own score for how much an audience acts on what a creator posts. A brand can sort its shortlist by it. |
+| **Try before you buy** | The talent side approves one of three concepts and shares an AI-generated preview with the brand before anyone films. Every preview is labelled and none is published. |
+| **50 for the price of one** | The shortlist shows what a budget books: one large creator, or several smaller ones with the same total audience. |
+| **One invoice** | One invoice for the whole campaign, managed and independent creators together, with a second page that shows each creator's contract route and the income tax withheld. |
 
-The whole day is in `docs/09-build-plan.md`.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/readme/authority.jpg" alt="Authority: 2.4M followers at 45 against 14k followers at 92"></td>
+    <td width="50%"><img src="docs/readme/invoice.jpg" alt="One invoice for the whole campaign, with its second page per creator"></td>
+  </tr>
+</table>
 
-## Documents
+## Try it
 
-| File | What it answers |
+Open the [live demo](https://demo-production-38f367f6.up.railway.app) and pick a door. No login: the address is the role.
+
+| Door | Address | What you can do |
+|---|---|---|
+| I am a brand | `/brand` | Write a brief or press a template, see the shortlist, send offers, accept a counter, open the booking summary |
+| I manage creators | `/inbox` | Receive the offer live, see the money broken down, accept or counter, plan the content, share a preview |
+| I am a creator | `/creator` | See your offers, what you receive from each, when to post, and who may use your likeness |
+| Studio | `/studio` | Turn a song or a deal into short clips, with each creator's consent on record |
+
+For the two-screen path, open `/brand` and `/inbox` side by side: an offer sent from one arrives on the other in about a second.
+
+## How it is built
+
+| Layer | Tools |
 |---|---|
-| `docs/00-decisions.md` | What was decided, and which document wins a disagreement (this one) |
-| `docs/01-rules.md` | The event rules that bind us |
-| `docs/02-product.md` | Every screen, state and string |
-| `docs/03-architecture.md` | Stack, versions, folders, ownership, shared interfaces |
-| `docs/04-contracts.md` | Shapes, endpoints, the offer state machine, money |
-| `docs/05-ai-pipeline.md` | The two model calls and everything that keeps them safe on stage |
-| `docs/06-data.md` | The dataset and how it is made, checked and loaded |
-| `docs/07-design.md` | Tokens, type, motion, stage legibility, and the UI primitives with their props |
-| `docs/08-match-field.md` | The match visual and every caption it renders |
-| `docs/09-build-plan.md` | Sequence, checkpoints, gates, merging, cut list |
-| `docs/10-demo-script.md` | The four minutes on stage |
-| `docs/11-qa-answers.md` | Jury questions and answers |
-| `docs/12-venue-plan.md` | Walk-bys, organiser questions, hour-by-hour for PITCH and DATA-QA |
-| `docs/13-submission.md` | Write-up, AI disclosure, submission checklist |
-| `docs/14-risks.md` | What can go wrong and what is already in place |
-| `OPEN-ITEMS.md` | What only Serban can close |
-| `prompts/` | One starting prompt per agent session (`prompts/README.md`) |
+| App | TypeScript, React 18, Vite, Tailwind CSS, React Router, Radix UI, Framer Motion |
+| State and contracts | TanStack Query, Zustand, Zod (one set of shared contracts for server and browser) |
+| Server | Fastify 5 on Node 22, one process for the API, the app and media |
+| Text and images | OpenAI text and image models |
+| Video | Wan 3.0 image-to-video and HeyGen Avatar, through fal |
+| Voice and sound | ElevenLabs voices, a sound model on fal, ffmpeg |
+| Quality | Vitest (908 tests), ESLint, Playwright walks of the whole flow |
+| Hosting | Railway |
 
-## Three rules nobody breaks
+One preview clip chains five models from three providers: a text model writes the concept and the scene, an image model draws the still, a video model animates it, a voice model speaks the lines, and a sound model adds the room. Plain code sits around every step: guards on what a model may say, a fallback when a call fails, and a consent check before any face is used.
 
-1. No code before Saturday 10:00, and nothing copied from the Lyren repository, ever.
-2. Edit only the folders your role owns. Need something shared? Build it locally, ask the lead,
-   keep going.
-3. Only the lead moves the `demo` branch. What is on the demo URL is what the jury sees.
+## Run it
+
+Needs Node 22 or newer and pnpm.
+
+```bash
+pnpm install
+pnpm dev        # the app and the server, with saved results; no API key needed
+pnpm verify     # type check, lint, tests and build
+```
+
+Without keys the app answers from saved results and says so on screen. For live model calls set `AI_MODE=live` with `OPENAI_API_KEY`, `FAL_KEY` and `ELEVENLABS_API_KEY` in the environment; the model ids are environment settings too.
+
+## What is real
+
+- **Live:** the matching on a typed brief, offers, inbox updates, a counter, every amount, the content plan, the sharing of a preview, the consent record.
+- **Saved results and example data:** the 302 profiles are fictional examples; the sample briefs and the clips on the studio wall are saved results. Authority is supplied as data and shown, not computed here.
+- **Templates:** the invoice, its second page and the contracts. Nothing is paid, signed or filed.
+
+The full account, with the AI disclosure and the datasets, is in [docs/13-submission.md](docs/13-submission.md).
+
+## Where things are
+
+| Path | What it holds |
+|---|---|
+| `web/` | The React app: brand, inbox, deal, content, creator and studio features |
+| `server/` | The Fastify server: routes, the matcher, the content and preview pipeline |
+| `shared/` | Contracts, money arithmetic and constants used by both sides |
+| `data/` | The example roster, seed offers, saved results and media |
+| `docs/` | Decisions, product spec, architecture, the demo script and the submission text |
+
+## Team
+
+| | |
+|---|---|
+| **Serban** | Team Captain, Development Lead |
+| **Ioan** | Pitch & Go-to-Market Lead |
+| **Miriam** | UI/UX Lead |
+| **Alejandro** | Business Strategy & Industry Expert |
+| **Octav** | AI/ML Pipeline Lead |
+
+All source code was written during the event with AI coding agents, directed and reviewed by the team. The page the team started from on Saturday morning is kept in [docs/team-start.md](docs/team-start.md).
 
 ## Licence
 
