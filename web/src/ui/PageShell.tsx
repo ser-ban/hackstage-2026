@@ -4,6 +4,7 @@ import { Link, ScrollRestoration, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { APP_NAME } from '@shared/constants';
 import { cn } from '@/lib/cn';
+import { useCampaignStore } from '@/lib/campaign-store';
 import { useConnection } from '@/lib/connection';
 import { Avatar } from './Avatar';
 import { SLIDE, SLIDE_NONE } from './Tabs';
@@ -75,6 +76,7 @@ const RAIL_BELOW = '[--nav-h:calc(var(--bar-h)_+_var(--rail-h))]';
 export function PageShell({ area, identity, actions, width = 'default', register = 'tool', rail, children, className }: PageShellProps) {
   const connection = useConnection();
   const reduced = useReducedMotion();
+  const campaignInProgress = useCampaignStore((state) => (state.campaignId && state.sentOfferIds.length > 0 ? state.campaignId : null));
   const { pathname } = useLocation();
   const active = area !== 'neutral' ? area : pathname.startsWith('/studio') ? 'studio' : null;
   const reconnecting = connection.state === 'reconnecting';
@@ -119,8 +121,11 @@ export function PageShell({ area, identity, actions, width = 'default', register
           <div id={menuId} className="nav-links" data-open={menuOpen}>
 {AREAS.map((item) => {
               const current = item.key === active;
+              // A campaign with offers out is where the brand is: "Brand" goes back to it, so a look
+              // at the inbox does not lose it. A new brief starts from "Write a brief".
+              const to = item.key === 'brand' && campaignInProgress ? `/brand/c/${encodeURIComponent(campaignInProgress)}` : item.to;
               return (
-                <Link key={item.key} to={item.to} aria-current={current ? 'page' : undefined} className="nav-cell" onClick={() => setOpenAt(null)}>
+                <Link key={item.key} to={to} aria-current={current ? 'page' : undefined} className="nav-cell" onClick={() => setOpenAt(null)}>
                   {/* One edge for the whole bar: it slides from the old cell to the new one, also across a route change. */}
                   {current ? <motion.span layoutId="nav-edge" aria-hidden="true" transition={reduced ? SLIDE_NONE : SLIDE} className="nav-edge" /> : null}
                   {item.label}
