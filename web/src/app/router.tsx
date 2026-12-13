@@ -5,6 +5,7 @@ import { creatorRoutes } from '@/features/creator/routes';
 import { dealRoutes } from '@/features/deal/routes';
 import { inboxRoutes } from '@/features/inbox/routes';
 import { LabMatchField } from '@/viz';
+import { FilmPage } from './FilmPage';
 import { LabUi } from './LabUi';
 import { NotFound } from './NotFound';
 import { pageTitle } from './page-title';
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
   ...contentRoutes,
   ...creatorRoutes,
   ...inboxRoutes,
+  { path: '/film', element: <FilmPage /> },
   { path: '/ops', element: <OpsPage /> },
   { path: '/lab/matchfield', element: <LabMatchField /> },
   { path: '/lab/ui', element: <LabUi /> },
