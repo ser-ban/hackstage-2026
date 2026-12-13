@@ -1,0 +1,31 @@
+Copyright (c) 2026 The Lyren team. All rights reserved.
+
+This repository is published so that the jury and organisers of hackstage.ai
+(Bucharest, 12 to 13 December 2026) can read and assess it. Making it public
+is not a grant of any licence.
+
+No permission is given to use, copy, modify, merge, publish, distribute,
+sublicense, sell or deploy this software, its source code, its prompts, its
+data files, its documents, its designs or its media, in whole or in part,
+for any purpose, without prior written permission from the copyright holders.
+
+Viewing the repository on GitHub, and what GitHub's Terms of Service allow
+every user of a public repository to do on GitHub itself, are not restricted
+by this notice.
+
+Nothing in this notice limits the rights the organisers of the event hold
+under the event's regulations.
+
+The name "Lyren", the Lyren mark and the Authority score and its values are
+the team's own and are not licensed by this repository.
+
+Third-party material is not covered by this notice and stays under its own
+terms: the open-source packages listed in package.json and the lockfile (each
+under its own licence), the typefaces, and the footage, portraits and brand
+marks in the films under web/public/hero/, which belong to their owners and
+are listed in docs/hero-film-sources.md.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH
+THE SOFTWARE OR ITS USE.

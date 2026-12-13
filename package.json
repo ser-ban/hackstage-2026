@@ -1,6 +1,7 @@
 {
   "name": "hackstage-2026",
   "private": true,
+  "license": "UNLICENSED",
   "version": "0.0.0",
   "type": "module",
   "packageManager": "pnpm@10.0.0",

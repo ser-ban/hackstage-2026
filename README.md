@@ -66,3 +66,7 @@ The whole day is in `docs/09-build-plan.md`.
 2. Edit only the folders your role owns. Need something shared? Build it locally, ask the lead,
    keep going.
 3. Only the lead moves the `demo` branch. What is on the demo URL is what the jury sees.
+
+## Licence
+
+All rights reserved. This repository is public so the jury of hackstage.ai can read it; it grants no licence to use, copy or deploy the code, prompts, data or media. See [LICENSE](LICENSE). Third-party material stays under its own terms.
